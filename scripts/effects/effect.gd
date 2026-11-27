@@ -138,6 +138,12 @@ func guards_bench(_g: Game, _src: Dictionary, _x: Dictionary) -> void:
 	pass
 
 
+## x: p, e (an Energy card in p's hand), t (the creature it would go on), ok. Set ok if
+## attaching it does not use up the turn's Energy attachment.
+func free_energy(_g: Game, _src: Dictionary, _x: Dictionary) -> void:
+	pass
+
+
 ## x: ok. Clear ok to stop Evolution cards being played.
 func can_evolve(_g: Game, _src: Dictionary, _x: Dictionary) -> void:
 	pass

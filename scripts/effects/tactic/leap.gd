@@ -22,7 +22,7 @@ func can_play(g: Game, p: int, _c: Card) -> bool:
 	return not _pairs(g, p).is_empty()
 
 
-func run(g: Game, p: int, _c: Card, _target: Card) -> void:
+func run(g: Game, p: int, c: Card, _target: Card) -> void:
 	var pairs := _pairs(g, p)
 	if pairs.is_empty():
 		return
@@ -31,12 +31,28 @@ func run(g: Game, p: int, _c: Card, _target: Card) -> void:
 		if pr[1] == g.P[p].active:
 			pick = pr
 	if g.human(p) and pairs.size() > 1:
-		var i: int = await g.choose_card("Choose the evolution", pairs.map(func(pr: Array) -> Dictionary:
-			var top: Card = pr[0]
-			var base: Card = pr[1]
-			return g._tile(top.data, true, "onto " + base.data.name)))
-		if i >= 0 and i < pairs.size():
-			pick = pairs[i]
+		# The Basic is chosen on the table, where it stands. (Cancelling keeps the
+		# default, as the card has been played already.)
+		var bases: Array = []
+		for pr: Array in pairs:
+			if not bases.has(pr[1]):
+				bases.append(pr[1])
+		var base: Card = pick[1]
+		if bases.size() > 1:
+			var t := await g.pick_target(c, bases)
+			if t != null:
+				base = t
+		var fits: Array = pairs.filter(func(pr: Array) -> bool: return pr[1] == base)
+		pick = fits[0]
+		# Only when different cards in hand could go on it is there anything left to ask.
+		var names := {}
+		for pr: Array in fits:
+			names[(pr[0] as Card).data.name] = true
+		if names.size() > 1:
+			var i: int = await g.choose_card("Choose the evolution for %s" % base.data.name, fits.map(func(pr: Array) -> Dictionary:
+				return g._tile((pr[0] as Card).data)))
+			if i >= 0 and i < fits.size():
+				pick = fits[i]
 	var h: Card = pick[0]
 	g.P[p].hand.erase(h)
 	g.layout_hand(p, 0.25)

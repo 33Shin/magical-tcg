@@ -11,21 +11,28 @@ func _pool(g: Game, x: Dictionary, op: Dictionary) -> Array:
 func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var a: Card = x.a
 	var n := int(op.n)
+	var person := g.human(x.p)
+	var picked: Array = []
+	if person and a.hp > 0:
+		# Only worth asking when the cards on offer differ and not all of them are taken;
+		# then all of them are picked in one window.
+		var all := _pool(g, x, op)
+		var names := {}
+		for k: Card in all:
+			names[k.data.name] = true
+		if names.size() > 1 and all.size() > n:
+			var title := "Your discard pile  ·  choose %s for %s" % ["an Energy" if n == 1 else "%d Energy" % n, a.data.name]
+			for at: int in await g.choose_cards(title, all.map(func(t: Card) -> Dictionary: return g._tile(t.data)), n):
+				if at >= 0 and at < all.size():
+					picked.append(all[at])
 	for i in n:
 		var pool := _pool(g, x, op)
 		if pool.is_empty() or a.hp <= 0:
 			break
 		var e: Card = pool[-1]
-		if g.human(x.p):
-			# Only worth asking when the cards on offer differ.
-			var names := {}
-			for k: Card in pool:
-				names[k.data.name] = true
-			if names.size() > 1:
-				var title := "Your discard pile  ·  choose an Energy for %s  (%d of %d)" % [a.data.name, i + 1, n]
-				var at: int = await g.choose_card(title, pool.map(func(t: Card) -> Dictionary: return g._tile(t.data)))
-				if at >= 0 and at < pool.size():
-					e = pool[at]
+		if person:
+			if i < picked.size() and pool.has(picked[i]):
+				e = picked[i]
 		else:
 			var need := g.missing(a)
 			for c: Card in pool:

@@ -782,11 +782,10 @@
   ],
   "ability": {
    "name": "Ab fuel",
-   "kind": "active",
+   "kind": "passive",
    "op": "fuel",
    "text": "",
-   "elem": "ember",
-   "repeat": true
+   "elem": "ember"
   }
  },
  {

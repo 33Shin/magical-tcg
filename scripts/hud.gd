@@ -6,8 +6,11 @@ extends CanvasLayer
 signal main_pressed
 ## A button in the creature action menu was pressed.
 signal action_chosen(id: String)
-## A card in a selectable browser window was clicked.
-signal card_picked(i: int)
+## The choice in a card picking window was settled: the indices of the cards, in the
+## order they were selected.
+signal cards_picked(picks: Array)
+## The selection in a card picking window changed.
+signal pick_changed
 ## The Confirm button of the Prize window was pressed.
 signal prize_pressed
 ## Surrender was confirmed in the settings window.
@@ -46,6 +49,11 @@ var menu: PanelContainer
 var browser: PanelContainer
 var browser_items: Array = []
 var browser_pick := false
+## The card picking window: how many cards it asks for, the indices selected so far
+## (in the order they were selected) and the frame that marks each selectable card.
+var pick_need := 1
+var pick_sel: Array = []
+var _pick_frames := {}
 ## A window that asks for a choice can be put away off the right edge of the screen to
 ## look at the table; a tab on that edge brings it back. True while it is put away.
 var tucked := false
@@ -56,6 +64,8 @@ var _tuck_x := 0.0
 var _stash: PanelContainer
 var _stash_items: Array = []
 var prize_ui: Control
+## The coin toss window, while one is up.
+var _coin_ui: Control
 var prize_sub: Label
 var prize_btn: Button
 
@@ -268,6 +278,178 @@ func banner(text: String, col: Color, hold := 0.7) -> void:
 	_banner_tw.tween_interval(hold)
 	_banner_tw.tween_property(banner_lbl, "modulate:a", 0.0, 0.3)
 	_banner_tw.parallel().tween_property(banner_lbl, "scale", Vector2(0.9, 0.9), 0.3)
+
+
+## The coin toss window: one coin for each entry of `results` (true: heads), all
+## tossed at the same time. `who` names the card they are flipped for and `tags`, if
+## given, what each coin stands for. Returns when the coins have come down; they settle,
+## the window stays a moment to be read and then goes by itself.
+func coin_toss(results: Array, heads_tex: Texture2D, tails_tex: Texture2D, who := "", tags: Array = []) -> void:
+	if _coin_ui != null and is_instance_valid(_coin_ui):
+		_coin_ui.queue_free()
+	var n := results.size()
+	var gold := Color(1.0, 0.88, 0.45)
+	var silver := Color(0.78, 0.82, 0.92)
+	# Many coins get smaller and wrap onto more rows.
+	var cols := mini(n, 7)
+	var d := 132.0 if n <= 3 else (104.0 if n <= 7 else 84.0)
+	var cell_w := maxf(d + 24.0, 150.0 if not tags.is_empty() else 0.0)
+	var ui := Control.new()
+	ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(ui)
+	_coin_ui = ui
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", _panel_style(Color(1.0, 0.85, 0.5)))
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(panel)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 8)
+	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(vb)
+	var title := _mk_label(vb, 26, Color(1.0, 0.9, 0.7))
+	title.text = ("Coin Toss" if n == 1 else "Coin Toss  ·  %d coins" % n) + ("" if who == "" else "  ·  " + who)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var grid := GridContainer.new()
+	grid.columns = cols
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 6)
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vb.add_child(grid)
+	var total := _mk_label(vb, 28, Color(1.0, 0.95, 0.8))
+	total.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	total.text = " "
+	total.visible = n > 1
+	var coins: Array = []
+	var shades: Array = []
+	var words: Array = []
+	for i in n:
+		var cell := VBoxContainer.new()
+		cell.add_theme_constant_override("separation", 0)
+		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		grid.add_child(cell)
+		# The coin moves and turns inside a box of its own, clear of the layout.
+		var box := Control.new()
+		box.custom_minimum_size = Vector2(cell_w, d + 46.0)
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cell.add_child(box)
+		var coin := TextureRect.new()
+		coin.texture = heads_tex
+		coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		coin.size = Vector2(d, d)
+		coin.pivot_offset = Vector2(d, d) * 0.5
+		coin.position = Vector2((cell_w - d) * 0.5, 40.0)
+		coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var shade := Panel.new()
+		var ss := StyleBoxFlat.new()
+		ss.bg_color = Color(0, 0, 0, 0.5)
+		ss.set_corner_radius_all(int(d))
+		ss.corner_detail = 12
+		shade.add_theme_stylebox_override("panel", ss)
+		shade.size = Vector2(d * 0.9, d * 0.24)
+		shade.pivot_offset = shade.size * 0.5
+		shade.position = Vector2((cell_w - shade.size.x) * 0.5, 40.0 + d * 0.86)
+		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(shade)
+		shades.append(shade)
+		box.add_child(coin)
+		coins.append(coin)
+		var word := _mk_label(cell, 24 if n <= 7 else 20, gold)
+		word.text = " "
+		word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		words.append(word)
+		if not tags.is_empty():
+			var tag := _mk_label(cell, 15, Color(0.8, 0.85, 0.95))
+			tag.text = String(tags[i]) if i < tags.size() else ""
+			tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			tag.custom_minimum_size = Vector2(cell_w, 20)
+			tag.clip_text = true
+	var vs := get_viewport().get_visible_rect().size
+	var sz := panel.get_combined_minimum_size()
+	sz.x = maxf(sz.x, 300.0)
+	panel.size = sz
+	panel.position = Vector2((vs.x - sz.x) * 0.5, maxf((vs.y - sz.y) * 0.5 - 40.0, 20.0))
+	panel.pivot_offset = sz * 0.5
+	panel.scale = Vector2(0.8, 0.8)
+	ui.modulate.a = 0.0
+	var tw := ui.create_tween().set_parallel(true)
+	tw.tween_property(ui, "modulate:a", 1.0, 0.12)
+	tw.tween_property(panel, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# Every coin is thrown at the same moment. Each one flies like a real coin: up under
+	# gravity, well above the window, turning end over end at a steady rate and growing
+	# as it comes nearer the eye; then it drops back, bounces twice and lies still.
+	var longest := 0.0
+	var settled := 0.0
+	for i in n:
+		var coin: TextureRect = coins[i]
+		var shade: Panel = shades[i]
+		var word: Label = words[i]
+		var heads: bool = results[i]
+		# No two coins are thrown quite alike: a harder throw flies longer and higher.
+		var fly := 1.0 + 0.07 * float((i * 5 + 1) % 4)
+		var high := 330.0 * fly * fly
+		var turns := PI * (float(10 + 2 * ((i * 3) % 3)) + (0.0 if heads else 1.0))
+		var lean := (0.22 if i % 2 == 0 else -0.22) * (1.0 + 0.3 * float(i % 3))
+		var drift := 16.0 * (1.0 if (i * 7) % 3 == 0 else -1.0)
+		var b1 := 0.26
+		var b2 := 0.15
+		var all := fly + b1 + b2
+		var home := coin.position
+		longest = maxf(longest, fly)
+		settled = maxf(settled, all)
+		tw.tween_method(func(t: float) -> void:
+			var up := 0.0   # height above the resting place, in pixels
+			var ang := 0.0  # how far it has turned over
+			var u := 0.0
+			if t < fly:
+				u = t / fly
+				up = high * 4.0 * u * (1.0 - u)
+				ang = turns * u
+				coin.rotation = lean * sin(PI * u)
+				coin.position.x = home.x + drift * sin(PI * u)
+			elif t < fly + b1:
+				# First bounce: it comes up a little, rocking on its edge.
+				u = (t - fly) / b1
+				up = high * 0.12 * 4.0 * u * (1.0 - u)
+				ang = turns + 0.5 * sin(PI * u)
+				coin.rotation = -lean * 0.35 * sin(PI * u)
+				coin.position.x = home.x
+			elif t < all:
+				u = (t - fly - b1) / b2
+				up = high * 0.035 * 4.0 * u * (1.0 - u)
+				ang = turns - 0.2 * sin(PI * u)
+				coin.rotation = 0.0
+			else:
+				ang = turns
+				coin.rotation = 0.0
+			var c := cos(ang)
+			var near := 1.0 + 0.6 * up / high
+			coin.texture = heads_tex if c >= 0.0 else tails_tex
+			coin.scale = Vector2(near, near * maxf(absf(c), 0.05))
+			coin.position.y = home.y - up
+			# Edge-on it catches less light.
+			var lit := 0.55 + 0.45 * absf(c)
+			coin.modulate = Color(lit, lit, lit)
+			# Its shadow stays on the window, wider and fainter the higher the coin is.
+			var far := clampf(up / high, 0.0, 1.0)
+			shade.scale = Vector2.ONE * (1.0 + 0.9 * far)
+			shade.modulate.a = 1.0 - 0.8 * far
+		, 0.0, all, all)
+		# Lying still: it says what it shows.
+		tw.tween_callback(func() -> void:
+			word.text = "HEADS" if heads else "TAILS"
+			word.add_theme_color_override("font_color", gold if heads else silver)
+			coin.modulate = Color.WHITE if heads else Color(0.82, 0.84, 0.9)
+		).set_delay(all)
+	var h := results.count(true)
+	tw.tween_callback(func() -> void: total.text = "%d Heads  ·  %d Tails" % [h, n - h]).set_delay(settled)
+	tw.chain().tween_interval(0.75)
+	tw.chain().tween_property(ui, "modulate:a", 0.0, 0.15)
+	tw.chain().tween_callback(ui.queue_free)
+	# Back to the game as the last coin first touches down.
+	await get_tree().create_timer(longest).timeout
 
 
 ## `hp` is the creature's current HP, drawn over the card's HP pill (-1 for none).
@@ -578,12 +760,67 @@ func hide_menu() -> void:
 		menu = null
 
 
-## Window showing a grid of cards. `items` are {tex, on, tag, note}. With `pick`, a
-## click on an enabled card selects it (a click on the selected card lets go of it
-## again, a click on another moves the selection there) and the Confirm button emits
-## card_picked(index); there is no Close button. Otherwise it is a viewer the player
-## closes.
-func show_cards(title: String, items: Array, pick: bool) -> void:
+## Whether the card picking window is open and holds as many cards as it asks for.
+func pick_ready() -> bool:
+	return picking() and pick_sel.size() == pick_need
+
+
+## Whether a card picking window is open (it may be put away, or behind a viewer).
+func picking() -> bool:
+	return (browser != null and browser_pick) or _stash != null
+
+
+## Settle the card picking window's choice, once it holds enough cards.
+func confirm_pick() -> void:
+	if pick_ready():
+		cards_picked.emit(pick_sel.duplicate())
+
+
+## Let go of every card selected in the card picking window.
+func clear_pick() -> void:
+	if picking() and not pick_sel.is_empty():
+		pick_sel.clear()
+		_show_pick()
+
+
+## A selectable card in the picking window was clicked.
+func _toggle_pick(i: int) -> void:
+	if pick_sel.has(i):
+		pick_sel.erase(i)
+	elif pick_need == 1:
+		pick_sel = [i]
+	elif pick_sel.size() < pick_need:
+		pick_sel.append(i)
+	else:
+		return
+	_show_pick()
+
+
+## Mark the selected cards (numbered in the order selected when several are asked for).
+func _show_pick() -> void:
+	for k: int in _pick_frames:
+		var frame: Panel = _pick_frames[k]
+		var at := pick_sel.find(k)
+		frame.visible = at >= 0
+		(frame.get_child(0) as Label).text = str(at + 1) if at >= 0 and pick_need > 1 else ""
+	pick_changed.emit()
+
+
+## A right-click anywhere while the card picking window is up cancels its selection.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT \
+			and browser != null and browser_pick and not tucked and not settings.visible:
+		clear_pick()
+		get_viewport().set_input_as_handled()
+
+
+## Window showing a grid of cards. `items` are {tex, on, tag, note}. With `pick` it
+## asks for `need` of the enabled cards: a click selects a card or lets go of it again
+## (when one card is asked for, a click on another moves the selection there, and a
+## double-click settles on that card at once), a right-click lets go of them all, and
+## confirm_pick() - the main button - emits cards_picked(indices); there is no Close
+## button. Otherwise it is a viewer the player closes.
+func show_cards(title: String, items: Array, pick: bool, need := 1) -> void:
 	if viewing():
 		hide_cards()
 	# A viewer opened while the card picker is put away takes its place for now.
@@ -611,19 +848,10 @@ func show_cards(title: String, items: Array, pick: bool) -> void:
 	var t := _mk_label(head, 24, Color(0.85, 0.93, 1.0))
 	t.text = title
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	# The card selected so far (-1: none), its frame in each cell, and the button
-	# that settles the choice.
-	var chosen := [-1]
-	var frames := {}
-	var ok: Button = null
 	if pick:
-		ok = _mk_button("Confirm")
-		ok.disabled = true
-		ok.pressed.connect(func() -> void:
-			if chosen[0] >= 0:
-				card_picked.emit(chosen[0])
-		)
-		head.add_child(ok)
+		pick_need = need
+		pick_sel = []
+		_pick_frames = {}
 		head.add_child(_mk_tuck_button())
 	else:
 		var cb := _mk_button("Close")
@@ -666,12 +894,19 @@ func show_cards(title: String, items: Array, pick: bool) -> void:
 			frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			frame.visible = false
 			tb.add_child(frame)
-			frames[i] = frame
-			tb.pressed.connect(func() -> void:
-				chosen[0] = -1 if chosen[0] == i else i
-				for k: int in frames:
-					(frames[k] as Panel).visible = k == chosen[0]
-				ok.disabled = chosen[0] < 0
+			var num := _mk_label(frame, 30, Color(1.0, 0.95, 0.8))
+			num.position = Vector2(10, 4)
+			num.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.0))
+			num.add_theme_constant_override("outline_size", 8)
+			_pick_frames[i] = frame
+			tb.pressed.connect(_toggle_pick.bind(i))
+			# A double-click on the one card asked for settles the choice.
+			tb.gui_input.connect(func(e: InputEvent) -> void:
+				if pick_need == 1 and e is InputEventMouseButton and e.pressed and e.double_click and e.button_index == MOUSE_BUTTON_LEFT:
+					pick_sel = [i]
+					_show_pick()
+					tb.accept_event()
+					confirm_pick()
 			)
 		cell.add_child(tb)
 		var tag := _mk_label(cell, 16, Color(0.8, 0.85, 0.95))
@@ -680,6 +915,8 @@ func show_cards(title: String, items: Array, pick: bool) -> void:
 		tag.custom_minimum_size = Vector2(150, 22)
 	var sz := browser.get_combined_minimum_size()
 	browser.position = Vector2(left, maxf((vs.y - sz.y) * 0.5 - 30.0, 50.0))
+	if pick:
+		pick_changed.emit()
 
 
 func hide_cards() -> void:

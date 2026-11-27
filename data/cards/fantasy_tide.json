@@ -93,10 +93,9 @@
   "resist": "",
   "ability": {
    "name": "Admiral’s Raincall",
-   "kind": "active",
+   "kind": "passive",
    "op": "fuel",
    "elem": "tide",
-   "repeat": true,
    "text": "As often as you like during your turn (before your attack), you may attach 1 Tide crystal card to 1 of your Tide summons. (This doesn't use up your 1 crystal card attachment for the turn.) This ability can't be used if Admiral of the Drowned Bells is Asleep, Confused, or Paralyzed."
   },
   "attacks": [

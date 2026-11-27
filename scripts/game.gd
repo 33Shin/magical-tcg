@@ -40,6 +40,10 @@ signal turn_done
 signal target_chosen(t: Variant)
 ## The human picked card number `i` in a selectable card window.
 signal choice_made(i: int)
+## The pictures of the coin's two sides: [heads, tails]. Loaded at the first flip.
+var _coin_tex: Array = []
+## The human settled a card picking window: the indices of the cards, in the order picked.
+signal cards_chosen(picks: Array)
 ## The human pressed Confirm on their choice of Prize cards.
 signal prize_confirmed
 
@@ -268,10 +272,11 @@ func _ready() -> void:
 	)
 	if "--menu" in OS.get_cmdline_user_args():
 		hud.toggle_settings()
-	hud.card_picked.connect(func(i: int) -> void:
+	hud.cards_picked.connect(func(picks: Array) -> void:
 		if phase == "choose":
-			choice_made.emit(i)
+			cards_chosen.emit(picks)
 	)
+	hud.pick_changed.connect(refresh)
 	fx = Fx.new()
 	fx.cam = cam
 	add_child(fx)
@@ -1093,6 +1098,12 @@ func needs_target(c: Card) -> bool:
 	return false
 
 
+## Whether a passive in play lets player `p` attach Energy card `e` to `t` without
+## using up the turn's Energy attachment.
+func free_energy(p: int, e: Card, t: Card) -> bool:
+	return ask("free_energy", {"p": p, "e": e, "t": t, "ok": false}).ok
+
+
 ## Aims that only ever point at the player's own creatures.
 const OWN_AIMS := ["hurt", "sick", "bench", "own", "evolved"]
 
@@ -1108,6 +1119,9 @@ func tactic_aim(c: Card) -> String:
 func targets_for(p: int, c: Card) -> Array:
 	match c.data.type:
 		"energy":
+			# Once the turn's Energy is attached, only attachments a passive makes free.
+			if P[p].energy_played:
+				return creatures(p).filter(func(u: Card) -> bool: return free_energy(p, c, u))
 			return creatures(p)
 		"gear":
 			return creatures(p).filter(func(u: Card) -> bool: return u.tool == null)
@@ -1172,7 +1186,7 @@ func playable_by(p: int, c: Card) -> bool:
 		return d.type == "unit" and d.stage == 0 and room
 	match d.type:
 		"energy":
-			return not pl.energy_played and not creatures(p).is_empty()
+			return not targets_for(p, c).is_empty()
 		"unit":
 			if d.stage == 0:
 				return room
@@ -1354,8 +1368,12 @@ func refresh() -> void:
 		txt = "Take a Prize"
 		en = false
 		hud.set_prize_count(prize_sel.size(), prize_need)
+	elif phase == "choose" and hud.picking():
+		# The main button settles a card picking window, once enough cards are selected.
+		txt = "Confirm" if hud.pick_need == 1 else "Confirm  %d / %d" % [hud.pick_sel.size(), hud.pick_need]
+		en = hud.pick_ready()
 	elif phase == "choose":
-		txt = "Choose a Card"
+		txt = "Choose an Option"
 		en = false
 	elif setup:
 		txt = "Begin"
@@ -1780,7 +1798,11 @@ func play_card(p: int, c: Card, target: Card = null) -> void:
 	refresh()
 	match c.data.type:
 		"energy":
+			var free := free_energy(p, c, target)
+			var was: bool = pl.energy_played
 			await attach_energy(p, c, target)
+			if free:
+				pl.energy_played = was
 		"unit":
 			if c.data.stage == 0:
 				await place_basic(p, c)
@@ -2039,24 +2061,41 @@ func _tile(d: Dictionary, on := true, tag := "") -> Dictionary:
 
 ## Show the human a window of cards and wait until one is picked. Returns its index.
 func choose_card(title: String, items: Array) -> int:
+	var picks := await choose_cards(title, items, 1)
+	return picks[0] if not picks.is_empty() else 0
+
+
+## Show the human a window of cards and wait until `need` of them are picked and
+## confirmed (never more than can be picked). Returns their indices in the order picked.
+func choose_cards(title: String, items: Array, need: int) -> Array:
+	var open: Array = range(items.size()).filter(func(i: int) -> bool: return items[i].get("on", true))
+	need = mini(need, open.size())
+	var picks: Array = []
+	if need <= 0:
+		return picks
 	if online and asking == 1:
-		return int((await _net_take("c"))[1])
+		for k in need:
+			picks.append(int((await _net_take("c"))[1]))
+		return picks
 	if online and bot:
-		var b := _bot_choice(items)
-		net.send(["c", b])
-		return b
+		open.shuffle()
+		picks = open.slice(0, need)
+		for i: int in picks:
+			net.send(["c", i])
+		return picks
 	var prev := phase
 	phase = "choose"
 	close_menu()
-	hud.show_cards(title, items, true)
+	hud.show_cards(title, items, true, need)
 	refresh()
-	var i: int = await choice_made
+	picks = await cards_chosen
 	hud.hide_cards()
 	phase = prev
 	refresh()
 	if online:
-		net.send(["c", i])
-	return i
+		for i: int in picks:
+			net.send(["c", i])
+	return picks
 
 
 ## Show the human a short list of named options and wait until one is picked. Returns
@@ -2159,17 +2198,27 @@ func search_deck(p: int, what: String) -> void:
 
 ## Take up to `n` cards of kind `what` from the discard pile into the hand.
 func recover(p: int, what: String, n: int) -> void:
+	# A person picks all of them in one window.
+	var picked: Array = []
+	var person := human(p)
+	if person:
+		var all := grave_cards(p, what)
+		var take := mini(n, all.size())
+		if take > 0:
+			var title := "Your discard pile  ·  choose %s" % WHAT_NAME[what]
+			if take > 1:
+				title += "  (%d cards)" % take
+			for i: int in await choose_cards(title, all.map(func(x: Card) -> Dictionary: return _tile(x.data)), take):
+				picked.append(all[clampi(i, 0, all.size() - 1)])
 	for k in n:
 		var opts := grave_cards(p, what)
 		if opts.is_empty():
 			break
 		var c: Card = opts[-1]
-		if human(p):
-			var title := "Your discard pile  ·  choose %s" % WHAT_NAME[what]
-			if n > 1:
-				title += "  (%d of %d)" % [k + 1, n]
-			var i: int = await choose_card(title, opts.map(func(x: Card) -> Dictionary: return _tile(x.data)))
-			c = opts[i]
+		if person:
+			if k >= picked.size():
+				break
+			c = picked[k]
 		elif what == "unit":
 			for x: Card in opts:
 				if int(x.data.hp) > int(c.data.hp):
@@ -2306,99 +2355,30 @@ func deal(c: Card, n: int, big := false) -> void:
 	fx.number(c.position + Vector3(0, 0.7, 0), "-%d" % n, Color(1.0, 0.35, 0.3), big)
 
 
-## Flip a coin over card `at`. Returns true for heads.
+## Flip a coin for card `at`. Returns true for heads.
 func flip(at: Card) -> bool:
-	var heads := rng.randf() < 0.5
-	var pos := Vector3(0, 1.2, 0)
-	if at != null:
-		pos = at.position + Vector3(0, 1.1, 0)
-	await _coin_toss(pos, heads)
-	fx.number(pos + Vector3(0, 1.15, 0), "HEADS" if heads else "TAILS", Color(1.0, 0.88, 0.45) if heads else Color(0.72, 0.75, 0.82), heads, 0.55)
-	note("coin flip: %s" % ("heads" if heads else "tails"))
-	# Long enough for the coin and the word to have gone before anything else happens.
-	await wait(1.0)
-	return heads
+	return (await flips(1, at))[0]
 
 
-## The coin of a flip: tossed up from `pos` spinning, it lands facing the camera with its
-## gold side (heads) or its silver side (tails) showing, flashes and then shrinks away.
-## Returns when it has landed, a little under a second after the toss.
-func _coin_toss(pos: Vector3, heads: bool) -> void:
-	var gold := Color(1.0, 0.8, 0.28)
-	var silver := Color(0.78, 0.82, 0.9)
-	var holder := Node3D.new()
-	holder.position = pos
-	holder.quaternion = cam_q
-	holder.scale = Vector3.ONE * 0.35
-	add_child(holder)
-	var spin := Node3D.new()
-	holder.add_child(spin)
-	# The rim, then a picture on each side (art/coin). The coin's faces look along the
-	# holder's Z axis, which points at the camera.
-	var rim := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.262
-	cyl.bottom_radius = 0.262
-	cyl.height = 0.04
-	cyl.radial_segments = 48
-	var rim_mat := StandardMaterial3D.new()
-	rim_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	rim_mat.albedo_color = Color(0.62, 0.45, 0.14)
-	cyl.material = rim_mat
-	rim.mesh = cyl
-	rim.rotation.x = PI * 0.5
-	rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	spin.add_child(rim)
-	for side: Array in [["heads", 0.022, 0.0], ["tails", -0.022, PI]]:
-		var face := MeshInstance3D.new()
-		var quad := QuadMesh.new()
-		quad.size = Vector2(0.54, 0.54)
-		var fm := StandardMaterial3D.new()
-		fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-		fm.alpha_scissor_threshold = 0.5
-		fm.albedo_texture = _load_image_tex("res://art/coin/" + side[0])
-		quad.material = fm
-		face.mesh = quad
-		face.position.z = side[1]
-		# The back is turned over about X, so it is the right way up once the coin has
-		# landed on that side.
-		face.rotation.x = side[2]
-		face.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		spin.add_child(face)
+## Flip `n` coins for card `at`, all at the same time, in the coin toss window. Returns
+## true for each heads, in order. `tags` may name what each coin is flipped for.
+func flips(n: int, at: Card = null, tags: Array = []) -> Array:
+	var res: Array = []
+	for i in n:
+		res.append(rng.randf() < 0.5)
+	if n <= 0:
+		return res
+	if _coin_tex.is_empty():
+		_coin_tex = [_load_image_tex("res://art/coin/heads"), _load_image_tex("res://art/coin/tails")]
 	sfx("tap", -5.0, 1.6)
-	var top := pos + Vector3(0, 2.0, 0)
-	var land := pos + Vector3(0, 0.45, 0)
-	var tw := create_tween().set_parallel(true)
-	tw.tween_property(holder, "scale", Vector3.ONE * 1.9, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(holder, "position", top, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_property(holder, "position", land, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).set_delay(0.42)
-	tw.tween_property(spin, "rotation:x", TAU * 5.0 + (0.0 if heads else PI), 0.84).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	await tw.finished
-	sfx("land", -6.0, 1.7 if heads else 1.2)
-	# Landing: the coin punches out and a ring of its colour bursts from it.
-	var ring := MeshInstance3D.new()
-	var tor := TorusMesh.new()
-	tor.inner_radius = 0.27
-	tor.outer_radius = 0.31
-	var rm := StandardMaterial3D.new()
-	rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	rm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	rm.albedo_color = gold if heads else silver
-	tor.material = rm
-	ring.mesh = tor
-	ring.rotation.x = PI * 0.5
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	holder.add_child(ring)
-	holder.scale = Vector3.ONE * 2.7
-	var out := create_tween().set_parallel(true)
-	out.tween_property(holder, "scale", Vector3.ONE * 1.9, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	out.tween_property(ring, "scale", Vector3.ONE * 2.6, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	out.tween_property(rm, "albedo_color:a", 0.0, 0.45)
-	# It stays a moment to be read, then shrinks away, just before flip() carries on.
-	out.chain().tween_interval(0.4)
-	out.chain().tween_property(holder, "scale", Vector3.ONE * 0.01, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-	out.chain().tween_callback(holder.queue_free)
+	await hud.coin_toss(res, _coin_tex[0], _coin_tex[1], at.data.name if at != null else "", tags)
+	sfx("land", -6.0, 1.7 if res.has(true) else 1.2)
+	for heads: bool in res:
+		note("coin flip: %s" % ("heads" if heads else "tails"))
+	# Long enough for the result to be read and the window to have gone before
+	# anything else happens.
+	await wait(1.4)
+	return res
 
 
 ## Give the Active creature `c` a Special Condition. Asleep, Paralyzed and Confused
@@ -2471,28 +2451,35 @@ func bench_hit(u: Card, n: int) -> void:
 ## `by` is the one doing it: the human picks which cards in a window whenever there is
 ## a real choice, the AI takes them from the top.
 func discard_energy(c: Card, n: int, elem: String, by: int) -> void:
-	for i in n:
-		if c.attached.is_empty():
-			break
+	var done := 0
+	while done < n and not c.attached.is_empty():
 		var pool: Array = c.attached.filter(func(x: Card) -> bool: return x.data.elem == elem)
 		if pool.is_empty():
 			pool = c.attached.duplicate()
-		var e: Card = pool[-1]
+		var gone: Array = [pool[-1]]
 		var names := {}
 		for x: Card in pool:
 			names[x.data.name] = true
-		if pool.size() > n - i and names.size() > 1 and human(by):
+		var left := n - done
+		if pool.size() > left and names.size() > 1 and human(by):
+			# Everything still owed is picked in one window.
 			var items: Array = []
 			for x: Card in pool:
 				items.append(_tile(x.data))
-			var left := n - i
-			var k: int = await choose_card("%s  ·  choose an Energy to discard%s" % [c.data.name, "" if left == 1 else "  (%d more)" % left], items)
-			if k >= 0 and k < pool.size():
-				e = pool[k]
-		c.attached.erase(e)
-		note("%s is discarded from %s" % [e.data.name, c.data.name])
-		to_grave(e)
-		sfx("tap", -8.0, 0.9)
+			var title := "%s  ·  choose %s to discard" % [c.data.name, "an Energy" if left == 1 else "%d Energy" % left]
+			var ks := await choose_cards(title, items, left)
+			if not ks.is_empty():
+				gone = []
+				for k: int in ks:
+					gone.append(pool[clampi(k, 0, pool.size() - 1)])
+		for e: Card in gone:
+			if not c.attached.has(e):
+				continue
+			c.attached.erase(e)
+			note("%s is discarded from %s" % [e.data.name, c.data.name])
+			to_grave(e)
+			sfx("tap", -8.0, 0.9)
+		done += gone.size()
 	layout_field(c.owner_id, 0.25)
 
 
@@ -2604,17 +2591,21 @@ func _ai_spare(p: int, opts: Array) -> Card:
 ## Have player `p` choose up to `n` cards of kind `what` from their hand.
 func pick_hand(p: int, n: int, title: String, what := "any") -> Array:
 	var out: Array = []
+	# A person picks all of them in one window.
+	if human(p):
+		var all: Array = P[p].hand.filter(func(h: Card) -> bool: return DB.matches(h.data, what))
+		var take := mini(n, all.size())
+		if take > 0:
+			var label := title if take == 1 else "%s  (%d cards)" % [title, take]
+			for i: int in await choose_cards(label, all.map(func(h: Card) -> Dictionary: return _tile(h.data)), take):
+				if i >= 0 and i < all.size() and not out.has(all[i]):
+					out.append(all[i])
+		return out
 	for k in n:
 		var opts: Array = P[p].hand.filter(func(h: Card) -> bool: return not out.has(h) and DB.matches(h.data, what))
 		if opts.is_empty():
 			break
-		var c := _ai_spare(p, opts)
-		if human(p):
-			var label := title if n == 1 else "%s  (%d of %d)" % [title, k + 1, n]
-			var i: int = await choose_card(label, opts.map(func(h: Card) -> Dictionary: return _tile(h.data)))
-			if i >= 0 and i < opts.size():
-				c = opts[i]
-		out.append(c)
+		out.append(_ai_spare(p, opts))
 	return out
 
 
@@ -2874,12 +2865,16 @@ func scry(p: int, q: int, n: int) -> void:
 		top.append(deck.pop_back())
 	var order: Array = []
 	if human(p):
-		while top.size() > 1:
-			var k: int = await choose_card("%s deck  ·  choose the card to go on top (%d left)" % ["Your" if q == 0 else "The opponent's", top.size()], top.map(func(d: Dictionary) -> Dictionary: return _tile(d)))
-			k = clampi(k, 0, top.size() - 1)
-			order.append(top[k])
-			top.remove_at(k)
-		order.append(top[0])
+		# All of them are picked in one window, the card to go on top first.
+		var ks := await choose_cards("%s deck  ·  choose the cards in order, the top card first" % ("Your" if q == 0 else "The opponent's"), top.map(func(d: Dictionary) -> Dictionary: return _tile(d)), top.size())
+		var used := {}
+		for k: int in ks:
+			if k >= 0 and k < top.size() and not used.has(k):
+				used[k] = true
+				order.append(top[k])
+		for k in top.size():
+			if not used.has(k):
+				order.append(top[k])
 	else:
 		var worth := func(d: Dictionary) -> int:
 			return 3 if d.type == "energy" else (2 if d.type == "unit" else 1)
@@ -3577,23 +3572,29 @@ func ai_turn(p: int) -> void:
 					await wait(0.25)
 					again = true
 					break
-		# Attach the Energy that helps most.
-		if not over and not pl.energy_played and not creatures(p).is_empty():
+		# Attach the Energy that helps most; then, as long as a passive makes more
+		# attachments free, whatever still pays towards an attack.
+		for attach_try in 12:
+			if over or creatures(p).is_empty():
+				break
+			var spare: bool = pl.energy_played
 			var pick: Card = null
 			var onto: Card = null
-			var top := -1.0
+			var top := 1.9 if spare else -1.0
 			for c: Card in pl.hand:
 				if c.data.type != "energy":
 					continue
-				for u: Card in creatures(p):
-					var s := _energy_score(p, c, u)
+				for u: Card in targets_for(p, c):
+					# An attachment that is free anyway is better than spending the turn's one.
+					var s := _energy_score(p, c, u) + (0.2 if not spare and free_energy(p, c, u) else 0.0)
 					if s > top:
 						top = s
 						pick = c
 						onto = u
-			if pick != null:
-				await play_card(p, pick, onto)
-				await wait(0.2)
+			if pick == null:
+				break
+			await play_card(p, pick, onto)
+			await wait(0.2)
 		# Gear, Fields and tactics.
 		for x: Variant in pl.hand.duplicate():
 			if over:
@@ -3650,6 +3651,9 @@ func _on_prize_pressed() -> void:
 
 
 func _on_main_pressed() -> void:
+	if phase == "choose":
+		hud.confirm_pick()
+		return
 	if not can_act() or P[0].active == null:
 		return
 	close_menu()
@@ -4265,12 +4269,6 @@ func state_id() -> String:
 	return JSON.stringify(all).md5_text()
 
 
-## What the AI playing this seat picks in a card window: any card that may be picked.
-func _bot_choice(items: Array) -> int:
-	var open: Array = range(items.size()).filter(func(i: int) -> bool: return items[i].get("on", true))
-	return open[randi() % open.size()] if not open.is_empty() else 0
-
-
 # ─────────────────────────────────────────────── scripted input test ──
 # `--test` drives the human seat with synthetic mouse events, so drag-to-play,
 # targeting, attacking, retreating and promoting can be exercised without a person.
@@ -4337,10 +4335,16 @@ func _test_driver() -> void:
 			if hud.menu != null:
 				choice_made.emit(0)
 				continue
+			# Select as many cards as asked for; only then may the main button confirm.
+			if not hud.btn.disabled:
+				push_error("TEST: Confirm is lit before any card is selected")
 			for i in hud.browser_items.size():
-				if hud.browser_items[i].get("on", true):
-					hud.card_picked.emit(i)
-					break
+				if hud.browser_items[i].get("on", true) and hud.pick_sel.size() < hud.pick_need:
+					hud._toggle_pick(i)
+			if hud.btn.disabled:
+				push_error("TEST: Confirm is not lit with %d of %d cards selected" % [hud.pick_sel.size(), hud.pick_need])
+			await wait(0.3)
+			hud.main_pressed.emit()
 			continue
 		if not can_act():
 			continue
