@@ -14,6 +14,12 @@ func run(g: Game, _p: int, c: Card, target: Card) -> void:
 	var col: Color = DB.ELEM[c.data.elem]
 	g.fx.flash(c.position, col, 2.4, 0.25)
 	await g.wait(g.fx.projectile(c.position, target.position, col, 0.4, 2.2, 0.9))
+	# A guarded Bench takes no damage from tactics.
+	if target.zone == "bench" and g.guarded(target.owner_id):
+		g.note("%s is guarded on the Bench" % target.data.name)
+		g.fx.number(target.position + Vector3(0, 0.6, 0), "Guarded", Color(0.8, 0.9, 1.0))
+		await g.wait(0.3)
+		return
 	g.fx.impact(target.position, col, 1.3)
 	g.sfx("blast", -1.0)
 	g.shake(0.5)
