@@ -63,6 +63,15 @@ const CARD_DIR := "res://data/cards"
 const DECK_FILE := "res://data/decks.json"
 const LAB_DIR := "res://data/lab"
 
+## Where a res:// picture sits on disk. Art is read as plain files rather than imported
+## resources; a built game keeps the art folder beside the executable (see build.bat),
+## where globalize_path() cannot find it.
+static func disk_path(res_path: String) -> String:
+	if OS.has_feature("template"):
+		return OS.get_executable_path().get_base_dir().path_join(res_path.trim_prefix("res://"))
+	return ProjectSettings.globalize_path(res_path)
+
+
 static var CARDS: Array = _load_cards()
 static var _by_name: Dictionary = _index(CARDS)
 static var _decks: Dictionary = _load_decks()

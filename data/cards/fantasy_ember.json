@@ -156,7 +156,7 @@
     "dmg": 0,
     "fx": [
      {
-      "op": "switch_foe"
+      "op": "pull"
      }
     ],
     "text": "If your opponent has any Benched summons, choose 1 of them and switch it with the Defending summon."
@@ -596,7 +596,8 @@
     "fx": [
      {
       "op": "mill",
-      "n": "discarded"
+      "n": "discarded",
+      "elem": "ember"
      }
     ],
     "text": "You may discard any number of Ember crystal cards attached to Crown of Ash Phoenix Prime when you use this attack. If you do, discard that many cards from the top of your opponent's deck."

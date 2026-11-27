@@ -537,7 +537,7 @@
       ],
       "tails": [
        {
-        "op": "flip_fail"
+        "op": "fail"
        }
       ]
      }
@@ -977,11 +977,11 @@
     "fx": [
      {
       "op": "charge",
-      "name": "Bite",
+      "name": "Runefang",
       "mult": 2
      }
     ],
-    "text": "During your next turn, Tide Prism Familiar's Bite attack's base damage is doubled."
+    "text": "During your next turn, Tide Prism Familiar's Runefang attack's base damage is doubled."
    },
    {
     "name": "Runefang",
@@ -1214,7 +1214,8 @@
     "fx": [
      {
       "op": "zap",
-      "n": 40
+      "n": 40,
+      "who": "foe"
      }
     ],
     "text": "Does 40 damage to 1 of your opponent's summons chosen at random. Don't apply Weakness and Resistance for this attack. (Any other effects that would happen after applying Weakness and Resistance still happen.)"

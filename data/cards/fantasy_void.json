@@ -210,7 +210,8 @@
    "op": "move_damage",
    "n": 10,
    "repeat": true,
-   "text": "As often as you like during your turn (before your attack), you may move 1 damage counter from 1 of your summons to Dreamreef Anchorite as long as you don't Knock Out Dreamreef Anchorite. This ability can't be used if Dreamreef Anchorite is Asleep, Confused, or Paralyzed."
+   "text": "As often as you like during your turn (before your attack), you may move 1 damage counter from 1 of your summons to Dreamreef Anchorite as long as you don't Knock Out Dreamreef Anchorite. This ability can't be used if Dreamreef Anchorite is Asleep, Confused, or Paralyzed.",
+   "to": "self"
   },
   "attacks": [
    {
@@ -667,7 +668,8 @@
     "fx": [
      {
       "op": "recharge",
-      "n": 2
+      "n": 2,
+      "what": "anyenergy"
      }
     ],
     "text": "Choose up to 2 crystal cards from your discard pile and attach them to Exiled Mirror Scion."
@@ -704,7 +706,8 @@
     "fx": [
      {
       "op": "recharge",
-      "n": 2
+      "n": 2,
+      "what": "anyenergy"
      }
     ],
     "text": "Choose up to 2 crystal cards from your discard pile and attach them to Exiled Mirror Scion."

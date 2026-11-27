@@ -1,7 +1,7 @@
 extends Effect
 ## The attacker's Resistance becomes element `elem` (the Defender's element if none is
 ## given) for as long as it stays in play. With "elem": "choose" the attacker picks
-## the element.
+## the element (never Neutral).
 
 
 func _elem(x: Dictionary, op: Dictionary) -> String:
@@ -13,9 +13,12 @@ func _elem(x: Dictionary, op: Dictionary) -> String:
 func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var a: Card = x.a
 	var el := _elem(x, op)
-	if op.get("elem", "") == "choose" and g.human(x.p):
-		var all: Array = DB.ENERGY.keys()
-		el = all[await g.choose_option("%s will resist" % a.data.name, all.map(func(k: String) -> String: return k.capitalize()))]
+	if op.get("elem", "") == "choose":
+		var all: Array = DB.ENERGY.keys().filter(func(k: String) -> bool: return k != "neutral")
+		if g.human(x.p):
+			el = all[await g.choose_option("%s will resist" % a.data.name, all.map(func(k: String) -> String: return k.capitalize()))]
+		elif not all.has(el):
+			return
 	a.resist_as = el
 	g.note("%s now resists %s" % [a.data.name, a.resist_as])
 	g.fx.number(a.position + Vector3(0, 0.6, 0), "Resists %s" % String(a.resist_as).capitalize(), DB.ELEM[a.resist_as])

@@ -27,6 +27,8 @@ var hp := 0
 var fresh := false
 ## Lifted forward, ready to attack when the player confirms.
 var armed := false
+## Lying face down on the field: the opponent's creatures during set-up.
+var hidden := false
 ## Energy cards attached to this creature, and the earlier stages beneath it.
 var attached: Array = []
 var under: Array = []

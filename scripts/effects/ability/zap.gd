@@ -1,15 +1,18 @@
 extends Effect
 ## Do `n` damage to a creature chosen at random from every other creature in play,
-## friend or foe. No Weakness or Resistance.
+## friend or foe; with `who` "foe", from the opponent's creatures only. No Weakness or
+## Resistance.
 
 
 func use(g: Game, c: Card, ab: Dictionary, _target: Card) -> void:
-	await strike(g, c, int(ab.n))
+	await strike(g, c, int(ab.n), str(ab.get("who", "any")))
 
 
 ## The strike itself, from creature `c`. The attack step of the same name uses it too.
-func strike(g: Game, c: Card, n: int) -> void:
-	var all: Array = g.everyone().filter(func(u: Card) -> bool: return u != c)
+func strike(g: Game, c: Card, n: int, who := "any") -> void:
+	var all: Array = g.creatures(1 - c.owner_id)
+	if who != "foe":
+		all = g.everyone().filter(func(u: Card) -> bool: return u != c)
 	if all.is_empty():
 		return
 	var t: Card = g.any_of(all)

@@ -497,7 +497,7 @@ func set_ground(id: String) -> void:
 
 func _load_image_tex(base: String) -> Texture2D:
 	for ext in [".png", ".jpg", ".webp"]:
-		var gp := ProjectSettings.globalize_path(base + ext)
+		var gp := DB.disk_path(base + ext)
 		if FileAccess.file_exists(gp):
 			var img := Image.load_from_file(gp)
 			if img != null:
@@ -899,7 +899,13 @@ func can_use_attack(p: int, i: int) -> bool:
 		if a.marks.has(m) and int(a.marks[m].n) == i:
 			return false
 	var atks := attacks_of(a)
-	return i >= 0 and i < atks.size() and missing_for(a, atks[i].cost).is_empty() and can_pay_extra(a, atks[i])
+	if i < 0 or i >= atks.size():
+		return false
+	# A step marked "only_if_damaged" needs damage on the attacker to be used at all.
+	for op: Dictionary in atks[i].get("fx", []):
+		if op.get("only_if_damaged", false) and a.hp >= a.max_hp:
+			return false
+	return missing_for(a, atks[i].cost).is_empty() and can_pay_extra(a, atks[i])
 
 
 ## An attack's `extra_cost`: {"energy": n} Energy cards (of `elem`, if given) discarded
@@ -1033,13 +1039,16 @@ func calc_damage(a: Card, d: Card, base: int, pierce := false) -> Array:
 		return [0, false, false]
 	var dmg := base + attack_bonus(a) + marked(a, "charge") - marked(a, "weaken")
 	if pierce:
-		return [maxi(dmg, 0), false, false]
+		return [maxi(dmg + (marked(a, "spur") if dmg > 0 else 0), 0), false, false]
 	var weak: bool = weak_of(d) == a.data.elem
 	var res: bool = resist_of(d) == a.data.elem
 	if weak:
 		dmg *= 2
 	if res:
 		dmg -= 20
+	# Added after Weakness and Resistance, and only to an attack that still does damage.
+	if dmg > 0:
+		dmg += marked(a, "spur")
 	dmg = int(ask("damage_taken", {"a": a, "d": d, "n": dmg}).n)
 	if d.marks.has("halve"):
 		dmg = (dmg / 20) * 10
@@ -1068,8 +1077,19 @@ func needs_target(c: Card) -> bool:
 		"unit":
 			return c.data.stage > 0
 		"tactic":
-			return Effects.of("tactic", c.data.fx).aim() != ""
+			return tactic_aim(c) != ""
 	return false
+
+
+## Aims that only ever point at the player's own creatures.
+const OWN_AIMS := ["hurt", "sick", "bench", "own", "evolved"]
+
+
+## What a tactic card is aimed at: the card's own `aim` if it gives one, otherwise its
+## effect's.
+func tactic_aim(c: Card) -> String:
+	var kind: String = c.data.get("aim", "")
+	return kind if kind != "" else Effects.of("tactic", c.data.fx).aim()
 
 
 ## The creatures a hand card may legally be played onto.
@@ -1085,7 +1105,14 @@ func targets_for(p: int, c: Card) -> Array:
 			var from := DB.species(c.data.evolves)
 			return creatures(p).filter(func(u: Card) -> bool: return DB.species(u.data.name) == from and not u.fresh)
 		"tactic":
-			return aim_targets(p, Effects.of("tactic", c.data.fx).aim())
+			var kind := tactic_aim(c)
+			var opts := aim_targets(p, kind)
+			# A cost paid in Energy comes off the creature the card is played on, so
+			# that creature must have it.
+			var en := int(c.data.get("cost", {}).get("energy", 0))
+			if en > 0 and OWN_AIMS.has(kind):
+				opts = opts.filter(func(u: Card) -> bool: return u.attached.size() >= en)
+			return opts
 	return []
 
 
@@ -1250,9 +1277,10 @@ func _place_stack(c: Card, base: Vector3, s: float, dur: float, skip: Card) -> v
 
 
 func _send(c: Card, pos: Vector3, s: float, dur: float, skip: Card) -> void:
-	c.home = [pos, Card.FLAT_UP, s]
+	var q := Card.FLAT_DOWN if c.hidden else Card.FLAT_UP
+	c.home = [pos, q, s]
 	if c != skip and not c.flying:
-		c.settle(pos, Card.FLAT_UP, s, dur)
+		c.settle(pos, q, s, dur)
 
 
 func refresh() -> void:
@@ -1439,7 +1467,8 @@ func deal_prize(p: int, i: int) -> void:
 
 
 ## Both players put a Basic creature in the Active spot (and any others on the Bench)
-## before the first turn.
+## before the first turn. The opponent's lie face down until both players are ready,
+## then they are turned over and the game starts.
 func do_setup() -> void:
 	setup = true
 	turn_p = 0
@@ -1454,14 +1483,43 @@ func do_setup() -> void:
 		refresh()
 		await turn_done
 		phase = "anim"
+		refresh()
 	if online and not over:
 		# Each player sets up at their own table; then the other's creatures come down.
 		net.send(["end", ""])
 		refresh()
 		await remote_turn()
+	await reveal_setup()
 	setup = false
 	hud.set_hint("")
 	refresh()
+
+
+## Turn the opponent's face-down set-up creatures over, the Active one first.
+func reveal_setup() -> void:
+	var cards: Array = creatures(1).filter(func(c: Card) -> bool: return c.hidden)
+	if cards.is_empty() or over:
+		return
+	await wait(0.35)
+	for c: Card in cards:
+		c.hidden = false
+		var pos: Vector3 = c.home[0]
+		var s: float = c.home[2]
+		c.home[1] = Card.FLAT_UP
+		c.flying = true
+		c.move(pos, Card.FLAT_UP, s, 0.42, Vector3(0, 1.3, 0), Tween.TRANS_SINE, Tween.EASE_IN_OUT)
+		sfx("draw", -8.0, 0.9)
+		await wait(0.42)
+		c.flying = false
+		var col: Color = DB.ELEM[c.data.elem]
+		c.set_labels(true)
+		c.refresh_stats()
+		c.punch(0.14)
+		c.flash(col.lerp(Color.WHITE, 0.5), 0.45)
+		fx.shockwave(pos, col, 1.5, 0.5)
+		sfx("land", -6.0, 1.1)
+		await wait(0.12)
+	await wait(0.45)
 
 
 func take_turn(p: int) -> void:
@@ -1614,7 +1672,8 @@ func slam(c: Card, big: bool) -> void:
 	var pos: Vector3 = c.home[0]
 	var q: Quaternion = c.home[1]
 	var s: float = c.home[2]
-	var col: Color = DB.ELEM[c.data.elem]
+	# A face-down card gives nothing away, its element's colour included.
+	var col: Color = Color(0.75, 0.78, 0.85) if c.hidden else DB.ELEM[c.data.elem]
 	var rise := 0.42 if big else 0.24
 	c.flying = true
 	# Wind-up: the card rears back towards the viewer at the top of its rise, then
@@ -1735,6 +1794,10 @@ func place_basic(p: int, c: Card) -> void:
 		pl.bench.append(c)
 		c.zone = "bench"
 	c.fresh = true
+	# During set-up the opponent's creatures go down unseen; do_setup turns them over.
+	if setup and p == 1:
+		c.hidden = true
+		c.set_labels(false)
 	update_status(c)
 	note("P%d plays %s" % [p, c.data.name])
 	layout_field(p, 0.3, c)
@@ -2392,7 +2455,7 @@ func discard_energy(c: Card, n: int, elem: String, by: int) -> void:
 const MARK_NAME := {
 	"brace": "Braced", "harden": "Hardened", "veil": "Untouchable", "weaken": "Weakened",
 	"blind": "Blinded", "disarm": "Cannot attack", "seal": "Attack sealed", "root": "Cannot retreat",
-	"bond": "Bond", "charge": "Charged", "spent": "Recovering", "halve": "Half damage", "attune": "Attuned", "focus": "Focused",
+	"bond": "Bond", "charge": "Charged", "spent": "Recovering", "halve": "Half damage", "attune": "Attuned", "focus": "Focused", "spur": "Spurred",
 }
 
 
@@ -2402,7 +2465,7 @@ const MARK_LOOK := {
 	"brace": "armour", "harden": "armour", "halve": "armour", "veil": "veil",
 	"charge": "power", "focus": "power", "weaken": "weaken", "blind": "blind",
 	"disarm": "disarm", "seal": "seal", "spent": "spent", "root": "root",
-	"bond": "bond", "attune": "attune",
+	"bond": "bond", "attune": "attune", "spur": "power",
 }
 
 
@@ -2418,6 +2481,7 @@ const MARK_LOOK := {
 ##   root        it cannot retreat                       bond      if an attack knocks it out, the attacker goes too
 ##   halve       attacks do half damage to it            attune    its Energy all counts as one element
 ##   focus n     one named attack of its does n times its base damage
+##   spur n      its attacks do n more, added after Weakness and Resistance
 func mark(c: Card, mname: String, n := 1, ends := -1, skip := 0) -> void:
 	if c == null or c.hp <= 0:
 		return
@@ -3734,6 +3798,9 @@ func _update_hover() -> void:
 	var raw: Card = null
 	if hh < 0 and drag == null and free:
 		raw = _field_at_mouse()
+		# A face-down creature cannot be looked at or clicked.
+		if raw != null and creature_of(raw).hidden:
+			raw = null
 	hover = creature_of(raw)
 	# Over the opponent's hand: say how many cards they hold.
 	var foe_n: int = P[1].hand.size()
@@ -3879,7 +3946,7 @@ func _process(dt: float) -> void:
 	if phase == "target" and target_src != null:
 		var to := _mouse_on_plane(0.3)
 		var col := Color(1.0, 0.4, 0.2)
-		if target_src.data.type != "tactic" or not Effects.of("tactic", target_src.data.fx).hostile():
+		if target_src.data.type != "tactic" or not Effects.of("tactic", target_src.data.fx).hostile() or OWN_AIMS.has(tactic_aim(target_src)):
 			col = (DB.ELEM[target_src.data.elem] as Color).lightened(0.2)
 		if hover != null and target_opts.has(hover):
 			to = hover.position + Vector3(0, 0.15, 0)

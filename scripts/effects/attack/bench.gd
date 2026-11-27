@@ -1,6 +1,7 @@
 extends Effect
 ## `n` damage to each Benched creature: the opponent's, or with `who` "own" / "all".
-## With `elem` only creatures of that element are hit ("defender" = the Defender's).
+## With `elem` only creatures of that element are hit ("defender" = the Defender's;
+## a Neutral Defender has no type to match, so nothing is hit).
 
 
 func after(g: Game, x: Dictionary, op: Dictionary) -> void:
@@ -9,6 +10,8 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var who: String = op.get("who", "foe")
 	var el: String = op.get("elem", "")
 	if el == "defender":
+		if d.data.elem == "neutral":
+			return
 		el = d.data.elem
 	var hitlist: Array = []
 	if who != "own":

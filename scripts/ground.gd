@@ -70,7 +70,7 @@ static func load_def(id: String) -> Dictionary:
 func _texture(tname: String) -> Texture2D:
 	var path := "%s/%s/%s.png" % [ART, def.id, tname]
 	if not _tex.has(path):
-		var img := Image.load_from_file(ProjectSettings.globalize_path(path))
+		var img := Image.load_from_file(DB.disk_path(path))
 		if img == null:
 			push_error("Battleground %s: no picture %s" % [def.id, path])
 			_tex[path] = null

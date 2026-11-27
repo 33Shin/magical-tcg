@@ -939,7 +939,8 @@
     "fx": [
      {
       "op": "zap",
-      "n": 30
+      "n": 30,
+      "who": "foe"
      }
     ],
     "text": "Does 30 damage to 1 of your opponent's summons chosen at random. Don't apply Weakness and Resistance for this attack. (Any other effects that would happen after applying Weakness and Resistance still happen.)"
@@ -1290,7 +1291,8 @@
     "fx": [
      {
       "op": "call",
-      "random": true
+      "random": true,
+      "flip": "heads"
      }
     ],
     "text": "Flip a coin. If heads, put a base summon card chosen at random from your deck onto your Bench. (You can't use this attack if your Bench is full.)"
@@ -1413,7 +1415,8 @@
     "fx": [
      {
       "op": "zap",
-      "n": 20
+      "n": 20,
+      "who": "foe"
      }
     ],
     "text": "Does 20 damage to 1 of your opponent's summons chosen at random. Don't apply Weakness and Resistance for this attack. (Any other effects that would happen after applying Weakness and Resistance still happen.)"
