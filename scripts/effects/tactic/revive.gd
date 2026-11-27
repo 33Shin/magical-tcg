@@ -1,0 +1,33 @@
+extends Effect
+## Put a Basic creature from your discard pile onto your Bench, at half HP with
+## "half": true. With "who": "foe" it is the opponent's Basic and the opponent's Bench.
+
+
+func _side(p: int, c: Card) -> int:
+	return 1 - p if c.data.get("who", "own") == "foe" else p
+
+
+func can_play(g: Game, p: int, c: Card) -> bool:
+	var q := _side(p, c)
+	return g.P[q].bench.size() < Game.BENCH_MAX and g.P[q].active != null and not g.grave_cards(q, "basic").is_empty()
+
+
+func run(g: Game, p: int, c: Card, _target: Card) -> void:
+	var q := _side(p, c)
+	var opts := g.grave_cards(q, "basic")
+	if opts.is_empty():
+		return
+	var pick: Card = opts[0]
+	for u: Card in opts:
+		# For yourself the sturdiest, for the opponent the frailest.
+		if (int(u.data.hp) > int(pick.data.hp)) == (q == p):
+			pick = u
+	if p == 0 and not g.auto and opts.size() > 1:
+		var i: int = await g.choose_card("%s discard pile  ·  choose a Basic creature" % ("Your" if q == 0 else "The opponent's"), opts.map(func(u: Card) -> Dictionary: return g._tile(u.data)))
+		if i >= 0 and i < opts.size():
+			pick = opts[i]
+	await g.revive(pick, c.data.get("half", false))
+
+
+func ai_wants(g: Game, p: int, c: Card) -> bool:
+	return _side(p, c) == p or g.grave_cards(1 - p, "basic").any(func(u: Card) -> bool: return int(u.data.hp) <= 50)

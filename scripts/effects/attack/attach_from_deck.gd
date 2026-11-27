@@ -1,0 +1,56 @@
+extends Effect
+## Search the deck for a card of kind `what` (a basic Energy by default), attach it to
+## one of your creatures, shuffle.
+
+
+func after(g: Game, x: Dictionary, op: Dictionary) -> void:
+	var p: int = x.p
+	var pl: Dictionary = g.P[p]
+	var deck: Array = pl.deck
+	var what: String = op.get("what", "energy")
+	var idx: Array = range(deck.size()).filter(func(k: int) -> bool: return DB.matches(deck[k], what))
+	var us := g.creatures(p).filter(func(u: Card) -> bool: return u.hp > 0)
+	if idx.is_empty() or us.is_empty() or g.over:
+		return
+	var at: int = idx[0]
+	var onto: Card = us[0]
+	if g.human(p):
+		idx.sort_custom(func(a: int, b: int) -> bool: return deck[a].name < deck[b].name)
+		var k: int = await g.choose_card("Your deck  ·  choose %s to attach" % Game.WHAT_NAME[what], idx.map(func(i: int) -> Dictionary: return g._tile(deck[i])))
+		at = idx[clampi(k, 0, idx.size() - 1)]
+		if us.size() > 1:
+			var t := await g.pick_target(x.a, us)
+			if t != null:
+				onto = t
+	else:
+		# The first creature (the Active leads) that still lacks an Energy the deck has.
+		var found := false
+		for u: Card in us:
+			var need := g.missing(u)
+			for i: int in idx:
+				if need.has(deck[i].elem) or (need.has("any") and not found):
+					at = i
+					onto = u
+					found = true
+					if need.has(deck[i].elem):
+						break
+			if found:
+				break
+	var d: Dictionary = deck[at]
+	deck.remove_at(at)
+	deck.shuffle()
+	g.note("P%d searches the deck for %s" % [p, d.name])
+	var e := g.make_card(d, p)
+	e.snap(g.deck_top(p), Card.FLAT_DOWN, Game.PILE_S)
+	g.update_deck(p)
+	g.sfx("draw", -4.0, 0.7)
+	# Not the Energy played from the hand this turn.
+	var played: bool = pl.energy_played
+	g.note("P%d attaches %s to %s" % [p, d.name, onto.data.name])
+	await g.attach_energy(p, e, onto)
+	pl.energy_played = played
+	await g.shuffle_anim(p)
+
+
+func ai_score(g: Game, x: Dictionary, op: Dictionary) -> float:
+	return 12.0 if g.deck_has(x.p, op.get("what", "energy")) else -5.0

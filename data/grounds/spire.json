@@ -1,0 +1,20 @@
+{
+ "id": "spire",
+ "name": "Stormspire Terrace",
+ "floor": "ground",
+ "floor_size": [
+  20.6,
+  13.73
+ ],
+ "floor_mid": [
+  0.5,
+  0.497
+ ],
+ "mid_glow": 0.3,
+ "mid_color": "#ffe45a",
+ "active_z": 1.75,
+ "active_s": 1.12,
+ "bench_z": 3.6,
+ "shade": "#e0e2ea",
+ "sky": "#292826"
+}

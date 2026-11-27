@@ -23,3 +23,10 @@ mono_crash.*.json
 *.exe
 # Uncomment if your project does not version PCK files as runtime dependencies.
 # *.pck
+
+# Local run output and caches
+lab_run.log
+__pycache__/
+
+# Generated art sheets waiting to be sliced into art/cards; the game never reads them
+art/sheets/

@@ -1,0 +1,919 @@
+[
+ {
+  "name": "Spark Kit • Lv. 12",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Wicktooth Cut",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Stormglass Recoil",
+    "cost": [
+     "storm",
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "flip_recoil",
+      "n": 10
+     }
+    ],
+    "text": "Flip a coin. If tails, Spark Kit does 10 damage to itself."
+   }
+  ],
+  "text": "Couriers follow the blue sparks caught in its whiskers when fog hides the road."
+ },
+ {
+  "name": "Spark Kit • Lv. 14",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Wicklight Arc",
+    "cost": [
+     "storm",
+     "storm"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 10
+     }
+    ],
+    "text": "If your opponent has any Benched summons, choose 1 of them and this attack does 10 damage to it. (Don't apply Weakness and Resistance for Benched summons.)"
+   }
+  ],
+  "text": "Couriers follow the blue sparks caught in its whiskers when fog hides the road."
+ },
+ {
+  "name": "Spark Kit • Lv. 16",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 60,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Wardhound’s Warning",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "brace",
+      "n": 10
+     }
+    ],
+    "text": "If the Defending summon attacks Spark Kit during your opponent's next turn, any damage done by the attack is reduced by 10 (after applying Weakness and Resistance). (Benching or ascending either summon ends this effect.)"
+   },
+   {
+    "name": "Lanternbolt",
+    "cost": [
+     "storm",
+     "storm"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   }
+  ],
+  "text": "Couriers follow the blue sparks caught in its whiskers when fog hides the road."
+ },
+ {
+  "name": "Spark Kit • Alternate • Lv. 16",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 60,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Wardhound’s Warning",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "brace",
+      "n": 10
+     }
+    ],
+    "text": "If the Defending summon attacks Spark Kit during your opponent's next turn, any damage done by the attack is reduced by 10 (after applying Weakness and Resistance). (Benching or ascending either summon ends this effect.)"
+   },
+   {
+    "name": "Lanternbolt",
+    "cost": [
+     "storm",
+     "storm"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   }
+  ],
+  "text": "Couriers follow the blue sparks caught in its whiskers when fog hides the road."
+ },
+ {
+  "name": "Kitebound Spark Kit",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Lanternbolt",
+    "cost": [
+     "storm"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   },
+   {
+    "name": "Ride the High Draft",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "either",
+      "heads": [
+       {
+        "op": "veil"
+       }
+      ],
+      "tails": [
+       {
+        "op": "flip_fail"
+       }
+      ]
+     }
+    ],
+    "text": "Flip a coin. If heads, during your opponent's next turn, prevent all effects of attacks, including damage, done to Kitebound Spark Kit. If tails, this attack does nothing (not even damage)."
+   }
+  ],
+  "text": "A kite of beaten gold carries the smallest courier above the storm."
+ },
+ {
+  "name": "Waveborne Spark Kit • Lv. 13",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Ride the Ninth Wave",
+    "cost": [
+     "tide",
+     "tide"
+    ],
+    "dmg": 30,
+    "text": ""
+   }
+  ],
+  "text": "Reef pilots lash a sliver of driftglass beneath its paws before the tide turns."
+ },
+ {
+  "name": "Waveborne Spark Kit • Alternate • Lv. 13",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Ride the Ninth Wave",
+    "cost": [
+     "tide",
+     "tide"
+    ],
+    "dmg": 30,
+    "text": ""
+   }
+  ],
+  "text": "Reef pilots lash a sliver of driftglass beneath its paws before the tide turns."
+ },
+ {
+  "name": "Stormruff Sentinel • Lv. 40",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 1,
+  "hp": 80,
+  "retreat": 1,
+  "evolves": "Spark Kit • Alternate • Lv. 16",
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Quicksilver Step",
+    "cost": [
+     "storm",
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "veil",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, during your opponent's next turn, prevent all effects of attacks, including damage, done to Stormruff Sentinel."
+   },
+   {
+    "name": "Anvilcloud Judgment",
+    "cost": [
+     "storm",
+     "storm",
+     "storm",
+     "any"
+    ],
+    "dmg": 60,
+    "fx": [
+     {
+      "op": "flip_recoil",
+      "n": 30
+     }
+    ],
+    "text": "Flip a coin. If tails, Stormruff Sentinel does 30 damage to itself."
+   }
+  ],
+  "text": "Couriers follow the blue sparks caught in its whiskers when fog hides the road."
+ },
+ {
+  "name": "Stormruff Sentinel • Lv. 45",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 1,
+  "hp": 90,
+  "retreat": 1,
+  "evolves": "Spark Kit • Alternate • Lv. 16",
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Ringing Cataclysm",
+    "cost": [
+     "storm",
+     "storm",
+     "storm",
+     "storm"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 10,
+      "count": 3
+     }
+    ],
+    "text": "Choose 3 of your opponent's Benched summons and this attack does 10 damage to each of them. (Don't apply Weakness and Resistance for Benched summons.) If your opponent has fewer than 3 Benched summons, do the damage to each of them."
+   }
+  ],
+  "text": "Couriers follow the blue sparks caught in its whiskers when fog hides the road."
+ },
+ {
+  "name": "Lodestone Mote • Lv. 13",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Blue Arc Binding",
+    "cost": [
+     "storm"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   },
+   {
+    "name": "Shatter the Vessel",
+    "cost": [
+     "storm",
+     "any"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "bench",
+      "n": 10,
+      "who": "all"
+     },
+     {
+      "op": "recoil",
+      "n": 40
+     }
+    ],
+    "text": "Does 10 damage to each summon on each player's Bench. (Don't apply Weakness and Resistance for Benched summons.) Lodestone Mote does 40 damage to itself."
+   }
+  ],
+  "text": "When the observatory clock loses a minute, the motes gather to put it back."
+ },
+ {
+  "name": "Lodestone Mote • Lv. 15",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Gatehouse Rush",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Orrery Unbound",
+    "cost": [
+     "storm",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "reattach_random"
+     }
+    ],
+    "text": "Remove all crystal cards attached to all of your summons, then randomly reattach each of them."
+   }
+  ],
+  "text": "When the observatory clock loses a minute, the motes gather to put it back."
+ },
+ {
+  "name": "Orrery Swarm • Lv. 28",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "Lodestone Mote • Lv. 15",
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Blue Arc Binding",
+    "cost": [
+     "storm",
+     "storm",
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   },
+   {
+    "name": "Shatter the Vessel",
+    "cost": [
+     "storm",
+     "storm",
+     "any",
+     "any"
+    ],
+    "dmg": 80,
+    "fx": [
+     {
+      "op": "bench",
+      "n": 20,
+      "who": "all"
+     },
+     {
+      "op": "recoil",
+      "n": 80
+     }
+    ],
+    "text": "Does 20 damage to each summon on each player's Bench. (Don't apply Weakness and Resistance for Benched summons.) Orrery Swarm does 80 damage to itself."
+   }
+  ],
+  "text": "When the observatory clock loses a minute, the motes gather to put it back."
+ },
+ {
+  "name": "Orrery Swarm • Lv. 35",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 1,
+  "hp": 80,
+  "retreat": 2,
+  "evolves": "Lodestone Mote • Lv. 15",
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Resonant Fracture",
+    "cost": [
+     "storm",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "pierce"
+     }
+    ],
+    "text": "Don't apply Weakness and Resistance for this attack. (Any other effects that would happen after applying Weakness and Resistance still happen.)"
+   },
+   {
+    "name": "Shatter the Vessel",
+    "cost": [
+     "storm",
+     "storm",
+     "storm",
+     "storm"
+    ],
+    "dmg": 100,
+    "fx": [
+     {
+      "op": "bench",
+      "n": 20,
+      "who": "all"
+     },
+     {
+      "op": "recoil",
+      "n": 100
+     }
+    ],
+    "text": "Does 20 damage to each summon on each player's Bench. (Don't apply Weakness and Resistance for Benched summons.) Orrery Swarm does 100 damage to itself."
+   }
+  ],
+  "text": "When the observatory clock loses a minute, the motes gather to put it back."
+ },
+ {
+  "name": "Sparkglass Bead",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Gatehouse Rush",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   }
+  ],
+  "text": "The storm abbey hangs its censers on silk; an iron chain would ring the bells too soon."
+ },
+ {
+  "name": "Thunder Censer • Lv. 35",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 1,
+  "evolves": "Sparkglass Bead",
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Resonant Fracture",
+    "cost": [
+     "storm",
+     "storm"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "pierce"
+     }
+    ],
+    "text": "Don't apply Weakness and Resistance for this attack. (Any other effects that would happen after applying Weakness and Resistance still happen.)"
+   },
+   {
+    "name": "Lodestone Conduit",
+    "cost": [
+     "storm",
+     "storm",
+     "storm"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "attach_from_deck",
+      "what": "energy"
+     }
+    ],
+    "text": "Search your deck for a basic crystal card and attach it to 1 of your summons. Shuffle your deck afterward."
+   }
+  ],
+  "text": "The storm abbey hangs its censers on silk; an iron chain would ring the bells too soon."
+ },
+ {
+  "name": "Thunder Censer • Lv. 42",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 1,
+  "hp": 90,
+  "retreat": 1,
+  "evolves": "Sparkglass Bead",
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Gatehouse Rush",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   },
+   {
+    "name": "Arc of Seven Bells",
+    "cost": [
+     "storm",
+     "storm",
+     "storm"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "bench",
+      "n": 10,
+      "elem": "defender"
+     }
+    ],
+    "text": "If the Defending summon isn't Neutral, this attack does 10 damage to each Benched summon of the same type as the Defending summon (including your own)."
+   }
+  ],
+  "text": "The storm abbey hangs its censers on silk; an iron chain would ring the bells too soon."
+ },
+ {
+  "name": "Tesla Lynx Kit • Lv. 20",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 60,
+  "retreat": 2,
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Curtain of Mica",
+    "cost": [
+     "storm"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "halve_turn"
+     }
+    ],
+    "text": "Whenever an attack does damage to Tesla Lynx Kit (after applying Weakness and Resistance) during your opponent's next turn, that attack only does half the damage to Tesla Lynx Kit (rounded down to the nearest 10). (Any other effects of attacks still happen.)"
+   },
+   {
+    "name": "Lanternflash Lunge",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "flip_bonus",
+      "n": 20
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 10 damage plus 20 more damage; if tails, this attack does 10 damage."
+   }
+  ],
+  "text": "Gold fittings on its harness draw stray lightning away from the bell tower."
+ },
+ {
+  "name": "Tesla Lynx Kit • Lv. 35",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 2,
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Lanternbolt",
+    "cost": [
+     "storm"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   },
+   {
+    "name": "Cloudsmith’s Fist",
+    "cost": [
+     "storm",
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "either",
+      "heads": [
+       {
+        "op": "plus",
+        "n": 10
+       }
+      ],
+      "tails": [
+       {
+        "op": "recoil",
+        "n": 10
+       }
+      ]
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 30 damage plus 10 more damage; if tails, this attack does 30 damage and Tesla Lynx Kit does 10 damage to itself."
+   }
+  ],
+  "text": "Gold fittings on its harness draw stray lightning away from the bell tower."
+ },
+ {
+  "name": "Storm Prism Familiar • Lv. 24",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "Prism Kit",
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Twin Heel Sigil",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 2,
+      "each": 20
+     }
+    ],
+    "text": "Flip 2 coins. This attack does 20 damage times the number of heads."
+   },
+   {
+    "name": "Numbing Quill",
+    "cost": [
+     "any",
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   }
+  ],
+  "text": "A violet spark leaps between the points of its rain-bright collar."
+ },
+ {
+  "name": "Storm Prism Familiar • Lv. 29",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 1,
+  "evolves": "Prism Kit",
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Lanternflash Lunge",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "flip_bonus",
+      "n": 20
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 10 damage plus 20 more damage; if tails, this attack does 10 damage."
+   },
+   {
+    "name": "Barbed Constellation",
+    "cost": [
+     "storm",
+     "storm",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 4,
+      "each": 20
+     }
+    ],
+    "text": "Flip 4 coins. This attack does 20 damage times the number of heads."
+   }
+  ],
+  "text": "A violet spark leaps between the points of its rain-bright collar."
+ },
+ {
+  "name": "Anvilcloud Roc Prime • Lv. 40",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 80,
+  "retreat": 2,
+  "weak": "",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Storm over the Aerie",
+    "cost": [
+     "storm",
+     "storm",
+     "storm",
+     "storm"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "per_foe_bench_flip",
+      "n": 20,
+      "recoil": 10
+     }
+    ],
+    "text": "For each of your opponent's Benched summons, flip a coin. If heads, this attack does 20 damage to that summon. (Don't apply Weakness and Resistance for Benched summons.) Then, Anvilcloud Roc Prime does 10 damage times the number of tails to itself."
+   }
+  ],
+  "text": "Lightning runs from its gold pauldrons into the lanterns hung beneath its wings."
+ },
+ {
+  "name": "Anvilcloud Roc Prime • Lv. 64",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 3,
+  "weak": "",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Anvilcloud Judgment",
+    "cost": [
+     "storm",
+     "storm",
+     "storm",
+     "any"
+    ],
+    "dmg": 60,
+    "fx": [
+     {
+      "op": "flip_recoil",
+      "n": 30
+     }
+    ],
+    "text": "Flip a coin. If tails, Anvilcloud Roc Prime does 30 damage to itself."
+   },
+   {
+    "name": "Empty the Stormvault",
+    "cost": [
+     "storm",
+     "storm",
+     "storm",
+     "storm"
+    ],
+    "dmg": 100,
+    "extra_cost": {
+     "energy": "all"
+    },
+    "text": "Discard all crystal cards attached to Anvilcloud Roc Prime in order to use this attack."
+   }
+  ],
+  "text": "Lightning runs from its gold pauldrons into the lanterns hung beneath its wings."
+ },
+ {
+  "name": "Anvilcloud Roc Prime • Lv. 68",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 100,
+  "retreat": 2,
+  "weak": "",
+  "resist": "neutral",
+  "ability": {
+   "name": "Roc’s Arrival",
+   "kind": "enter",
+   "op": "zap",
+   "n": 30,
+   "text": "When you put Anvilcloud Roc Prime into play during your turn (not during set-up), do 30 damage to a summon other than Anvilcloud Roc Prime chosen at random. (Don't apply Weakness and Resistance.)"
+  },
+  "attacks": [
+   {
+    "name": "Hammer of the Cloudsmith",
+    "cost": [
+     "storm",
+     "storm",
+     "storm"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "zap",
+      "n": 70
+     }
+    ],
+    "text": "Choose a summon other than Anvilcloud Roc Prime at random. This attack does 70 damage to that summon. Don't apply Weakness and Resistance for this attack. (Any other effects that would happen after applying Weakness and Resistance still happen.)"
+   }
+  ],
+  "text": "Lightning runs from its gold pauldrons into the lanterns hung beneath its wings."
+ }
+]

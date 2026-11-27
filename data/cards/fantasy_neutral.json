@@ -1,0 +1,2087 @@
+[
+ {
+  "name": "Dune Thimble",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "grove",
+  "resist": "storm",
+  "attacks": [
+   {
+    "name": "Pocket of Dune Dust",
+    "cost": [
+     "neutral"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "blind"
+     }
+    ],
+    "text": "If the Defending summon tries to attack during your opponent's next turn, your opponent flips a coin. If tails, that attack does nothing."
+   }
+  ],
+  "text": "The dune glows red where its claws have turned sand to glass."
+ },
+ {
+  "name": "Glassblade Burrower",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 1,
+  "evolves": "Dune Thimble",
+  "weak": "grove",
+  "resist": "storm",
+  "attacks": [
+   {
+    "name": "Crescent Cut",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   },
+   {
+    "name": "Silverclaw Flurry",
+    "cost": [
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 3,
+      "each": 20
+     }
+    ],
+    "text": "Flip 3 coins. This attack does 20 damage times the number of heads."
+   }
+  ],
+  "text": "The dune glows red where its claws have turned sand to glass."
+ },
+ {
+  "name": "Pebble Mole",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 30,
+  "retreat": 0,
+  "weak": "grove",
+  "resist": "storm",
+  "attacks": [
+   {
+    "name": "Understone Passage",
+    "cost": [
+     "neutral"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Siltbrand",
+    "cost": [
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 30,
+    "text": ""
+   }
+  ],
+  "text": "A line of trembling flagstones marks the newest passage beneath the mint."
+ },
+ {
+  "name": "Vaultbreaker Pack",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 2,
+  "evolves": "Pebble Mole",
+  "weak": "grove",
+  "resist": "storm",
+  "attacks": [
+   {
+    "name": "Crescent Cut",
+    "cost": [
+     "neutral",
+     "neutral",
+     "any"
+    ],
+    "dmg": 40,
+    "text": ""
+   },
+   {
+    "name": "Break the Keystone",
+    "cost": [
+     "neutral",
+     "neutral",
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 70,
+    "fx": [
+     {
+      "op": "bench",
+      "n": 10,
+      "who": "own"
+     }
+    ],
+    "text": "Does 10 damage to each of your own Benched summons. (Don't apply Weakness and Resistance for Benched summons.)"
+   }
+  ],
+  "text": "A line of trembling flagstones marks the newest passage beneath the mint."
+ },
+ {
+  "name": "Clapper Imp",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 30,
+  "retreat": 0,
+  "weak": "void",
+  "resist": "",
+  "ability": {
+   "name": "Lift the Veil",
+   "kind": "active",
+   "op": "peek",
+   "text": "Once during your turn (before your attack), you may look at one of the following: the top card of either player's deck, a random card from your opponent's hand, or one of either player's Prizes. This ability can't be used if Clapper Imp is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Copperclaw",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   }
+  ],
+  "text": "Bell founders cool their molds before dusk; one cracked note will rouse the ogre."
+ },
+ {
+  "name": "Brazen Bell Ogre",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 1,
+  "evolves": "Clapper Imp",
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Silverclaw Flurry",
+    "cost": [
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 3,
+      "each": 20
+     }
+    ],
+    "text": "Flip 3 coins. This attack does 20 damage times the number of heads."
+   },
+   {
+    "name": "Shatter the Clapper",
+    "cost": [
+     "neutral",
+     "neutral",
+     "any"
+    ],
+    "dmg": 50,
+    "fx": [
+     {
+      "op": "either",
+      "heads": [],
+      "tails": [
+       {
+        "op": "status",
+        "s": "confused",
+        "who": "self"
+       }
+      ]
+     }
+    ],
+    "text": "Flip a coin. If tails, Brazen Bell Ogre is now Confused (after doing damage)."
+   }
+  ],
+  "text": "Bell founders cool their molds before dusk; one cracked note will rouse the ogre."
+ },
+ {
+  "name": "Rune Mason’s Apprentice",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Sweep the Threshold",
+    "cost": [
+     "neutral"
+    ],
+    "dmg": 20,
+    "text": ""
+   }
+  ],
+  "text": "The guild cuts its vows into keystones. Its grandmaster once held an arch in place barehanded until dawn."
+ },
+ {
+  "name": "Glyphwright Champion",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 80,
+  "retreat": 3,
+  "evolves": "Rune Mason’s Apprentice",
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Split the Keystone",
+    "cost": [
+     "neutral",
+     "neutral",
+     "any"
+    ],
+    "dmg": 50,
+    "fx": [
+     {
+      "op": "minus_damage",
+      "n": 10
+     }
+    ],
+    "text": "Does 50 damage minus 10 damage for each damage counter on Glyphwright Champion."
+   },
+   {
+    "name": "Oathbreaker’s Hold",
+    "cost": [
+     "neutral",
+     "neutral",
+     "any",
+     "any"
+    ],
+    "dmg": 60,
+    "fx": [
+     {
+      "op": "recoil",
+      "n": 20
+     }
+    ],
+    "text": "Glyphwright Champion does 20 damage to itself."
+   }
+  ],
+  "text": "The guild cuts its vows into keystones. Its grandmaster once held an arch in place barehanded until dawn."
+ },
+ {
+  "name": "Grandmaster of the Living Arch",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 2,
+  "hp": 100,
+  "retreat": 3,
+  "evolves": "Glyphwright Champion",
+  "weak": "void",
+  "resist": "",
+  "ability": {
+   "name": "Answer the Blow",
+   "kind": "passive",
+   "op": "thorns",
+   "n": 10,
+   "even_if_ko": true,
+   "text": "Whenever your opponent's attack damages Grandmaster of the Living Arch (even if Grandmaster of the Living Arch is Knocked Out), this ability does 10 damage to the attacking summon. (Don't apply Weakness and Resistance.) This ability can't be used if Grandmaster of the Living Arch is already Asleep, Confused, or Paralyzed when your opponent attacks."
+  },
+  "attacks": [
+   {
+    "name": "Cast Down the Pillar",
+    "cost": [
+     "neutral",
+     "neutral",
+     "neutral",
+     "any"
+    ],
+    "dmg": 60,
+    "text": ""
+   }
+  ],
+  "text": "The guild cuts its vows into keystones. Its grandmaster once held an arch in place barehanded until dawn."
+ },
+ {
+  "name": "Cobblekin",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "grove",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Cairnfall",
+    "cost": [
+     "neutral",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_until",
+      "each": 10
+     }
+    ],
+    "text": "Flip a coin until you get tails. This attack does 10 damage times the number of heads."
+   }
+  ],
+  "text": "The masons left one stone unchiseled in every wall, so the cathedral could find its feet."
+ },
+ {
+  "name": "Basalt Porter",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 2,
+  "evolves": "Cobblekin",
+  "weak": "grove",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Set the Enamel",
+    "cost": [
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "harden",
+      "n": 30
+     }
+    ],
+    "text": "During your opponent's next turn, whenever 30 or less damage is done to Basalt Porter (after applying Weakness and Resistance), prevent that damage. (Any other effects of attacks still happen.)"
+   },
+   {
+    "name": "Cairn Sling",
+    "cost": [
+     "neutral",
+     "neutral",
+     "any"
+    ],
+    "dmg": 40,
+    "text": ""
+   }
+  ],
+  "text": "The masons left one stone unchiseled in every wall, so the cathedral could find its feet."
+ },
+ {
+  "name": "Cathedral Colossus",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 2,
+  "hp": 80,
+  "retreat": 4,
+  "evolves": "Basalt Porter",
+  "weak": "grove",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Fall of the White Keep",
+    "cost": [
+     "neutral",
+     "neutral",
+     "neutral",
+     "any"
+    ],
+    "dmg": 60,
+    "text": ""
+   },
+   {
+    "name": "Shatter the Vessel",
+    "cost": [
+     "neutral",
+     "neutral",
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 100,
+    "fx": [
+     {
+      "op": "bench",
+      "n": 20,
+      "who": "all"
+     },
+     {
+      "op": "recoil",
+      "n": 100
+     }
+    ],
+    "text": "Does 20 damage to each summon on each player's Bench. (Don't apply Weakness and Resistance for Benched summons.) Cathedral Colossus does 100 damage to itself."
+   }
+  ],
+  "text": "The masons left one stone unchiseled in every wall, so the cathedral could find its feet."
+ },
+ {
+  "name": "Cairncoil Wyrmling",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 3,
+  "weak": "grove",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Cairn Sling",
+    "cost": [
+     "neutral"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Set the Enamel",
+    "cost": [
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "harden",
+      "n": 30
+     }
+    ],
+    "text": "During your opponent's next turn, whenever 30 or less damage is done to Cairncoil Wyrmling (after applying Weakness and Resistance), prevent that damage. (Any other effects of attacks still happen.)"
+   }
+  ],
+  "text": "Travelers stack loose stones beside its trail, never realizing who collects them."
+ },
+ {
+  "name": "Ossuary Page",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "grove",
+  "resist": "storm",
+  "attacks": [
+   {
+    "name": "Petitioner’s Plea",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "brace",
+      "n": 20
+     }
+    ],
+    "text": "If the Defending summon attacks Ossuary Page during your opponent's next turn, any damage done by the attack is reduced by 20 (after applying Weakness and Resistance). (Benching or ascending either summon ends this effect.)"
+   },
+   {
+    "name": "Reckon the Scars",
+    "cost": [
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "per_damage",
+      "n": 10
+     }
+    ],
+    "text": "Does 10 damage plus 10 more damage for each damage counter on Ossuary Page."
+   }
+  ],
+  "text": "The oathkeeper returns each borrowed bone to its niche before sunrise."
+ },
+ {
+  "name": "Ivory Oathkeeper • Lv. 26",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "Ossuary Page",
+  "weak": "grove",
+  "resist": "storm",
+  "attacks": [
+   {
+    "name": "Returning Tusk",
+    "cost": [
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 2,
+      "each": 30
+     }
+    ],
+    "text": "Flip 2 coins. This attack does 30 damage times the number of heads."
+   },
+   {
+    "name": "Light the Guest Lantern",
+    "cost": [
+     "neutral",
+     "neutral",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "call",
+      "elem": "neutral"
+     }
+    ],
+    "text": "Search your deck for a Stone base summon card and put it onto your Bench. Shuffle your deck afterward. (You can't use this attack if your Bench is full.)"
+   }
+  ],
+  "text": "The oathkeeper returns each borrowed bone to its niche before sunrise."
+ },
+ {
+  "name": "Ivory Oathkeeper • Lv. 32",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 2,
+  "evolves": "Ossuary Page",
+  "weak": "grove",
+  "resist": "storm",
+  "attacks": [
+   {
+    "name": "Ivory Cudgel",
+    "cost": [
+     "neutral",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "disarm",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon can't attack during your opponent's next turn."
+   },
+   {
+    "name": "Banshee’s Peal",
+    "cost": [
+     "neutral",
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "fill_bench"
+     }
+    ],
+    "text": "Each player fills his or her Bench with base summon chosen at random from his or her deck. If a player has fewer base summon than that in his or deck, he or she chooses all of them. Each player shuffles his or her deck afterward."
+   }
+  ],
+  "text": "The oathkeeper returns each borrowed bone to its niche before sunrise."
+ },
+ {
+  "name": "Ribbonstep Initiate",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 60,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Ribbon Across the Hall",
+    "cost": [
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 20
+     }
+    ],
+    "text": "If your opponent has any Benched summons, choose 1 of them and this attack does 20 damage to it. (Don't apply Weakness and Resistance for Benched summons.)"
+   },
+   {
+    "name": "Vault the Belfry",
+    "cost": [
+     "neutral",
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 50,
+    "text": ""
+   }
+  ],
+  "text": "Its sash traces the arc of each kick in a script taught only at dawn."
+ },
+ {
+  "name": "Sigilfist Initiate",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 2,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Apprentice’s Mark",
+    "cost": [
+     "neutral"
+    ],
+    "dmg": 20,
+    "text": ""
+   },
+   {
+    "name": "Seventh Knuckle Seal",
+    "cost": [
+     "neutral",
+     "neutral",
+     "any"
+    ],
+    "dmg": 40,
+    "text": ""
+   }
+  ],
+  "text": "Fresh warding ink shines across its knuckles before each bout."
+ },
+ {
+  "name": "Rampart Calf",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 3,
+  "weak": "grove",
+  "resist": "storm",
+  "attacks": [
+   {
+    "name": "Basilisk Glance",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "disarm",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon can't attack Rampart Calf during your opponent's next turn. (Benching or ascending either summon ends this effect.)"
+   },
+   {
+    "name": "Herald’s Charge",
+    "cost": [
+     "neutral",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "text": ""
+   }
+  ],
+  "text": "The stone clinging to its hide bears the mason’s mark of a long-fallen fort."
+ },
+ {
+  "name": "Bastion Lancer",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 100,
+  "retreat": 3,
+  "evolves": "Rampart Calf",
+  "weak": "grove",
+  "resist": "storm",
+  "attacks": [
+   {
+    "name": "Herald’s Charge",
+    "cost": [
+     "neutral",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "text": ""
+   },
+   {
+    "name": "Break the Gate",
+    "cost": [
+     "neutral",
+     "neutral",
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 50,
+    "fx": [
+     {
+      "op": "recoil",
+      "n": 20
+     },
+     {
+      "op": "switch_foe"
+     }
+    ],
+    "text": "Bastion Lancer does 20 damage to itself. If your opponent has any Benched summons, he or she chooses 1 of them and switches it with the Defending summon. (Do the damage before switching the summon. Switch the summon even if Bastion Lancer is Knocked Out.)"
+   }
+  ],
+  "text": "The stone clinging to its hide bears the mason’s mark of a long-fallen fort."
+ },
+ {
+  "name": "Amber Buckler Beetle",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 30,
+  "retreat": 1,
+  "evolves": "Sealed Amber Relic",
+  "weak": "grove",
+  "resist": "",
+  "ability": {
+   "name": "Amber Buckler",
+   "kind": "passive",
+   "op": "halve",
+   "text": "Whenever an attack (even your own) does damage to Amber Buckler Beetle (after applying Weakness and Resistance), that attack only does half the damage to Amber Buckler Beetle (rounded down to the nearest 10). (Any other effects of attacks still happen.) This ability stops working while Amber Buckler Beetle is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Copperclaw",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   }
+  ],
+  "text": "An amber seal split open in the armory; the blades inside were still sharp."
+ },
+ {
+  "name": "Saint of Amber Blades",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 2,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "Amber Buckler Beetle",
+  "weak": "grove",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Harvest Moon Cut",
+    "cost": [
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 30,
+    "text": ""
+   },
+   {
+    "name": "Drink the Wellspring",
+    "cost": [
+     "neutral",
+     "neutral",
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "drain",
+      "half": true
+     }
+    ],
+    "text": "Remove a number of damage counters from Saint of Amber Blades equal to half the damage done to the Defending summon (after applying Weakness and Resistance) (rounded up to the nearest 10). If Saint of Amber Blades has fewer damage counters than that, remove all of them."
+   }
+  ],
+  "text": "An amber seal split open in the armory; the blades inside were still sharp."
+ },
+ {
+  "name": "Relicwing Predator",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 2,
+  "evolves": "Sealed Amber Relic",
+  "weak": "grove",
+  "resist": "neutral",
+  "ability": {
+   "name": "Edict of the Amber Age",
+   "kind": "passive",
+   "op": "stasis",
+   "text": "No more ascension cards can be played. This ability stops working while Relicwing Predator is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Mantle Sweep",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "text": ""
+   }
+  ],
+  "text": "Broken archways funnel the wind beneath its wings just as the ancient builders intended."
+ },
+ {
+  "name": "Giltwing Fledgling",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "storm",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Pennant Squall",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "switch_foe"
+     }
+    ],
+    "text": "If your opponent has any Benched summons, he or she chooses 1 of them and switches it with the Defending summon. (Do the damage before switching the summon.)"
+   }
+  ],
+  "text": "Every pennant in the cliff city bears a feather freely given by the flock."
+ },
+ {
+  "name": "Pennant Falcon",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "Giltwing Fledgling",
+  "weak": "storm",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Pennant Squall",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "switch_foe"
+     }
+    ],
+    "text": "If your opponent has any Benched summons, he or she chooses 1 of them and switches it with the Defending summon. (Do the damage before switching the summon.)"
+   },
+   {
+    "name": "Answer in Silver",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "mirror"
+     }
+    ],
+    "text": "If Pennant Falcon was attacked last turn, do the final result of that attack on Pennant Falcon to the Defending summon."
+   }
+  ],
+  "text": "Every pennant in the cliff city bears a feather freely given by the flock."
+ },
+ {
+  "name": "Herald of the High Aerie • Lv. 38",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 2,
+  "hp": 80,
+  "retreat": 1,
+  "evolves": "Pennant Falcon",
+  "weak": "storm",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Glasswind",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "zap",
+      "n": 30
+     }
+    ],
+    "text": "Does 30 damage to 1 of your opponent's summons chosen at random. Don't apply Weakness and Resistance for this attack. (Any other effects that would happen after applying Weakness and Resistance still happen.)"
+   },
+   {
+    "name": "Unseat the Court",
+    "cost": [
+     "any",
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "switch_self",
+      "random": true
+     },
+     {
+      "op": "switch_foe",
+      "random": true
+     }
+    ],
+    "text": "Switch Herald of the High Aerie with 1 of your Benched summons chosen at random. If your opponent has any Benched summons, switch the Defending summon with 1 of them chosen at random. (Do the damage before switching the summon.)"
+   }
+  ],
+  "text": "Every pennant in the cliff city bears a feather freely given by the flock."
+ },
+ {
+  "name": "Herald of the High Aerie • Lv. 40",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 2,
+  "hp": 80,
+  "retreat": 0,
+  "evolves": "Pennant Falcon",
+  "weak": "storm",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Mantle Sweep",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   },
+   {
+    "name": "Tempest of Lost Pennants",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "scoop_foe_cond"
+     }
+    ],
+    "text": "Unless this attack Knocks Out the Defending summon, return the Defending summon and all cards attached to it to your opponent's hand."
+   }
+  ],
+  "text": "Every pennant in the cliff city bears a feather freely given by the flock."
+ },
+ {
+  "name": "Tallow Mouse",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 30,
+  "retreat": 0,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Runefang",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   }
+  ],
+  "text": "Chandlers leave a saucer of wax out at night to keep little teeth from their best candles."
+ },
+ {
+  "name": "Wicktooth Prowler",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "Tallow Mouse",
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Runefang",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   },
+   {
+    "name": "Crescent Rend",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "halve"
+     }
+    ],
+    "text": "Does damage to the Defending summon equal to half the Defending summon's remaining HP (rounded up to the nearest 10)."
+   }
+  ],
+  "text": "Chandlers leave a saucer of wax out at night to keep little teeth from their best candles."
+ },
+ {
+  "name": "Needle Rook",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 0,
+  "weak": "storm",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Quillprick",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Answer in Silver",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "mirror"
+     }
+    ],
+    "text": "If Needle Rook was attacked last turn, do the final result of that attack on Needle Rook to the Defending summon."
+   }
+  ],
+  "text": "The iron weathercocks above the library all point away from the rookery."
+ },
+ {
+  "name": "Spire Impaler",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 0,
+  "evolves": "Needle Rook",
+  "weak": "storm",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Quicksilver Step",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "veil",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, during your opponent's next turn, prevent all effects of attacks, including damage, done to Spire Impaler."
+   },
+   {
+    "name": "Spire-Boring Beak",
+    "cost": [
+     "any",
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 40,
+    "text": ""
+   }
+  ],
+  "text": "The iron weathercocks above the library all point away from the rookery."
+ },
+ {
+  "name": "Bellstar Sprite",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Chapel Refrain",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "asleep",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Asleep."
+   },
+   {
+    "name": "Borrowed Refrain",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "mimic",
+      "choose": true
+     }
+    ],
+    "text": "Choose 1 of the Defending summon's attacks. Borrowed Refrain copies that attack except for its crystal costs. (No matter what type the Defending summon is, Bellstar Sprite's type is still Neutral.)"
+   }
+  ],
+  "text": "It reads the spaces between bell notes as easily as a scribe reads ink."
+ },
+ {
+  "name": "Carillon Oracle",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 2,
+  "evolves": "Bellstar Sprite",
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Borrowed Refrain",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "mimic",
+      "choose": true
+     }
+    ],
+    "text": "Choose 1 of the Defending summon's attacks. Borrowed Refrain copies that attack except for its crystal costs. (No matter what type the Defending summon is, Carillon Oracle's type is still Neutral.)"
+   },
+   {
+    "name": "Fold into a Facet",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "brace",
+      "n": 20
+     }
+    ],
+    "text": "All damage done by attacks to Carillon Oracle during your opponent's next turn is reduced by 20 (after applying Weakness and Resistance)."
+   }
+  ],
+  "text": "It reads the spaces between bell notes as easily as a scribe reads ink."
+ },
+ {
+  "name": "Hushbell Imp • Lv. 12",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Lamplighter’s Salve",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "heal_self",
+      "n": 10
+     }
+    ],
+    "text": "Remove 1 damage counter from Hushbell Imp."
+   },
+   {
+    "name": "Breach the Battlement",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "recoil",
+      "n": 20
+     }
+    ],
+    "text": "Hushbell Imp does 20 damage to itself."
+   }
+  ],
+  "text": "Caravan guards stuff their ears with wool when the little choir begins its evening round."
+ },
+ {
+  "name": "Hushbell Imp • Lv. 13",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Ballad of Open Doors",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "call",
+      "random": true
+     }
+    ],
+    "text": "Flip a coin. If heads, put a base summon card chosen at random from your deck onto your Bench. (You can't use this attack if your Bench is full.)"
+   },
+   {
+    "name": "Brocade Mantle",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "brace",
+      "n": 10
+     }
+    ],
+    "text": "All damage done to Hushbell Imp during your opponent's next turn is reduced by 10 (after applying Weakness and Resistance)."
+   }
+  ],
+  "text": "Caravan guards stuff their ears with wool when the little choir begins its evening round."
+ },
+ {
+  "name": "Hushbell Imp • Lv. 14",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 60,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Evensong",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "asleep"
+     }
+    ],
+    "text": "The Defending summon is now Asleep."
+   },
+   {
+    "name": "Bell Mallet",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   }
+  ],
+  "text": "Caravan guards stuff their ears with wool when the little choir begins its evening round."
+ },
+ {
+  "name": "Velvet Chorister",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 80,
+  "retreat": 2,
+  "evolves": "Hushbell Imp • Lv. 14",
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Evensong",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "asleep"
+     }
+    ],
+    "text": "The Defending summon is now Asleep."
+   },
+   {
+    "name": "Choir of the Benches",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "per_bench",
+      "n": 10
+     }
+    ],
+    "text": "Does 10 damage plus 10 more damage for each of your Benched summons."
+   }
+  ],
+  "text": "Caravan guards stuff their ears with wool when the little choir begins its evening round."
+ },
+ {
+  "name": "Silverglass Kitten • Lv. 14",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Silverpaw Feint",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "zap",
+      "n": 20
+     }
+    ],
+    "text": "Does 20 damage to 1 of your opponent's summons chosen at random. Don't apply Weakness and Resistance for this attack. (Any other effects that would happen after applying Weakness and Resistance still happen.)"
+   }
+  ],
+  "text": "Its reflection wears a jeweled collar even when the cat slips free of its own."
+ },
+ {
+  "name": "Silverglass Kitten • Lv. 15",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Toll of Silver",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "draw",
+      "n": 1,
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, draw a card."
+   }
+  ],
+  "text": "Its reflection wears a jeweled collar even when the cat slips free of its own."
+ },
+ {
+  "name": "Mirror Cat",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 0,
+  "evolves": "Silverglass Kitten • Lv. 15",
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Copperclaw",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   },
+   {
+    "name": "Velvet Ambush",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "brace",
+      "n": 10
+     }
+    ],
+    "text": "If the Defending summon attacks Mirror Cat during your opponent's next turn, any damage done by the attack is reduced by 10 (after applying Weakness and Resistance). (Benching or ascending either summon ends this effect.)"
+   }
+  ],
+  "text": "Its reflection wears a jeweled collar even when the cat slips free of its own."
+ },
+ {
+  "name": "Wandrush Pilgrim",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "storm",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Pilgrim’s Reed",
+    "cost": [
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "flip_fail"
+     },
+     {
+      "op": "spent_permanent"
+     }
+    ],
+    "text": "Flip a coin. If tails, this attack does nothing. Either way, you can't use this attack again as long as Wandrush Pilgrim stays in play (even putting Wandrush Pilgrim on the Bench won't let you use it again)."
+   },
+   {
+    "name": "Break the Urn",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "text": ""
+   }
+  ],
+  "text": "Its walking stick is a living reed cut from the first ford on its pilgrimage."
+ },
+ {
+  "name": "Twinquill Runner",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 0,
+  "weak": "storm",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Briar Onslaught",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 2,
+      "each": 10
+     }
+    ],
+    "text": "Flip 2 coins. This attack does 10 damage times the number of heads."
+   }
+  ],
+  "text": "Gatekeepers stamp a separate travel seal for every head."
+ },
+ {
+  "name": "Triskelion Outrider",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 0,
+  "evolves": "Twinquill Runner",
+  "weak": "storm",
+  "resist": "neutral",
+  "ability": {
+   "name": "Light the Back Road",
+   "kind": "passive",
+   "op": "retreat_aid",
+   "n": 1,
+   "text": "As long as Triskelion Outrider is Benched, pay Neutral less to retreat your Active summon."
+  },
+  "attacks": [
+   {
+    "name": "Reckon the Scars",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "per_damage",
+      "n": 10
+     }
+    ],
+    "text": "Does 10 damage plus 10 more damage for each damage counter on Triskelion Outrider."
+   }
+  ],
+  "text": "Gatekeepers stamp a separate travel seal for every head."
+ },
+ {
+  "name": "Ribbonjaw Familiar",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 3,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Ribbonjaw Snare",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   },
+   {
+    "name": "Belfry Dissonance",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "confused",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Confused."
+   }
+  ],
+  "text": "It tastes the wax on a sealed letter to tell which court sent it."
+ },
+ {
+  "name": "Salvebearer Sprite",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 120,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Cradle Ward",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "shield",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, prevent all damage done to Salvebearer Sprite during your opponent's next turn. (Any other effects of attacks still happen.)"
+   },
+   {
+    "name": "Breach the Battlement",
+    "cost": [
+     "any",
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 80,
+    "fx": [
+     {
+      "op": "recoil",
+      "n": 80
+     }
+    ],
+    "text": "Salvebearer Sprite does 80 damage to itself."
+   }
+  ],
+  "text": "Its satchel always holds one clean bandage more than the healer remembers packing."
+ },
+ {
+  "name": "Cradleback Guardian",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 3,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Courier’s Errand",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "draw",
+      "n": 1
+     }
+    ],
+    "text": "Draw a card."
+   },
+   {
+    "name": "Meteor Knuckles",
+    "cost": [
+     "any",
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 4,
+      "each": 20
+     }
+    ],
+    "text": "Flip 4 coins. This attack does 20 damage times the number of heads."
+   }
+  ],
+  "text": "It keeps a cradle under its breastplate, safe behind the oldest ward it knows."
+ },
+ {
+  "name": "Gilded Aurochs",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 60,
+  "retreat": 2,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Ring the Flagstones",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "flip_bonus",
+      "n": 10
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 20 damage plus 10 more damage; if tails, this attack does 20 damage."
+   },
+   {
+    "name": "Ruinous Procession",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "per_damage",
+      "n": 10
+     },
+     {
+      "op": "either",
+      "heads": [],
+      "tails": [
+       {
+        "op": "status",
+        "s": "confused",
+        "who": "self"
+       }
+      ]
+     }
+    ],
+    "text": "Does 20 damage plus 10 more damage for each damage counter on Gilded Aurochs. Flip a coin. If tails, Gilded Aurochs is now Confused (after doing damage)."
+   }
+  ],
+  "text": "Three bell ropes trail from its harness, each tuned to a different gate."
+ },
+ {
+  "name": "Mimic Droplet",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Bell Mallet",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Wear the Wax Mask",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "replace_self"
+     }
+    ],
+    "text": "Remove all damage counters from Mimic Droplet. For the rest of the game, replace Mimic Droplet with a copy of a base summon card (other than Mimic Droplet) chosen at random from your deck. Mimic Droplet is no longer Asleep, Confused, Paralyzed, Poisoned, or anything else that might be the result of an attack (just as if you had ascended it)."
+   }
+  ],
+  "text": "Left in a seal press overnight, it wakes with someone else’s coat of arms."
+ },
+ {
+  "name": "Prism Kit",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Sway the Tassel",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "disarm",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon can't attack Prism Kit during your opponent's next turn. (Benching or ascending either summon ends this effect.)"
+   },
+   {
+    "name": "Lanternflash Lunge",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "flip_bonus",
+      "n": 20
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 10 damage plus 20 more damage; if tails, this attack does 10 damage."
+   }
+  ],
+  "text": "Its clear collar takes on the color of the first crystal it chooses."
+ },
+ {
+  "name": "Folded Vellum Imp",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 30,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "First Vellum Fold",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "reweak",
+      "elem": "choose"
+     }
+    ],
+    "text": "If the Defending summon has a Weakness, you may change it to a type of your choice other than Neutral."
+   },
+   {
+    "name": "Second Vellum Fold",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "reresist",
+      "elem": "choose"
+     }
+    ],
+    "text": "Change Folded Vellum Imp's Resistance to a type of your choice other than Neutral."
+   }
+  ],
+  "text": "A scrap of spell vellum folded itself into a creature and walked off the scribe’s desk."
+ },
+ {
+  "name": "Hearthsleep Giantling",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 4,
+  "weak": "neutral",
+  "resist": "void",
+  "ability": {
+   "name": "Ironhide Blessing",
+   "kind": "passive",
+   "op": "immune",
+   "text": "Hearthsleep Giantling can't become Asleep, Confused, Paralyzed, or Poisoned. This ability can't be used if Hearthsleep Giantling is already Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Rampart Fall",
+    "cost": [
+     "any",
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   }
+  ],
+  "text": "An innkeeper built a hearth around it rather than wake it for the winter."
+ },
+ {
+  "name": "Bellcoil Wyrmling",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Bell Mallet",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   }
+  ],
+  "text": "When the valley bells fall silent, a single scale continues to ring."
+ },
+ {
+  "name": "Chimescale Herald",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 80,
+  "retreat": 2,
+  "evolves": "Bellcoil Wyrmling",
+  "weak": "",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Great Bell Stroke",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 2,
+      "each": 30
+     }
+    ],
+    "text": "Flip 2 coins. This attack does 30 damage times the number of heads."
+   },
+   {
+    "name": "Horizon Lance",
+    "cost": [
+     "any",
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "discard_foe",
+      "n": 1
+     }
+    ],
+    "text": "If the Defending summon has any crystal cards attached to it, choose 1 of them and discard it."
+   }
+  ],
+  "text": "When the valley bells fall silent, a single scale continues to ring."
+ },
+ {
+  "name": "Wyrm of the Last Peal • Lv. 41",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 2,
+  "hp": 100,
+  "retreat": 2,
+  "evolves": "Chimescale Herald",
+  "weak": "",
+  "resist": "neutral",
+  "ability": {
+   "name": "Breeze from the Infirmary",
+   "kind": "enter",
+   "op": "heal_all",
+   "n": 20,
+   "text": "When you put Wyrm of the Last Peal into play, remove 2 damage counters from each of your summons. If a summon has fewer damage counters than that, remove all of them from that summon."
+  },
+  "attacks": [
+   {
+    "name": "Great Bell Stroke",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 2,
+      "each": 30
+     }
+    ],
+    "text": "Flip 2 coins. This attack does 30 damage times the number of heads."
+   }
+  ],
+  "text": "When the valley bells fall silent, a single scale continues to ring."
+ },
+ {
+  "name": "Wyrm of the Last Peal • Lv. 45",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 2,
+  "hp": 100,
+  "retreat": 1,
+  "evolves": "Chimescale Herald",
+  "weak": "",
+  "resist": "neutral",
+  "ability": {
+   "name": "Take the Watch",
+   "kind": "active",
+   "op": "step_in",
+   "text": "Once during your turn (before your attack), if Wyrm of the Last Peal is on your Bench, you may switch it with your Active summon."
+  },
+  "attacks": [
+   {
+    "name": "Great Bell Stroke",
+    "cost": [
+     "any",
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 2,
+      "each": 40
+     }
+    ],
+    "text": "Flip 2 coins. This attack does 40 damage times the number of heads."
+   }
+  ],
+  "text": "When the valley bells fall silent, a single scale continues to ring."
+ }
+]

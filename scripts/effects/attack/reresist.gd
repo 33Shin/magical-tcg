@@ -1,0 +1,26 @@
+extends Effect
+## The attacker's Resistance becomes element `elem` (the Defender's element if none is
+## given) for as long as it stays in play. With "elem": "choose" the attacker picks
+## the element.
+
+
+func _elem(x: Dictionary, op: Dictionary) -> String:
+	var d: Card = x.d
+	var el: String = op.get("elem", d.data.elem)
+	return d.data.elem if el == "choose" else el
+
+
+func after(g: Game, x: Dictionary, op: Dictionary) -> void:
+	var a: Card = x.a
+	var el := _elem(x, op)
+	if op.get("elem", "") == "choose" and g.human(x.p):
+		var all: Array = DB.ENERGY.keys()
+		el = all[await g.choose_option("%s will resist" % a.data.name, all.map(func(k: String) -> String: return k.capitalize()))]
+	a.resist_as = el
+	g.note("%s now resists %s" % [a.data.name, a.resist_as])
+	g.fx.number(a.position + Vector3(0, 0.6, 0), "Resists %s" % String(a.resist_as).capitalize(), DB.ELEM[a.resist_as])
+	await g.wait(0.4)
+
+
+func ai_score(g: Game, x: Dictionary, op: Dictionary) -> float:
+	return 0.0 if g.resist_of(x.a) == _elem(x, op) else 8.0

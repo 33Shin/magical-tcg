@@ -1,0 +1,1225 @@
+[
+ {
+  "name": "Brassbell Page",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Pearl Snare",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   },
+   {
+    "name": "Close the Brass Shutters",
+    "cost": [
+     "tide",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "shield",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, prevent all damage done to Brassbell Page during your opponent's next turn. (Any other effects of attacks still happen.)"
+   }
+  ],
+  "text": "In the sunken quarter, divers signal through brass helmets. A third peal means the admiral has opened the floodgates."
+ },
+ {
+  "name": "Fathom Diver",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 1,
+  "evolves": "Brassbell Page",
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Close the Brass Shutters",
+    "cost": [
+     "tide",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "shield",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, prevent all damage done to Fathom Diver during your opponent's next turn. (Any other effects of attacks still happen.)"
+   },
+   {
+    "name": "Runefang",
+    "cost": [
+     "tide",
+     "any",
+     "any"
+    ],
+    "dmg": 40,
+    "text": ""
+   }
+  ],
+  "text": "In the sunken quarter, divers signal through brass helmets. A third peal means the admiral has opened the floodgates."
+ },
+ {
+  "name": "Admiral of the Drowned Bells",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 2,
+  "hp": 100,
+  "retreat": 3,
+  "evolves": "Fathom Diver",
+  "weak": "storm",
+  "resist": "",
+  "ability": {
+   "name": "Admiral’s Raincall",
+   "kind": "active",
+   "op": "fuel",
+   "elem": "tide",
+   "repeat": true,
+   "text": "As often as you like during your turn (before your attack), you may attach 1 Tide crystal card to 1 of your Tide summons. (This doesn't use up your 1 crystal card attachment for the turn.) This ability can't be used if Admiral of the Drowned Bells is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Open the Sluice",
+    "cost": [
+     "tide",
+     "tide",
+     "tide"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "extra_energy",
+      "n": 10,
+      "elem": "tide",
+      "max": 2
+     }
+    ],
+    "text": "Does 40 damage plus 10 more damage for each Tide crystal attached to Admiral of the Drowned Bells but not used to pay for this attack's crystal cost. You can't add more than 20 damage in this way."
+   }
+  ],
+  "text": "In the sunken quarter, divers signal through brass helmets. A third peal means the admiral has opened the floodgates."
+ },
+ {
+  "name": "Wellwater Novice",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Chime of Dissonance",
+    "cost": [
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "ban_tactics"
+     }
+    ],
+    "text": "Your opponent can't play support cards during his or her next turn."
+   },
+   {
+    "name": "Silverclaw Flurry",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 3,
+      "each": 10
+     }
+    ],
+    "text": "Flip 3 coins. This attack does 10 damage times the number of heads."
+   }
+  ],
+  "text": "The order listens for answers by lowering a silver cup into a sealed well."
+ },
+ {
+  "name": "Cistern Diviner",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 1,
+  "evolves": "Wellwater Novice",
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Violet Interdict",
+    "cost": [
+     "void"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   },
+   {
+    "name": "Horizon Lance",
+    "cost": [
+     "tide",
+     "tide",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "discard_foe",
+      "n": 1
+     }
+    ],
+    "text": "If the Defending summon has any crystal cards attached to it, choose 1 of them and discard it."
+   }
+  ],
+  "text": "The order listens for answers by lowering a silver cup into a sealed well."
+ },
+ {
+  "name": "Ripple Mote",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "grove",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Sluice Bolt",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "extra_energy",
+      "n": 10,
+      "elem": "tide",
+      "max": 2
+     }
+    ],
+    "text": "Does 10 damage plus 10 more damage for each Tide crystal attached to Ripple Mote but not used to pay for this attack's crystal cost. You can't add more than 20 damage in this way."
+   }
+  ],
+  "text": "A spiral appears in still water wherever the current court is about to convene."
+ },
+ {
+  "name": "Eddy Warden",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "Ripple Mote",
+  "weak": "grove",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Seal of Forgetting",
+    "cost": [
+     "tide",
+     "tide"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "seal",
+      "choose": true
+     }
+    ],
+    "text": "Choose 1 of the Defending summon's attacks. That summon can't use that attack during your opponent's next turn."
+   },
+   {
+    "name": "Twofold Rebuke",
+    "cost": [
+     "tide",
+     "tide",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 2,
+      "each": 30
+     }
+    ],
+    "text": "Flip 2 coins. This attack does 30 damage times the number of heads."
+   }
+  ],
+  "text": "A spiral appears in still water wherever the current court is about to convene."
+ },
+ {
+  "name": "Maelstrom Regent",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 2,
+  "hp": 90,
+  "retreat": 3,
+  "evolves": "Eddy Warden",
+  "weak": "grove",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Sluice Bolt",
+    "cost": [
+     "tide",
+     "tide",
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "extra_energy",
+      "n": 10,
+      "elem": "tide",
+      "max": 2
+     }
+    ],
+    "text": "Does 30 damage plus 10 more damage for each Tide crystal attached to Maelstrom Regent but not used to pay for this attack's crystal cost. You can't add more than 20 damage in this way."
+   },
+   {
+    "name": "Drowned Stairwell",
+    "cost": [
+     "tide",
+     "tide",
+     "any",
+     "any"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "discard_foe",
+      "n": 1
+     }
+    ],
+    "text": "If the Defending summon has any crystal cards attached to it, choose 1 of them and discard it."
+   }
+  ],
+  "text": "A spiral appears in still water wherever the current court is about to convene."
+ },
+ {
+  "name": "Tideglass Polyp",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 30,
+  "retreat": 0,
+  "weak": "storm",
+  "resist": "",
+  "ability": {
+   "name": "Slip the Lantern Ring",
+   "kind": "active",
+   "op": "recall",
+   "not_fresh": true,
+   "text": "At any time during your turn (before your attack), you may return Tideglass Polyp to your hand. (Discard all cards attached to Tideglass Polyp.) This ability can't be used the turn you put Tideglass Polyp into play or if Tideglass Polyp is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Vitriol Drop",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 10,
+    "text": ""
+   }
+  ],
+  "text": "A curtain of luminous threads guards the divers’ way into the deep archive."
+ },
+ {
+  "name": "Abyssal Veilkeeper",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 0,
+  "evolves": "Tideglass Polyp",
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Belfry Dissonance",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "confused",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Confused."
+   },
+   {
+    "name": "Veilthread Prick",
+    "cost": [
+     "tide",
+     "tide"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison"
+     }
+    ],
+    "text": "The Defending summon is now Poisoned."
+   }
+  ],
+  "text": "A curtain of luminous threads guards the divers’ way into the deep archive."
+ },
+ {
+  "name": "Rimewhisker Pup",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 60,
+  "retreat": 1,
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Battering Crown",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 10,
+    "text": ""
+   }
+  ],
+  "text": "Under the ice its song follows the old roads swallowed by the sea."
+ },
+ {
+  "name": "Glacier Selkie",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 80,
+  "retreat": 3,
+  "evolves": "Rimewhisker Pup",
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Polar Ribbon",
+    "cost": [
+     "tide",
+     "tide",
+     "any"
+    ],
+    "dmg": 50,
+    "text": ""
+   },
+   {
+    "name": "Glacier Needle",
+    "cost": [
+     "tide",
+     "tide",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   }
+  ],
+  "text": "Under the ice its song follows the old roads swallowed by the sea."
+ },
+ {
+  "name": "Pearl Latch",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 30,
+  "retreat": 1,
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Belfry Dissonance",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "confused",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Confused."
+   },
+   {
+    "name": "Bar the Pearl Gate",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "shield",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, prevent all damage done to Pearl Latch during your opponent's next turn. (Any other effects of attacks still happen.)"
+   }
+  ],
+  "text": "Pearl fishers know the click of a living gate closing on the tide."
+ },
+ {
+  "name": "Portcullis Clam",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 50,
+  "retreat": 2,
+  "evolves": "Pearl Latch",
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Seal the Gate",
+    "cost": [
+     "tide",
+     "tide"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "either",
+      "heads": [
+       {
+        "op": "status",
+        "s": "paralyzed"
+       }
+      ],
+      "tails": [
+       {
+        "op": "flip_fail"
+       }
+      ]
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed. If tails, this attack does nothing (not even damage)."
+   },
+   {
+    "name": "Thorn Battery",
+    "cost": [
+     "tide",
+     "tide"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 2,
+      "each": 30
+     }
+    ],
+    "text": "Flip 2 coins. This attack does 30 damage times the number of heads."
+   }
+  ],
+  "text": "Pearl fishers know the click of a living gate closing on the tide."
+ },
+ {
+  "name": "Keyclaw Hatchling",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 2,
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Ring the Kin Bell",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "call",
+      "names": [
+       "Keyclaw Hatchling"
+      ]
+     }
+    ],
+    "text": "Search your deck for a base summon named Keyclaw Hatchling and put it onto your Bench. Shuffle your deck afterward. (You can't use this attack if your Bench is full.)"
+   },
+   {
+    "name": "Blacksmith’s Clasp",
+    "cost": [
+     "tide",
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   }
+  ],
+  "text": "A locksmith at the harbor pays handsomely for its discarded claws."
+ },
+ {
+  "name": "Lockbreaker Crab",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 3,
+  "evolves": "Keyclaw Hatchling",
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Last Wick Lashing",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "per_damage",
+      "n": 10
+     }
+    ],
+    "text": "Does 10 damage times the number of damage counters on Lockbreaker Crab."
+   },
+   {
+    "name": "Harbor Maul",
+    "cost": [
+     "tide",
+     "tide",
+     "any"
+    ],
+    "dmg": 40,
+    "text": ""
+   }
+  ],
+  "text": "A locksmith at the harbor pays handsomely for its discarded claws."
+ },
+ {
+  "name": "Brinequill Fry",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 0,
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Draw the Ash Curtain",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "blind"
+     }
+    ],
+    "text": "If the Defending summon tries to attack during your opponent's next turn, your opponent flips a coin. If tails, that attack does nothing."
+   }
+  ],
+  "text": "Its shed spines serve as pens for charts that must be written underwater."
+ },
+ {
+  "name": "Reef Quillwyrm",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "Brinequill Fry",
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Sluice Bolt",
+    "cost": [
+     "tide",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "extra_energy",
+      "n": 10,
+      "elem": "tide",
+      "max": 2
+     }
+    ],
+    "text": "Does 20 damage plus 10 more damage for each Tide crystal attached to Reef Quillwyrm but not used to pay for this attack's crystal cost. You can't add more than 20 damage in this way."
+   },
+   {
+    "name": "Quicksilver Step",
+    "cost": [
+     "tide",
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "veil",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, during your opponent's next turn, prevent all effects of attacks, including damage, done to Reef Quillwyrm."
+   }
+  ],
+  "text": "Its shed spines serve as pens for charts that must be written underwater."
+ },
+ {
+  "name": "Giltfin Fry",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 0,
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Herald’s Charge",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 10,
+    "text": ""
+   }
+  ],
+  "text": "It wears a circlet of trapped air that no tide can wash away."
+ },
+ {
+  "name": "Crownfin Marquis",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 1,
+  "evolves": "Giltfin Fry",
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Herald’s Charge",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Cascade of Bells",
+    "cost": [
+     "tide",
+     "any"
+    ],
+    "dmg": 30,
+    "text": ""
+   }
+  ],
+  "text": "It wears a circlet of trapped air that no tide can wash away."
+ },
+ {
+  "name": "Compass Shard",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Ribbon Snap",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 20,
+    "text": ""
+   }
+  ],
+  "text": "Its facets turn toward a star that appears on no sailor’s chart."
+ },
+ {
+  "name": "Astral Wayfinder",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "Compass Shard",
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Renew the Ward",
+    "cost": [
+     "tide",
+     "tide"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "heal_self",
+      "all": true
+     }
+    ],
+    "extra_cost": {
+     "energy": 1,
+     "elem": "tide"
+    },
+    "text": "Discard 1 Tide crystal card attached to Astral Wayfinder in order to use this attack. Remove all damage counters from Astral Wayfinder."
+   },
+   {
+    "name": "Still the Pole Star",
+    "cost": [
+     "tide",
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   }
+  ],
+  "text": "Its facets turn toward a star that appears on no sailor’s chart."
+ },
+ {
+  "name": "Brinecurl Larva",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 30,
+  "retreat": 1,
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Gatehouse Rush",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Last Wick Lashing",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "per_damage",
+      "n": 10
+     }
+    ],
+    "text": "Does 10 damage times the number of damage counters on Brinecurl Larva."
+   }
+  ],
+  "text": "On the ninth wave the sea lights up from below, tracing turquoise runes across a mantle of midnight blue."
+ },
+ {
+  "name": "Ninth Wave Kraken Prime",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 100,
+  "retreat": 3,
+  "evolves": "Brinecurl Larva",
+  "weak": "grove",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Wyrm’s Grievance",
+    "cost": [
+     "tide",
+     "tide",
+     "tide"
+    ],
+    "dmg": 50,
+    "text": ""
+   },
+   {
+    "name": "Pearlstring Volley",
+    "cost": [
+     "tide",
+     "tide",
+     "tide",
+     "tide"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   }
+  ],
+  "text": "On the ninth wave the sea lights up from below, tracing turquoise runes across a mantle of midnight blue."
+ },
+ {
+  "name": "Ferryback Familiar",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 80,
+  "retreat": 2,
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Sluice Bolt",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "extra_energy",
+      "n": 10,
+      "elem": "tide",
+      "max": 2
+     }
+    ],
+    "text": "Does 10 damage plus 10 more damage for each Tide crystal attached to Ferryback Familiar but not used to pay for this attack's crystal cost. You can't add more than 20 damage in this way."
+   },
+   {
+    "name": "Prismatic Discord",
+    "cost": [
+     "tide",
+     "tide"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "confused",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Confused."
+   }
+  ],
+  "text": "A brass lamp at its prow shows stranded travelers the safe channel."
+ },
+ {
+  "name": "Tide Prism Familiar • Lv. 29",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "Prism Kit",
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Center the Facet",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "charge",
+      "name": "Bite",
+      "mult": 2
+     }
+    ],
+    "text": "During your next turn, Tide Prism Familiar's Bite attack's base damage is doubled."
+   },
+   {
+    "name": "Runefang",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "text": ""
+   }
+  ],
+  "text": "In the tide pools its collar and the water become a single sheet of blue."
+ },
+ {
+  "name": "Tide Prism Familiar • Lv. 42",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 80,
+  "retreat": 1,
+  "evolves": "Prism Kit",
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Lanternflash Lunge",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "flip_bonus",
+      "n": 20
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 10 damage plus 20 more damage; if tails, this attack does 10 damage."
+   },
+   {
+    "name": "Sluice Bolt",
+    "cost": [
+     "tide",
+     "tide",
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "extra_energy",
+      "n": 10,
+      "elem": "tide",
+      "max": 2
+     }
+    ],
+    "text": "Does 30 damage plus 10 more damage for each Tide crystal attached to Tide Prism Familiar but not used to pay for this attack's crystal cost. You can't add more than 20 damage in this way."
+   }
+  ],
+  "text": "In the tide pools its collar and the water become a single sheet of blue."
+ },
+ {
+  "name": "Spiral Reliquary Snail",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 40,
+  "retreat": 1,
+  "evolves": "Sealed Amber Relic",
+  "weak": "grove",
+  "resist": "",
+  "ability": {
+   "name": "Read the Spiral",
+   "kind": "passive",
+   "op": "face_up",
+   "text": "Your opponent plays with his or her hand face up. This ability stops working while Spiral Reliquary Snail is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Sluice Bolt",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "extra_energy",
+      "n": 10,
+      "elem": "tide",
+      "max": 2
+     }
+    ],
+    "text": "Does 10 damage plus 10 more damage for each Tide crystal attached to Spiral Reliquary Snail but not used to pay for this attack's crystal cost. You can't add more than 20 damage in this way."
+   }
+  ],
+  "text": "The spiral in its shell records a tide older than the moon."
+ },
+ {
+  "name": "First-Tide Oracle",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 2,
+  "hp": 70,
+  "retreat": 1,
+  "evolves": "Spiral Reliquary Snail",
+  "weak": "grove",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Sluice Bolt",
+    "cost": [
+     "tide",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "extra_energy",
+      "n": 10,
+      "elem": "tide",
+      "max": 2
+     }
+    ],
+    "text": "Does 20 damage plus 10 more damage for each Tide crystal attached to First-Tide Oracle but not used to pay for this attack's crystal cost. You can't add more than 20 damage in this way."
+   },
+   {
+    "name": "Thorn Battery",
+    "cost": [
+     "tide",
+     "tide"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 2,
+      "each": 30
+     }
+    ],
+    "text": "Flip 2 coins. This attack does 30 damage times the number of heads."
+   }
+  ],
+  "text": "The spiral in its shell records a tide older than the moon."
+ },
+ {
+  "name": "Hoarfrost Swan Prime • Lv. 35",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 2,
+  "weak": "",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Rimebound Breath",
+    "cost": [
+     "tide",
+     "tide",
+     "tide"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   },
+   {
+    "name": "Whiteout Canticle",
+    "cost": [
+     "tide",
+     "tide",
+     "tide",
+     "tide"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "either",
+      "heads": [
+       {
+        "op": "bench",
+        "n": 10
+       }
+      ],
+      "tails": [
+       {
+        "op": "bench",
+        "n": 10,
+        "who": "own"
+       }
+      ]
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 10 damage to each of your opponent's Benched summons. If tails, this attack does 10 damage to each of your own Benched summons. (Don't apply Weakness and Resistance for Benched summons.)"
+   }
+  ],
+  "text": "Its pinions cast the stained-glass blue of a winter chapel over the lake."
+ },
+ {
+  "name": "Hoarfrost Swan Prime • Lv. 37",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 100,
+  "retreat": 2,
+  "weak": "",
+  "resist": "neutral",
+  "ability": {
+   "name": "First Frost Edict",
+   "kind": "enter",
+   "op": "status",
+   "s": "paralyzed",
+   "flip": true,
+   "text": "When you put Hoarfrost Swan Prime into play during your turn (not during set-up), flip a coin. If heads, the Defending summon is now Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Chapel Frost",
+    "cost": [
+     "tide",
+     "tide",
+     "tide"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "zap",
+      "n": 40
+     }
+    ],
+    "text": "Does 40 damage to 1 of your opponent's summons chosen at random. Don't apply Weakness and Resistance for this attack. (Any other effects that would happen after applying Weakness and Resistance still happen.)"
+   }
+  ],
+  "text": "Its pinions cast the stained-glass blue of a winter chapel over the lake."
+ }
+]

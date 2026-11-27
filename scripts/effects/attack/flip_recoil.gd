@@ -1,0 +1,14 @@
+extends Effect
+## Flip a coin. If tails, the attacker does `n` damage to itself.
+
+
+func after(g: Game, x: Dictionary, op: Dictionary) -> void:
+	var a: Card = x.a
+	if a.hp > 0 and not await g.flip(a):
+		g.note("%s hurts itself for %d" % [a.data.name, int(op.n)])
+		g.deal(a, int(op.n))
+		await g.wait(0.3)
+
+
+func ai_score(_g: Game, _x: Dictionary, op: Dictionary) -> float:
+	return -0.25 * float(op.n)

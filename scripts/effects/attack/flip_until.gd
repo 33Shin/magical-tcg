@@ -1,0 +1,13 @@
+extends Effect
+## Flip a coin until tails: `each` more damage for every heads.
+
+
+func power(g: Game, x: Dictionary, op: Dictionary) -> void:
+	var heads := 0
+	while heads < 20 and await g.flip(x.a):
+		heads += 1
+	x.base += heads * int(op.each)
+
+
+func ai_power(_g: Game, x: Dictionary, op: Dictionary) -> void:
+	x.base += float(op.each)

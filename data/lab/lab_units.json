@@ -1,0 +1,2413 @@
+[
+ {
+  "name": "Lab minus_damage",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do minus_damage",
+    "cost": [
+     "any"
+    ],
+    "dmg": 60,
+    "fx": [
+     {
+      "op": "minus_damage",
+      "n": 10
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab flip_recoil",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do flip_recoil",
+    "cost": [
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "flip_recoil",
+      "n": 20
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab flip_until",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do flip_until",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "flip_until",
+      "each": 20
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab extra_energy",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do extra_energy",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "extra_energy",
+      "n": 10,
+      "max": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab brace",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do brace",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "brace",
+      "n": 20
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab harden",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do harden",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "harden",
+      "n": 30
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab veil",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do veil",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "veil",
+      "flip": "heads"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab bond",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do bond",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "bond"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab weaken",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do weaken",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "weaken",
+      "n": 20
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab blind",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do blind",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "blind"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab disarm",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do disarm",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "disarm",
+      "flip": "heads"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab root",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do root",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "root"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab seal",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do seal",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "seal"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab charge",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do charge",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "charge",
+      "n": 30
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab cooldown",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do cooldown",
+    "cost": [
+     "any"
+    ],
+    "dmg": 50,
+    "fx": [
+     {
+      "op": "cooldown"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab halve",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do halve",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "halve"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab pierce",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do pierce",
+    "cost": [
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "pierce"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab per_named",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do per_named",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "per_named",
+      "n": 20,
+      "name": "Lab per_named"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab status_either",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do status_either",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status_either",
+      "heads": "poison",
+      "tails": "confused"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab snipe",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do snipe",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 20
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab mill",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do mill",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "mill",
+      "n": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab scry",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do scry",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "scry",
+      "n": 3
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab recharge",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do recharge",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "recharge",
+      "n": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab salvage",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do salvage",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "salvage",
+      "what": "basic",
+      "n": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab fetch",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do fetch",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "fetch",
+      "what": "energy"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab devolve",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do devolve",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "devolve"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab mirror",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do mirror",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "mirror"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab mimic",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do mimic",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "mimic"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab pull",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do pull",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "pull"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab reweak",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do reweak",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "reweak"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab reresist",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do reresist",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "reresist"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab only_if",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do strong poison",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison",
+      "n": 20
+     }
+    ]
+   },
+   {
+    "name": "Do only_if",
+    "cost": [
+     "any"
+    ],
+    "dmg": 60,
+    "fx": [
+     {
+      "op": "only_if",
+      "s": "poison"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab self_status",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do self status",
+    "cost": [
+     "any"
+    ],
+    "dmg": 50,
+    "fx": [
+     {
+      "op": "status",
+      "s": "confused",
+      "who": "self"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab fuel",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab fuel",
+   "kind": "active",
+   "op": "fuel",
+   "text": "",
+   "elem": "ember",
+   "repeat": true
+  }
+ },
+ {
+  "name": "Lab move_energy",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab move_energy",
+   "kind": "active",
+   "op": "move_energy",
+   "text": "",
+   "repeat": true
+  }
+ },
+ {
+  "name": "Lab move_damage",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab move_damage",
+   "kind": "active",
+   "op": "move_damage",
+   "text": "",
+   "n": 10,
+   "repeat": true
+  }
+ },
+ {
+  "name": "Lab hex",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab hex",
+   "kind": "active",
+   "op": "hex",
+   "text": "",
+   "n": 10
+  }
+ },
+ {
+  "name": "Lab step_in",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab step_in",
+   "kind": "active",
+   "op": "step_in",
+   "text": ""
+  }
+ },
+ {
+  "name": "Lab recall",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab recall",
+   "kind": "active",
+   "op": "recall",
+   "text": ""
+  }
+ },
+ {
+  "name": "Lab cure_all",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab cure_all",
+   "kind": "active",
+   "op": "cure_all",
+   "text": ""
+  }
+ },
+ {
+  "name": "Lab fetch_enter",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab fetch",
+   "kind": "enter",
+   "op": "fetch",
+   "text": "",
+   "what": "energy"
+  }
+ },
+ {
+  "name": "Lab zap",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab zap",
+   "kind": "enter",
+   "op": "zap",
+   "text": "",
+   "n": 20
+  }
+ },
+ {
+  "name": "Lab gust",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab gust",
+   "kind": "active",
+   "op": "gust",
+   "text": ""
+  }
+ },
+ {
+  "name": "Lab scry_ab",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab scry",
+   "kind": "active",
+   "op": "scry",
+   "text": "",
+   "n": 3
+  }
+ },
+ {
+  "name": "Lab dodge",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab dodge",
+   "kind": "passive",
+   "op": "dodge",
+   "text": ""
+  }
+ },
+ {
+  "name": "Lab wall",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab wall",
+   "kind": "passive",
+   "op": "wall",
+   "text": "",
+   "n": 40
+  }
+ },
+ {
+  "name": "Lab halve_p",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab halve",
+   "kind": "passive",
+   "op": "halve",
+   "text": ""
+  }
+ },
+ {
+  "name": "Lab aloof",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab aloof",
+   "kind": "passive",
+   "op": "aloof",
+   "text": ""
+  }
+ },
+ {
+  "name": "Lab spite",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab spite",
+   "kind": "passive",
+   "op": "spite",
+   "text": "",
+   "n": 30
+  }
+ },
+ {
+  "name": "Lab attune",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Ember only",
+    "cost": [
+     "ember",
+     "ember"
+    ],
+    "dmg": 30
+   }
+  ],
+  "ability": {
+   "name": "Ab attune",
+   "kind": "passive",
+   "op": "attune",
+   "text": "",
+   "elem": "ember"
+  }
+ },
+ {
+  "name": "Lab silence",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab silence",
+   "kind": "passive",
+   "op": "silence",
+   "text": ""
+  }
+ },
+ {
+  "name": "Lab stasis",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab stasis",
+   "kind": "passive",
+   "op": "stasis",
+   "text": ""
+  }
+ },
+ {
+  "name": "Lab Seed",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "name": "Lab Sprout",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 80,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Grow",
+    "cost": [
+     "any"
+    ],
+    "dmg": 40
+   }
+  ],
+  "evolves": "Lab Seed"
+ },
+ {
+  "name": "Lab Tree",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 2,
+  "hp": 130,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tower",
+    "cost": [
+     "any"
+    ],
+    "dmg": 70
+   }
+  ],
+  "evolves": "Lab Sprout"
+ },
+ {
+  "name": "Lab either",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do either",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "either",
+      "heads": [
+       {
+        "op": "status",
+        "s": "paralyzed"
+       }
+      ],
+      "tails": [
+       {
+        "op": "recoil",
+        "n": 10
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab either_bench",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do either_bench",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "either",
+      "heads": [
+       {
+        "op": "bench",
+        "n": 10
+       }
+      ],
+      "tails": [
+       {
+        "op": "bench",
+        "n": 10,
+        "who": "own"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab drain_half",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do drain_half",
+    "cost": [
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "drain",
+      "half": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab flip_attached",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do flip_attached",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": "attached",
+      "each": 20
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab snipe_count",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do snipe_count",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 10,
+      "count": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab devolve_any",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do devolve_any",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "devolve",
+      "who": "any"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab bench_elem",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do bench_elem",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "bench",
+      "n": 10,
+      "who": "all",
+      "elem": "defender"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab call_elem",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do call_elem",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "call",
+      "elem": "grove"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab call_names",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do call_names",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "call",
+      "names": [
+       "Lab Seed"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab call_random",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do call_random",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "either",
+      "heads": [
+       {
+        "op": "call",
+        "random": true
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab heal_if_dealt",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do heal_if_dealt",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "heal_self",
+      "n": 10,
+      "if_dealt": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab switch_random",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do switch_foe_random",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "switch_foe",
+      "random": true
+     }
+    ]
+   },
+   {
+    "name": "Do switch_self_random",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "switch_self",
+      "random": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab extra_elem",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do extra_elem",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "extra_energy",
+      "n": 10,
+      "elem": "ember"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab zap_atk",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do zap_atk",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "zap",
+      "n": 20
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab cure_atk",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do cure_atk",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "cure_all",
+      "who": "active"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab per_foe_damage",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do per_foe_damage",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "per_foe_damage",
+      "n": 10
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab seal_choose",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do seal_choose",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "seal",
+      "choose": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab mimic_choose",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do mimic_choose",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "mimic",
+      "choose": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab reweak_choose",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do reweak_choose",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "reweak",
+      "elem": "choose"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab reresist_choose",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do reresist_choose",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "reresist",
+      "elem": "choose"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab flip_enter",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab flip_enter",
+   "kind": "enter",
+   "op": "status",
+   "text": "",
+   "s": "poison",
+   "flip": true
+  }
+ },
+ {
+  "name": "Lab flip_heal",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab flip_heal",
+   "kind": "active",
+   "op": "heal",
+   "text": "",
+   "n": 10,
+   "flip": true
+  }
+ },
+ {
+  "name": "Lab recall_fresh",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab recall_fresh",
+   "kind": "active",
+   "op": "recall",
+   "text": "",
+   "not_fresh": true
+  }
+ },
+ {
+  "name": "Lab cure_active",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab cure_active",
+   "kind": "active",
+   "op": "cure_all",
+   "text": "",
+   "who": "active"
+  }
+ },
+ {
+  "name": "Lab foe_unit_shuffle",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do foe_unit_shuffle",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "foe_unit_shuffle"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab fill_bench",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do fill_bench",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "fill_bench"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab scoop_foe_cond",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do scoop_foe_cond",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "scoop_foe_cond"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab spent_permanent",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do spent_permanent",
+    "cost": [
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "spent_permanent"
+     }
+    ]
+   },
+   {
+    "name": "Tap",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 10
+   }
+  ]
+ },
+ {
+  "name": "Lab replace_self",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do replace_self",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "replace_self"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab reattach_random",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do reattach_random",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "reattach_random"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab attach_from_deck",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do attach_from_deck",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "attach_from_deck",
+      "what": "energy"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab halve_turn",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do halve_turn",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "halve_turn"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab per_foe_bench_flip",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do per_foe_bench_flip",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "per_foe_bench_flip",
+      "n": 20,
+      "recoil": 10
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab ban_tactics",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do ban_tactics",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "ban_tactics"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab unwritten",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do unwritten",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "unwritten"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab plus_either",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do plus_either",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "either",
+      "heads": [
+       {
+        "op": "plus",
+        "n": 10
+       }
+      ],
+      "tails": [
+       {
+        "op": "recoil",
+        "n": 10
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab heal_all",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do heal_self",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "heal_self",
+      "all": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab focus",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do focus",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "charge",
+      "name": "Focused Tap",
+      "mult": 2
+     }
+    ]
+   },
+   {
+    "name": "Focused Tap",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "name": "Lab flip_true",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do flip_true",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "heal_self",
+      "n": 10,
+      "flip": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lab extra_cost",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do extra_cost",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "recoil",
+      "n": 10
+     }
+    ],
+    "extra_cost": {
+     "energy": 1
+    }
+   }
+  ]
+ },
+ {
+  "name": "Lab attune_ab",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "void"
+    ],
+    "dmg": 30
+   }
+  ],
+  "ability": {
+   "name": "Ab attune_ab",
+   "kind": "active",
+   "op": "attune",
+   "text": "",
+   "elem": "void",
+   "repeat": true
+  }
+ },
+ {
+  "name": "Lab enter_draw",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab enter_draw",
+   "kind": "enter",
+   "op": "enter_draw_energy",
+   "text": "",
+   "elem": "tide",
+   "max": 4
+  }
+ },
+ {
+  "name": "Lab shift_elem",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab shift_elem",
+   "kind": "active",
+   "op": "shift_elem",
+   "text": ""
+  }
+ },
+ {
+  "name": "Lab peek",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab peek",
+   "kind": "active",
+   "op": "peek",
+   "text": ""
+  }
+ },
+ {
+  "name": "Lab dodge_any",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab dodge_any",
+   "kind": "passive",
+   "op": "dodge_any",
+   "text": ""
+  }
+ },
+ {
+  "name": "Lab face_up",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Tap",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ],
+  "ability": {
+   "name": "Ab face_up",
+   "kind": "passive",
+   "op": "face_up",
+   "text": ""
+  }
+ }
+]

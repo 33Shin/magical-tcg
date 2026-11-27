@@ -1,0 +1,688 @@
+class_name Card
+extends Node3D
+## One physical card on the table. Owns its mesh, glow outline and stat labels, and
+## knows how to move itself along curves. Game rules live in game.gd.
+
+static var FLAT_UP := Quaternion(Vector3.RIGHT, -PI * 0.5)
+static var FLAT_DOWN := Quaternion(Vector3.RIGHT, -PI * 0.5) * Quaternion(Vector3.UP, PI)
+## A card this far above the table or higher casts no shadow on it.
+const SHADOW_Y := 1.0
+
+static var _shader: Shader
+static var _glow_mat: ShaderMaterial
+static var _glow_mesh: QuadMesh
+static var _noise: NoiseTexture2D
+static var _back_mat: ShaderMaterial
+static var _edge_mat: ShaderMaterial
+
+var data: Dictionary
+var owner_id := 0
+## deck, hand, stack, active, bench, attached, under, prize or grave.
+var zone := "deck"
+var flying := false
+var hp := 0
+## Came into play or evolved this turn, so it cannot evolve yet.
+var fresh := false
+## Lifted forward, ready to attack when the player confirms.
+var armed := false
+## Energy cards attached to this creature, and the earlier stages beneath it.
+var attached: Array = []
+var under: Array = []
+## The creature this card is attached to or sits under.
+var host: Card = null
+## Gear card attached to this creature.
+var tool: Card = null
+## HP when undamaged (the printed HP plus any Gear bonus).
+var max_hp := 0
+## Special Conditions. Poison and burn stack with anything; `cond` holds the one of
+## "asleep", "paralyzed" or "confused" the creature is under, or "".
+var poison := false
+var burn := false
+var cond := ""
+## Takes no damage until its owner's next turn.
+var shield := false
+## Its once-per-turn ability has been used this turn.
+var ability_used := false
+## Short-lived effects of attacks and tactics, by name: {n, ends, skip}. See Game.mark().
+var marks := {}
+## Damage Poison does to this creature between turns.
+var poison_n := 10
+## Weakness and Resistance an effect has changed ("" = as printed).
+var weak_as := ""
+var resist_as := ""
+## Damage the last attack against this creature did.
+var last_hit := 0
+## Attacks (by number) it may not use again while it stays in play.
+var locked: Array = []
+var home: Array = []
+## Resting in a hand fan: the card stays flat instead of leaning into its movement, so
+## it cannot tilt through the cards packed closely either side of it.
+var calm := false
+var _lean_k := 1.0
+
+## Current velocity. Springs carry it from one move into the next, so nothing ever
+## restarts from a standstill; game code may set it for recoils.
+var vel := Vector3.ZERO
+
+var lean: Node3D
+var pivot: Node3D
+var mesh_i: MeshInstance3D
+var glow: MeshInstance3D
+var hp_label: Label3D
+## Hides the HP printed on the face, so the live number can be drawn in its place.
+var hp_cover: MeshInstance3D
+## The damage counter: a red disc on the art with the damage taken so far. Damage never
+## changes the HP shown on the card; it piles up here instead.
+var dmg_disc: Node3D
+var dmg_label: Label3D
+var _labels_on := true
+var face_tex: Texture2D
+
+var _move_tw: Tween
+var _glow_tw: Tween
+var _fx_tw: Tween
+var _pivot_tw: Tween
+var _glow_strength := 0.0
+var _hot := false
+## The glowing orb an Energy card turns into while it is dragged over the table.
+var orb: MeshInstance3D
+var _orb_on := false
+var _orb_t := 0.0
+var _orb_tw: Tween
+static var _orb_mat: ShaderMaterial
+static var _orb_mesh: QuadMesh
+static var _wave_mat: ShaderMaterial
+static var _wave_mesh: QuadMesh
+## The look of the Special Conditions the creature is under (shaders/ailment.gdshader).
+## `_ail` is how strongly each shows now, `_ail_to` where it is heading: poison, burn,
+## asleep, paralyzed, confused.
+var ailment: MeshInstance3D
+var _ail: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0]
+var _ail_to: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0]
+const AILMENTS := ["poison", "burn", "asleep", "paralyzed", "confused"]
+## The look of its shield and of the marks attacks and tactics have left on it
+## (shaders/aura.gdshader), kept the same way. Game.MARK_LOOK says which mark has which.
+var aura: MeshInstance3D
+var _aura: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+var _aura_to: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+const AURAS := ["shield", "veil", "armour", "power", "weaken", "blind", "disarm", "seal", "spent", "root", "bond", "attune"]
+static var _over_mesh: QuadMesh
+static var _over_mats := {}
+var _hot_tw: Tween
+var _dim := 0.0
+
+var _spring := false
+var _tp := Vector3.ZERO
+var _tq := Quaternion.IDENTITY
+var _ts := 1.0
+var _freq := 3.5
+var _damp := 0.74
+var _avel := Vector3.ZERO
+var _svel := 0.0
+var _lean_v := Vector3.ZERO
+var _last_pos := Vector3.ZERO
+var _fresh := true
+
+
+static func noise() -> NoiseTexture2D:
+	if _noise == null:
+		var n := FastNoiseLite.new()
+		n.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		n.frequency = 0.012
+		n.fractal_octaves = 3
+		_noise = NoiseTexture2D.new()
+		_noise.noise = n
+		_noise.width = 256
+		_noise.height = 256
+		_noise.seamless = true
+	return _noise
+
+
+static func card_shader() -> Shader:
+	if _shader == null:
+		_shader = load("res://shaders/card.gdshader")
+	return _shader
+
+
+static func back_mat(back: Texture2D) -> ShaderMaterial:
+	if _back_mat == null:
+		_back_mat = ShaderMaterial.new()
+		_back_mat.shader = card_shader()
+		_back_mat.set_shader_parameter("albedo_tex", back)
+		_back_mat.set_shader_parameter("noise_tex", noise())
+	return _back_mat
+
+
+static func edge_mat() -> ShaderMaterial:
+	if _edge_mat == null:
+		_edge_mat = ShaderMaterial.new()
+		_edge_mat.shader = card_shader()
+		_edge_mat.set_shader_parameter("use_tex", false)
+		_edge_mat.set_shader_parameter("tint", Color(0.02, 0.02, 0.03))
+		_edge_mat.set_shader_parameter("noise_tex", noise())
+	return _edge_mat
+
+
+func setup(d: Dictionary, face: Texture2D, back: Texture2D) -> void:
+	data = d
+	face_tex = face
+	hp = d.get("hp", 0)
+	max_hp = hp
+
+	lean = Node3D.new()
+	add_child(lean)
+	pivot = Node3D.new()
+	lean.add_child(pivot)
+
+	mesh_i = MeshInstance3D.new()
+	mesh_i.mesh = CardMesh.get_mesh()
+	var fm := ShaderMaterial.new()
+	fm.shader = card_shader()
+	fm.set_shader_parameter("albedo_tex", face)
+	fm.set_shader_parameter("noise_tex", noise())
+	mesh_i.set_surface_override_material(0, fm)
+	mesh_i.set_surface_override_material(1, back_mat(back))
+	mesh_i.set_surface_override_material(2, edge_mat())
+	var col: Color = DB.ELEM[d.elem]
+	mesh_i.set_instance_shader_parameter("burn", Vector3(col.r, col.g, col.b).lerp(Vector3(1.0, 0.5, 0.15), 0.5))
+	pivot.add_child(mesh_i)
+
+	if _glow_mesh == null:
+		_glow_mesh = QuadMesh.new()
+		_glow_mesh.size = Vector2(2.0, 2.5)
+		_glow_mat = ShaderMaterial.new()
+		_glow_mat.shader = load("res://shaders/glow.gdshader")
+		_glow_mat.set_shader_parameter("quad_size", _glow_mesh.size)
+		_glow_mat.set_shader_parameter("card_size", Vector2(CardMesh.W, CardMesh.H))
+		_glow_mat.set_shader_parameter("radius", CardMesh.R)
+	glow = MeshInstance3D.new()
+	glow.mesh = _glow_mesh
+	glow.material_override = _glow_mat
+	glow.position = Vector3(0, 0, -CardMesh.T * 0.7)
+	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	glow.visible = false
+	pivot.add_child(glow)
+
+	if d.type == "unit":
+		_make_labels()
+
+
+func _process(dt: float) -> void:
+	if dt > 0.0:
+		if _fresh:
+			_fresh = false
+			_last_pos = position
+		if _spring and not _tweening():
+			_integrate(minf(dt, 0.1))
+		else:
+			vel = (position - _last_pos) / dt
+			if vel.length_squared() > 3600.0:
+				vel = Vector3.ZERO
+		_last_pos = position
+		# Lean into travel: a card in the air tips with its (smoothed) velocity. Cards
+		# lying on the table stay flat so they never cut into it.
+		_lean_v = _lean_v.lerp(vel, 1.0 - exp(-dt * 12.0))
+		var lv := quaternion.inverse() * _lean_v
+		_lean_k = move_toward(_lean_k, 0.0 if calm else 1.0, dt * 10.0)
+		var k := 0.045 * smoothstep(0.1, 1.0, position.y) * _lean_k
+		lean.quaternion = Quaternion(Vector3.UP, clampf(lv.x * k, -0.5, 0.5)) * Quaternion(Vector3.RIGHT, clampf(-lv.y * k, -0.5, 0.5))
+	# Only a card lying on the table, or lifted just off it, shadows the table. Higher up
+	# (hand, stack, mid-flight) its shadow would land far from it, a dark slab adrift on
+	# the field.
+	var want := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if position.y < SHADOW_Y else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if mesh_i != null and mesh_i.cast_shadow != want:
+		mesh_i.cast_shadow = want
+	if ailment != null and _ail != _ail_to:
+		_ail_step(dt)
+	if aura != null and _aura != _aura_to:
+		_aura_step(dt)
+
+
+## The HP and damage labels a creature card carries.
+func _make_labels() -> void:
+	# The creature's HP (higher than printed if something raises it), drawn over the pill
+	# in the card's top-right corner. Damage does not lower it: see the damage counter.
+	hp_cover = MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(0.158, 0.09)
+	var cm := StandardMaterial3D.new()
+	cm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	cm.albedo_color = CardFace.HP_PLATE
+	qm.material = cm
+	hp_cover.mesh = qm
+	# Or it would throw a small square of shadow on the table from a card in the hand.
+	hp_cover.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	hp_cover.position = Vector3(0.465, 0.777, CardMesh.T * 0.5 + 0.002)
+	pivot.add_child(hp_cover)
+	hp_label = Label3D.new()
+	hp_label.font = CardFace.title_font()
+	hp_label.font_size = 62
+	hp_label.pixel_size = 0.0023
+	hp_label.outline_size = 18
+	hp_label.outline_modulate = Color(0, 0, 0, 0.95)
+	hp_label.double_sided = false
+	hp_label.shaded = false
+	hp_label.render_priority = 1
+	hp_label.position = Vector3(0.465, 0.777, CardMesh.T * 0.5 + 0.004)
+	pivot.add_child(hp_label)
+	# The damage counter, in the top right of the art.
+	dmg_disc = Node3D.new()
+	dmg_disc.position = Vector3(0.40, 0.50, CardMesh.T * 0.5 + 0.003)
+	pivot.add_child(dmg_disc)
+	for ring: Array in [[0.150, Color(0.12, 0.02, 0.02), 0.0], [0.128, Color(0.86, 0.13, 0.12), 0.001]]:
+		var disc := MeshInstance3D.new()
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = ring[0]
+		cyl.bottom_radius = ring[0]
+		cyl.height = 0.002
+		cyl.radial_segments = 40
+		var dm := StandardMaterial3D.new()
+		dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		dm.albedo_color = ring[1]
+		cyl.material = dm
+		disc.mesh = cyl
+		disc.rotation.x = PI * 0.5
+		disc.position.z = ring[2]
+		disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		dmg_disc.add_child(disc)
+	dmg_label = Label3D.new()
+	dmg_label.font = CardFace.title_font()
+	dmg_label.font_size = 62
+	dmg_label.pixel_size = 0.0023
+	dmg_label.outline_size = 16
+	dmg_label.outline_modulate = Color(0.2, 0.0, 0.0, 0.95)
+	dmg_label.double_sided = false
+	dmg_label.shaded = false
+	dmg_label.render_priority = 2
+	dmg_label.position.z = 0.004
+	dmg_disc.add_child(dmg_label)
+	refresh_stats()
+
+
+## Turn this card into card `d` with picture `face`: a creature copying another, or a
+## tactic card that is played as a creature. Game.printed() turns it back.
+func become(d: Dictionary, face: Texture2D) -> void:
+	data = d
+	face_tex = face
+	(mesh_i.get_surface_override_material(0) as ShaderMaterial).set_shader_parameter("albedo_tex", face)
+	if d.type == "unit" and hp_label == null:
+		_make_labels()
+	set_labels(d.type == "unit")
+	if d.type == "unit":
+		refresh_stats()
+
+
+func refresh_stats() -> void:
+	if hp_label == null:
+		return
+	hp_label.text = str(max_hp)
+	hp_label.modulate = Color(0.6, 1.0, 0.7) if max_hp > int(data.get("hp", max_hp)) else Color.WHITE
+	var dmg := max_hp - hp
+	dmg_label.text = str(dmg)
+	dmg_disc.visible = _labels_on and dmg > 0
+
+
+## Show the Special Conditions in `list` (names from AILMENTS) on the card; the ones
+## not in it fade away.
+func set_ailments(list: Array) -> void:
+	for i in AILMENTS.size():
+		_ail_to[i] = 1.0 if list.has(AILMENTS[i]) else 0.0
+	if ailment == null and not list.is_empty():
+		ailment = _overlay("res://shaders/ailment.gdshader", 0.012)
+
+
+## Show the looks in `list` (names from AURAS) on the card: its shield and its marks.
+func set_auras(list: Array) -> void:
+	for i in AURAS.size():
+		_aura_to[i] = 1.0 if list.has(AURAS[i]) else 0.0
+	if aura == null and not list.is_empty():
+		aura = _overlay("res://shaders/aura.gdshader", 0.009)
+
+
+## A quad over the card's face drawn with `shader`, larger than the card.
+func _overlay(shader: String, lift: float) -> MeshInstance3D:
+	if _over_mesh == null:
+		_over_mesh = QuadMesh.new()
+		_over_mesh.size = Vector2(2.3, 3.0)
+	if not _over_mats.has(shader):
+		var m := ShaderMaterial.new()
+		m.shader = load(shader)
+		m.set_shader_parameter("noise_tex", noise())
+		m.set_shader_parameter("quad_size", _over_mesh.size)
+		m.set_shader_parameter("card_size", Vector2(CardMesh.W, CardMesh.H))
+		m.set_shader_parameter("radius", CardMesh.R)
+		_over_mats[shader] = m
+	var o := MeshInstance3D.new()
+	o.mesh = _over_mesh
+	o.material_override = _over_mats[shader]
+	o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	o.position = Vector3(0, 0, CardMesh.T * 0.5 + lift)
+	o.set_instance_shader_parameter("seed", randf() * 20.0)
+	o.visible = false
+	pivot.add_child(o)
+	return o
+
+
+## Move every look in `now` towards `to`. Returns whether any of them still shows.
+static func _fade(now: Array[float], to: Array[float], dt: float) -> bool:
+	var any := false
+	for i in now.size():
+		# A look comes on quickly and takes a moment to clear.
+		now[i] = move_toward(now[i], to[i], dt * (3.5 if to[i] > now[i] else 2.2))
+		any = any or now[i] > 0.0
+	return any
+
+
+func _ail_step(dt: float) -> void:
+	ailment.visible = _fade(_ail, _ail_to, dt)
+	ailment.set_instance_shader_parameter("ail", Vector4(_ail[0], _ail[1], _ail[2], _ail[3]))
+	ailment.set_instance_shader_parameter("confused", _ail[4])
+
+
+func _aura_step(dt: float) -> void:
+	aura.visible = _fade(_aura, _aura_to, dt)
+	for g in 3:
+		aura.set_instance_shader_parameter("g%d" % (g + 1), Vector4(_aura[g * 4], _aura[g * 4 + 1], _aura[g * 4 + 2], _aura[g * 4 + 3]))
+
+
+func set_labels(v: bool) -> void:
+	if hp_label != null:
+		_labels_on = v
+		hp_label.visible = v
+		hp_cover.visible = v
+		dmg_disc.visible = v and max_hp - hp > 0
+
+
+func stop() -> void:
+	if _move_tw != null and _move_tw.is_valid():
+		_move_tw.kill()
+
+
+func _tweening() -> bool:
+	return _move_tw != null and _move_tw.is_valid() and _move_tw.is_running()
+
+
+func _rest() -> void:
+	vel = Vector3.ZERO
+	_avel = Vector3.ZERO
+	_svel = 0.0
+
+
+func _aim(pos: Vector3, quat: Quaternion, scl: float) -> void:
+	_tp = pos
+	_tq = quat
+	_ts = scl
+	_spring = true
+
+
+## Damped spring, integrated in small steps so it stays stable through frame hitches.
+func _integrate(dt: float) -> void:
+	var steps := int(ceil(dt / 0.006))
+	var h := dt / steps
+	var w := TAU * _freq
+	var k := w * w
+	var c := 2.0 * _damp * w
+	var s := scale.x
+	var q := quaternion
+	var pos := position
+	for i in steps:
+		vel += (k * (_tp - pos) - c * vel) * h
+		pos += vel * h
+		_svel += (k * (_ts - s) - c * _svel) * h
+		s += _svel * h
+		var dq := _tq * q.inverse()
+		if dq.w < 0.0:
+			dq = -dq
+		var axis := Vector3(dq.x, dq.y, dq.z)
+		var sl := axis.length()
+		var err := Vector3.ZERO
+		if sl > 0.00001:
+			err = axis / sl * (2.0 * atan2(sl, dq.w))
+		_avel += (k * err - c * _avel) * h
+		var al := _avel.length()
+		if al > 0.00001:
+			q = (Quaternion(_avel / al, al * h) * q).normalized()
+	if pos.y < 0.01:
+		pos.y = 0.01
+		vel.y = maxf(vel.y, 0.0)
+	position = pos
+	quaternion = q
+	scale = Vector3.ONE * maxf(s, 0.01)
+
+
+## Spring towards a pose, keeping whatever momentum the card already has. `dur` is
+## roughly how long it takes to get there; lower `damp` overshoots more before settling.
+## Safe to call every frame with a moving target (dragging).
+func settle(pos: Vector3, quat: Quaternion, scl: float, dur := 0.3, damp := 0.74) -> void:
+	if _tweening():
+		_move_tw.kill()
+		vel = vel.limit_length(12.0)
+	_aim(pos, quat, scl)
+	_freq = clampf(1.0 / maxf(dur, 0.05), 2.0, 9.0)
+	_damp = damp
+
+
+## Teleport to a pose and stay there.
+func snap(pos: Vector3, quat: Quaternion, scl: float) -> void:
+	stop()
+	position = pos
+	quaternion = quat
+	scale = Vector3.ONE * scl
+	_last_pos = pos
+	_aim(pos, quat, scl)
+	_rest()
+
+
+## Shove a resting card; its spring brings it back.
+func kick(impulse: Vector3, spin := Vector3.ZERO) -> void:
+	if _spring and not _tweening():
+		vel += impulse
+		_avel += spin
+
+
+## Move along a quadratic curve. `arc` offsets the curve's control point from the midpoint.
+func move(pos: Vector3, quat: Quaternion, scl: float, dur: float, arc := Vector3.ZERO, trans := Tween.TRANS_CUBIC, ease := Tween.EASE_OUT) -> void:
+	stop()
+	calm = false
+	_aim(pos, quat, scl)
+	var p0 := position
+	var q0 := quaternion
+	var s0 := scale.x
+	var ctrl := (p0 + pos) * 0.5 + arc
+	_move_tw = create_tween()
+	_move_tw.tween_method(func(t: float) -> void:
+		var u := 1.0 - t
+		position = u * u * p0 + 2.0 * u * t * ctrl + t * t * pos
+		quaternion = q0.slerp(quat, clampf(t, 0.0, 1.0))
+		scale = Vector3.ONE * maxf(lerpf(s0, scl, t), 0.01)
+	, 0.0, 1.0, dur).set_trans(trans).set_ease(ease)
+	_move_tw.tween_callback(_rest)
+
+
+## Sweep along a cubic curve (p1/p2 are control points) while turning to `quat`.
+## `swell` adds extra scale mid-flight so the card seems to pass close to the viewer.
+func fly(p1: Vector3, p2: Vector3, p3: Vector3, quat: Quaternion, scl: float, dur: float, swell := 0.0, trans := Tween.TRANS_SINE, ease := Tween.EASE_IN_OUT) -> void:
+	stop()
+	calm = false
+	_aim(p3, quat, scl)
+	var p0 := position
+	var q0 := quaternion
+	var s0 := scale.x
+	_move_tw = create_tween()
+	_move_tw.tween_method(func(t: float) -> void:
+		var u := 1.0 - t
+		position = u * u * u * p0 + 3.0 * u * u * t * p1 + 3.0 * u * t * t * p2 + t * t * t * p3
+		quaternion = q0.slerp(quat, smoothstep(0.05, 0.72, t))
+		scale = Vector3.ONE * (lerpf(s0, scl, t) + sin(t * PI) * swell)
+	, 0.0, 1.0, dur).set_trans(trans).set_ease(ease)
+	_move_tw.tween_callback(_rest)
+
+
+func set_glow(col: Color, strength: float) -> void:
+	if is_equal_approx(strength, _glow_strength) and strength == 0.0:
+		return
+	glow.set_instance_shader_parameter("color", col)
+	if _glow_tw != null and _glow_tw.is_valid():
+		_glow_tw.kill()
+	glow.visible = true
+	var from := _glow_strength
+	_glow_tw = create_tween()
+	_glow_tw.tween_method(func(v: float) -> void:
+		_glow_strength = v
+		glow.set_instance_shader_parameter("strength", v)
+	, from, strength, 0.18)
+	if strength == 0.0:
+		_glow_tw.tween_callback(func() -> void: glow.visible = false)
+
+
+## Switch the highlight between its resting outline (false) and the wide pulsing glow
+## of a card held where it can be played (true).
+func set_hot(v: bool) -> void:
+	if v == _hot:
+		return
+	_hot = v
+	if _hot_tw != null and _hot_tw.is_valid():
+		_hot_tw.kill()
+	_hot_tw = create_tween()
+	_hot_tw.tween_method(func(x: float) -> void: glow.set_instance_shader_parameter("hot", x), 0.0 if v else 1.0, 1.0 if v else 0.0, 0.16)
+
+
+## Turn the card into its Energy orb (true) or back into a card (false). The card
+## spins down into a vortex as the orb swells out of its centre.
+func is_orb() -> bool:
+	return _orb_on
+
+
+## Crests of light roll out across the card's face: it has just received Energy.
+func wave(col: Color, dur := 0.95) -> void:
+	if _wave_mesh == null:
+		_wave_mesh = QuadMesh.new()
+		_wave_mesh.size = Vector2(CardMesh.W, CardMesh.H)
+		_wave_mat = ShaderMaterial.new()
+		_wave_mat.shader = load("res://shaders/wave.gdshader")
+		_wave_mat.set_shader_parameter("card_size", _wave_mesh.size)
+		_wave_mat.set_shader_parameter("radius", CardMesh.R)
+	var w := MeshInstance3D.new()
+	w.mesh = _wave_mesh
+	w.material_override = _wave_mat
+	w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	w.position = Vector3(0, 0, CardMesh.T * 0.5 + 0.008)
+	w.set_instance_shader_parameter("color", col)
+	pivot.add_child(w)
+	var tw := w.create_tween()
+	tw.tween_method(func(v: float) -> void: w.set_instance_shader_parameter("progress", v), 0.0, 1.0, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(w.queue_free)
+
+
+func set_orb(on: bool, instant := false) -> void:
+	if on == _orb_on:
+		return
+	_orb_on = on
+	if orb == null:
+		if _orb_mesh == null:
+			_orb_mesh = QuadMesh.new()
+			_orb_mesh.size = Vector2(1.5, 1.5)
+			_orb_mat = ShaderMaterial.new()
+			_orb_mat.shader = load("res://shaders/orb.gdshader")
+			_orb_mat.set_shader_parameter("noise_tex", noise())
+		orb = MeshInstance3D.new()
+		orb.mesh = _orb_mesh
+		orb.material_override = _orb_mat
+		orb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		orb.position = Vector3(0, 0, CardMesh.T * 0.5 + 0.02)
+		orb.set_instance_shader_parameter("color", DB.ELEM[data.elem])
+		orb.visible = false
+		pivot.add_child(orb)
+	if _orb_tw != null and _orb_tw.is_valid():
+		_orb_tw.kill()
+	if instant:
+		_orb_apply(1.0 if on else 0.0)
+		return
+	_orb_tw = create_tween()
+	_orb_tw.tween_method(_orb_apply, _orb_t, 1.0 if on else 0.0, 0.36 if on else 0.26)
+
+
+func _orb_apply(t: float) -> void:
+	_orb_t = t
+	var e := t * t * (3.0 - 2.0 * t)
+	# The card twists away to nothing...
+	var k := maxf(1.0 - e * 1.15, 0.0)
+	mesh_i.visible = k > 0.01
+	mesh_i.scale = Vector3.ONE * maxf(k, 0.001)
+	mesh_i.rotation.z = -e * TAU * 0.8
+	glow.scale = mesh_i.scale
+	glow.rotation.z = mesh_i.rotation.z
+	# ...while the orb unwinds out of the middle, overshooting a little as it lands.
+	orb.visible = t > 0.01
+	orb.scale = Vector3.ONE * maxf(e * (1.0 + 0.3 * sin(e * PI)), 0.001)
+	orb.rotation.z = (1.0 - e) * 2.6
+	orb.set_instance_shader_parameter("appear", minf(t * 2.2, 1.0))
+	orb.set_instance_shader_parameter("swirl", sin(t * PI))
+
+
+func set_dim(v: float) -> void:
+	if is_equal_approx(v, _dim):
+		return
+	var from := _dim
+	_dim = v
+	var tw := create_tween()
+	tw.tween_method(func(x: float) -> void: mesh_i.set_instance_shader_parameter("dim", x), from, v, 0.25)
+
+
+func flash(col: Color, dur := 0.4) -> void:
+	if _fx_tw != null and _fx_tw.is_valid():
+		_fx_tw.kill()
+	_fx_tw = create_tween()
+	_fx_tw.tween_method(func(a: float) -> void:
+		mesh_i.set_instance_shader_parameter("flash", Color(col.r, col.g, col.b, a))
+	, 1.0, 0.0, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func dissolve(dur := 0.8) -> void:
+	set_glow(Color.WHITE, 0.0)
+	set_labels(false)
+	var tw := create_tween()
+	tw.tween_method(func(v: float) -> void: mesh_i.set_instance_shader_parameter("dissolve", v), 0.0, 1.0, dur)
+
+
+func undissolve(dur := 0.35) -> void:
+	var tw := create_tween()
+	tw.tween_method(func(v: float) -> void: mesh_i.set_instance_shader_parameter("dissolve", v), 1.0, 0.0, dur)
+	tw.tween_callback(func() -> void: set_labels(true))
+
+
+func _pivot_reset() -> Tween:
+	if _pivot_tw != null and _pivot_tw.is_valid():
+		_pivot_tw.kill()
+	pivot.position = Vector3.ZERO
+	pivot.rotation = Vector3.ZERO
+	pivot.scale = Vector3.ONE
+	_pivot_tw = create_tween()
+	return _pivot_tw
+
+
+## Squash-and-settle when a card lands.
+func punch(amount := 0.16) -> void:
+	var tw := _pivot_reset()
+	# One firm swell, a shallow dip, then still: weightier than a long elastic wobble.
+	tw.tween_method(func(t: float) -> void:
+		var s := 1.0 + amount * exp(-7.0 * t) * cos(t * 19.0)
+		pivot.scale = Vector3(s, s, 1.0)
+	, 0.0, 1.0, 0.5)
+	tw.tween_callback(func() -> void: pivot.scale = Vector3.ONE)
+
+
+## Violent shake when taking damage.
+func hit_shake(amount := 0.09) -> void:
+	var tw := _pivot_reset()
+	for i in 6:
+		var k := amount * (1.0 - i / 6.0)
+		tw.tween_property(pivot, "position", Vector3(randf_range(-k, k), randf_range(-k, k), 0), 0.035)
+	tw.tween_property(pivot, "position", Vector3.ZERO, 0.04)
+
+
+## Small "no" wiggle for an illegal click.
+func nudge() -> void:
+	var tw := _pivot_reset()
+	for a: float in [0.07, -0.06, 0.04, -0.02, 0.0]:
+		tw.tween_property(pivot, "rotation:z", a, 0.045)

@@ -1,0 +1,16 @@
+extends Effect
+## The opponent cannot play tactic cards (of either kind) during their next turn.
+
+
+func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
+	var q: int = 1 - int(x.p)
+	g.P[q].tactic_ban = true
+	g.note("P%d cannot play tactic cards next turn" % q)
+	var d: Card = x.d
+	if d != null:
+		g.fx.number(d.position + Vector3(0, 0.6, 0), "No tactic cards", Color(0.8, 0.8, 0.9))
+	await g.wait(0.4)
+
+
+func ai_score(_g: Game, _x: Dictionary, _op: Dictionary) -> float:
+	return 7.0

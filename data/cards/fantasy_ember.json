@@ -1,0 +1,659 @@
+[
+ {
+  "name": "Kiln Newt",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Copperclaw",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Cast a Coal",
+    "cost": [
+     "ember",
+     "any"
+    ],
+    "dmg": 30,
+    "extra_cost": {
+     "energy": 1,
+     "elem": "ember"
+    },
+    "text": "Discard 1 Ember crystal card attached to Kiln Newt in order to use this attack."
+   }
+  ],
+  "text": "The first kiln was built around a sleeping egg. Its descendants still answer the potters’ bells."
+ },
+ {
+  "name": "Cindercrest Drake",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 1,
+  "hp": 80,
+  "retreat": 1,
+  "evolves": "Kiln Newt",
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Crescent Cut",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "text": ""
+   },
+   {
+    "name": "Furnace Torrent",
+    "cost": [
+     "ember",
+     "ember",
+     "any"
+    ],
+    "dmg": 50,
+    "extra_cost": {
+     "energy": 1,
+     "elem": "ember"
+    },
+    "text": "Discard 1 Ember crystal card attached to Cindercrest Drake in order to use this attack."
+   }
+  ],
+  "text": "The first kiln was built around a sleeping egg. Its descendants still answer the potters’ bells."
+ },
+ {
+  "name": "Crownfire Wyrm",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 2,
+  "hp": 120,
+  "retreat": 3,
+  "evolves": "Cindercrest Drake",
+  "weak": "tide",
+  "resist": "neutral",
+  "ability": {
+   "name": "Kiln Consecration",
+   "kind": "active",
+   "op": "attune",
+   "elem": "ember",
+   "repeat": true,
+   "text": "As often as you like during your turn (before your attack), you may turn all crystals attached to Crownfire Wyrm into Ember crystal for the rest of the turn. This ability can't be used if Crownfire Wyrm is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Crownfire Vortex",
+    "cost": [
+     "ember",
+     "ember",
+     "ember",
+     "ember"
+    ],
+    "dmg": 100,
+    "extra_cost": {
+     "energy": 2
+    },
+    "text": "Discard 2 crystal cards attached to Crownfire Wyrm in order to use this attack."
+   }
+  ],
+  "text": "The first kiln was built around a sleeping egg. Its descendants still answer the potters’ bells."
+ },
+ {
+  "name": "Hearthwick Fox",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Prismatic Discord",
+    "cost": [
+     "ember",
+     "ember"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "confused",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Confused."
+   }
+  ],
+  "text": "Each flame it tends marks a promise still kept by a household."
+ },
+ {
+  "name": "Ninewick Vixen • Lv. 32",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 1,
+  "hp": 80,
+  "retreat": 1,
+  "evolves": "Hearthwick Fox",
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Light the False Beacon",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "switch_foe"
+     }
+    ],
+    "text": "If your opponent has any Benched summons, choose 1 of them and switch it with the Defending summon."
+   },
+   {
+    "name": "Crucible Flare",
+    "cost": [
+     "ember",
+     "ember",
+     "ember",
+     "ember"
+    ],
+    "dmg": 80,
+    "extra_cost": {
+     "energy": 1,
+     "elem": "ember"
+    },
+    "text": "Discard 1 Ember crystal card attached to Ninewick Vixen in order to use this attack."
+   }
+  ],
+  "text": "Each flame it tends marks a promise still kept by a household."
+ },
+ {
+  "name": "Ninewick Vixen • Lv. 35",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 1,
+  "hp": 80,
+  "retreat": 1,
+  "evolves": "Hearthwick Fox",
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Masquerade of Fates",
+    "cost": [
+     "ember",
+     "ember"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "foe_unit_shuffle"
+     }
+    ],
+    "text": "If your opponent has any base summon or ascension cards in his or her hand, your opponent shuffles them into his or her deck. Then, your opponent puts an equal number of base summon or ascension cards chosen at random from his or her deck into his or her hand. Your opponent shuffles his or her deck afterward."
+   },
+   {
+    "name": "Cinder Sarabande",
+    "cost": [
+     "ember",
+     "ember",
+     "ember"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 8,
+      "each": 10
+     }
+    ],
+    "text": "Flip 8 coins. This attack does 10 damage times the number of heads."
+   }
+  ],
+  "text": "Each flame it tends marks a promise still kept by a household."
+ },
+ {
+  "name": "Coalback Pup",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 60,
+  "retreat": 1,
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Kindle the Beacon",
+    "cost": [
+     "ember",
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   }
+  ],
+  "text": "It carries the village forge on its back. The brass lantern at its collar stays lit even in rain."
+ },
+ {
+  "name": "Slagmaw Hound • Lv. 34",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 1,
+  "evolves": "Coalback Pup",
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Lanternflash Lunge",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "flip_bonus",
+      "n": 20
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 10 damage plus 20 more damage; if tails, this attack does 10 damage."
+   },
+   {
+    "name": "Wrath of the Forge",
+    "cost": [
+     "ember",
+     "ember"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "per_damage",
+      "n": 10
+     }
+    ],
+    "extra_cost": {
+     "energy": 2,
+     "elem": "ember"
+    },
+    "text": "Discard 2 Ember crystal cards attached to Slagmaw Hound in order to use this attack. This attack does 40 damage plus 10 more damage for each damage counter on Slagmaw Hound."
+   }
+  ],
+  "text": "It carries the village forge on its back. The brass lantern at its collar stays lit even in rain."
+ },
+ {
+  "name": "Slagmaw Hound • Lv. 45",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 1,
+  "hp": 100,
+  "retreat": 3,
+  "evolves": "Coalback Pup",
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Furnace Torrent",
+    "cost": [
+     "ember",
+     "ember",
+     "any"
+    ],
+    "dmg": 50,
+    "extra_cost": {
+     "energy": 1,
+     "elem": "ember"
+    },
+    "text": "Discard 1 Ember crystal card attached to Slagmaw Hound in order to use this attack."
+   },
+   {
+    "name": "Topple the Standard",
+    "cost": [
+     "ember",
+     "ember",
+     "any",
+     "any"
+    ],
+    "dmg": 80,
+    "fx": [
+     {
+      "op": "recoil",
+      "n": 30
+     }
+    ],
+    "text": "Slagmaw Hound does 30 damage to itself."
+   }
+  ],
+  "text": "It carries the village forge on its back. The brass lantern at its collar stays lit even in rain."
+ },
+ {
+  "name": "Candlehoof Foal",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Shatterstep",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   },
+   {
+    "name": "Cinderlash",
+    "cost": [
+     "ember",
+     "ember"
+    ],
+    "dmg": 30,
+    "text": ""
+   }
+  ],
+  "text": "Its hoofprints burn just long enough for a lost rider to follow them home."
+ },
+ {
+  "name": "Pyrecrest Courser",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 0,
+  "evolves": "Candlehoof Foal",
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Ring the Flagstones",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "flip_bonus",
+      "n": 10
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 20 damage plus 10 more damage; if tails, this attack does 20 damage."
+   },
+   {
+    "name": "Quicksilver Step",
+    "cost": [
+     "ember",
+     "ember",
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "veil",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, during your opponent's next turn, prevent all effects of attacks, including damage, done to Pyrecrest Courser."
+   }
+  ],
+  "text": "Its hoofprints burn just long enough for a lost rider to follow them home."
+ },
+ {
+  "name": "Crucible Imp • Lv. 24",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 2,
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Furnace Gauntlet",
+    "cost": [
+     "ember",
+     "ember"
+    ],
+    "dmg": 30,
+    "text": ""
+   },
+   {
+    "name": "Furnace Torrent",
+    "cost": [
+     "ember",
+     "ember",
+     "any"
+    ],
+    "dmg": 50,
+    "extra_cost": {
+     "energy": 1,
+     "elem": "ember"
+    },
+    "text": "Discard 1 Ember crystal card attached to Crucible Imp in order to use this attack."
+   }
+  ],
+  "text": "Glassblowers trade scraps of ruby glass for a puff of its white-hot breath."
+ },
+ {
+  "name": "Crucible Imp • Lv. 31",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Draw the Ash Curtain",
+    "cost": [
+     "ember"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "blind"
+     }
+    ],
+    "text": "If the Defending summon tries to attack during your opponent's next turn, your opponent flips a coin. If tails, that attack does nothing."
+   },
+   {
+    "name": "Sootfall",
+    "cost": [
+     "ember",
+     "ember"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Poisoned."
+   }
+  ],
+  "text": "Glassblowers trade scraps of ruby glass for a puff of its white-hot breath."
+ },
+ {
+  "name": "Ember Prism Familiar • Lv. 22",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "Prism Kit",
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Runefang",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "text": ""
+   },
+   {
+    "name": "Reckon the Scars",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "per_damage",
+      "n": 10
+     }
+    ],
+    "text": "Does 10 damage plus 10 more damage for each damage counter on Ember Prism Familiar."
+   }
+  ],
+  "text": "Its amber collar holds the last warmth of a hearth gone cold."
+ },
+ {
+  "name": "Ember Prism Familiar • Lv. 28",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 1,
+  "evolves": "Prism Kit",
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Lanternflash Lunge",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "flip_bonus",
+      "n": 20
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 10 damage plus 20 more damage; if tails, this attack does 10 damage."
+   },
+   {
+    "name": "Furnace Torrent",
+    "cost": [
+     "ember",
+     "ember",
+     "any",
+     "any"
+    ],
+    "dmg": 60,
+    "extra_cost": {
+     "energy": 1,
+     "elem": "ember"
+    },
+    "text": "Discard 1 Ember crystal card attached to Ember Prism Familiar in order to use this attack."
+   }
+  ],
+  "text": "Its amber collar holds the last warmth of a hearth gone cold."
+ },
+ {
+  "name": "Crown of Ash Phoenix Prime • Lv. 35",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 2,
+  "weak": "",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Burn the Archive",
+    "cost": [
+     "ember"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "mill",
+      "n": "discarded"
+     }
+    ],
+    "text": "You may discard any number of Ember crystal cards attached to Crown of Ash Phoenix Prime when you use this attack. If you do, discard that many cards from the top of your opponent's deck."
+   },
+   {
+    "name": "Pinnacle Plunge",
+    "cost": [
+     "ember",
+     "ember",
+     "ember",
+     "ember"
+    ],
+    "dmg": 80,
+    "fx": [
+     {
+      "op": "flip_fail"
+     }
+    ],
+    "text": "Flip a coin. If tails, this attack does nothing."
+   }
+  ],
+  "text": "Its crown outlasts each fiery passing, waiting in the ashes for another brow."
+ },
+ {
+  "name": "Crown of Ash Phoenix Prime • Lv. 37",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 100,
+  "retreat": 2,
+  "weak": "",
+  "resist": "neutral",
+  "ability": {
+   "name": "Bequest of Ash",
+   "kind": "enter",
+   "op": "enter_draw_energy",
+   "elem": "ember",
+   "max": 4,
+   "text": "When you put Crown of Ash Phoenix Prime into play during your turn (not during set-up), put from 1 to 4 (chosen at random) Ember crystal cards from your deck into your hand. Shuffle your deck afterward."
+  },
+  "attacks": [
+   {
+    "name": "Pinnacle Plunge",
+    "cost": [
+     "ember",
+     "ember",
+     "ember"
+    ],
+    "dmg": 70,
+    "fx": [
+     {
+      "op": "flip_fail"
+     }
+    ],
+    "text": "Flip a coin. If tails, this attack does nothing."
+   }
+  ],
+  "text": "Its crown outlasts each fiery passing, waiting in the ashes for another brow."
+ }
+]

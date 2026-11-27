@@ -1,0 +1,184 @@
+REMAINING MISSING PRIMITIVES — fantasy-cards.md (228 cards) vs scripts/effects/
+Re-checked: 2026-11-27. Previously ~52 gap items; 20 are now implemented
+(4 new attack steps: cure_all, either, per_foe_damage, zap; 17 scripts extended;
+db.gd "support" kind added; on_enter gained "flip": true; primitives.md regenerated).
+Everything below is STILL NOT expressible. ~46 of 228 cards carry at least one of these.
+
+UPDATE 2026-11-27 (later the same day): every effect a card names now has a script, so the
+game starts with no "has no script" errors. Done in that pass, and NOT to be redone:
+  A   attack extra costs (Game.can_pay_extra; paid at the start of Game.attack)
+  B1  charge + "name" + "mult" (mark "focus")      B2  plus
+  B3  per_foe_bench_flip   B5  reattach_random     B6  attach_from_deck   B7  fill_bench
+  B8  scoop_foe_cond       B9  replace_self        B10 foe_unit_shuffle   B11 ban_tactics
+  B12 unwritten            B13 halve_turn          B14 heal_self "flip": true and "all": true
+  C1  dodge_any            C3  shift_elem          C5  spent_permanent    C6  enter_draw_energy
+  C7  peek                 C8  face_up             D1  token_summon       D2  expiring_gear
+  D5  broker               (plus the active ability attune for Crownfire Wyrm)
+Simplifications worth a design look:
+  - token_summon: the card says nothing about HP; the token has 10 unless the card gives "hp".
+  - expiring_gear: the card is discarded at once and the boost is a mark (charge / brace) on
+    the creature, so it is lost if that creature leaves the Active spot.
+  - face_up: the opponent's hand lies face up at its usual small size; there is no zoom.
+  - peek: the Prize looked at is picked at random; the AI never uses the ability.
+  - dodge_any / heal_self "only_if_damaged": a dodged attack fails altogether, and
+    Reverie at Low Tide can still be used at full health.
+STILL MISSING: B4 (mill + variable n), B15, B16, B17, C2, C4, D3, D4 below.
+
+====================================================================
+A. ATTACK EXTRA-COST SYSTEM (1 system, 14 cards) — UNCHANGED, NOT DONE
+====================================================================
+"Discard N (or all) [element] crystal cards attached to this creature in order to use
+this attack." can_use_attack (game.gd:804) only checks Energy costs; no attack-side
+extra-cost mechanism exists (the tactic cost engine at game.gd:2234 is tactic-only).
+New: attack-level extra costs, e.g. cost.energy n [elem] / cost.energy "all".
+Cards (14): Kiln Newt, Cindercrest Drake, Crownfire Wyrm, Ninewick Vixen 32,
+  Slagmaw Hound 34 & 45, Crucible Imp 24, Ember Prism Familiar 28, Astral Wayfinder,
+  Anvilcloud Roc Prime 64 (all), Hollow Cantor, Drowsy Tide Imp 18, Votive Wisp 8,
+  Exiled Mirror Scion 53
+
+====================================================================
+B. STILL-MISSING ATTACK STEPS  (scripts/effects/attack/)
+====================================================================
+B1.  charge + "name" + "mult"    during next turn, ONE named attack's base damage is
+                                 multiplied (charge is flat, all attacks)
+                                 Cards: Rite of Crossed Crescents (Crescent Mantid),
+                                        Center the Facet (Tide Prism Familiar 29;
+                                        book bug: names a nonexistent "Bite")
+B2.  plus (flat "+n damage" step)  Rattle the Chains (King of the Thorn March) and
+      (new)                        Cloudsmith's Fist (Tesla Lynx Kit 35): coin branch is
+                                   solved by `either`, but the heads side still needs a
+                                   plain +10 damage step (extra_energy/per_* are
+                                   counting effects; no flat adder exists)
+B3.  per_foe_bench_flip          for each foe benched creature: flip; heads = n damage;
+                                 then attacker takes n2 per tails
+                                 Card: Storm over the Aerie (Anvilcloud Roc Prime 40)
+B4.  mill + variable n           mill n = attached crystals just discarded ("any number",
+                                 optional)
+                                 Card: Burn the Archive (Crown of Ash Phoenix Prime 35)
+B5.  reattach_random             remove ALL Energy from ALL own creatures, reattach at random
+                                 Card: Orrery Unbound (Lodestone Mote 15)
+B6.  attach_from_deck            search deck for a basic Energy, attach to one of your
+                                 creatures
+                                 Card: Lodestone Conduit (Thunder Censer 35)
+B7.  fill_bench                  each player fills his Bench with random Basics from his
+                                 deck, then shuffles
+                                 Card: Banshee's Peal (Ivory Oathkeeper 32)
+B8.  scoop_foe_cond              unless this attack KO'd the Defender, return the Defender
+                                 (+ attached) to the opponent's hand
+                                 Card: Tempest of Lost Pennants (Herald of the High Aerie 40)
+B9.  replace_self                remove all counters; for the rest of the game, replace this
+                                 creature with a copy of a random Basic from the deck
+                                 Card: Wear the Wax Mask (Mimic Droplet)
+B10. foe_unit_shuffle            opponent shuffles all unit cards in hand into deck, then
+                                 draws that many random unit cards
+                                 Card: Masquerade of Fates (Ninewick Vixen 35)
+B11. ban_support                 during the opponent's next turn he can't play support
+                                 cards (new mark; engine tracks support_played, no ban)
+                                 Card: Chime of Dissonance (Wellwater Novice)
+B12. unwritten                   random damage + a random attack effect on the Defender
+                                 Card: Unwritten Sigil (Opal Wishling 15)
+B13. halve_turn                  for the opponent's next turn, damage done to this
+                                 creature is halved (halve passive is permanent; no
+                                 damage-taken mark exists)
+                                 Card: Curtain of Mica (Tesla Lynx Kit 20)
+B14. heal_self + "flip" + "only_if_damaged"
+      (if_dealt exists now)      coin-gated 1-counter self-heal, unusable with no counters
+                                 Card: Reverie at Low Tide (Drowsy Tide Imp 18)
+B15. heal (ability) + "flip"     coin-gated ability heal
+                                 Card: Stitch of Mercy (Sylvara)
+B16. search (tactic) + "flip"    coin-gated optional deck search (show the card; topdeck
+                                 has flip, search doesn't)
+                                 Card: Lantern of Calling (support)
+B17. scry + runtime side choice  "either player's deck" chosen when the step runs
+                                 Card: Consult the Waterglass (Pendulum Mesmerist)
+
+====================================================================
+C. STILL-MISSING PASSIVE / ABILITY PRIMITIVES
+====================================================================
+C1.  dodge_any                   dodge triggered by ANY attack effect, not just damage
+                                 Card: Become the Glass (Shroud Usher 17)
+C2.  aloof + "all"               block ALL effects of evolved-creature attacks (aloof
+                                 today zeroes damage only)
+                                 Card: Ward of First Light (Opal Wishling 8)
+C3.  shift_elem (active)         change this creature's element to another summon's
+                                 Card: Turn the Prism (Quillwing Enchanter)
+C4.  thorns + "even_if_ko"       thorns fires even if this creature is KO'd by the attack
+                                 Card: Answer the Blow (Grandmaster of the Living Arch)
+C5.  spent_permanent             permanent single-use attack lock that SURVIVES benching
+                                 (marks die when a creature leaves Active, game.gd ~2100)
+                                 Card: Pilgrim's Reed (Wandrush Pilgrim)
+C6.  enter_draw_energy           on entering play: put 1-4 (random) Energy of elem from
+                                 the deck into the hand, shuffle
+                                 Card: Bequest of Ash (Crown of Ash Phoenix Prime 37)
+C7.  peek                        look at: top of either deck / random opponent hand card /
+                                 a prize
+                                 Card: Lift the Veil (Clapper Imp)
+C8.  face_up                     the opponent plays with his hand face up (UI state)
+                                 Card: Read the Spiral (Spiral Reliquary Snail)
+
+====================================================================
+D. SUPPORT-CARD CONCEPTS (design review needed)
+====================================================================
+D1.  token summon                a support playable AS a base summon: counts as a summon,
+                                 no attacks, can't retreat, can't get statuses, KO doesn't
+                                 count as a KO'd summon, discardable from play during your
+                                 turn (ability-menu option)
+                                 Cards: Bellstar Effigy, Sealed Amber Relic
+D2.  expiring gear               gear that auto-discards: end of YOUR turn (Ruby Spur:
+                                 +10 to Active-vs-Active attacks) or end of opponent's
+                                 next turn (Aegis Brooch: -20 damage taken). Passives
+                                 have no expiry hook.
+                                 Cards: Ruby Spur, Aegis Brooch
+D3.  devolve (tactic) + "rank"   devolve a CHOSEN own creature to a chosen rank (discard
+                                 all evolution cards of that rank or higher) and purge all
+                                 Special Conditions
+                                 Card: Rite of Unmaking
+D4.  reshuffle + "flip"          shuffle hand into deck, flip: heads draw 8, tails draw 1
+                                 (flipdraw doesn't reshuffle; reshuffle has no flip)
+                                 Card: The Dice Witch
+D5.  broker                      trade 1 unit card from hand for 1 unit card from deck,
+                                 show both, shuffle
+                                 Card: Familiar Broker
+
+====================================================================
+RESOLVED SINCE 2026-11-26 (kept for reference — do NOT re-implement)
+====================================================================
+  drain "half"                    Empty/Drink the Wellspring (3 cards)
+  flip_times n:"attached"         Burst of the Acorn Council
+  zap (attack step)               Chapel Frost, Glasswind, Hammer of the Cloudsmith,
+                                  Silverpaw Feint
+  snipe "count"                   Ringing Cataclysm
+  seal "choose"                   Seal of Forgetting (2 cards)
+  devolve "who":"any"             Unravel the Crown
+  bench "elem" (incl. "defender") Whiteout Canticle (via bench+flip? no: Arc of Seven
+                                  Bells) — Arc of Seven Bells; Whiteout Canticle still
+                                  needs a coin-gated side, see note below
+  per_foe_damage                  Count the Silent Bells (2 cards)
+  mimic "choose"                  Borrowed Refrain (2 cards)
+  call "elem"/"names"/"random"    Light the Guest Lantern, Ring the Kin Bell x3,
+                                  Summon the Seedlings, Ballad of Open Doors (with either)
+  reweak/reresist "elem":"choose" Folded Vellum Imp (both folds)
+  either (single-coin branch)     Seal the Gate, Ride the High Draft, Rattle the Chains*
+                                  (still needs B2), Poisoner's Pigment, Ruinous
+                                  Procession, Shatter the Clapper
+  on_enter "flip": true           First Frost Edict (enter abilities are now coin-gateable)
+  recall "not_fresh"              Slip the Lantern Ring
+  heal_self "if_dealt"            Taproot Tithe
+  cure_all (attack) + who:"active"  Noon Benediction
+  switch_self/switch_foe "random" Unseat the Court
+  extra_energy "elem"             Sluice Bolt (Tide-only counting)
+  DB.matches "support"            Salvage the Vault, Tollgate Witch, Relic Seeker's Rod
+
+  NOTE: Whiteout Canticle (coin picks which bench takes 10) is NOT covered by bench "elem";
+  it still needs a coin-gated side selector (either + bench would work only as two
+  steps/coins — keep it on the list with B3 or add bench "flip").
+
+====================================================================
+F. COVERED BUT WITH SEMANTIC DELTAS (unchanged)
+====================================================================
+  - Wardhound's Warning / Petitioner's Plea / Basilisk Glance / Velvet Ambush /
+    Sway the Tassel ~= brace / disarm + flip:heads; card text ends the effect if
+    EITHER summon is benched/ascended, the engine mark survives a defender retreat.
+  - Shoulder the Burden (move_damage onto the ability's own creature): fine for a human;
+    the AI hard-picks the Active as the source.
+  - Moonwell Elixir relies on pay_cost paying "energy" costs from the target creature.

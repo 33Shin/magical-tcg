@@ -1,0 +1,43 @@
+extends Effect
+## Use one of the Defender's attacks as this attack: the one that would do the most, or
+## with "choose": true one the attacker chooses. Its Energy cost is ignored.
+
+
+## The Defender's attacks that can be copied.
+func _list(g: Game, x: Dictionary) -> Array:
+	return g.attacks_of(x.d).filter(func(atk: Dictionary) -> bool:
+		return not atk.get("fx", []).any(func(o: Dictionary) -> bool: return o.op == "mimic"))
+
+
+func _best(g: Game, x: Dictionary) -> Dictionary:
+	var best := {}
+	var top := -1.0
+	for atk: Dictionary in _list(g, x):
+		var e := g.est_damage(x.a, x.d, atk)
+		if e > top:
+			top = e
+			best = atk
+	return best
+
+
+func power(g: Game, x: Dictionary, op: Dictionary) -> void:
+	var atk := _best(g, x)
+	if atk.is_empty():
+		x.hit = false
+		return
+	var list := _list(g, x)
+	if op.get("choose", false) and g.human(x.p) and list.size() > 1:
+		atk = list[await g.choose_option("Copy which attack?", list.map(func(k: Dictionary) -> String: return "%s    %d" % [k.name, int(k.dmg)]))]
+	var a: Card = x.a
+	g.note("%s copies %s" % [a.data.name, atk.name])
+	g.fx.number(a.position + Vector3(0, 0.6, 0), atk.name, Color(0.9, 0.9, 1.0))
+	await g.wait(0.4)
+	x.base = int(atk.dmg)
+	var ops: Array = x.ops
+	ops.append_array(atk.get("fx", []))
+
+
+func ai_power(g: Game, x: Dictionary, _op: Dictionary) -> void:
+	var atk := _best(g, x)
+	if not atk.is_empty():
+		x.base = float(atk.dmg)

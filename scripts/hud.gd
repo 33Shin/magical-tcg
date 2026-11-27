@@ -1,0 +1,593 @@
+class_name Hud
+extends CanvasLayer
+## 2D overlay: life badges, energy, phase text, the main action button, turn banner,
+## hover preview and the damage vignette.
+
+signal main_pressed
+## A button in the creature action menu was pressed.
+signal action_chosen(id: String)
+## A card in a selectable browser window was clicked.
+signal card_picked(i: int)
+## The Confirm button of the Prize window was pressed.
+signal prize_pressed
+## Surrender was confirmed in the settings window.
+signal surrender_pressed
+
+## Where the player's settings are kept between runs.
+const SETTINGS_FILE := "user://settings.cfg"
+
+var settings_btn: Button
+var settings: PanelContainer
+var _sound_btn: Button
+var _surrender_btn: Button
+var _surrender_armed := false
+var _settings_shade: ColorRect
+
+var badge: Array[Panel] = []
+var life_lbl: Array[Label] = []
+var btn: Button
+var phase_lbl: Label
+var energy_lbl: Label
+var banner_lbl: Label
+var hint_lbl: Label
+var preview: TextureRect
+var vignette: ColorRect
+var _banner_tw: Tween
+var _preview_tw: Tween
+var _preview_hp: Label
+var _preview_hp_cover: ColorRect
+var _preview_dmg: Label
+var _preview_note: Label
+var root: Control
+var menu: PanelContainer
+var browser: PanelContainer
+var browser_items: Array = []
+var browser_pick := false
+var prize_ui: Control
+var prize_sub: Label
+var prize_btn: Button
+
+
+func _ready() -> void:
+	root = Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+
+	vignette = ColorRect.new()
+	vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vignette.color = Color(0.9, 0.05, 0.05, 0.0)
+	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(vignette)
+
+	for i in 2:
+		var p := Panel.new()
+		p.size = Vector2(92, 92)
+		p.pivot_offset = p.size * 0.5
+		var s := StyleBoxFlat.new()
+		s.bg_color = Color(0.07, 0.08, 0.12, 0.95)
+		s.set_corner_radius_all(46)
+		s.set_border_width_all(4)
+		s.border_color = Color(0.35, 0.8, 1.0) if i == 0 else Color(1.0, 0.45, 0.35)
+		s.shadow_color = Color(0, 0, 0, 0.6)
+		s.shadow_size = 10
+		p.add_theme_stylebox_override("panel", s)
+		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		# Life totals are not used by the current rules (Prize cards track the score).
+		p.visible = false
+		root.add_child(p)
+		var l := Label.new()
+		l.set_anchors_preset(Control.PRESET_FULL_RECT)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.add_theme_font_override("font", CardFace.title_font())
+		l.add_theme_font_size_override("font_size", 42)
+		l.text = "20"
+		p.add_child(l)
+		badge.append(p)
+		life_lbl.append(l)
+
+	energy_lbl = _mk_label(root, 26, Color(0.6, 0.9, 1.0))
+	energy_lbl.size = Vector2(220, 40)
+
+	btn = Button.new()
+	btn.text = "End Turn"
+	btn.custom_minimum_size = Vector2(230, 66)
+	btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	btn.position = Vector2(-270, -128)
+	btn.size = Vector2(230, 66)
+	btn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	btn.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	btn.add_theme_font_override("font", CardFace.title_font())
+	btn.add_theme_font_size_override("font_size", 26)
+	btn.focus_mode = Control.FOCUS_NONE
+	for st: String in ["normal", "hover", "pressed", "disabled"]:
+		var sb := StyleBoxFlat.new()
+		sb.set_corner_radius_all(14)
+		sb.set_border_width_all(3)
+		sb.shadow_color = Color(0, 0, 0, 0.5)
+		sb.shadow_size = 8
+		match st:
+			"normal":
+				sb.bg_color = Color(0.85, 0.5, 0.08)
+				sb.border_color = Color(1.0, 0.85, 0.5)
+			"hover":
+				sb.bg_color = Color(1.0, 0.62, 0.12)
+				sb.border_color = Color(1.0, 0.95, 0.75)
+			"pressed":
+				sb.bg_color = Color(0.65, 0.36, 0.05)
+				sb.border_color = Color(1.0, 0.85, 0.5)
+			"disabled":
+				sb.bg_color = Color(0.2, 0.21, 0.25, 0.9)
+				sb.border_color = Color(0.35, 0.36, 0.4)
+		btn.add_theme_stylebox_override(st, sb)
+	btn.pressed.connect(func() -> void: main_pressed.emit())
+	root.add_child(btn)
+	_build_settings()
+
+	phase_lbl = _mk_label(root, 22, Color(0.85, 0.88, 0.95))
+	phase_lbl.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	phase_lbl.position = Vector2(-270, -292)
+	phase_lbl.size = Vector2(230, 36)
+	phase_lbl.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	phase_lbl.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	phase_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+	hint_lbl = _mk_label(root, 20, Color(0.8, 0.84, 0.92, 0.85))
+	hint_lbl.position = Vector2(20, 14)
+	hint_lbl.size = Vector2(1500, 30)
+
+	preview = TextureRect.new()
+	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	preview.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	preview.position = Vector2(150, -250)
+	preview.size = Vector2(350, 490)
+	preview.modulate.a = 0.0
+	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(preview)
+
+	banner_lbl = Label.new()
+	banner_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	banner_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	banner_lbl.add_theme_font_override("font", CardFace.title_font())
+	banner_lbl.add_theme_font_size_override("font_size", 96)
+	banner_lbl.add_theme_constant_override("outline_size", 24)
+	banner_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	banner_lbl.modulate.a = 0.0
+	banner_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(banner_lbl)
+
+
+func _mk_label(parent: Control, fsize: int, col: Color) -> Label:
+	var l := Label.new()
+	l.add_theme_font_override("font", CardFace.title_font())
+	l.add_theme_font_size_override("font_size", fsize)
+	l.add_theme_color_override("font_color", col)
+	l.add_theme_constant_override("outline_size", 6)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(l)
+	return l
+
+
+func place_badge(i: int, center: Vector2) -> void:
+	badge[i].position = center - badge[i].size * 0.5
+	if i == 0:
+		energy_lbl.position = center + Vector2(62, -20)
+
+
+func badge_center(i: int) -> Vector2:
+	return badge[i].position + badge[i].size * 0.5
+
+
+func set_life(i: int, v: int, hit := false) -> void:
+	life_lbl[i].text = str(v)
+	if hit:
+		var tw := create_tween()
+		badge[i].scale = Vector2(1.45, 1.45)
+		badge[i].modulate = Color(3.0, 0.6, 0.6)
+		tw.tween_property(badge[i], "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(badge[i], "modulate", Color.WHITE, 0.4)
+		if i == 0:
+			vignette.color.a = 0.32
+			create_tween().tween_property(vignette, "color:a", 0.0, 0.5)
+
+
+func set_energy(avail: int, total: int) -> void:
+	energy_lbl.text = "Lanterns  %d / %d" % [avail, total]
+
+
+func set_button(text: String, enabled: bool) -> void:
+	btn.text = text
+	btn.disabled = not enabled
+
+
+func set_phase(text: String) -> void:
+	phase_lbl.text = text
+
+
+func set_hint(text: String) -> void:
+	hint_lbl.text = text
+
+
+func banner(text: String, col: Color, hold := 0.7) -> void:
+	if _banner_tw != null and _banner_tw.is_valid():
+		_banner_tw.kill()
+	banner_lbl.text = text
+	banner_lbl.add_theme_color_override("font_color", col)
+	banner_lbl.pivot_offset = banner_lbl.size * 0.5
+	banner_lbl.scale = Vector2(1.6, 1.6)
+	banner_lbl.modulate.a = 0.0
+	_banner_tw = create_tween()
+	_banner_tw.tween_property(banner_lbl, "modulate:a", 1.0, 0.18)
+	_banner_tw.parallel().tween_property(banner_lbl, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_banner_tw.tween_interval(hold)
+	_banner_tw.tween_property(banner_lbl, "modulate:a", 0.0, 0.3)
+	_banner_tw.parallel().tween_property(banner_lbl, "scale", Vector2(0.9, 0.9), 0.3)
+
+
+## `hp` is the creature's current HP, drawn over the card's HP pill (-1 for none).
+## `hp` is the creature's HP as it stands on the card (-1: leave the printed number);
+## `dmg` the damage on it, shown as a red counter on the art.
+func show_preview(tex: Texture2D, hp := -1, dmg := 0, note := "") -> void:
+	if _preview_note == null:
+		_preview_note = _mk_label(preview, 21, Color(1.0, 0.9, 0.6))
+		_preview_note.position = Vector2(-40, 494)
+		_preview_note.size = Vector2(430, 60)
+		_preview_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_preview_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_preview_note.text = note
+	if _preview_hp == null:
+		# Covers the HP printed on the face; the live number goes on top.
+		_preview_hp_cover = ColorRect.new()
+		_preview_hp_cover.color = CardFace.HP_PLATE
+		_preview_hp_cover.position = Vector2(282, 16)
+		_preview_hp_cover.size = Vector2(44, 25)
+		_preview_hp_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		preview.add_child(_preview_hp_cover)
+		_preview_hp = _mk_label(preview, 30, Color.WHITE)
+		_preview_hp.position = Vector2(269, 9)
+		_preview_hp.size = Vector2(70, 40)
+		_preview_hp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_preview_hp.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_preview_hp.text = str(hp) if hp >= 0 else ""
+	_preview_hp_cover.visible = hp >= 0
+	if _preview_dmg == null:
+		_preview_dmg = _mk_label(preview, 30, Color.WHITE)
+		_preview_dmg.position = Vector2(266, 84)
+		_preview_dmg.size = Vector2(72, 72)
+		_preview_dmg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_preview_dmg.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		var ds := StyleBoxFlat.new()
+		ds.bg_color = Color(0.86, 0.13, 0.12)
+		ds.border_color = Color(0.12, 0.02, 0.02)
+		ds.set_border_width_all(5)
+		ds.set_corner_radius_all(36)
+		_preview_dmg.add_theme_stylebox_override("normal", ds)
+	_preview_dmg.text = str(dmg)
+	_preview_dmg.visible = dmg > 0
+	if tex == preview.texture and preview.modulate.a > 0.0:
+		return
+	if _preview_tw != null and _preview_tw.is_valid():
+		_preview_tw.kill()
+	_preview_tw = create_tween()
+	if tex == null:
+		_preview_tw.tween_property(preview, "modulate:a", 0.0, 0.1)
+	else:
+		preview.texture = tex
+		_preview_tw.tween_property(preview, "modulate:a", 1.0, 0.12)
+
+
+## Whether sound is on (the saved setting; on when nothing is saved).
+static func sound_on() -> bool:
+	var cf := ConfigFile.new()
+	if cf.load(SETTINGS_FILE) != OK:
+		return true
+	return bool(cf.get_value("audio", "sound", true))
+
+
+static func set_sound(on: bool) -> void:
+	AudioServer.set_bus_mute(0, not on)
+	var cf := ConfigFile.new()
+	cf.load(SETTINGS_FILE)
+	cf.set_value("audio", "sound", on)
+	cf.save(SETTINGS_FILE)
+
+
+## The Menu button in the top right corner and the window it opens: sound on or off, and
+## Surrender, which asks once more before it gives the game away. Esc opens and closes it.
+func _build_settings() -> void:
+	AudioServer.set_bus_mute(0, not sound_on())
+	settings_btn = _mk_button("Menu")
+	settings_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	settings_btn.position = Vector2(-112, 12)
+	settings_btn.size = Vector2(100, 40)
+	settings_btn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	settings_btn.pressed.connect(toggle_settings)
+	root.add_child(settings_btn)
+
+	# A dim sheet under the window: a click on it (anywhere outside the window) closes
+	# the menu, and nothing behind it can be clicked meanwhile.
+	_settings_shade = ColorRect.new()
+	_settings_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_settings_shade.color = Color(0, 0, 0, 0.35)
+	_settings_shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	_settings_shade.visible = false
+	_settings_shade.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed:
+			toggle_settings())
+	root.add_child(_settings_shade)
+
+	settings = PanelContainer.new()
+	settings.add_theme_stylebox_override("panel", _panel_style(Color(1.0, 0.85, 0.5)))
+	settings.set_anchors_preset(Control.PRESET_CENTER)
+	settings.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	settings.grow_vertical = Control.GROW_DIRECTION_BOTH
+	settings.visible = false
+	root.add_child(settings)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	box.custom_minimum_size = Vector2(300, 0)
+	settings.add_child(box)
+	var title := _mk_label(box, 28, Color(1.0, 0.85, 0.5))
+	title.text = "Menu"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_sound_btn = _mk_button("")
+	_sound_btn.pressed.connect(func() -> void:
+		set_sound(not sound_on())
+		_refresh_settings())
+	box.add_child(_sound_btn)
+	_surrender_btn = _mk_button("")
+	_surrender_btn.pressed.connect(func() -> void:
+		if not _surrender_armed:
+			_surrender_armed = true
+			_refresh_settings()
+			return
+		toggle_settings()
+		surrender_pressed.emit())
+	box.add_child(_surrender_btn)
+	var close := _mk_button("Back to the game")
+	close.pressed.connect(toggle_settings)
+	box.add_child(close)
+	_refresh_settings()
+
+
+func _refresh_settings() -> void:
+	_sound_btn.text = "Sound: On" if sound_on() else "Sound: Off"
+	_surrender_btn.text = "Really surrender? Click again" if _surrender_armed else "Surrender"
+
+
+func toggle_settings() -> void:
+	settings.visible = not settings.visible
+	_settings_shade.visible = settings.visible
+	_surrender_armed = false
+	_refresh_settings()
+
+
+## Surrender is only offered while a game is being played.
+func set_surrender_enabled(on: bool) -> void:
+	_surrender_btn.disabled = not on
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		toggle_settings()
+		get_viewport().set_input_as_handled()
+
+
+func _panel_style(border: Color) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.05, 0.06, 0.09, 0.96)
+	sb.set_corner_radius_all(12)
+	sb.set_border_width_all(2)
+	sb.border_color = border
+	sb.shadow_color = Color(0, 0, 0, 0.6)
+	sb.shadow_size = 12
+	sb.set_content_margin_all(12)
+	return sb
+
+
+func _mk_button(text: String) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_override("font", CardFace.title_font())
+	b.add_theme_font_size_override("font_size", 21)
+	b.add_theme_color_override("font_disabled_color", Color(0.45, 0.46, 0.5))
+	for st: String in ["normal", "hover", "pressed", "disabled"]:
+		var sb := StyleBoxFlat.new()
+		sb.set_corner_radius_all(8)
+		sb.set_content_margin_all(8)
+		sb.content_margin_left = 14
+		sb.content_margin_right = 14
+		sb.bg_color = Color(0.14, 0.16, 0.22)
+		if st == "hover":
+			sb.bg_color = Color(0.85, 0.5, 0.08)
+		elif st == "pressed":
+			sb.bg_color = Color(0.65, 0.36, 0.05)
+		elif st == "disabled":
+			sb.bg_color = Color(0.09, 0.1, 0.13)
+		b.add_theme_stylebox_override(st, sb)
+	return b
+
+
+## Pop-up list of actions. `items` are {id, text, on}; a click emits action_chosen(id).
+func show_menu(title: String, items: Array, at: Vector2) -> void:
+	hide_menu()
+	menu = PanelContainer.new()
+	menu.add_theme_stylebox_override("panel", _panel_style(Color(1.0, 0.85, 0.5)))
+	root.add_child(menu)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 6)
+	menu.add_child(vb)
+	var t := _mk_label(vb, 22, Color(1.0, 0.9, 0.7))
+	t.text = title
+	for it: Dictionary in items:
+		var b := _mk_button(it.text)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.disabled = not it.on
+		var id: String = it.id
+		b.pressed.connect(func() -> void: action_chosen.emit(id))
+		vb.add_child(b)
+	var vs := get_viewport().get_visible_rect().size
+	var sz := menu.get_combined_minimum_size()
+	menu.position = Vector2(clampf(at.x, 10.0, vs.x - sz.x - 10.0), clampf(at.y, 10.0, vs.y - sz.y - 10.0))
+
+
+func hide_menu() -> void:
+	if menu != null:
+		menu.queue_free()
+		menu = null
+
+
+## Window showing a grid of cards. `items` are {tex, on, tag, note}. With `pick`, a
+## click on an enabled card emits card_picked(index) and there is no Close button;
+## otherwise it is a viewer the player closes.
+func show_cards(title: String, items: Array, pick: bool) -> void:
+	hide_cards()
+	browser_items = items
+	browser_pick = pick
+	var vs := get_viewport().get_visible_rect().size
+	var left := 540.0
+	var width := vs.x - left - 40.0
+	var cols := maxi(int((width - 40.0) / 158.0), 1)
+	var rows := maxi(ceili(float(items.size()) / cols), 1)
+	browser = PanelContainer.new()
+	browser.add_theme_stylebox_override("panel", _panel_style(Color(0.45, 0.75, 1.0)))
+	root.add_child(browser)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 10)
+	browser.add_child(vb)
+	var head := HBoxContainer.new()
+	vb.add_child(head)
+	var t := _mk_label(head, 24, Color(0.85, 0.93, 1.0))
+	t.text = title
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if not pick:
+		var cb := _mk_button("Close")
+		cb.pressed.connect(hide_cards)
+		head.add_child(cb)
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.custom_minimum_size = Vector2(cols * 158.0 + 14.0, minf(rows * 240.0, vs.y - 230.0))
+	vb.add_child(sc)
+	var grid := GridContainer.new()
+	grid.columns = cols
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	sc.add_child(grid)
+	for i in items.size():
+		var it: Dictionary = items[i]
+		var on: bool = it.get("on", true)
+		var cell := VBoxContainer.new()
+		cell.add_theme_constant_override("separation", 0)
+		grid.add_child(cell)
+		var tb := TextureButton.new()
+		tb.texture_normal = it.tex
+		tb.ignore_texture_size = true
+		tb.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+		tb.custom_minimum_size = Vector2(150, 210)
+		tb.focus_mode = Control.FOCUS_NONE
+		tb.modulate = Color.WHITE if on else Color(0.36, 0.36, 0.4)
+		var tex: Texture2D = it.tex
+		var note: String = it.get("note", "")
+		tb.mouse_entered.connect(func() -> void: show_preview(tex, -1, 0, note))
+		if pick and on:
+			tb.pressed.connect(func() -> void: card_picked.emit(i))
+		cell.add_child(tb)
+		var tag := _mk_label(cell, 16, Color(0.8, 0.85, 0.95))
+		tag.text = it.get("tag", "")
+		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tag.custom_minimum_size = Vector2(150, 22)
+	var sz := browser.get_combined_minimum_size()
+	browser.position = Vector2(left, maxf((vs.y - sz.y) * 0.5 - 30.0, 50.0))
+
+
+func hide_cards() -> void:
+	if browser != null:
+		browser.queue_free()
+		browser = null
+		browser_items = []
+		show_preview(null)
+
+
+## The text and button of the Prize window (its frame is drawn in 3D behind the cards).
+## `top`..`head` is the frame's title strip on screen and `foot`..`bottom` its button
+## strip; everything is sized from those so it fits the frame at any window size.
+func show_prize_ui(need: int, top: float, head: float, foot: float, bottom: float) -> void:
+	hide_prize_ui()
+	var vs := get_viewport().get_visible_rect().size
+	prize_ui = Control.new()
+	prize_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	prize_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(prize_ui)
+	var gold := Color(1.0, 0.86, 0.5)
+	var h := head - top
+	var title := _mk_label(prize_ui, int(h * 0.36), gold)
+	title.text = "Select your Prize" if need == 1 else "Select your Prizes"
+	title.position = Vector2(0, top + h * 0.14)
+	title.size = Vector2(vs.x, h * 0.5)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	prize_sub = _mk_label(prize_ui, int(h * 0.19), Color(0.78, 0.84, 0.96))
+	prize_sub.position = Vector2(0, top + h * 0.64)
+	prize_sub.size = Vector2(vs.x, h * 0.28)
+	prize_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	prize_sub.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	prize_btn = Button.new()
+	prize_btn.text = "Confirm"
+	prize_btn.focus_mode = Control.FOCUS_NONE
+	var bh := (bottom - foot) * 0.56
+	prize_btn.size = Vector2(bh * 4.6, bh)
+	prize_btn.position = Vector2((vs.x - bh * 4.6) * 0.5, (foot + bottom) * 0.5 - bh * 0.5)
+	prize_btn.add_theme_font_override("font", CardFace.title_font())
+	prize_btn.add_theme_font_size_override("font_size", int(bh * 0.46))
+	prize_btn.add_theme_color_override("font_color", Color(0.12, 0.07, 0.02))
+	prize_btn.add_theme_color_override("font_hover_color", Color(0.12, 0.07, 0.02))
+	prize_btn.add_theme_color_override("font_pressed_color", Color(0.12, 0.07, 0.02))
+	prize_btn.add_theme_color_override("font_disabled_color", Color(0.42, 0.44, 0.5))
+	for st: String in ["normal", "hover", "pressed", "disabled"]:
+		var sb := StyleBoxFlat.new()
+		sb.set_corner_radius_all(12)
+		sb.set_border_width_all(3)
+		match st:
+			"normal":
+				sb.bg_color = Color(1.0, 0.74, 0.22)
+				sb.border_color = Color(1.0, 0.95, 0.75)
+				sb.shadow_color = Color(1.0, 0.7, 0.2, 0.55)
+				sb.shadow_size = 16
+			"hover":
+				sb.bg_color = Color(1.0, 0.84, 0.36)
+				sb.border_color = Color(1.0, 1.0, 0.9)
+				sb.shadow_color = Color(1.0, 0.75, 0.25, 0.75)
+				sb.shadow_size = 22
+			"pressed":
+				sb.bg_color = Color(0.82, 0.56, 0.12)
+				sb.border_color = Color(1.0, 0.9, 0.6)
+			"disabled":
+				sb.bg_color = Color(0.1, 0.11, 0.15, 0.95)
+				sb.border_color = Color(0.28, 0.3, 0.36)
+		prize_btn.add_theme_stylebox_override(st, sb)
+	prize_btn.pressed.connect(func() -> void: prize_pressed.emit())
+	prize_ui.add_child(prize_btn)
+	prize_ui.modulate.a = 0.0
+	create_tween().tween_property(prize_ui, "modulate:a", 1.0, 0.25)
+	set_prize_count(0, need)
+
+
+## Update the Prize window: the button only lights up once `need` cards are chosen.
+func set_prize_count(chosen: int, need: int) -> void:
+	if prize_ui == null:
+		return
+	prize_sub.text = "%d of %d chosen" % [chosen, need]
+	prize_btn.disabled = chosen != need
+
+
+func hide_prize_ui() -> void:
+	if prize_ui != null:
+		prize_ui.queue_free()
+		prize_ui = null
+		prize_sub = null
+		prize_btn = null

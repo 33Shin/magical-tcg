@@ -1,0 +1,294 @@
+class_name DB
+## Card catalogue for the sandbox. Everything here is original placeholder content.
+##
+## Card types
+##   unit    A creature. Fights from the Active spot, waits on the Bench and evolves up
+##           its line: stage 0 (Basic) -> 1 -> 2. Has one or two `attacks` and maybe an
+##           `ability`. `prize` (default 1) is how many Prize cards its knock-out is worth.
+##   energy  Attached once per turn to pay for attacks and retreating. `provides` lists
+##           what a special Energy counts as ("any" = colourless, "wild" = any element).
+##   tactic  One-shot effect. `kind` is "normal" (any number per turn) or "divine" (one
+##           per turn). `fx` names the effect, `n` its size.
+##   gear    Stays attached to a creature (one each) and grants the passive `op`.
+##   field   Stays in play for both players until another Field replaces it.
+##
+## Every effect a card names is a script in scripts/effects/ (see effect.gd there):
+## attack ops in attack/, tactic `fx` in tactic/, active and enter abilities in
+## ability/, passive abilities and Gear in passive/, Fields in field/.
+##
+## Attack `fx` is a list of ops. An op with "flip": "heads"/"tails" only happens on
+## that coin result.
+##
+## Ability `kind`: "active" (once per turn, from the creature's menu), "passive"
+## (always on) or "enter" (when the card is played from the hand). An active or enter
+## ability with "flip": true only works on heads.
+
+const ELEM := {
+	"ember": Color(1.0, 0.42, 0.12),
+	"tide": Color(0.2, 0.62, 1.0),
+	"grove": Color(0.38, 0.85, 0.3),
+	"storm": Color(1.0, 0.84, 0.25),
+	"void": Color(0.72, 0.38, 1.0),
+	"neutral": Color(0.78, 0.78, 0.84),
+}
+
+const ANY_COL := Color(0.82, 0.82, 0.86)
+
+## elem -> the element whose attacks deal double damage to it.
+const WEAK := {"ember": "tide", "tide": "grove", "grove": "ember", "storm": "void", "void": "storm"}
+## elem -> the element whose attacks deal 20 less damage to it.
+const RESIST := {"ember": "grove", "tide": "ember", "grove": "tide"}
+
+const ENERGY := {"ember": "Ember Crystal", "tide": "Tide Crystal", "grove": "Grove Crystal", "storm": "Storm Crystal", "void": "Veil Crystal", "neutral": "Stone Crystal"}
+
+const STATUS_COL := {
+	"poison": Color(0.75, 0.4, 1.0), "burn": Color(1.0, 0.5, 0.15), "asleep": Color(0.6, 0.75, 1.0),
+	"paralyzed": Color(1.0, 0.9, 0.3), "confused": Color(1.0, 0.5, 0.8),
+}
+const STATUS_NAME := {"poison": "Poisoned", "burn": "Burned", "asleep": "Asleep", "paralyzed": "Paralyzed", "confused": "Confused"}
+
+## The catalogue lives in JSON, read once when the game starts:
+##   data/cards/*.json   every card; each file is a list (how they are split up does
+##                       not matter, a new file is picked up by itself)
+##   data/decks.json     how decks are put together:
+##     sets      each element's creature sets, one of which a deck is built from. A set
+##               has a name (`set`), a three-stage line, a two-stage line, a lone
+##               Basic, a Prime, and (optionally) its Field
+##     staples   tactics every deck runs, with how many
+##     extras    the pool the rest are drawn from, extra_n of them per deck
+##     twin      the colourless special Energy (name) and twin_n, how many per deck
+## Mistakes in those files (bad JSON, a name used twice, a deck naming a card that does
+## not exist) are reported as errors at start-up.
+const CARD_DIR := "res://data/cards"
+const DECK_FILE := "res://data/decks.json"
+const LAB_DIR := "res://data/lab"
+
+static var CARDS: Array = _load_cards()
+static var _by_name: Dictionary = _index(CARDS)
+static var _decks: Dictionary = _load_decks()
+static var SETS: Dictionary = _decks.get("sets", {})
+static var STAPLES: Dictionary = _decks.get("staples", {})
+static var EXTRAS: Array = _decks.get("extras", [])
+static var EXTRA_N: int = _decks.get("extra_n", 0)
+## The colourless special Energy every deck carries (`twin`), and how many (`twin_n`).
+static var TWIN: String = _decks.get("twin", "")
+static var TWIN_N: int = _decks.get("twin_n", 0)
+## Name of the only set decks are built from ("" = any). `--set=<name>` sets it.
+static var only_set := ""
+
+
+## Parse a JSON file. Whole numbers come back as ints, the way the rules expect them.
+static func _read(path: String) -> Variant:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		push_error("Cannot open %s" % path)
+		return null
+	var json := JSON.new()
+	if json.parse(f.get_as_text()) != OK:
+		push_error("%s, line %d: %s" % [path, json.get_error_line(), json.get_error_message()])
+		return null
+	return _ints(json.data)
+
+
+static func _ints(v: Variant) -> Variant:
+	if v is float and v == floorf(v):
+		return int(v)
+	if v is Array:
+		for i: int in v.size():
+			v[i] = _ints(v[i])
+	elif v is Dictionary:
+		for k: Variant in v:
+			v[k] = _ints(v[k])
+	return v
+
+
+static func _load_cards() -> Array:
+	var out: Array = []
+	var files := Array(DirAccess.get_files_at(CARD_DIR)).filter(func(n: String) -> bool: return n.ends_with(".json"))
+	files.sort()
+	for n: String in files:
+		var list: Variant = _read(CARD_DIR + "/" + n)
+		if not list is Array:
+			push_error("%s/%s must hold a list of cards" % [CARD_DIR, n])
+			continue
+		for c: Variant in list:
+			if c is Dictionary and c.has("name") and c.has("type") and c.has("elem"):
+				if not c.has("text"):
+					c["text"] = ""
+				out.append(c)
+			else:
+				push_error("%s/%s: a card needs at least name, type and elem: %s" % [CARD_DIR, n, c])
+	if out.is_empty():
+		push_error("No cards found in %s" % CARD_DIR)
+	# `--lab` adds the mechanics lab: plain test cards, one per effect, that are not
+	# part of the game's card pool.
+	if OS.get_cmdline_user_args().has("--lab"):
+		for n: String in DirAccess.get_files_at(LAB_DIR):
+			if n.ends_with(".json") and n != "decks.json":
+				var list: Variant = _read(LAB_DIR + "/" + n)
+				if list is Array:
+					for c: Variant in list:
+						if not c.has("text"):
+							c["text"] = ""
+						out.append(c)
+	return out
+
+
+static func _index(cards: Array) -> Dictionary:
+	var out := {}
+	for c: Dictionary in cards:
+		if out.has(c.name):
+			push_error("Two cards are named %s" % c.name)
+		out[c.name] = c
+		if c.type == "unit" and c.get("stage", 0) > 0 and not c.has("evolves"):
+			push_error("%s is an Evolution but has no `evolves`" % c.name)
+	for c: Dictionary in cards:
+		if c.has("evolves") and not out.has(c.evolves):
+			push_error("%s evolves from %s, which does not exist" % [c.name, c.evolves])
+	return out
+
+
+static func _load_decks() -> Dictionary:
+	var d: Variant = _read(DECK_FILE)
+	if not d is Dictionary:
+		push_error("%s must hold sets, staples, extras and extra_n" % DECK_FILE)
+		return {}
+	var names: Array = []
+	for e: String in d.get("sets", {}):
+		for s: Dictionary in d.sets[e]:
+			var core: Array = s.line3 + s.line2 + [s.solo, s.prime]
+			if s.has("field"):
+				core.append(s.field)
+			names.append_array(core)
+		if not ENERGY.has(e):
+			push_error("%s: set %s is not an element with a basic Energy" % [DECK_FILE, e])
+	names.append_array(d.get("staples", {}).keys())
+	names.append_array(d.get("extras", []))
+	for n: String in names:
+		if not _by_name.has(n):
+			push_error("%s names %s, which is not a card" % [DECK_FILE, n])
+	return d
+
+
+static func by_name(n: String) -> Dictionary:
+	return _by_name.get(n, {})
+
+
+## A card's name without its " • Lv. 16" or " • Alternate" tags. Evolution goes by this:
+## a card that evolves from "Spark Kit • Lv. 16" can be played onto any Spark Kit.
+static func species(n: String) -> String:
+	return n.get_slice(" • ", 0)
+
+
+## A card name as a file name: lower case, spaces and " • " as underscores, apostrophes
+## and full stops dropped ("Spark Kit • Lv. 16" -> spark_kit_lv_16).
+static func slug(n: String) -> String:
+	return n.to_lower().replace(" • ", "_").replace(" ", "_").replace("'", "").replace("’", "").replace(".", "")
+
+
+## The names a card's picture is looked for under, most specific first: its own name,
+## the name without its level (every level of a creature shares one picture unless it
+## has its own; an Alternate printing has its own), then the bare creature name.
+static func art_names(n: String) -> Array:
+	var out: Array = [n]
+	var parts := n.split(" • ")
+	if parts.size() > 1 and parts[-1].begins_with("Lv."):
+		out.append(" • ".join(parts.slice(0, parts.size() - 1)))
+	if not out.has(species(n)):
+		out.append(species(n))
+	return out
+
+
+static func weak_of(d: Dictionary) -> String:
+	return d.get("weak", WEAK.get(d.elem, ""))
+
+
+static func resist_of(d: Dictionary) -> String:
+	return d.get("resist", RESIST.get(d.elem, ""))
+
+
+## What an Energy card counts as when paying costs.
+static func provides(d: Dictionary) -> Array:
+	return d.get("provides", [d.elem])
+
+
+## Whether card data `d` is the kind of card a search or recover effect looks for.
+static func matches(d: Dictionary, what: String) -> bool:
+	match what:
+		"basic":
+			return d.type == "unit" and d.stage == 0
+		"evolve":
+			return d.type == "unit" and d.stage > 0
+		"unit":
+			return d.type == "unit"
+		"energy":
+			return d.type == "energy" and not d.has("provides")
+		"anyenergy":
+			return d.type == "energy"
+		"tactic":
+			return d.type == "tactic"
+		"normal":
+			return d.type == "tactic" and d.kind == "normal"
+		"divine":
+			return d.type == "tactic" and d.kind == "divine"
+		"any":
+			return true
+	return false
+
+
+## Two different elements for a deck.
+static func random_elems() -> Array:
+	var e: Array = SETS.keys()
+	e.shuffle()
+	return [e[0], e[1]]
+
+
+## One of element `e`'s sets: a random one, or the one named by `only_set`.
+static func pick_set(e: String) -> Dictionary:
+	var named: Array = SETS[e].filter(func(s: Dictionary) -> bool: return s.get("set", "") == only_set)
+	return named[0] if not named.is_empty() else SETS[e].pick_random()
+
+
+## A shuffled 60-card deck built around two elements (last element = top card). The
+## opening hand is seeded with a Basic and an Energy of each element, so nobody starts
+## without a creature to put down.
+static func deck(elems: Array) -> Array:
+	var list := {}
+	if TWIN != "":
+		list[TWIN] = TWIN_N
+	for n: String in STAPLES:
+		list[n] = STAPLES[n]
+	var sets := {}
+	for e: String in elems:
+		var s := pick_set(e)
+		sets[e] = s
+		list[s.line3[0]] = 3
+		list[s.line3[1]] = 2
+		list[s.line3[2]] = 2
+		list[s.line2[0]] = 2
+		list[s.line2[1]] = 1
+		list[s.solo] = 1
+		list[s.prime] = 1
+		list[ENERGY[e]] = 9
+		if s.has("field"):
+			list[s.field] = 1
+	var pool: Array = EXTRAS.duplicate()
+	pool.shuffle()
+	for i in EXTRA_N:
+		list[pool[i]] = 1
+	var out: Array = []
+	for n: String in list:
+		for i: int in list[n]:
+			out.append(by_name(n))
+	out.shuffle()
+	var top: Array = []
+	for e: String in elems:
+		for want: String in [sets[e].line3[0], ENERGY[e]]:
+			for i in range(out.size() - 1, -1, -1):
+				if out[i].name == want:
+					top.append(out[i])
+					out.remove_at(i)
+					break
+	top.shuffle()
+	out.append_array(top)
+	return out

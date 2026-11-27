@@ -1,0 +1,22 @@
+extends Effect
+## Does a random amount of damage (0 to `max`, 40 by default, in tens) and then, half
+## the time, gives the Defender a Special Condition picked at random.
+
+
+func power(_g: Game, x: Dictionary, op: Dictionary) -> void:
+	x.base = int(x.base) + 10 * randi_range(0, int(op.get("max", 40)) / 10)
+
+
+func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
+	var d: Card = x.d
+	if d != null and d.hp > 0 and randf() < 0.5:
+		g.afflict(d, ["poison", "burn", "asleep", "paralyzed", "confused"].pick_random())
+		await g.wait(0.3)
+
+
+func ai_power(_g: Game, x: Dictionary, op: Dictionary) -> void:
+	x.base = float(x.base) + 0.5 * float(op.get("max", 40))
+
+
+func ai_score(_g: Game, _x: Dictionary, _op: Dictionary) -> float:
+	return 5.0

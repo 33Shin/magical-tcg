@@ -1,0 +1,49 @@
+extends Effect
+## Look at one of: the top card of either deck, a random card in the opponent's hand,
+## or one of either player's Prize cards (picked at random).
+
+
+func _choices(g: Game, p: int) -> Array:
+	var out: Array = []
+	if not g.P[p].deck.is_empty():
+		out.append(["The top card of your deck", "deck", p])
+	if not g.P[1 - p].deck.is_empty():
+		out.append(["The top card of the opponent's deck", "deck", 1 - p])
+	if not g.P[1 - p].hand.is_empty():
+		out.append(["A random card in the opponent's hand", "hand", 1 - p])
+	if not g.P[p].prizes.is_empty():
+		out.append(["One of your Prize cards", "prize", p])
+	if not g.P[1 - p].prizes.is_empty():
+		out.append(["One of the opponent's Prize cards", "prize", 1 - p])
+	return out
+
+
+func can_use(g: Game, c: Card, _ab: Dictionary) -> bool:
+	return not _choices(g, c.owner_id).is_empty()
+
+
+func use(g: Game, c: Card, ab: Dictionary, _target: Card) -> void:
+	var p := c.owner_id
+	var opts := _choices(g, p)
+	if opts.is_empty():
+		return
+	var pick: Array = opts[0]
+	if g.human(p):
+		pick = opts[await g.choose_option(ab.name, opts.map(func(o: Array) -> String: return o[0]))]
+	var q: int = pick[2]
+	var d: Dictionary
+	match pick[1]:
+		"deck":
+			d = g.P[q].deck[-1]
+		"hand":
+			d = (g.P[q].hand.pick_random() as Card).data
+		_:
+			d = (g.P[q].prizes.pick_random() as Card).data
+	g.note("P%d looks at a card: %s" % [p, String(pick[0]).to_lower()])
+	if g.human(p):
+		g.hud.show_cards(pick[0], [g._tile(d)], false)
+
+
+## The AI has no use for what it sees.
+func ai_use(_g: Game, _c: Card, _ab: Dictionary) -> bool:
+	return false

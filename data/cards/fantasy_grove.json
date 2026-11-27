@@ -1,0 +1,1638 @@
+[
+ {
+  "name": "Acorn Fawn",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Taproot Tithe",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "heal_self",
+      "n": 10,
+      "if_dealt": true
+     }
+    ],
+    "text": "Unless all damage from this attack is prevented, you may remove 1 damage counter from Acorn Fawn."
+   }
+  ],
+  "text": "A lantern hangs from each new tine. Foresters date the oldest roads by the rings of light beneath them."
+ },
+ {
+  "name": "Amberhart Guardian",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "Acorn Fawn",
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Living Briar Lash",
+    "cost": [
+     "grove",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "text": ""
+   },
+   {
+    "name": "Widow’s Pollen",
+    "cost": [
+     "grove",
+     "grove",
+     "grove"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison"
+     }
+    ],
+    "text": "The Defending summon is now Poisoned."
+   }
+  ],
+  "text": "A lantern hangs from each new tine. Foresters date the oldest roads by the rings of light beneath them."
+ },
+ {
+  "name": "Thousand-Ring Stag Prime • Lv. 64",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 2,
+  "hp": 100,
+  "retreat": 2,
+  "evolves": "Amberhart Guardian",
+  "weak": "ember",
+  "resist": "",
+  "ability": {
+   "name": "Noon Benediction",
+   "kind": "active",
+   "op": "cure_all",
+   "who": "active",
+   "text": "Once during your turn (before your attack), you may use this ability. Your Active summon and the Defending summon are no longer Asleep, Confused, Paralyzed, or Poisoned. This ability can't be used if Thousand-Ring Stag Prime is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Empty the Wellspring",
+    "cost": [
+     "grove",
+     "grove",
+     "grove",
+     "grove"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "drain",
+      "half": true
+     }
+    ],
+    "text": "Remove a number of damage counters from Thousand-Ring Stag Prime equal to half the damage done to the Defending summon (after applying Weakness and Resistance) (rounded up to the nearest 10). If Thousand-Ring Stag Prime has fewer damage counters than that, remove all of them."
+   }
+  ],
+  "text": "A lantern hangs from each new tine. Foresters date the oldest roads by the rings of light beneath them."
+ },
+ {
+  "name": "Thousand-Ring Stag Prime • Lv. 67",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 2,
+  "hp": 100,
+  "retreat": 2,
+  "evolves": "Amberhart Guardian",
+  "weak": "ember",
+  "resist": "",
+  "ability": {
+   "name": "Walk the Rootways",
+   "kind": "active",
+   "op": "move_energy",
+   "elem": "grove",
+   "repeat": true,
+   "text": "As often as you like during your turn (before your attack), you may take 1 Grove crystal card attached to 1 of your summons and attach it to a different one. This ability can't be used if Thousand-Ring Stag Prime is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Solstice Lance",
+    "cost": [
+     "grove",
+     "grove",
+     "grove",
+     "grove"
+    ],
+    "dmg": 60,
+    "text": ""
+   }
+  ],
+  "text": "A lantern hangs from each new tine. Foresters date the oldest roads by the rings of light beneath them."
+ },
+ {
+  "name": "Silk Wick",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Gossamer Binding",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   }
+  ],
+  "text": "Silk spinners leave empty lanterns in the windows; by morning their wicks have woven wings."
+ },
+ {
+  "name": "Lantern Chrysalis",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 2,
+  "evolves": "Silk Wick",
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Temper the Husk",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "shield",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, prevent all damage done to Lantern Chrysalis during your opponent's next turn. (Any other effects of attacks still happen.)"
+   },
+   {
+    "name": "Stilling Pollen",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   }
+  ],
+  "text": "Silk spinners leave empty lanterns in the windows; by morning their wicks have woven wings."
+ },
+ {
+  "name": "Moonveil Seraph",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 2,
+  "hp": 70,
+  "retreat": 0,
+  "evolves": "Lantern Chrysalis",
+  "weak": "ember",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Pennant Squall",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "switch_foe"
+     }
+    ],
+    "text": "If your opponent has any Benched summons, he or she chooses 1 of them and switches it with the Defending summon. (Do the damage before switching the summon.)"
+   },
+   {
+    "name": "Empty the Wellspring",
+    "cost": [
+     "grove",
+     "grove",
+     "grove",
+     "grove"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "drain",
+      "half": true
+     }
+    ],
+    "text": "Remove a number of damage counters from Moonveil Seraph equal to half the damage done to the Defending summon (after applying Weakness and Resistance) (rounded up to the nearest 10). If Moonveil Seraph has fewer damage counters than that, remove all of them."
+   }
+  ],
+  "text": "Silk spinners leave empty lanterns in the windows; by morning their wicks have woven wings."
+ },
+ {
+  "name": "Briar Grub",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Belladonna Thorn",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Poisoned."
+   }
+  ],
+  "text": "Pilgrims bind these thorn cases with gold thread. Nothing cuts the thread from the outside."
+ },
+ {
+  "name": "Thorn Reliquary",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 80,
+  "retreat": 2,
+  "evolves": "Briar Grub",
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Temper the Husk",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "shield",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, prevent all damage done to Thorn Reliquary during your opponent's next turn. (Any other effects of attacks still happen.)"
+   },
+   {
+    "name": "Widow’s Pollen",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Poisoned."
+   }
+  ],
+  "text": "Pilgrims bind these thorn cases with gold thread. Nothing cuts the thread from the outside."
+ },
+ {
+  "name": "Saint of a Thousand Barbs",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 2,
+  "hp": 80,
+  "retreat": 0,
+  "evolves": "Thorn Reliquary",
+  "weak": "ember",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Paired Thorn Lances",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 2,
+      "each": 30
+     }
+    ],
+    "text": "Flip 2 coins. This attack does 30 damage times the number of heads."
+   },
+   {
+    "name": "Belladonna Thorn",
+    "cost": [
+     "grove",
+     "grove",
+     "grove"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Poisoned."
+   }
+  ],
+  "text": "Pilgrims bind these thorn cases with gold thread. Nothing cuts the thread from the outside."
+ },
+ {
+  "name": "Ribbon Asp",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Distillate of Nightshade",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Poisoned."
+   },
+   {
+    "name": "Coil of Silk",
+    "cost": [
+     "grove",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   }
+  ],
+  "text": "Its scales repeat the forbidden pattern on the last empress’s funeral robe."
+ },
+ {
+  "name": "Brocade Basilisk",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 2,
+  "evolves": "Ribbon Asp",
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Midnight Toll",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "switch_foe",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads and if your opponent has any Benched summons, he or she chooses 1 of them and switches it with the Defending summon. (Do the damage before switching the summon.)"
+   },
+   {
+    "name": "Adder’s Seal",
+    "cost": [
+     "grove",
+     "grove",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison"
+     }
+    ],
+    "text": "The Defending summon is now Poisoned."
+   }
+  ],
+  "text": "Its scales repeat the forbidden pattern on the last empress’s funeral robe."
+ },
+ {
+  "name": "Rose Briarling",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 60,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Silverclaw Flurry",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 3,
+      "each": 10
+     }
+    ],
+    "text": "Flip 3 coins. This attack does 10 damage times the number of heads."
+   },
+   {
+    "name": "Ring the Kin Bell",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "call",
+      "names": [
+       "Rose Briarling",
+       "Blackthorn Briarling"
+      ]
+     }
+    ],
+    "text": "Search your deck for a base summon named Rose Briarling or Blackthorn Briarling and put it onto your Bench. Shuffle your deck afterward. (You can't use this attack if your Bench is full.)"
+   }
+  ],
+  "text": "At the western gate the oath is sworn on a thorn that has never drawn blood."
+ },
+ {
+  "name": "Roseguard Duelist",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 1,
+  "evolves": "Rose Briarling",
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Belfry Dissonance",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "confused",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Confused."
+   },
+   {
+    "name": "Twin Heel Sigil",
+    "cost": [
+     "grove",
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 2,
+      "each": 30
+     }
+    ],
+    "text": "Flip 2 coins. This attack does 30 damage times the number of heads."
+   }
+  ],
+  "text": "At the western gate the oath is sworn on a thorn that has never drawn blood."
+ },
+ {
+  "name": "Queen of the Rose Gate",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 2,
+  "hp": 90,
+  "retreat": 3,
+  "evolves": "Roseguard Duelist",
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Oath of the Thorn King",
+    "cost": [
+     "grove",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "per_named",
+      "name": "King of the Thorn March",
+      "n": 20
+     }
+    ],
+    "text": "Does 20 damage plus 20 more damage for each King of the Thorn March you have in play."
+   },
+   {
+    "name": "Titan’s Signet",
+    "cost": [
+     "grove",
+     "grove",
+     "any",
+     "any"
+    ],
+    "dmg": 50,
+    "text": ""
+   }
+  ],
+  "text": "At the western gate the oath is sworn on a thorn that has never drawn blood."
+ },
+ {
+  "name": "Blackthorn Briarling",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Risk the Thorn",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "flip_fail"
+     }
+    ],
+    "text": "Flip a coin. If tails, this attack does nothing."
+   }
+  ],
+  "text": "The eastern gate opens only to a crown cut fresh from living blackthorn."
+ },
+ {
+  "name": "Blackthorn Cavalier",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "Blackthorn Briarling",
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Twin Heel Sigil",
+    "cost": [
+     "grove",
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 2,
+      "each": 30
+     }
+    ],
+    "text": "Flip 2 coins. This attack does 30 damage times the number of heads."
+   },
+   {
+    "name": "Spiral Lance",
+    "cost": [
+     "grove",
+     "grove",
+     "any",
+     "any"
+    ],
+    "dmg": 50,
+    "text": ""
+   }
+  ],
+  "text": "The eastern gate opens only to a crown cut fresh from living blackthorn."
+ },
+ {
+  "name": "King of the Thorn March",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 2,
+  "hp": 90,
+  "retreat": 3,
+  "evolves": "Blackthorn Cavalier",
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Rattle the Chains",
+    "cost": [
+     "grove",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "either",
+      "heads": [
+       {
+        "op": "plus",
+        "n": 10
+       }
+      ],
+      "tails": [
+       {
+        "op": "recoil",
+        "n": 10
+       }
+      ]
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 30 damage plus 10 more damage; if tails, this attack does 30 damage and King of the Thorn March does 10 damage to itself."
+   },
+   {
+    "name": "Venom of the Thorn Throne",
+    "cost": [
+     "grove",
+     "grove",
+     "grove"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison",
+      "n": 20
+     }
+    ],
+    "text": "The Defending summon is now Poisoned. It now takes 20 Poison damage instead of 10 after each player's turn (even if it was already Poisoned)."
+   }
+  ],
+  "text": "The eastern gate opens only to a crown cut fresh from living blackthorn."
+ },
+ {
+  "name": "Belfry Pip",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 0,
+  "weak": "void",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Belfry Dissonance",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "confused",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Confused."
+   },
+   {
+    "name": "Crimson Tithe",
+    "cost": [
+     "grove",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "drain"
+     }
+    ],
+    "text": "Remove a number of damage counters from Belfry Pip equal to the damage done to the Defending summon (after applying Weakness and Resistance). If Belfry Pip has fewer damage counters than that, remove all of them."
+   }
+  ],
+  "text": "Under the bell tower, echoes cling to its wings like drops of rain."
+ },
+ {
+  "name": "Gloamwing Reaver",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 0,
+  "evolves": "Belfry Pip",
+  "weak": "void",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Mantle Sweep",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "text": ""
+   },
+   {
+    "name": "Crimson Tithe",
+    "cost": [
+     "grove",
+     "grove",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "drain"
+     }
+    ],
+    "text": "Remove a number of damage counters from Gloamwing Reaver equal to the damage done to the Defending summon (after applying Weakness and Resistance). If Gloamwing Reaver has fewer damage counters than that, remove all of them."
+   }
+  ],
+  "text": "Under the bell tower, echoes cling to its wings like drops of rain."
+ },
+ {
+  "name": "Rose Ink Novice",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Stilling Pollen",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   },
+   {
+    "name": "Summon the Seedlings",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "call",
+      "names": [
+       "Rose Ink Novice"
+      ]
+     }
+    ],
+    "text": "Search your deck for a base summon named Rose Ink Novice and put it onto your Bench. Shuffle your deck afterward. (You can't use this attack if your Bench is full.)"
+   }
+  ],
+  "text": "In the garden school a spell is planted, never spoken. A master can make a dead cane flower."
+ },
+ {
+  "name": "Thornweaver",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "Rose Ink Novice",
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Widow’s Pollen",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison"
+     }
+    ],
+    "text": "The Defending summon is now Poisoned."
+   },
+   {
+    "name": "Reek of the Black Chapel",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "confused"
+     },
+     {
+      "op": "status",
+      "s": "confused",
+      "who": "self"
+     }
+    ],
+    "text": "Both the Defending summon and Thornweaver are now Confused (after doing damage)."
+   }
+  ],
+  "text": "In the garden school a spell is planted, never spoken. A master can make a dead cane flower."
+ },
+ {
+  "name": "Sylvara",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 2,
+  "hp": 80,
+  "retreat": 2,
+  "evolves": "Thornweaver",
+  "weak": "ember",
+  "resist": "",
+  "ability": {
+   "name": "Stitch of Mercy",
+   "kind": "active",
+   "op": "heal",
+   "n": 10,
+   "flip": true,
+   "text": "Once during your turn (before your attack), you may flip a coin. If heads, remove 1 damage counter from 1 of your summons. This ability can't be used if Sylvara is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Waltz of the Rose Court",
+    "cost": [
+     "grove",
+     "grove",
+     "grove"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 3,
+      "each": 40
+     },
+     {
+      "op": "status",
+      "s": "confused",
+      "who": "self"
+     }
+    ],
+    "text": "Flip 3 coins. This attack does 40 damage times the number of heads. Sylvara is now Confused (after doing damage)."
+   }
+  ],
+  "text": "In the garden school a spell is planted, never spoken. A master can make a dead cane flower."
+ },
+ {
+  "name": "Sporelight Mite",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Copperclaw",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   },
+   {
+    "name": "Dust of Deep Sleep",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "asleep"
+     }
+    ],
+    "text": "The Defending summon is now Asleep."
+   }
+  ],
+  "text": "The lanterns on its back share one root with every mushroom in the vault."
+ },
+ {
+  "name": "Mycelium Knight",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "Sporelight Mite",
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Dust of Deep Sleep",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "asleep"
+     }
+    ],
+    "text": "The Defending summon is now Asleep."
+   },
+   {
+    "name": "Crescent Cut",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "text": ""
+   }
+  ],
+  "text": "The lanterns on its back share one root with every mushroom in the vault."
+ },
+ {
+  "name": "Inkmoth",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Stilling Pollen",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   },
+   {
+    "name": "Crimson Tithe",
+    "cost": [
+     "grove",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "drain"
+     }
+    ],
+    "text": "Remove a number of damage counters from Inkmoth equal to the damage done to the Defending summon (after applying Weakness and Resistance). If Inkmoth has fewer damage counters than that, remove all of them."
+   }
+  ],
+  "text": "Scribes leave their inkwells uncorked for the velvet wings that dust the margins purple."
+ },
+ {
+  "name": "Quillwing Enchanter",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 0,
+  "evolves": "Inkmoth",
+  "weak": "ember",
+  "resist": "neutral",
+  "ability": {
+   "name": "Turn the Prism",
+   "kind": "active",
+   "op": "shift_elem",
+   "text": "Once during your turn (before your attack), you may change the type of Quillwing Enchanter to the type of any other summon in play other than Neutral. This ability can't be used if Quillwing Enchanter is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Poisoner’s Pigment",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "either",
+      "heads": [
+       {
+        "op": "status",
+        "s": "confused"
+       },
+       {
+        "op": "status",
+        "s": "poison"
+       }
+      ],
+      "tails": []
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Confused and Poisoned."
+   }
+  ],
+  "text": "Scribes leave their inkwells uncorked for the velvet wings that dust the margins purple."
+ },
+ {
+  "name": "Pitcher Sprig",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Living Briar Lash",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Ring the Kin Bell",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "call",
+      "names": [
+       "Pitcher Sprig"
+      ]
+     }
+    ],
+    "text": "Search your deck for a base summon named Pitcher Sprig and put it onto your Bench. Shuffle your deck afterward. (You can't use this attack if your Bench is full.)"
+   }
+  ],
+  "text": "Golden cups grow along the abbey wall. Guests are warned never to drink from one that tilts toward them."
+ },
+ {
+  "name": "Goblet Creeper",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 1,
+  "evolves": "Pitcher Sprig",
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Widow’s Pollen",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Poisoned."
+   },
+   {
+    "name": "Leaves of Green Glass",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 30,
+    "text": ""
+   }
+  ],
+  "text": "Golden cups grow along the abbey wall. Guests are warned never to drink from one that tilts toward them."
+ },
+ {
+  "name": "Banquet Maw",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 2,
+  "hp": 80,
+  "retreat": 2,
+  "evolves": "Goblet Creeper",
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Light the False Beacon",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "pull"
+     }
+    ],
+    "text": "If your opponent has any Benched summons, choose 1 of them and switch it with his or her Active summon."
+   },
+   {
+    "name": "Vitriol Drop",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "root",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon can't retreat during your opponent's next turn."
+   }
+  ],
+  "text": "Golden cups grow along the abbey wall. Guests are warned never to drink from one that tilts toward them."
+ },
+ {
+  "name": "Gutterwax Ooze",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Pitch of the Undercroft",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   },
+   {
+    "name": "Fold into a Facet",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "brace",
+      "n": 20
+     }
+    ],
+    "text": "All damage done by attacks to Gutterwax Ooze during your opponent's next turn is reduced by 20 (after applying Weakness and Resistance)."
+   }
+  ],
+  "text": "The wax beneath the chapel floor remembers every candle offered above it."
+ },
+ {
+  "name": "Blackwax Abbot",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 2,
+  "evolves": "Gutterwax Ooze",
+  "weak": "void",
+  "resist": "",
+  "ability": {
+   "name": "Incense of Silence",
+   "kind": "passive",
+   "op": "silence",
+   "text": "Ignore all arcane abilities other than Incense of Silence. This ability stops working while Blackwax Abbot is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Black Chalice",
+    "cost": [
+     "grove",
+     "grove",
+     "grove"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Poisoned."
+   }
+  ],
+  "text": "The wax beneath the chapel floor remembers every candle offered above it."
+ },
+ {
+  "name": "Acorn Council",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Swing the Dreamweight",
+    "cost": [
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "asleep"
+     }
+    ],
+    "text": "The Defending summon is now Asleep."
+   },
+   {
+    "name": "Taproot Tithe",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "heal_self",
+      "n": 10,
+      "if_dealt": true
+     }
+    ],
+    "text": "Unless all damage from this attack is prevented, you may remove 1 damage counter from Acorn Council."
+   }
+  ],
+  "text": "Each acorn speaks in a different voice. Agreement sounds like leaves in rain."
+ },
+ {
+  "name": "Council Oak",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 80,
+  "retreat": 3,
+  "evolves": "Acorn Council",
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Through the Keyhole",
+    "cost": [
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "switch_self"
+     }
+    ],
+    "text": "Switch Council Oak with 1 of your Benched summons."
+   },
+   {
+    "name": "Burst of the Acorn Council",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": "attached",
+      "each": 20
+     }
+    ],
+    "text": "Flip a number of coins equal to the number of crystals attached to Council Oak. This attack does 20 damage times the number of heads."
+   }
+  ],
+  "text": "Each acorn speaks in a different voice. Agreement sounds like leaves in rain."
+ },
+ {
+  "name": "Soot Bladder",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Censer Miasma",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status_either",
+      "heads": "poison",
+      "tails": "confused"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Poisoned; if tails, it is now Confused."
+   }
+  ],
+  "text": "Chimney sweeps recognize its hiding place by the sweetness of the smoke."
+ },
+ {
+  "name": "Twin Flue Fiend",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "Soot Bladder",
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Sootfall",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Poisoned."
+   },
+   {
+    "name": "Shatter the Vessel",
+    "cost": [
+     "grove",
+     "grove",
+     "any"
+    ],
+    "dmg": 60,
+    "fx": [
+     {
+      "op": "bench",
+      "n": 10,
+      "who": "all"
+     },
+     {
+      "op": "recoil",
+      "n": 60
+     }
+    ],
+    "text": "Does 10 damage to each summon on each player's Bench. (Don't apply Weakness and Resistance for Benched summons.) Twin Flue Fiend does 60 damage to itself."
+   }
+  ],
+  "text": "Chimney sweeps recognize its hiding place by the sweetness of the smoke."
+ },
+ {
+  "name": "Knotvine Tangle • Lv. 8",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 2,
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Gilded Fetters",
+    "cost": [
+     "grove",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   },
+   {
+    "name": "Widow’s Pollen",
+    "cost": [
+     "grove",
+     "grove",
+     "grove"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison"
+     }
+    ],
+    "text": "The Defending summon is now Poisoned."
+   }
+  ],
+  "text": "Its vines begin in different gardens but end in the same impossible knot."
+ },
+ {
+  "name": "Knotvine Tangle • Lv. 12",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 2,
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Stilling Pollen",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   },
+   {
+    "name": "Nightshade Lash",
+    "cost": [
+     "grove",
+     "grove",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison"
+     }
+    ],
+    "text": "The Defending summon is now Poisoned."
+   }
+  ],
+  "text": "Its vines begin in different gardens but end in the same impossible knot."
+ },
+ {
+  "name": "Crescent Mantid",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 0,
+  "weak": "ember",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Rite of Crossed Crescents",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "charge",
+      "name": "Crescent Cut",
+      "mult": 2
+     }
+    ],
+    "text": "During your next turn, Crescent Mantid's Crescent Cut attack's base damage is doubled."
+   },
+   {
+    "name": "Crescent Cut",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "text": ""
+   }
+  ],
+  "text": "Gardeners hang silver crescents on the hedge to mark the paths it may prune."
+ },
+ {
+  "name": "Visehorn Scarab",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 60,
+  "retreat": 1,
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Blacksmith’s Clasp",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   },
+   {
+    "name": "Fall of the Portcullis",
+    "cost": [
+     "grove",
+     "grove",
+     "any",
+     "any"
+    ],
+    "dmg": 50,
+    "text": ""
+   }
+  ],
+  "text": "Its antlers close with the measured precision of a jeweler’s vise."
+ }
+]

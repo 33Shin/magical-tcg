@@ -1,0 +1,371 @@
+class_name Fx
+extends Node3D
+## One-shot visual effects: particle bursts, shockwave rings, impact flashes, floating
+## numbers, projectiles and the targeting arrow.
+
+var cam: Camera3D
+var _soft: GradientTexture2D
+var _fade: GradientTexture1D
+var _part_mat: StandardMaterial3D
+var _quad: QuadMesh
+var _ring_mat: ShaderMaterial
+var _plane: PlaneMesh
+var _arrow: MeshInstance3D
+var _arrow_im: ImmediateMesh
+var _arrow_mat: ShaderMaterial
+
+
+func _ready() -> void:
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1))
+	g.set_color(1, Color(1, 1, 1, 0))
+	g.add_point(0.35, Color(1, 1, 1, 0.45))
+	_soft = GradientTexture2D.new()
+	_soft.gradient = g
+	_soft.fill = GradientTexture2D.FILL_RADIAL
+	_soft.fill_from = Vector2(0.5, 0.5)
+	_soft.fill_to = Vector2(1.0, 0.5)
+	_soft.width = 64
+	_soft.height = 64
+
+	var g2 := Gradient.new()
+	g2.set_color(0, Color(1, 1, 1, 1))
+	g2.set_color(1, Color(1, 1, 1, 0))
+	_fade = GradientTexture1D.new()
+	_fade.gradient = g2
+
+	_part_mat = _add_mat(true)
+	_quad = QuadMesh.new()
+	_quad.material = _part_mat
+
+	_ring_mat = ShaderMaterial.new()
+	_ring_mat.shader = load("res://shaders/ring.gdshader")
+	_plane = PlaneMesh.new()
+	_plane.size = Vector2(1, 1)
+
+	_arrow_im = ImmediateMesh.new()
+	_arrow_mat = ShaderMaterial.new()
+	_arrow_mat.shader = load("res://shaders/arrow.gdshader")
+	_arrow = MeshInstance3D.new()
+	_arrow.mesh = _arrow_im
+	_arrow.material_override = _arrow_mat
+	_arrow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_arrow.visible = false
+	add_child(_arrow)
+
+
+func _add_mat(particles: bool) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.albedo_texture = _soft
+	m.vertex_color_use_as_albedo = true
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES if particles else BaseMaterial3D.BILLBOARD_ENABLED
+	m.billboard_keep_scale = true
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	m.disable_receive_shadows = true
+	return m
+
+
+func _later(sec: float, n: Node) -> void:
+	get_tree().create_timer(sec).timeout.connect(n.queue_free)
+
+
+## Particle burst. `flat` sprays outwards along the table (dust); otherwise in a sphere.
+func burst(pos: Vector3, col: Color, amount := 24, speed := 3.0, flat := true, life := 0.7, size := 0.28, grav := Vector3.ZERO) -> void:
+	var p := GPUParticles3D.new()
+	var m := ParticleProcessMaterial.new()
+	m.direction = Vector3(1, 0, 0)
+	m.spread = 180.0
+	m.flatness = 1.0 if flat else 0.0
+	m.initial_velocity_min = speed * 0.45
+	m.initial_velocity_max = speed
+	m.damping_min = speed * 1.1
+	m.damping_max = speed * 1.6
+	m.gravity = grav
+	m.scale_min = size * 0.5
+	m.scale_max = size
+	m.color = Color(col.r * 1.6, col.g * 1.6, col.b * 1.6, 1.0)
+	m.color_ramp = _fade
+	p.process_material = m
+	p.draw_pass_1 = _quad
+	p.amount = amount
+	p.lifetime = life
+	p.one_shot = true
+	p.explosiveness = 1.0
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(p)
+	p.position = pos
+	p.emitting = true
+	_later(life + 0.6, p)
+
+
+## Expanding ring on the table.
+func shockwave(pos: Vector3, col: Color, size := 2.0, dur := 0.55) -> void:
+	var r := MeshInstance3D.new()
+	r.mesh = _plane
+	r.material_override = _ring_mat
+	r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(r)
+	r.position = Vector3(pos.x, maxf(pos.y, 0.0) + 0.06, pos.z)
+	r.scale = Vector3.ONE * size * 2.0
+	r.set_instance_shader_parameter("color", col)
+	var tw := r.create_tween()
+	tw.tween_method(func(v: float) -> void: r.set_instance_shader_parameter("progress", v), 0.0, 1.0, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(r.queue_free)
+
+
+## Camera-facing bloom flash.
+func flash(pos: Vector3, col: Color, size := 2.0, dur := 0.3) -> void:
+	var q := MeshInstance3D.new()
+	var mesh := QuadMesh.new()
+	var mat := _add_mat(false)
+	mat.albedo_color = Color(col.r * 2.0, col.g * 2.0, col.b * 2.0, 1.0)
+	mat.no_depth_test = true
+	mesh.material = mat
+	q.mesh = mesh
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(q)
+	q.position = pos
+	q.scale = Vector3.ONE * size * 0.3
+	var tw := q.create_tween().set_parallel()
+	tw.tween_property(q, "scale", Vector3.ONE * size, dur).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	tw.tween_property(mat, "albedo_color:a", 0.0, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(q.queue_free)
+
+
+## Short-lived coloured light, for big arrivals.
+func light(pos: Vector3, col: Color, energy := 6.0, dur := 0.6) -> void:
+	var l := OmniLight3D.new()
+	l.light_color = col
+	l.light_energy = energy
+	l.omni_range = 9.0
+	add_child(l)
+	l.position = pos + Vector3(0, 1.2, 0)
+	var tw := l.create_tween()
+	tw.tween_property(l, "light_energy", 0.0, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(l.queue_free)
+
+
+## A deck answering a card that draws from it: a ring on the table and a puff of light
+## off the top card.
+func deck_pulse(top: Vector3, col: Color) -> void:
+	shockwave(top, col, 1.5, 0.5)
+	flash(top + Vector3(0, 0.25, 0), col.lerp(Color.WHITE, 0.5), 0.95, 0.3)
+	burst(top + Vector3(0, 0.15, 0), col.lerp(Color.WHITE, 0.4), 14, 2.4, false, 0.5, 0.1, Vector3(0, 2.0, 0))
+
+
+## Combat / spell hit: flash + sparks + ring.
+func impact(pos: Vector3, col: Color, power := 1.0) -> void:
+	flash(pos + Vector3(0, 0.3, 0), col.lerp(Color.WHITE, 0.5), 2.2 * power, 0.28)
+	burst(pos + Vector3(0, 0.3, 0), col.lerp(Color.WHITE, 0.3), int(22 * power), 6.0 * power, false, 0.5, 0.2, Vector3(0, -6, 0))
+	shockwave(pos, col, 1.3 * power, 0.4)
+
+
+## Floating combat text.
+func number(pos: Vector3, text: String, col: Color, big := false) -> void:
+	var l := Label3D.new()
+	l.text = text
+	l.font = CardFace.title_font()
+	l.font_size = 150 if big else 110
+	l.pixel_size = 0.0042
+	l.outline_size = 30
+	l.outline_modulate = Color(0, 0, 0, 0.95)
+	l.modulate = col
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.render_priority = 10
+	add_child(l)
+	l.position = pos
+	l.scale = Vector3.ONE * 0.4
+	var tw := l.create_tween()
+	tw.tween_property(l, "scale", Vector3.ONE * 1.25, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "scale", Vector3.ONE, 0.1)
+	tw.parallel().tween_property(l, "position", pos + Vector3(0, 1.1, -0.2), 0.9).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "modulate:a", 0.0, 0.3)
+	tw.parallel().tween_property(l, "outline_modulate:a", 0.0, 0.3)
+	tw.tween_callback(l.queue_free)
+
+
+## A comet travelling along an arc: a small bright head, a tapering streak of light
+## behind it and a few fine sparks. Returns its flight time.
+func projectile(from: Vector3, to: Vector3, col: Color, dur := 0.42, arc := 1.6, size := 0.7) -> float:
+	var root := Node3D.new()
+	add_child(root)
+	var hot := Color(col.r * 1.6 + 0.5, col.g * 1.6 + 0.5, col.b * 1.6 + 0.5, 1.0)
+	var head := Node3D.new()
+	root.add_child(head)
+	head.position = from
+	# The head: a tight white-hot point inside a soft halo of the colour.
+	for k: Array in [[size * 0.95, Color(col.r * 1.3, col.g * 1.3, col.b * 1.3, 0.55)], [size * 0.42, Color(hot.r + 0.6, hot.g + 0.6, hot.b + 0.6, 1.0)]]:
+		var q := MeshInstance3D.new()
+		var mesh := QuadMesh.new()
+		var mat := _add_mat(false)
+		mat.albedo_color = k[1]
+		mesh.material = mat
+		mesh.size = Vector2(k[0], k[0])
+		q.mesh = mesh
+		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		head.add_child(q)
+
+	var p := GPUParticles3D.new()
+	var m := ParticleProcessMaterial.new()
+	m.spread = 180.0
+	m.initial_velocity_min = 0.3
+	m.initial_velocity_max = 1.3
+	m.damping_min = 1.0
+	m.damping_max = 2.0
+	m.gravity = Vector3(0, -1.5, 0)
+	m.scale_min = size * 0.07
+	m.scale_max = size * 0.2
+	m.color = hot
+	m.color_ramp = _fade
+	p.process_material = m
+	p.draw_pass_1 = _quad
+	p.amount = 26
+	p.lifetime = 0.4
+	p.local_coords = false
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	head.add_child(p)
+
+	# The streak: a ribbon through the places the head has just been.
+	var im := ImmediateMesh.new()
+	var trail := MeshInstance3D.new()
+	trail.mesh = im
+	var tmat := StandardMaterial3D.new()
+	tmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	tmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	tmat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	tmat.vertex_color_use_as_albedo = true
+	tmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	tmat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	trail.material_override = tmat
+	trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(trail)
+	var past: Array[Vector3] = []
+	var keep := 14
+	var draw_trail := func() -> void:
+		im.clear_surfaces()
+		if past.size() < 2:
+			return
+		var cam_pos := cam.global_position
+		im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+		for i in past.size():
+			var k := float(i) / float(keep - 1)
+			var along: Vector3 = (past[mini(i + 1, past.size() - 1)] - past[maxi(i - 1, 0)]).normalized()
+			var side := along.cross(cam_pos - past[i]).normalized() * size * 0.19 * k
+			var c := Color(lerpf(col.r, hot.r, k), lerpf(col.g, hot.g, k), lerpf(col.b, hot.b, k), k * k)
+			im.surface_set_color(c)
+			im.surface_add_vertex(past[i] + side)
+			im.surface_set_color(c)
+			im.surface_add_vertex(past[i] - side)
+		im.surface_end()
+
+	var ctrl := (from + to) * 0.5 + Vector3(0, arc, 0)
+	var tw := root.create_tween()
+	tw.tween_method(func(t: float) -> void:
+		var u := 1.0 - t
+		head.position = u * u * from + 2.0 * u * t * ctrl + t * t * to
+		past.append(head.position)
+		if past.size() > keep:
+			past.pop_front()
+		draw_trail.call()
+	, 0.0, 1.0, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func() -> void:
+		for c: Node in head.get_children():
+			if c is MeshInstance3D:
+				c.visible = false
+		p.emitting = false
+	)
+	# The streak catches up with the head and is gone.
+	tw.tween_method(func(_t: float) -> void:
+		if not past.is_empty():
+			past.pop_front()
+		draw_trail.call()
+	, 0.0, 1.0, 0.16)
+	_later(dur + 0.9, root)
+	return dur
+
+
+## The targeting arrow from `a` to `b`, rebuilt every frame while visible: a big round
+## arc that bows up the screen (or sideways, between cards one above the other), thin as a
+## hair at its source and broad at the head, which dives onto the target.
+func arrow_show(a: Vector3, b: Vector3, col: Color) -> void:
+	_arrow.visible = true
+	_arrow_mat.set_shader_parameter("color", col)
+	_arrow_im.clear_surfaces()
+	var dist := a.distance_to(b)
+	if dist < 0.05:
+		return
+	var flat := Vector3(b.x - a.x, 0, b.z - a.z).normalized()
+	var bow := Vector3(-flat.z, 0, flat.x)
+	if bow.z > 0.0 or (absf(bow.z) < 0.05 and bow.x * (a.x + b.x) > 0.0):
+		bow = -bow
+	# Two control points straight out from both ends give a round arc, about a third
+	# as high as it is long. It is flattened wherever its top would leave the screen.
+	var reach := minf(dist * 0.42, 2.6)
+	var mid := (a + b) * 0.5
+	if bow.z < -0.01:
+		reach = minf(reach, maxf(mid.z + 4.0, 0.0) / (0.75 * -bow.z))
+	if absf(bow.x) > 0.01:
+		var edge := 8.3 * signf(bow.x)
+		reach = minf(reach, maxf((edge - mid.x) / bow.x, 0.0) / 0.75)
+	reach = maxf(reach, minf(dist * 0.12, 0.5))
+	var out := bow * reach + Vector3(0, clampf(dist * 0.2, 0.5, 1.3), 0)
+	var c1 := a + out
+	var c2 := b + out
+	var cam_pos := cam.global_position
+	var n := 120
+	var pts: Array[Vector3] = []
+	var sides: Array[Vector3] = []
+	var runs: Array[float] = []
+	var run := 0.0
+	for i in n + 1:
+		var t := float(i) / n
+		var u := 1.0 - t
+		var pt := u * u * u * a + 3.0 * u * u * t * c1 + 3.0 * u * t * t * c2 + t * t * t * b
+		var tan := (3.0 * u * u * (c1 - a) + 6.0 * u * t * (c2 - c1) + 3.0 * t * t * (b - c2)).normalized()
+		if i > 0:
+			run += pt.distance_to(pts[i - 1])
+		pts.append(pt)
+		runs.append(run)
+		sides.append(tan.cross(cam_pos - pt).normalized())
+	# One strip from source to tip, so beam and head are a single shape: the beam
+	# swells along its length, sweeps out into the head and narrows to the point.
+	var head_len := clampf(run * 0.13, 0.32, 0.7)
+	var wide := clampf(run * 0.035, 0.09, 0.17)
+	var head_w := wide * 2.5
+	var glow := clampf(run * 0.04, 0.12, 0.2)
+	var body_len := maxf(run - head_len, 0.001)
+	_arrow_im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	for i in n + 1:
+		var left := run - runs[i]
+		var w := 0.0
+		if left > head_len:
+			w = lerpf(0.012, wide, pow(runs[i] / body_len, 1.6))
+		else:
+			var h := left / head_len
+			# A concave sweep out from the beam over the back quarter of the head.
+			w = minf(head_w * h / 0.75, lerpf(wide, head_w, smoothstep(1.0, 0.75, h)))
+		var k := runs[i] / run
+		# The glow is thin where the arrow starts and around the very tip.
+		var gl := glow * lerpf(0.35, 1.0, smoothstep(0.0, 0.5, k)) * lerpf(0.5, 1.0, smoothstep(0.0, head_len * 0.5, left))
+		var col_v := Color(0, k, 0, smoothstep(0.0, 0.05, k))
+		for sgn: float in [1.0, -1.0]:
+			_arrow_im.surface_set_color(col_v)
+			_arrow_im.surface_set_uv(Vector2(runs[i], (w + gl) * sgn))
+			_arrow_im.surface_set_uv2(Vector2(w, w + gl))
+			_arrow_im.surface_add_vertex(pts[i] + sides[i] * (w + gl) * sgn)
+	# A little glow carries on past the point and dies away.
+	var fwd := (pts[n] - pts[n - 1]).normalized()
+	for sgn: float in [1.0, -1.0]:
+		_arrow_im.surface_set_color(Color(0, 1, 0, 0))
+		_arrow_im.surface_set_uv(Vector2(run + glow, glow * 0.5 * sgn))
+		_arrow_im.surface_set_uv2(Vector2(0.0, glow * 0.5))
+		_arrow_im.surface_add_vertex(pts[n] + fwd * glow * 0.6 + sides[n] * glow * 0.5 * sgn)
+	_arrow_im.surface_end()
+
+
+func arrow_hide() -> void:
+	_arrow.visible = false

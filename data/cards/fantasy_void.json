@@ -1,0 +1,829 @@
+[
+ {
+  "name": "Violet Vesper Novice",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 30,
+  "retreat": 0,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Violet Interdict",
+    "cost": [
+     "void"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   }
+  ],
+  "text": "The choir rehearses in silence; only the lantern glass vibrates when a singer misses a note."
+ },
+ {
+  "name": "Hollow Cantor",
+  "type": "unit",
+  "elem": "void",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 3,
+  "evolves": "Violet Vesper Novice",
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Renew the Ward",
+    "cost": [
+     "void",
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "heal_self",
+      "all": true
+     }
+    ],
+    "extra_cost": {
+     "energy": 1,
+     "elem": "void"
+    },
+    "text": "Discard 1 Veil crystal card attached to Hollow Cantor in order to use this attack. Remove all damage counters from Hollow Cantor."
+   },
+   {
+    "name": "Grand Veil Invocation",
+    "cost": [
+     "void",
+     "void",
+     "any"
+    ],
+    "dmg": 50,
+    "text": ""
+   }
+  ],
+  "text": "The choir rehearses in silence; only the lantern glass vibrates when a singer misses a note."
+ },
+ {
+  "name": "Grandmaster of the Silent Choir",
+  "type": "unit",
+  "elem": "void",
+  "stage": 2,
+  "hp": 80,
+  "retreat": 3,
+  "evolves": "Hollow Cantor",
+  "weak": "void",
+  "resist": "",
+  "ability": {
+   "name": "Pass the Wound",
+   "kind": "active",
+   "op": "move_damage",
+   "n": 10,
+   "repeat": true,
+   "text": "As often as you like during your turn (before your attack), you may move 1 damage counter from 1 of your summons to another as long as you don't Knock Out that summon. This ability can't be used if Grandmaster of the Silent Choir is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Prismatic Discord",
+    "cost": [
+     "void",
+     "void",
+     "void"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "status",
+      "s": "confused",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Confused."
+   }
+  ],
+  "text": "The choir rehearses in silence; only the lantern glass vibrates when a singer misses a note."
+ },
+ {
+  "name": "Drowsy Tide Imp • Lv. 9",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Battering Crown",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Seal of Forgetting",
+    "cost": [
+     "void",
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "seal",
+      "choose": true
+     }
+    ],
+    "text": "Choose 1 of the Defending summon's attacks. That summon can't use that attack during your opponent's next turn."
+   }
+  ],
+  "text": "The reef keeps time by the bubbles rising from its long afternoon dream."
+ },
+ {
+  "name": "Drowsy Tide Imp • Lv. 18",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Reverie at Low Tide",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "heal_self",
+      "n": 10,
+      "flip": true,
+      "only_if_damaged": true
+     }
+    ],
+    "text": "Flip a coin. If heads, remove a damage counter from Drowsy Tide Imp. This attack can't be used if Drowsy Tide Imp has no damage counters on it."
+   },
+   {
+    "name": "Salvage the Vault",
+    "cost": [
+     "void",
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "salvage",
+      "n": 1,
+      "what": "tactic"
+     }
+    ],
+    "extra_cost": {
+     "energy": 1,
+     "elem": "void"
+    },
+    "text": "Discard 1 Veil crystal card attached to Drowsy Tide Imp in order to use this attack. Put a support card from your discard pile into your hand."
+   }
+  ],
+  "text": "The reef keeps time by the bubbles rising from its long afternoon dream."
+ },
+ {
+  "name": "Dreamreef Anchorite",
+  "type": "unit",
+  "elem": "void",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "Drowsy Tide Imp • Lv. 18",
+  "weak": "void",
+  "resist": "",
+  "ability": {
+   "name": "Shoulder the Burden",
+   "kind": "active",
+   "op": "move_damage",
+   "n": 10,
+   "repeat": true,
+   "text": "As often as you like during your turn (before your attack), you may move 1 damage counter from 1 of your summons to Dreamreef Anchorite as long as you don't Knock Out Dreamreef Anchorite. This ability can't be used if Dreamreef Anchorite is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Violet Interdict",
+    "cost": [
+     "void",
+     "void"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   }
+  ],
+  "text": "The reef keeps time by the bubbles rising from its long afternoon dream."
+ },
+ {
+  "name": "Votive Wisp • Lv. 8",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 30,
+  "retreat": 0,
+  "weak": "",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Somnolent Incense",
+    "cost": [
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "asleep",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Asleep."
+   },
+   {
+    "name": "Last Votive Oath",
+    "cost": [
+     "void",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "bond"
+     }
+    ],
+    "extra_cost": {
+     "energy": 1,
+     "elem": "void"
+    },
+    "text": "Discard 1 Veil crystal card attached to Votive Wisp in order to use this attack. If a summon Knocks Out Votive Wisp during your opponent's next turn, Knock Out that summon."
+   }
+  ],
+  "text": "In the empty theater its lantern guides the audience to seats that vanished years ago."
+ },
+ {
+  "name": "Votive Wisp • Lv. 17",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 0,
+  "weak": "",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Taste the Seal",
+    "cost": [
+     "void"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   },
+   {
+    "name": "Distill the Shards",
+    "cost": [
+     "void",
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "salvage",
+      "n": 2,
+      "what": "anyenergy"
+     },
+     {
+      "op": "recoil",
+      "n": 10
+     }
+    ],
+    "text": "Put up to 2 crystal cards from your discard pile into your hand. Votive Wisp does 10 damage to itself."
+   }
+  ],
+  "text": "In the empty theater its lantern guides the audience to seats that vanished years ago."
+ },
+ {
+  "name": "Shroud Usher • Lv. 17",
+  "type": "unit",
+  "elem": "void",
+  "stage": 1,
+  "hp": 50,
+  "retreat": 0,
+  "evolves": "Votive Wisp • Lv. 17",
+  "weak": "",
+  "resist": "neutral",
+  "ability": {
+   "name": "Become the Glass",
+   "kind": "passive",
+   "op": "dodge_any",
+   "text": "Whenever an attack does anything to Shroud Usher, flip a coin. If heads, prevent all effects of that attack, including damage, done to Shroud Usher. This ability stops working while Shroud Usher is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "The Unlit Stair",
+    "cost": [
+     "void",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "asleep"
+     }
+    ],
+    "text": "The Defending summon is now Asleep."
+   }
+  ],
+  "text": "In the empty theater its lantern guides the audience to seats that vanished years ago."
+ },
+ {
+  "name": "Shroud Usher • Lv. 22",
+  "type": "unit",
+  "elem": "void",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "Votive Wisp • Lv. 17",
+  "weak": "",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Swing the Dreamweight",
+    "cost": [
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "asleep"
+     }
+    ],
+    "text": "The Defending summon is now Asleep."
+   },
+   {
+    "name": "Feast of Sleep",
+    "cost": [
+     "void",
+     "void"
+    ],
+    "dmg": 50,
+    "fx": [
+     {
+      "op": "only_if",
+      "s": "asleep"
+     }
+    ],
+    "text": "You can't use this attack unless the Defending summon is Asleep."
+   }
+  ],
+  "text": "In the empty theater its lantern guides the audience to seats that vanished years ago."
+ },
+ {
+  "name": "King Behind the Veil",
+  "type": "unit",
+  "elem": "void",
+  "stage": 2,
+  "hp": 80,
+  "retreat": 1,
+  "evolves": "Shroud Usher • Lv. 22",
+  "weak": "",
+  "resist": "neutral",
+  "ability": {
+   "name": "Tithe of Shadows",
+   "kind": "active",
+   "op": "hex",
+   "n": 10,
+   "text": "Once during your turn (before your attack), you may move 1 damage counter from 1 of your opponent's summons to another (even if it would Knock Out the other summon). This ability can't be used if King Behind the Veil is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Echo in the Crypt",
+    "cost": [
+     "void",
+     "void",
+     "void"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 10
+     }
+    ],
+    "text": "If your opponent has any Benched summons, choose 1 of them and this attack does 10 damage to it. (Don't apply Weakness and Resistance for Benched summons.)"
+   }
+  ],
+  "text": "In the empty theater its lantern guides the audience to seats that vanished years ago."
+ },
+ {
+  "name": "Pillowshade Novice",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Bell Mallet",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Prismatic Discord",
+    "cost": [
+     "void",
+     "void"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "confused",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Confused."
+   }
+  ],
+  "text": "Its brass pendulum ticks only in the dreams of those who watch it."
+ },
+ {
+  "name": "Pendulum Mesmerist",
+  "type": "unit",
+  "elem": "void",
+  "stage": 1,
+  "hp": 90,
+  "retreat": 2,
+  "evolves": "Pillowshade Novice",
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Consult the Waterglass",
+    "cost": [
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "scry",
+      "n": 3,
+      "who": "choose"
+     }
+    ],
+    "text": "Look at up to 3 cards from the top of either player's deck and rearrange them as you like."
+   },
+   {
+    "name": "Echo in the Crypt",
+    "cost": [
+     "void",
+     "void",
+     "void"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 10
+     }
+    ],
+    "text": "If your opponent has any Benched summons, choose 1 of them and this attack does 10 damage to it. (Don't apply Weakness and Resistance for Benched summons.)"
+   }
+  ],
+  "text": "Its brass pendulum ticks only in the dreams of those who watch it."
+ },
+ {
+  "name": "Glasswall Apprentice",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "ability": {
+   "name": "Window Without Glass",
+   "kind": "passive",
+   "op": "wall",
+   "n": 30,
+   "text": "Whenever an attack (including your own) does 30 or more damage to Glasswall Apprentice (after applying Weakness and Resistance), prevent that damage. (Any other effects of attacks still happen.) This ability can't be used if Glasswall Apprentice is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Count the Silent Bells",
+    "cost": [
+     "void",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "per_foe_damage",
+      "n": 10
+     }
+    ],
+    "text": "Does 10 damage plus 10 more damage for each damage counter on the Defending summon."
+   }
+  ],
+  "text": "A fingertip on empty air leaves a brief print of frost where its ward begins."
+ },
+ {
+  "name": "Frost Masque Novice",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 2,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Twofold Rebuke",
+    "cost": [
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 2,
+      "each": 10
+     }
+    ],
+    "text": "Flip 2 coins. This attack does 10 damage times the number of heads."
+   },
+   {
+    "name": "Count the Silent Bells",
+    "cost": [
+     "void",
+     "void",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "per_foe_damage",
+      "n": 10
+     }
+    ],
+    "text": "Does 20 damage plus 10 more damage for each damage counter on the Defending summon."
+   }
+  ],
+  "text": "Each ribbon sewn to the masque holds a winter dance in its folds."
+ },
+ {
+  "name": "Exiled Mirror Scion • Lv. 53",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 60,
+  "retreat": 3,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Weight of the Unseen",
+    "cost": [
+     "void",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "per_foe_energy",
+      "n": 10
+     }
+    ],
+    "text": "Does 10 damage plus 10 more damage for each crystal card attached to the Defending summon."
+   },
+   {
+    "name": "Violet Aegis",
+    "cost": [
+     "void",
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "veil"
+     }
+    ],
+    "extra_cost": {
+     "energy": 1,
+     "elem": "void"
+    },
+    "text": "Discard 1 Veil crystal card attached to Exiled Mirror Scion in order to use this attack. During your opponent's next turn, prevent all effects of attacks, including damage, done to Exiled Mirror Scion."
+   }
+  ],
+  "text": "The mirror court sealed every looking glass except the one from which its heir escaped."
+ },
+ {
+  "name": "Exiled Mirror Scion • Lv. 60",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 2,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Gather Lost Facets",
+    "cost": [
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "recharge",
+      "n": 2
+     }
+    ],
+    "text": "Choose up to 2 crystal cards from your discard pile and attach them to Exiled Mirror Scion."
+   },
+   {
+    "name": "Mirrorfire",
+    "cost": [
+     "void",
+     "void",
+     "any"
+    ],
+    "dmg": 40,
+    "text": ""
+   }
+  ],
+  "text": "The mirror court sealed every looking glass except the one from which its heir escaped."
+ },
+ {
+  "name": "Exiled Mirror Scion • Alternate • Lv. 60",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 2,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Gather Lost Facets",
+    "cost": [
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "recharge",
+      "n": 2
+     }
+    ],
+    "text": "Choose up to 2 crystal cards from your discard pile and attach them to Exiled Mirror Scion."
+   },
+   {
+    "name": "Mirrorfire",
+    "cost": [
+     "void",
+     "void",
+     "any"
+    ],
+    "dmg": 40,
+    "text": ""
+   }
+  ],
+  "text": "The mirror court sealed every looking glass except the one from which its heir escaped."
+ },
+ {
+  "name": "Opal Wishling • Lv. 8",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "ability": {
+   "name": "Ward of First Light",
+   "kind": "passive",
+   "op": "aloof",
+   "all": true,
+   "text": "Prevent all effects of attacks, including damage, done to Opal Wishling by ascended summons (excluding your own). This ability stops working while Opal Wishling is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Violet Interdict",
+    "cost": [
+     "void"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+   }
+  ],
+  "text": "It hides in the pale fire at the heart of an opal until someone makes a wish."
+ },
+ {
+  "name": "Opal Wishling • Lv. 15",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 0,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Unwritten Sigil",
+    "cost": [
+     "void",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "unwritten"
+     }
+    ],
+    "text": "Does a random amount of damage to the Defending summon and may cause a random effect to the Defending summon."
+   }
+  ],
+  "text": "It hides in the pale fire at the heart of an opal until someone makes a wish."
+ },
+ {
+  "name": "Opal Wishling • Lv. 23",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Pulse of the Veil",
+    "cost": [
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "per_foe_energy",
+      "n": 10
+     }
+    ],
+    "text": "Does 10 damage times the number of crystal cards attached to the Defending summon."
+   },
+   {
+    "name": "Unravel the Crown",
+    "cost": [
+     "void",
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "devolve",
+      "who": "any"
+     }
+    ],
+    "text": "Choose an ascended summon (Your own or your opponent's). Return the highest rank ascension card on that summon to its player's hand."
+   }
+  ],
+  "text": "It hides in the pale fire at the heart of an opal until someone makes a wish."
+ }
+]

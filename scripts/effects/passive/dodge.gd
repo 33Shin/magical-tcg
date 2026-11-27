@@ -1,0 +1,10 @@
+extends Effect
+## Whenever an attack would damage this creature, flip a coin: on heads the attack
+## does nothing to it.
+
+
+func before_hit(g: Game, src: Dictionary, x: Dictionary) -> void:
+	var host: Card = src.host
+	if host == x.d and x.hit and int(x.base) > 0 and await g.flip(host):
+		x.hit = false
+		g.note("%s slips out of the way" % host.data.name)

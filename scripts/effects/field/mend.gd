@@ -1,0 +1,9 @@
+extends Effect
+## Between turns, heal `n` damage from each Active creature of the Field's element.
+
+
+func turn_end(g: Game, src: Dictionary, _x: Dictionary) -> void:
+	for q in 2:
+		var a: Card = g.P[q].active
+		if a != null and a.data.elem == src.def.elem and g.heal(a, int(src.def.n)) > 0:
+			await g.wait(0.25)

@@ -1,0 +1,123 @@
+{
+  "sets": {
+    "grove": [
+      {
+        "set": "lantern_courts",
+        "line3": [
+          "Acorn Fawn",
+          "Amberhart Guardian",
+          "Thousand-Ring Stag Prime • Lv. 64"
+        ],
+        "line2": [
+          "Silk Wick",
+          "Thorn Reliquary"
+        ],
+        "solo": "Briar Grub",
+        "prime": "Thousand-Ring Stag Prime • Lv. 67"
+      }
+    ],
+    "ember": [
+      {
+        "set": "lantern_courts",
+        "line3": [
+          "Kiln Newt",
+          "Cindercrest Drake",
+          "Crownfire Wyrm"
+        ],
+        "line2": [
+          "Hearthwick Fox",
+          "Ninewick Vixen • Lv. 35"
+        ],
+        "solo": "Coalback Pup",
+        "prime": "Ninewick Vixen • Lv. 32"
+      }
+    ],
+    "tide": [
+      {
+        "set": "lantern_courts",
+        "line3": [
+          "Brassbell Page",
+          "Fathom Diver",
+          "Admiral of the Drowned Bells"
+        ],
+        "line2": [
+          "Wellwater Novice",
+          "Eddy Warden"
+        ],
+        "solo": "Ripple Mote",
+        "prime": "Maelstrom Regent"
+      }
+    ],
+    "storm": [
+      {
+        "set": "lantern_courts",
+        "line3": [
+          "Spark Kit • Lv. 12",
+          "Stormruff Sentinel • Lv. 40",
+          "Stormruff Sentinel • Lv. 45"
+        ],
+        "line2": [
+          "Spark Kit • Lv. 14",
+          "Orrery Swarm • Lv. 28"
+        ],
+        "solo": "Spark Kit • Lv. 16",
+        "prime": "Orrery Swarm • Lv. 35"
+      }
+    ],
+    "void": [
+      {
+        "set": "lantern_courts",
+        "line3": [
+          "Violet Vesper Novice",
+          "Hollow Cantor",
+          "Grandmaster of the Silent Choir"
+        ],
+        "line2": [
+          "Drowsy Tide Imp • Lv. 9",
+          "Shroud Usher • Lv. 17"
+        ],
+        "solo": "Drowsy Tide Imp • Lv. 18",
+        "prime": "King Behind the Veil"
+      }
+    ],
+    "neutral": [
+      {
+        "set": "lantern_courts",
+        "line3": [
+          "Dune Thimble",
+          "Glassblade Burrower",
+          "Grandmaster of the Living Arch"
+        ],
+        "line2": [
+          "Pebble Mole",
+          "Brazen Bell Ogre"
+        ],
+        "solo": "Clapper Imp",
+        "prime": "Cathedral Colossus"
+      }
+    ]
+  },
+  "staples": {
+    "Mira the Copyist": 2,
+    "Dewglass Phial": 2,
+    "Exchange of Places": 1,
+    "Rite of Coronation": 1,
+    "Panacea Bell": 1,
+    "Prospector’s Compass": 1
+  },
+  "extras": [
+    "Crystal Dowsing",
+    "Summon the West Wind",
+    "The Gilded Bestiary",
+    "The Dice Witch",
+    "Wheel of Return",
+    "High Archivist Oriel",
+    "False Archivist",
+    "Recall Ribbon",
+    "Rite of Unmaking",
+    "Moonwell Elixir"
+  ],
+  "extra_n": 6,
+  "twin": "Twin Neutral Crystal",
+  "twin_n": 4
+}

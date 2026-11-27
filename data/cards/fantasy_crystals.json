@@ -1,0 +1,48 @@
+[
+ {
+  "name": "Grove Crystal",
+  "type": "energy",
+  "elem": "grove",
+  "text": "Provides 1 Grove Crystal."
+ },
+ {
+  "name": "Ember Crystal",
+  "type": "energy",
+  "elem": "ember",
+  "text": "Provides 1 Ember Crystal."
+ },
+ {
+  "name": "Tide Crystal",
+  "type": "energy",
+  "elem": "tide",
+  "text": "Provides 1 Tide Crystal."
+ },
+ {
+  "name": "Storm Crystal",
+  "type": "energy",
+  "elem": "storm",
+  "text": "Provides 1 Storm Crystal."
+ },
+ {
+  "name": "Stone Crystal",
+  "type": "energy",
+  "elem": "neutral",
+  "text": "Provides 1 Stone Crystal."
+ },
+ {
+  "name": "Veil Crystal",
+  "type": "energy",
+  "elem": "void",
+  "text": "Provides 1 Veil Crystal."
+ },
+ {
+  "name": "Twin Neutral Crystal",
+  "type": "energy",
+  "elem": "neutral",
+  "provides": [
+   "any",
+   "any"
+  ],
+  "text": "Provides 2 Neutral Crystal."
+ }
+]
