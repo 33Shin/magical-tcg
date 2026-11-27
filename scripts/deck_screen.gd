@@ -4,22 +4,24 @@ extends CanvasLayer
 ## every deck card by card, and build and change your own. All the rules live in
 ## Decks; this only draws.
 ##
-## Four columns: the list of decks, the chosen deck's card list, a grid of cards (the
-## deck's own, or the whole pool to build from), and a large view of the card under
-## the mouse with the deck's numbers and the Done button.
+## Laid out the way digital card games do it. The collection takes most of the screen:
+## a grid of cards under a bar of filters (search, kind of card, element). The deck is
+## a narrow list down the right side, one strip per card with how many copies, under
+## its name and above the Done button.
 ##
-## In the grid, a left click puts a copy of the card into the deck and a right click
-## takes one out. Your own decks are saved as you change them.
+## A left click on a card in the collection puts a copy into the deck and a right click
+## takes one out; in the list it is the other way round, a click takes a copy out. The
+## card under the pointer is shown large beside it. Your own decks are saved as you
+## change them.
 
 ## Done was pressed. `id` is the deck that was being shown.
 signal done(id: String)
 
-const GOLD := Color(1.0, 0.85, 0.5)
-const INK := Color(0.85, 0.88, 0.95)
-const DIM := Color(0.6, 0.64, 0.72)
-const BAD := Color(1.0, 0.5, 0.42)
-const GOOD := Color(0.6, 0.95, 0.65)
 const TYPE_TABS := [["", "All"], ["unit", "Creatures"], ["tactic", "Tactics"], ["gear", "Gear"], ["field", "Fields"], ["energy", "Energy"]]
+const CELL := Vector2(150, 210)
+const PREVIEW := Vector2(350, 490)
+## The part of a card's face that is always picture, cut out for the strips of the list.
+const ART_STRIP := Rect2(70, 124, 372, 112)
 
 ## Card name -> baked face texture, from the game.
 var faces := {}
@@ -27,21 +29,22 @@ var faces := {}
 var start_id := ""
 
 var deck := {}
-var tab := "deck"
+var tab := "pool"
 var f_type := ""
 var f_elem := ""
 var f_text := ""
 
-var list_box: VBoxContainer
+var root: Control
+var deck_pick: OptionButton
 var name_edit: LineEdit
 var about_edit: LineEdit
 var about_lbl: Label
 var count_lbl: Label
+var details_btn: Button
 var problems_lbl: Label
 var rows_scroll: ScrollContainer
 var rows_box: VBoxContainer
 var tab_btns := {}
-var filter_row: HBoxContainer
 var type_btns := {}
 var elem_btns := {}
 var search: LineEdit
@@ -55,88 +58,15 @@ var copy_btn: Button
 var del_btn: Button
 var _badges := {}
 var _del_armed := false
+## What the large card is being shown for; it goes away when this does.
+var _hover: Control
+## Card name -> its strip in the list.
+var _rows := {}
+## Set once the screen has been built; from then on, changes move things.
+var _open := false
 
 
 # ── building blocks ──────────────────────────────────────────────────────────
-
-func _style(bg: Color, border: Color, radius := 10, width := 2, margin := 12) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg
-	sb.set_corner_radius_all(radius)
-	sb.set_border_width_all(width)
-	sb.border_color = border
-	sb.set_content_margin_all(margin)
-	return sb
-
-
-func _label(parent: Node, text: String, fsize: int, col: Color, title := true) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.add_theme_font_override("font", CardFace.title_font() if title else CardFace.text_font())
-	l.add_theme_font_size_override("font_size", fsize)
-	l.add_theme_color_override("font_color", col)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(l)
-	return l
-
-
-## A button. `accent` is its colour when lit: hovered, or held down as a tab.
-func _button(text: String, fsize := 19, accent := Color(0.85, 0.5, 0.08)) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_override("font", CardFace.title_font())
-	b.add_theme_font_size_override("font_size", fsize)
-	b.add_theme_color_override("font_disabled_color", Color(0.42, 0.44, 0.5))
-	for st: String in ["normal", "hover", "pressed", "disabled", "hover_pressed"]:
-		var sb := _style(Color(0.14, 0.16, 0.22), Color(0.26, 0.29, 0.38), 8, 1, 7)
-		sb.content_margin_left = 12
-		sb.content_margin_right = 12
-		match st:
-			"hover":
-				sb.bg_color = Color(0.2, 0.23, 0.32)
-				sb.border_color = accent
-			"pressed", "hover_pressed":
-				sb.bg_color = accent.darkened(0.25)
-				sb.border_color = accent.lightened(0.3)
-			"disabled":
-				sb.bg_color = Color(0.09, 0.1, 0.13)
-		b.add_theme_stylebox_override(st, sb)
-	return b
-
-
-func _edit(placeholder: String, fsize: int) -> LineEdit:
-	var e := LineEdit.new()
-	e.placeholder_text = placeholder
-	e.add_theme_font_override("font", CardFace.title_font())
-	e.add_theme_font_size_override("font_size", fsize)
-	e.add_theme_color_override("font_uneditable_color", GOLD)
-	e.add_theme_stylebox_override("normal", _style(Color(0.09, 0.1, 0.14), Color(0.26, 0.29, 0.38), 8, 1, 6))
-	e.add_theme_stylebox_override("focus", _style(Color(0.09, 0.1, 0.14), GOLD, 8, 1, 6))
-	e.add_theme_stylebox_override("read_only", _style(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 8, 0, 6))
-	return e
-
-
-func _column(parent: Node, width: float, grow: bool) -> VBoxContainer:
-	var pc := PanelContainer.new()
-	pc.add_theme_stylebox_override("panel", _style(Color(0.05, 0.06, 0.09, 0.97), Color(0.2, 0.23, 0.31)))
-	pc.custom_minimum_size.x = width
-	if grow:
-		pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	parent.add_child(pc)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 8)
-	pc.add_child(vb)
-	return vb
-
-
-func _scroll(parent: Node) -> ScrollContainer:
-	var sc := ScrollContainer.new()
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	parent.add_child(sc)
-	return sc
-
 
 func _clear(box: Node) -> void:
 	for c: Node in box.get_children():
@@ -144,152 +74,182 @@ func _clear(box: Node) -> void:
 		c.queue_free()
 
 
+func _spacer(parent: Node) -> void:
+	var s := Control.new()
+	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(s)
+
+
 # ── layout ───────────────────────────────────────────────────────────────────
 
 func _ready() -> void:
 	layer = 5
-	var root := Control.new()
+	root = Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(root)
-	var bg := ColorRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.color = Color(0.02, 0.025, 0.04, 0.93)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(bg)
+	root.add_child(UIBackdrop.new())
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side: String in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 20)
+		margin.add_theme_constant_override("margin_" + side, 30)
 	root.add_child(margin)
 	var cols := HBoxContainer.new()
-	cols.add_theme_constant_override("separation", 14)
+	cols.add_theme_constant_override("separation", 46)
 	margin.add_child(cols)
 
-	# 1: the decks.
-	var c1 := _column(cols, 250, false)
-	_label(c1, "Decks", 28, GOLD)
-	list_box = VBoxContainer.new()
-	list_box.add_theme_constant_override("separation", 5)
-	list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_scroll(c1).add_child(list_box)
-	var acts := HBoxContainer.new()
-	acts.add_theme_constant_override("separation", 6)
-	c1.add_child(acts)
-	var new_btn := _button("New")
-	new_btn.tooltip_text = "Start an empty deck of your own"
-	new_btn.pressed.connect(_on_new)
-	copy_btn = _button("Copy")
-	copy_btn.tooltip_text = "Make your own copy of this deck, which you can change"
-	copy_btn.pressed.connect(_on_copy)
-	del_btn = _button("Delete", 19, Color(0.85, 0.25, 0.2))
-	del_btn.pressed.connect(_on_delete)
-	for b: Button in [new_btn, copy_btn, del_btn]:
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		acts.add_child(b)
-
-	# 2: the chosen deck.
-	var c2 := _column(cols, 360, false)
-	name_edit = _edit("Deck name", 25)
-	name_edit.max_length = 40
-	name_edit.text_changed.connect(func(_t: String) -> void: _on_renamed())
-	c2.add_child(name_edit)
-	about_edit = _edit("What is this deck about?", 15)
-	about_edit.max_length = 160
-	about_edit.add_theme_font_override("font", CardFace.text_font())
-	about_edit.text_changed.connect(func(_t: String) -> void: _on_renamed())
-	c2.add_child(about_edit)
-	about_lbl = _label(c2, "", 15, INK, false)
-	about_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	count_lbl = _label(c2, "", 20, INK)
-	problems_lbl = _label(c2, "", 15, BAD, false)
-	problems_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	rows_scroll = _scroll(c2)
-	rows_box = VBoxContainer.new()
-	rows_box.add_theme_constant_override("separation", 2)
-	rows_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rows_scroll.add_child(rows_box)
-
-	# 3: cards.
-	var c3 := _column(cols, 460, true)
-	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 6)
-	c3.add_child(tabs)
-	for t: Array in [["deck", "This deck"], ["pool", "All cards"]]:
-		var b := _button(t[1], 21)
+	# The collection: filters across the top, cards under them.
+	var shelf := UI.panel(UI.dark(20.0))
+	shelf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cols.add_child(shelf)
+	UI.enter(shelf, Vector2(-700, 0), 0.1)
+	var c1 := VBoxContainer.new()
+	c1.add_theme_constant_override("separation", 10)
+	shelf.add_child(c1)
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 10)
+	c1.add_child(bar)
+	for t: Array in [["pool", "All cards"], ["deck", "In this deck"]]:
+		var b := UI.button(t[1], 19, "chip")
 		b.toggle_mode = true
 		var id: String = t[0]
 		b.pressed.connect(func() -> void: _set_tab(id))
-		tabs.add_child(b)
+		bar.add_child(b)
 		tab_btns[id] = b
-	search = _edit("Search name or rules text", 17)
+	search = UI.edit("Search name or rules text", 17, true)
 	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	search.clear_button_enabled = true
 	search.text_changed.connect(func(t: String) -> void:
 		f_text = t
 		_fill_grid()
 	)
-	tabs.add_child(search)
-	filter_row = HBoxContainer.new()
-	filter_row.add_theme_constant_override("separation", 4)
-	c3.add_child(filter_row)
+	bar.add_child(search)
+	var filters := HBoxContainer.new()
+	filters.add_theme_constant_override("separation", 6)
+	c1.add_child(filters)
 	for t: Array in TYPE_TABS:
-		var b := _button(t[1], 15)
+		var b := UI.button(t[1], 14, "chip")
 		b.toggle_mode = true
 		var id: String = t[0]
 		b.pressed.connect(func() -> void:
 			f_type = id
 			_fill_grid()
 		)
-		filter_row.add_child(b)
+		filters.add_child(b)
 		type_btns[id] = b
-	var elem_row := HBoxContainer.new()
-	elem_row.add_theme_constant_override("separation", 4)
-	c3.add_child(elem_row)
+	_spacer(filters)
 	for e: String in Decks.ELEM_ORDER:
-		var b := _button(e.capitalize(), 15, DB.ELEM[e])
+		var col: Color = DB.ELEM[e]
+		var b := UI.button(e.capitalize(), 14, "chip", col.darkened(0.2))
 		b.toggle_mode = true
-		b.add_theme_color_override("font_color", (DB.ELEM[e] as Color).lightened(0.35))
+		b.add_theme_color_override("font_color", col.lightened(0.35))
 		b.pressed.connect(func() -> void:
 			f_elem = "" if f_elem == e else e
 			_fill_grid()
 		)
-		elem_row.add_child(b)
+		filters.add_child(b)
 		elem_btns[e] = b
-	grid_scroll = _scroll(c3)
+	grid_scroll = UI.scroll(c1, true)
 	grid = GridContainer.new()
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 6)
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 4)
 	grid_scroll.add_child(grid)
 	grid_scroll.resized.connect(_fit_grid)
-	hint_lbl = _label(c3, "", 16, DIM, false)
-	hint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint_lbl = UI.para(c1, "", 15, UI.DIM_LIGHT)
 
-	# 4: the card under the mouse, the deck's numbers, Play.
-	var c4 := _column(cols, 300, false)
+	# The deck: which one, its name, its cards as a list of strips, Done.
+	var sheet := UI.panel(UI.paper(22.0))
+	sheet.custom_minimum_size.x = 410
+	cols.add_child(sheet)
+	UI.enter(sheet, Vector2(460, 0), 0.18)
+	var c2 := VBoxContainer.new()
+	c2.add_theme_constant_override("separation", 8)
+	sheet.add_child(c2)
+	deck_pick = OptionButton.new()
+	UI.option(deck_pick, 17)
+	deck_pick.tooltip_text = "Look at another deck"
+	deck_pick.item_selected.connect(func(i: int) -> void: _select(Decks.find(deck_pick.get_item_metadata(i))))
+	c2.add_child(deck_pick)
+	var acts := HBoxContainer.new()
+	acts.add_theme_constant_override("separation", 8)
+	c2.add_child(acts)
+	var new_btn := UI.button("New", 16)
+	new_btn.tooltip_text = "Start an empty deck of your own"
+	new_btn.pressed.connect(_on_new)
+	copy_btn = UI.button("Copy", 16)
+	copy_btn.tooltip_text = "Make your own copy of this deck, which you can change"
+	copy_btn.pressed.connect(_on_copy)
+	del_btn = UI.button("Delete", 16, "ink", UI.BAD)
+	del_btn.pressed.connect(_on_delete)
+	for b: Button in [new_btn, copy_btn, del_btn]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		acts.add_child(b)
+	name_edit = UI.edit("Deck name", 19)
+	name_edit.add_theme_font_override("font", UI.display())
+	name_edit.max_length = 40
+	name_edit.text_changed.connect(func(_t: String) -> void: _on_renamed())
+	c2.add_child(name_edit)
+	about_edit = UI.edit("What is this deck about?", 14)
+	about_edit.add_theme_font_override("font", UI.text())
+	about_edit.max_length = 160
+	about_edit.text_changed.connect(func(_t: String) -> void: _on_renamed())
+	c2.add_child(about_edit)
+	about_lbl = UI.para(c2, "", 14, UI.DIM)
+	var tally := HBoxContainer.new()
+	tally.add_theme_constant_override("separation", 8)
+	c2.add_child(tally)
+	count_lbl = UI.label(tally, "", 22)
+	_spacer(tally)
+	details_btn = UI.button("Details", 15)
+	details_btn.toggle_mode = true
+	details_btn.tooltip_text = "The deck's numbers: kinds of card, and the Energy its attacks ask for"
+	details_btn.toggled.connect(func(on: bool) -> void:
+		stats_lbl.visible = on
+		rows_scroll.visible = not on
+	)
+	tally.add_child(details_btn)
+	problems_lbl = UI.para(c2, "", 14, UI.BAD)
+	rows_scroll = UI.scroll(c2)
+	rows_box = VBoxContainer.new()
+	rows_box.add_theme_constant_override("separation", 5)
+	rows_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rows_scroll.add_child(rows_box)
+	stats_lbl = UI.para(c2, "", 15)
+	stats_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stats_lbl.visible = false
+	play_btn = UI.button("Done", 28, "primary")
+	play_btn.tooltip_text = "Back to deck selection"
+	play_btn.custom_minimum_size.y = 62
+	play_btn.pressed.connect(_on_play)
+	c2.add_child(play_btn)
+
+	# The card under the pointer, large, over everything.
 	preview = TextureRect.new()
 	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	preview.custom_minimum_size = Vector2(276, 386)
+	preview.size = PREVIEW
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	c4.add_child(preview)
-	stats_lbl = _label(c4, "", 16, INK, false)
-	stats_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	stats_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	play_btn = _button("Done", 28)
-	play_btn.tooltip_text = "Back to deck selection"
-	play_btn.custom_minimum_size.y = 64
-	play_btn.add_theme_stylebox_override("normal", _style(Color(0.85, 0.5, 0.08), Color(1.0, 0.85, 0.5), 12, 3, 8))
-	play_btn.add_theme_stylebox_override("hover", _style(Color(1.0, 0.62, 0.12), Color(1.0, 0.95, 0.75), 12, 3, 8))
-	play_btn.pressed.connect(_on_play)
-	c4.add_child(play_btn)
+	preview.visible = false
+	root.add_child(preview)
+	var shade := Panel.new()
+	var ss := StyleBoxFlat.new()
+	ss.bg_color = Color(UI.INK, 0.55)
+	ss.set_corner_radius_all(16)
+	shade.add_theme_stylebox_override("panel", ss)
+	shade.position = Vector2(12, 12)
+	shade.size = PREVIEW
+	shade.show_behind_parent = true
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	preview.add_child(shade)
 
 	var start := Decks.find(start_id)
 	_select(start if not start.is_empty() else Decks.all()[0])
+	_open = true
 
 
 func _fit_grid() -> void:
-	grid.columns = maxi(int((grid_scroll.size.x - 10.0) / 148.0), 1)
+	grid.columns = maxi(int((grid_scroll.size.x - 14.0) / (CELL.x + 10.0)), 1)
 
 
 # ── filling in ───────────────────────────────────────────────────────────────
@@ -298,7 +258,7 @@ func _fit_grid() -> void:
 func _select(d: Dictionary, to_pool := false) -> void:
 	deck = d
 	_del_armed = false
-	tab = "pool" if to_pool else "deck"
+	tab = "pool" if to_pool or deck.user else "deck"
 	name_edit.text = deck.name
 	about_edit.text = deck.about
 	name_edit.editable = deck.user
@@ -307,73 +267,60 @@ func _select(d: Dictionary, to_pool := false) -> void:
 	about_lbl.text = deck.about
 	about_lbl.visible = not deck.user and deck.about != ""
 	_fill_list()
-	_fill_deck()
+	_fill_deck(true)
 	_fill_grid()
-	# Until the mouse is over a card, show the deck's first one.
-	var first := Decks.rows(deck)
-	preview.texture = faces.get(first[0].card.name) if not first.is_empty() else null
+	if _open:
+		UI.kick(name_edit, 1.05)
 
 
+## The list of decks to switch between, yours first.
 func _fill_list() -> void:
-	_clear(list_box)
-	var all := Decks.all()
+	deck_pick.clear()
 	var shown_mine := false
 	var shown_made := false
-	for d: Dictionary in all:
+	for d: Dictionary in Decks.all():
 		if d.user and not shown_mine:
 			shown_mine = true
-			_label(list_box, "Your decks", 15, DIM)
+			deck_pick.add_separator("Your decks")
 		elif not d.user and not shown_made:
 			shown_made = true
-			_label(list_box, "Ready-made", 15, DIM)
-		var el := Decks.elems(d)
-		var col: Color = DB.ELEM[el[0]] if not el.is_empty() else Color(0.5, 0.5, 0.55)
-		var b := _button(d.name, 18, col)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		b.toggle_mode = true
-		b.button_pressed = d.id == deck.id
-		b.tooltip_text = d.about
-		if not Decks.legal(d):
-			b.add_theme_color_override("font_color", BAD)
-			b.add_theme_color_override("font_pressed_color", BAD)
-		# A strip in the deck's colours down the left edge.
-		for st: String in ["normal", "hover", "pressed", "hover_pressed"]:
-			var sb: StyleBoxFlat = b.get_theme_stylebox(st)
-			sb.border_width_left = 7
-			sb.border_color = col if st != "normal" else col.darkened(0.25)
-		var picked := d
-		b.pressed.connect(func() -> void: _select(picked))
-		list_box.add_child(b)
+			deck_pick.add_separator("Ready-made")
+		deck_pick.add_item(d.name if Decks.legal(d) else d.name + "  (not finished)")
+		deck_pick.set_item_metadata(deck_pick.item_count - 1, d.id)
+		if d.id == deck.id:
+			deck_pick.select(deck_pick.item_count - 1)
 	copy_btn.disabled = deck.is_empty()
 	del_btn.disabled = not deck.get("user", false)
 	del_btn.text = "Really?" if _del_armed else "Delete"
 
 
-## The middle column and everything that depends on what is in the deck.
-func _fill_deck() -> void:
+## The list on the right and everything that depends on what is in the deck.
+## With `arrive`, the strips come in from the right one after another (a deck was
+## opened); without, they are simply there (a card was put in or taken out).
+func _fill_deck(arrive := false) -> void:
 	var keep := rows_scroll.scroll_vertical
 	_clear(rows_box)
+	_rows = {}
 	for sec: Dictionary in Decks.sections(deck):
-		var head := _label(rows_box, "%s  ·  %d" % [sec.title, sec.n], 17, GOLD)
-		head.custom_minimum_size.y = 30
-		head.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		UI.kicker(rows_box, "%s  ·  %d" % [sec.title, sec.n], 14)
 		for r: Dictionary in sec.rows:
-			rows_box.add_child(_row(r.card, r.n))
+			var row := _row(r.card, r.n)
+			rows_box.add_child(row)
+			if arrive:
+				UI.enter(row, Vector2(90, 0), 0.1 + mini(_rows.size(), 16) * 0.025)
 	# Cards the catalogue no longer has still need a way out of the deck.
 	for k: String in deck.cards:
 		if DB.by_name(k).is_empty():
 			rows_box.add_child(_row({"name": k, "elem": "neutral", "type": "?"}, deck.cards[k]))
 	if deck.cards.is_empty():
-		var l := _label(rows_box, "This deck is empty. Click cards under All cards to put them in.", 16, DIM, false)
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		UI.para(rows_box, "This deck is empty. Click cards in the collection to put them in.", 15, UI.DIM)
 	rows_scroll.set_deferred("scroll_vertical", keep)
 
 	var n := Decks.count(deck)
 	var probs := Decks.problems(deck)
 	count_lbl.text = "%d / %d cards" % [n, Decks.SIZE]
-	count_lbl.add_theme_color_override("font_color", GOOD if probs.is_empty() else (BAD if n > Decks.SIZE else INK))
-	problems_lbl.text = "\n".join(probs.slice(0, 4)) + ("\n… and %d more" % (probs.size() - 4) if probs.size() > 4 else "")
+	count_lbl.add_theme_color_override("font_color", UI.GOOD if probs.is_empty() else (UI.BAD if n > Decks.SIZE else UI.INK))
+	problems_lbl.text = "\n".join(probs.slice(0, 3)) + ("\n… and %d more" % (probs.size() - 3) if probs.size() > 3 else "")
 	problems_lbl.visible = not probs.is_empty()
 
 	var s := Decks.stats(deck)
@@ -398,43 +345,71 @@ func _fill_deck() -> void:
 	stats_lbl.text = "\n".join(lines)
 
 
+## One card of the deck: a strip of ink in its element's colour, with how many copies,
+## its name, and a cut of its picture at the end.
 func _row(d: Dictionary, n: int) -> Control:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
-	row.mouse_filter = Control.MOUSE_FILTER_STOP
 	var card_name: String = d.name
-	row.mouse_entered.connect(func() -> void: _show(card_name))
-	var chip := ColorRect.new()
-	chip.color = DB.ELEM[d.elem]
-	chip.custom_minimum_size = Vector2(6, 24)
-	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(chip)
-	var cnt := _label(row, "%d" % n, 18, GOLD)
-	cnt.custom_minimum_size.x = 24
-	cnt.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	var nm := _label(row, card_name, 17, INK if d.type != "?" else BAD, false)
+	var col: Color = DB.ELEM[d.elem]
+	var row := Button.new()
+	row.focus_mode = Control.FOCUS_NONE
+	row.custom_minimum_size.y = 38
+	row.clip_contents = true
+	for st: String in ["normal", "hover", "pressed"]:
+		var sb := UI.slab(UI.INK if st == "normal" else UI.INK.lightened(0.16), Color(0, 0, 0, 0), Vector2.ZERO, 6.0, Vector2.ZERO)
+		sb.bar = col
+		sb.bar_w = 8.0
+		if st == "hover":
+			sb.under = UI.INK
+			UI.sweep(row, sb)
+		row.add_theme_stylebox_override(st, sb)
+	row.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	if faces.has(card_name) and d.type != "?":
+		var cut := AtlasTexture.new()
+		cut.atlas = faces[card_name]
+		cut.region = ART_STRIP
+		var art := TextureRect.new()
+		art.texture = cut
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		art.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
+		art.offset_left = -112.0
+		art.offset_right = -8.0
+		art.modulate = Color(1, 1, 1, 0.8)
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(art)
+	var line := HBoxContainer.new()
+	line.set_anchors_preset(Control.PRESET_FULL_RECT)
+	line.offset_left = 20.0
+	line.offset_right = -120.0
+	line.add_theme_constant_override("separation", 8)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(line)
+	var cnt := UI.label(line, "%d×" % n, 17, UI.GOLD)
+	cnt.custom_minimum_size.x = 30
+	var nm := UI.label(line, card_name, 16, UI.PAPER if d.type != "?" else UI.SAKURA, UI.heavy())
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nm.clip_text = true
 	var info := ""
 	if d.type == "unit":
 		info = ("Basic" if d.stage == 0 else "Stage %d" % d.stage) + ("  Prime" if int(d.get("prize", 1)) > 1 else "")
 	elif d.type == "tactic":
-		info = "Divine Tactic" if d.kind == "divine" else "Tactic"
-	_label(row, info, 14, DIM, false)
-	if deck.user:
-		var minus := _button("−", 16)
-		minus.custom_minimum_size.x = 30
-		minus.pressed.connect(func() -> void: _take(card_name))
-		row.add_child(minus)
-		var plus := _button("+", 16)
-		plus.custom_minimum_size.x = 30
-		plus.disabled = not Decks.can_add(deck, card_name)
-		plus.pressed.connect(func() -> void: _put(card_name))
-		row.add_child(plus)
+		info = "Divine" if d.kind == "divine" else ""
+	UI.label(line, info, 12, UI.DIM_LIGHT, UI.heavy())
+	_rows[card_name] = row
+	row.mouse_entered.connect(func() -> void: _show(card_name, row))
+	row.mouse_exited.connect(func() -> void: _unshow(row))
+	row.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed:
+			if e.button_index == MOUSE_BUTTON_LEFT:
+				_take(card_name)
+			elif e.button_index == MOUSE_BUTTON_RIGHT:
+				_put(card_name)
+	)
 	return row
 
 
-func _fill_grid() -> void:
+## With `deal`, the cards are dealt onto the shelf one after another.
+func _fill_grid(deal := true) -> void:
 	for id: String in tab_btns:
 		tab_btns[id].button_pressed = id == tab
 	for id: String in type_btns:
@@ -453,14 +428,19 @@ func _fill_grid() -> void:
 	if tab == "deck":
 		cards = cards.filter(func(d: Dictionary) -> bool: return deck.cards.has(d.name))
 	for d: Dictionary in cards:
-		grid.add_child(_cell(d))
+		var cell := _cell(d)
+		grid.add_child(cell)
+		if deal:
+			UI.card_in(cell, mini(grid.get_child_count(), 30) * 0.014)
 	_fit_grid()
 	_badge_all()
 	grid_scroll.set_deferred("scroll_vertical", keep)
+	_tidy_preview.call_deferred()
+	hint_lbl.add_theme_color_override("font_color", UI.DIM_LIGHT)
 	if cards.is_empty():
 		hint_lbl.text = "No cards match." if tab == "pool" or not deck.cards.is_empty() else "Nothing in this deck yet."
 	elif deck.user:
-		hint_lbl.text = "Left click a card to put a copy in the deck, right click to take one out. Changes are saved as you go."
+		hint_lbl.text = "Left click a card to put a copy in the deck, right click to take one out. In the list on the right, a click takes a copy out. Changes are saved as you go."
 	else:
 		hint_lbl.text = "Ready-made decks cannot be changed. Press Copy to make one of your own from this deck."
 
@@ -472,10 +452,11 @@ func _cell(d: Dictionary) -> Control:
 	tb.texture_normal = faces.get(d.name)
 	tb.ignore_texture_size = true
 	tb.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	tb.custom_minimum_size = Vector2(140, 196)
+	tb.custom_minimum_size = CELL
 	tb.focus_mode = Control.FOCUS_NONE
 	var card_name: String = d.name
-	tb.mouse_entered.connect(func() -> void: _show(card_name))
+	tb.mouse_entered.connect(func() -> void: _show(card_name, tb))
+	tb.mouse_exited.connect(func() -> void: _unshow(tb))
 	tb.gui_input.connect(func(e: InputEvent) -> void:
 		if e is InputEventMouseButton and e.pressed:
 			if e.button_index == MOUSE_BUTTON_LEFT:
@@ -484,9 +465,9 @@ func _cell(d: Dictionary) -> Control:
 				_take(card_name)
 	)
 	cell.add_child(tb)
-	var badge := _label(cell, "", 16, INK)
+	var badge := UI.label(cell, "", 15, UI.GOLD, UI.display())
 	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	badge.custom_minimum_size = Vector2(140, 22)
+	badge.custom_minimum_size = Vector2(CELL.x, 24)
 	_badges[card_name] = [tb, badge]
 	return cell
 
@@ -504,13 +485,39 @@ func _badge_all() -> void:
 			# What is left of the name's four copies once its other levels are counted.
 			var room := most - (Decks.named(deck, k) - n)
 			badge.text = ("%d" % n if most > Decks.COPIES else "%d / %d" % [n, room]) if n > 0 else ""
-		badge.add_theme_color_override("font_color", GOLD if n > 0 else DIM)
-		tb.modulate = Color.WHITE if tab == "deck" or n > 0 or not deck.user else Color(0.72, 0.72, 0.78)
+		tb.modulate = Color.WHITE if tab == "deck" or n > 0 or not deck.user else Color(0.7, 0.7, 0.76)
 
 
-func _show(card: String) -> void:
-	if faces.has(card):
-		preview.texture = faces[card]
+## Show `card` large beside `from`, the thing the pointer is on: to its right when
+## there is room, otherwise to its left.
+func _show(card: String, from: Control) -> void:
+	if not faces.has(card):
+		return
+	var fresh := _hover != from
+	_hover = from
+	preview.texture = faces[card]
+	var vs := root.size
+	var r := from.get_global_rect()
+	var x := r.end.x + 16.0
+	if x + PREVIEW.x > vs.x - 14.0 or from is Button:
+		x = r.position.x - PREVIEW.x - 26.0
+	preview.position = Vector2(x, clampf(r.get_center().y - PREVIEW.y * 0.5, 12.0, vs.y - PREVIEW.y - 20.0))
+	preview.visible = true
+	if fresh:
+		UI.kick(preview, 0.9)
+
+
+func _unshow(from: Control) -> void:
+	if _hover == from:
+		_hover = null
+		preview.visible = false
+
+
+## After a list was rebuilt: if what the large card was shown for is gone, so is it.
+func _tidy_preview() -> void:
+	if _hover != null and (not is_instance_valid(_hover) or _hover.is_queued_for_deletion() or not _hover.is_inside_tree()):
+		_hover = null
+		preview.visible = false
 
 
 func _set_tab(t: String) -> void:
@@ -526,7 +533,7 @@ func _put(card: String) -> void:
 		_say(why)
 		return
 	Decks.add(deck, card)
-	_changed()
+	_changed(card)
 
 
 func _take(card: String) -> void:
@@ -534,27 +541,41 @@ func _take(card: String) -> void:
 		_say(Decks.why_not(deck, card))
 		return
 	if Decks.remove(deck, card):
-		_changed()
+		_changed(card)
 
 
-## Save the deck and redraw what depends on its cards.
-func _changed() -> void:
+## Save the deck and redraw what depends on its cards. `card` is the one that was
+## put in or taken out: its strip in the list, its picture on the shelf and the count
+## all jump, so the eye finds what the click did.
+func _changed(card := "") -> void:
 	var err := Decks.save(deck)
 	_fill_deck()
 	if tab == "deck":
-		_fill_grid()
+		_fill_grid(false)
 	else:
 		_badge_all()
+		_tidy_preview.call_deferred()
+	_jolt.call_deferred(card)
 	if err != "":
 		_say(err)
 
 
+func _jolt(card: String) -> void:
+	UI.kick(count_lbl, 1.25)
+	if _rows.has(card) and is_instance_valid(_rows[card]):
+		UI.kick(_rows[card], 1.08)
+	if _badges.has(card):
+		UI.kick(_badges[card][0], 1.07)
+		UI.kick(_badges[card][1], 1.5)
+
+
 func _say(msg: String) -> void:
 	hint_lbl.text = msg
-	hint_lbl.add_theme_color_override("font_color", BAD)
+	hint_lbl.add_theme_color_override("font_color", UI.SAKURA)
+	UI.kick(hint_lbl, 1.04)
 	var tw := create_tween()
 	tw.tween_interval(1.6)
-	tw.tween_callback(func() -> void: hint_lbl.add_theme_color_override("font_color", DIM))
+	tw.tween_callback(func() -> void: hint_lbl.add_theme_color_override("font_color", UI.DIM_LIGHT))
 
 
 func _on_renamed() -> void:
@@ -610,30 +631,35 @@ func _on_play() -> void:
 func demo() -> void:
 	var pause := func(t: float) -> void: await get_tree().create_timer(t).timeout
 	await pause.call(1.0)
-	_select(Decks.find("fever-dream"))
+	var made := Decks.all().filter(func(d: Dictionary) -> bool: return not d.user)
+	_select(made[mini(1, made.size() - 1)])
 	await pause.call(1.5)
 	_on_copy()
 	await pause.call(1.0)
-	f_elem = "void"
+	f_elem = Decks.elems(deck)[0]
 	_fill_grid()
 	await pause.call(1.0)
-	_put("Mirror Cat")
-	for i in 3:
-		_take("Coalback Pup")
-	_take("Starless Loft")
-	for i in 3:
-		_put("Mirror Cat")
+	# Take a few cards out, then put others in from the collection.
+	var mine: Array = deck.cards.keys()
+	for k: String in mine.slice(0, 3):
+		_take(k)
+	var shown: Array = _badges.keys()
+	for k: String in shown.slice(0, 6):
+		_put(k)
+	if not shown.is_empty():
+		_show(shown[0], _badges[shown[0]][0])
 	await pause.call(1.5)
-	_take("Candle Novice")
-	_take("Candle Novice")
-	_take("Candle Novice")
+	_unshow(_hover)
 	_set_tab("deck")
 	await pause.call(1.5)
+	details_btn.button_pressed = true
+	await pause.call(1.0)
+	details_btn.button_pressed = false
 	f_elem = ""
 	_on_delete()
 	await pause.call(0.5)
 	_on_delete()
 	await pause.call(0.5)
-	_select(Decks.find("wide-net"))
+	_select(made[0])
 	await pause.call(1.0)
 	_on_play()

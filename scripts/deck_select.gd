@@ -2,7 +2,7 @@ class_name DeckSelect
 extends CanvasLayer
 ## The screen before a battle: pick the deck you play, the one you face and the
 ## battleground. Decks are
-## shown as tiles; the panel on the right describes the one chosen. Building and
+## shown as tiles; the sheet on the right describes the one chosen. Building and
 ## changing decks happens on the deck editor (DeckScreen), reached from here.
 
 ## A button was pressed: `action` is "battle", "edit", or "host" / "join" for a game
@@ -13,10 +13,6 @@ signal chosen(action: String, mine: String, foe: String)
 const LAST_FILE := "user://last_deck.txt"
 const LAST_GROUND := "user://last_ground.txt"
 const LAST_HOST := "user://last_host.txt"
-const GOLD := Color(1.0, 0.85, 0.5)
-const INK := Color(0.85, 0.88, 0.95)
-const DIM := Color(0.6, 0.64, 0.72)
-const BAD := Color(1.0, 0.5, 0.42)
 const TILE := Vector2(330, 132)
 
 ## Card name -> baked face texture, from the game.
@@ -44,40 +40,9 @@ var battle_btn: Button
 var addr_edit: LineEdit
 var host_btn: Button
 var join_btn: Button
-
-
-func _style(bg: Color, border: Color, radius := 10, width := 2, margin := 12) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg
-	sb.set_corner_radius_all(radius)
-	sb.set_border_width_all(width)
-	sb.border_color = border
-	sb.set_content_margin_all(margin)
-	return sb
-
-
-func _label(parent: Node, text: String, fsize: int, col: Color, title := true) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.add_theme_font_override("font", CardFace.title_font() if title else CardFace.text_font())
-	l.add_theme_font_size_override("font_size", fsize)
-	l.add_theme_color_override("font_color", col)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(l)
-	return l
-
-
-func _panel(parent: Node, width: float, grow: bool) -> VBoxContainer:
-	var pc := PanelContainer.new()
-	pc.add_theme_stylebox_override("panel", _style(Color(0.05, 0.06, 0.09, 0.97), Color(0.2, 0.23, 0.31), 10, 2, 16))
-	pc.custom_minimum_size.x = width
-	if grow:
-		pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	parent.add_child(pc)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 10)
-	pc.add_child(vb)
-	return vb
+var _sheet_box: VBoxContainer
+## Set once the screen has been built; from then on, choosing a deck moves things.
+var _open := false
 
 
 func _ready() -> void:
@@ -86,96 +51,104 @@ func _ready() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(root)
-	var bg := ColorRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.color = Color(0.02, 0.025, 0.04, 0.9)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(bg)
+	root.add_child(UIBackdrop.new())
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side: String in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 24)
+		margin.add_theme_constant_override("margin_" + side, 34)
 	root.add_child(margin)
 	var cols := HBoxContainer.new()
-	cols.add_theme_constant_override("separation", 16)
+	cols.add_theme_constant_override("separation", 44)
 	margin.add_child(cols)
 
-	# The decks.
-	var left := _panel(cols, 700, true)
-	_label(left, "Choose your deck", 34, GOLD)
-	tile_scroll = ScrollContainer.new()
-	tile_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	tile_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	left.add_child(tile_scroll)
+	# The decks, straight on the painting under a crooked heading.
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", 14)
+	left.custom_minimum_size.x = 700
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cols.add_child(left)
+	var head := Control.new()
+	head.custom_minimum_size.y = 104
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	left.add_child(head)
+	var title := UITitle.new("Choose your deck", 62, true)
+	title.position = Vector2(8, 22)
+	title.rotation = deg_to_rad(-3.5)
+	head.add_child(title)
+	tile_scroll = UI.scroll(left, true)
 	tile_grid = GridContainer.new()
-	tile_grid.add_theme_constant_override("h_separation", 10)
-	tile_grid.add_theme_constant_override("v_separation", 10)
+	tile_grid.add_theme_constant_override("h_separation", 16)
+	tile_grid.add_theme_constant_override("v_separation", 16)
 	tile_scroll.add_child(tile_grid)
 	tile_scroll.resized.connect(func() -> void:
-		tile_grid.columns = maxi(int((tile_scroll.size.x - 12.0) / (TILE.x + 10.0)), 1)
+		tile_grid.columns = maxi(int((tile_scroll.size.x - 18.0) / (TILE.x + 16.0)), 1)
 	)
 
-	# The chosen deck.
-	var right := _panel(cols, 470, false)
-	name_lbl = _label(right, "", 30, GOLD)
+	# The chosen deck, on a sheet of paper.
+	var sheet := UI.panel(UI.paper(28.0))
+	sheet.custom_minimum_size.x = 490
+	cols.add_child(sheet)
+	var right := VBoxContainer.new()
+	right.add_theme_constant_override("separation", 9)
+	sheet.add_child(right)
+	_sheet_box = right
+	# The sheet comes in from the right while the tiles come in from the left.
+	UI.enter(sheet, Vector2(420, 0), 0.12)
+	name_lbl = UI.label(right, "", 30)
 	name_lbl.clip_text = true
-	kind_lbl = _label(right, "", 16, DIM)
-	about_lbl = _label(right, "", 17, INK, false)
-	about_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	kind_lbl = UI.kicker(right, "", 15)
+	about_lbl = UI.para(right, "", 16)
 	cards_row = HBoxContainer.new()
 	cards_row.add_theme_constant_override("separation", 8)
 	cards_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	right.add_child(cards_row)
-	stats_lbl = _label(right, "", 17, INK, false)
-	stats_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	problems_lbl = _label(right, "", 16, BAD, false)
-	problems_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stats_lbl = UI.para(right, "", 16, UI.DIM)
+	stats_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	problems_lbl = UI.para(right, "", 15, UI.BAD)
 	var gap := Control.new()
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(gap)
-	_label(right, "Your opponent plays", 17, DIM)
+	UI.kicker(right, "Your opponent plays", 14)
 	foe_pick = OptionButton.new()
-	foe_pick.focus_mode = Control.FOCUS_NONE
-	foe_pick.add_theme_font_override("font", CardFace.title_font())
-	foe_pick.add_theme_font_size_override("font_size", 20)
+	UI.option(foe_pick)
 	foe_pick.item_selected.connect(func(i: int) -> void: foe_id = foe_pick.get_item_metadata(i))
 	right.add_child(foe_pick)
-	_label(right, "Battleground", 17, DIM)
+	UI.kicker(right, "Battleground", 14)
 	ground_pick = OptionButton.new()
-	ground_pick.focus_mode = Control.FOCUS_NONE
-	ground_pick.add_theme_font_override("font", CardFace.title_font())
-	ground_pick.add_theme_font_size_override("font_size", 20)
+	UI.option(ground_pick)
 	ground_pick.item_selected.connect(func(i: int) -> void: ground_id = ground_pick.get_item_metadata(i))
 	right.add_child(ground_pick)
-	battle_btn = _big_button("Battle", 34, true)
+	var breath := Control.new()
+	breath.custom_minimum_size.y = 4
+	right.add_child(breath)
+	battle_btn = UI.button("Battle", 34, "primary")
+	battle_btn.custom_minimum_size.y = 74
 	battle_btn.pressed.connect(func() -> void: _go("battle"))
 	right.add_child(battle_btn)
 	# A game against another person: one hosts, the other joins at the host's address.
-	_label(right, "Play a friend online", 17, DIM)
+	UI.kicker(right, "Play a friend online", 14)
 	var online := HBoxContainer.new()
-	online.add_theme_constant_override("separation", 8)
+	online.add_theme_constant_override("separation", 10)
 	right.add_child(online)
-	host_btn = _big_button("Host", 22, false)
+	host_btn = UI.button("Host", 20)
 	host_btn.custom_minimum_size.x = 96
 	host_btn.tooltip_text = "Open a game on this computer and wait for a friend to join it"
 	host_btn.pressed.connect(func() -> void: _go("host"))
 	online.add_child(host_btn)
-	addr_edit = LineEdit.new()
-	addr_edit.placeholder_text = "Host's address"
+	addr_edit = UI.edit("Host's address", 18)
 	addr_edit.tooltip_text = "The address the host's game shows, such as 192.168.1.20"
 	addr_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	addr_edit.add_theme_font_override("font", CardFace.text_font())
-	addr_edit.add_theme_font_size_override("font_size", 19)
 	if FileAccess.file_exists(LAST_HOST):
 		addr_edit.text = FileAccess.get_file_as_string(LAST_HOST).strip_edges()
 	addr_edit.text_submitted.connect(func(_t: String) -> void: _go("join"))
 	online.add_child(addr_edit)
-	join_btn = _big_button("Join", 22, false)
+	join_btn = UI.button("Join", 20)
 	join_btn.custom_minimum_size.x = 96
 	join_btn.tooltip_text = "Join the game hosted at this address"
 	join_btn.pressed.connect(func() -> void: _go("join"))
 	online.add_child(join_btn)
-	var edit_btn := _big_button("Deck editor", 22, false)
+	var edit_btn := UI.button("Deck editor", 21)
+	edit_btn.custom_minimum_size.y = 46
 	edit_btn.tooltip_text = "Look through this deck card by card, or build one of your own"
 	edit_btn.pressed.connect(func() -> void: chosen.emit("edit", deck.id, foe_id))
 	right.add_child(edit_btn)
@@ -185,6 +158,8 @@ func _ready() -> void:
 		var t := _tile(d)
 		tile_grid.add_child(t)
 		tiles[d.id] = t
+		# One after another, each a beat behind the last.
+		UI.enter(t, Vector2(-520, 0), 0.08 + mini(tiles.size(), 14) * 0.04)
 	foe_pick.add_item("A random deck")
 	foe_pick.set_item_metadata(0, "")
 	for d: Dictionary in all:
@@ -210,23 +185,7 @@ func _ready() -> void:
 		start_id = FileAccess.get_file_as_string(LAST_FILE).strip_edges()
 	var start := Decks.find(start_id)
 	_select(start if not start.is_empty() else all[0])
-
-
-func _big_button(text: String, fsize: int, primary: bool) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size.y = 70 if primary else 48
-	b.add_theme_font_override("font", CardFace.title_font())
-	b.add_theme_font_size_override("font_size", fsize)
-	b.add_theme_color_override("font_disabled_color", Color(0.42, 0.44, 0.5))
-	var base := Color(0.85, 0.5, 0.08) if primary else Color(0.14, 0.16, 0.22)
-	var edge := Color(1.0, 0.85, 0.5) if primary else Color(0.3, 0.33, 0.42)
-	b.add_theme_stylebox_override("normal", _style(base, edge, 12, 3 if primary else 1, 8))
-	b.add_theme_stylebox_override("hover", _style(base.lightened(0.15), Color(1.0, 0.95, 0.75), 12, 3 if primary else 1, 8))
-	b.add_theme_stylebox_override("pressed", _style(base.darkened(0.2), edge, 12, 3 if primary else 1, 8))
-	b.add_theme_stylebox_override("disabled", _style(Color(0.09, 0.1, 0.13), Color(0.2, 0.22, 0.27), 12, 1, 8))
-	return b
+	_open = true
 
 
 ## The elements of a deck in words: "Ember and Void".
@@ -243,6 +202,8 @@ func _fit(l: Label, fsize: int, least: int, width: float) -> void:
 	l.add_theme_font_size_override("font_size", fsize)
 
 
+## A deck's tile: a strip of ink with the deck's colours down its edge. The chosen
+## one turns to paper (see _paint).
 func _tile(d: Dictionary) -> Button:
 	var el := Decks.elems(d)
 	var col: Color = DB.ELEM[el[0]] if not el.is_empty() else Color(0.5, 0.5, 0.55)
@@ -251,40 +212,53 @@ func _tile(d: Dictionary) -> Button:
 	b.toggle_mode = true
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = TILE
-	b.clip_contents = true
 	for st: String in ["normal", "hover", "pressed", "hover_pressed"]:
-		var lit := st != "normal"
-		var sb := _style(col.darkened(0.82 if st == "normal" else 0.7), col if lit else col.darkened(0.45), 12, 3 if st.contains("pressed") else 2, 0)
-		sb.border_width_left = 10
+		var sb := UI.slab(UI.INK, col2.darkened(0.15), Vector2(5, 5), 14.0, Vector2.ZERO)
+		sb.bar = col
+		sb.bar_w = 12.0
+		match st:
+			"hover":
+				# The lighter ink sweeps across the tile when the pointer arrives.
+				sb.fill = UI.INK.lightened(0.14)
+				sb.under = UI.INK
+				sb.shadow = UI.ACCENT
+				UI.sweep(b, sb)
+			"pressed", "hover_pressed":
+				sb.fill = UI.PAPER
+				sb.shadow = UI.ACCENT
+				sb.shadow_off = Vector2(8, 8)
 		b.add_theme_stylebox_override(st, sb)
-	# A second strip for the deck's other element.
-	var strip := ColorRect.new()
-	strip.color = col2
-	strip.position = Vector2(10, 3)
-	strip.size = Vector2(5, TILE.y - 6)
-	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	strip.visible = el.size() > 1
-	b.add_child(strip)
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	var vb := VBoxContainer.new()
-	vb.position = Vector2(26, 10)
-	vb.size = TILE - Vector2(38, 20)
-	vb.add_theme_constant_override("separation", 2)
+	vb.position = Vector2(34, 10)
+	vb.size = TILE - Vector2(56, 20)
+	vb.add_theme_constant_override("separation", 1)
 	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(vb)
-	var nm := _label(vb, d.name, 22, Color(0.98, 0.95, 0.88))
+	var nm := UI.label(vb, d.name, 21, UI.PAPER)
 	nm.clip_text = true
-	_fit(nm, 22, 15, vb.size.x)
+	_fit(nm, 21, 14, vb.size.x)
 	var legal := Decks.legal(d)
-	var sub := _elem_text(d) + ("  ·  yours" if d.user else "")
-	_label(vb, sub if legal else "Not finished  ·  %d / %d cards" % [Decks.count(d), Decks.SIZE], 15, col.lightened(0.4) if legal else BAD)
-	var about := _label(vb, d.about, 14, DIM, false)
-	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var sub_text := _elem_text(d) + ("  ·  yours" if d.user else "")
+	var sub := UI.label(vb, sub_text if legal else "Not finished  ·  %d / %d cards" % [Decks.count(d), Decks.SIZE], 14, col, UI.heavy())
+	var about := UI.para(vb, d.about, 13, UI.DIM_LIGHT)
 	about.max_lines_visible = 3
 	about.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	about.clip_text = true
+	b.set_meta("labels", [nm, sub, about])
+	b.set_meta("tint", col if legal else UI.BAD)
 	var picked := d
 	b.pressed.connect(func() -> void: _select(picked))
 	return b
+
+
+## The words on a tile, in the colours of the surface under them.
+func _paint(b: Button, on: bool) -> void:
+	var labels: Array = b.get_meta("labels")
+	var tint: Color = b.get_meta("tint")
+	(labels[0] as Label).add_theme_color_override("font_color", UI.INK if on else UI.PAPER)
+	(labels[1] as Label).add_theme_color_override("font_color", tint.darkened(0.35) if on else tint.lightened(0.25))
+	(labels[2] as Label).add_theme_color_override("font_color", UI.DIM if on else UI.DIM_LIGHT)
 
 
 ## The cards that show what a deck is about: its Primes and its highest evolutions.
@@ -302,7 +276,14 @@ func _select(d: Dictionary) -> void:
 	deck = d
 	for id: String in tiles:
 		tiles[id].button_pressed = id == d.id
+		_paint(tiles[id], id == d.id)
 	name_lbl.text = d.name
+	_fit(name_lbl, 30, 18, 420.0)
+	if _open:
+		# The chosen tile jolts, and the sheet's contents flick over to the new deck.
+		UI.kick(tiles[d.id], 1.07)
+		UI.swap(_sheet_box)
+		UI.kick(battle_btn, 1.06)
 	kind_lbl.text = "%s  ·  %s" % [_elem_text(d), "your deck" if d.user else "ready-made"]
 	about_lbl.text = d.about
 	about_lbl.visible = d.about != ""
@@ -314,7 +295,7 @@ func _select(d: Dictionary) -> void:
 		tr.texture = faces.get(k)
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tr.custom_minimum_size = Vector2(136, 190)
+		tr.custom_minimum_size = Vector2(132, 185)
 		tr.tooltip_text = k
 		cards_row.add_child(tr)
 	var s := Decks.stats(d)
@@ -357,11 +338,12 @@ func _go(action: String) -> void:
 func demo(visit: int) -> void:
 	var pause := func(t: float) -> void: await get_tree().create_timer(t).timeout
 	await pause.call(1.2)
+	var ready := Decks.all().filter(func(d: Dictionary) -> bool: return Decks.legal(d))
 	if visit == 0:
-		_select(Decks.find("fever-dream"))
+		_select(ready[mini(1, ready.size() - 1)])
 		await pause.call(1.2)
 		chosen.emit("edit", deck.id, foe_id)
 	else:
-		_select(Decks.find("wide-net"))
+		_select(ready[mini(2, ready.size() - 1)])
 		await pause.call(1.2)
 		_go("battle")

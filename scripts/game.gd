@@ -297,6 +297,8 @@ func _ready() -> void:
 			visit += 1
 			var picked: Array = await sel.chosen
 			ground_sel = sel.ground_id
+			# Cut to the next screen (the editor, the lobby or the table) under a wipe.
+			await UIWipe.cover(self)
 			sel.queue_free()
 			want[0] = picked[1]
 			if picked[0] == "edit":
@@ -308,6 +310,7 @@ func _ready() -> void:
 				if test_mode:
 					editor.demo()
 				want[0] = await editor.done
+				await UIWipe.cover(self)
 				editor.queue_free()
 				continue
 			# "battle" against the AI, or "host" / "join" for a game against a person: then

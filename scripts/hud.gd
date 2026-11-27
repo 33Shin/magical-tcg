@@ -30,6 +30,10 @@ var btn: Button
 var phase_lbl: Label
 var energy_lbl: Label
 var banner_lbl: Label
+var _banner: Control
+var _banner_bands: Array[Panel] = []
+var _btn_tw: Tween
+var _hint_tw: Tween
 var hint_lbl: Label
 var _tip: PanelContainer
 var _tip_lbl: Label
@@ -110,42 +114,31 @@ func _ready() -> void:
 	btn.size = Vector2(230, 66)
 	btn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	btn.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	btn.add_theme_font_override("font", CardFace.title_font())
-	btn.add_theme_font_size_override("font_size", 26)
+	btn.add_theme_font_override("font", UI.display())
+	btn.add_theme_font_size_override("font_size", 25)
 	btn.focus_mode = Control.FOCUS_NONE
-	for st: String in ["normal", "hover", "pressed", "disabled"]:
-		var sb := StyleBoxFlat.new()
-		sb.set_corner_radius_all(14)
-		sb.set_border_width_all(3)
-		sb.shadow_color = Color(0, 0, 0, 0.5)
-		sb.shadow_size = 8
-		match st:
-			"normal":
-				sb.bg_color = Color(0.85, 0.5, 0.08)
-				sb.border_color = Color(1.0, 0.85, 0.5)
-			"hover":
-				sb.bg_color = Color(1.0, 0.62, 0.12)
-				sb.border_color = Color(1.0, 0.95, 0.75)
-			"pressed":
-				sb.bg_color = Color(0.65, 0.36, 0.05)
-				sb.border_color = Color(1.0, 0.85, 0.5)
-			"disabled":
-				sb.bg_color = Color(0.2, 0.21, 0.25, 0.9)
-				sb.border_color = Color(0.35, 0.36, 0.4)
-		btn.add_theme_stylebox_override(st, sb)
+	UI.dress(btn, "primary")
+	# Nothing here sits square: the button and the strip above it lean back a little.
+	btn.pivot_offset = btn.size * 0.5
+	btn.rotation = deg_to_rad(-3.0)
 	btn.pressed.connect(func() -> void: main_pressed.emit())
 	root.add_child(btn)
 	_build_settings()
 
-	phase_lbl = _mk_label(root, 22, Color(0.85, 0.88, 0.95))
+	# The phase, on an ink strip with a gold edge.
+	phase_lbl = UI.kicker(root, "", 19)
 	phase_lbl.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	phase_lbl.position = Vector2(-270, -292)
 	phase_lbl.size = Vector2(230, 36)
 	phase_lbl.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	phase_lbl.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	phase_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	phase_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	phase_lbl.pivot_offset = phase_lbl.size * 0.5
+	phase_lbl.rotation = deg_to_rad(-3.0)
+	phase_lbl.visible = false
 
-	hint_lbl = _mk_label(root, 20, Color(0.8, 0.84, 0.92, 0.85))
+	hint_lbl = _mk_label(root, 20, UI.PAPER)
 	hint_lbl.position = Vector2(20, 14)
 	hint_lbl.size = Vector2(1500, 30)
 
@@ -159,28 +152,47 @@ func _ready() -> void:
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(preview)
 
+	# The banner: two slanted bands that sweep right across the screen, one chasing
+	# the other, and the words slamming in on top.
+	_banner = Control.new()
+	_banner.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_banner.rotation = deg_to_rad(-5.0)
+	_banner.modulate.a = 0.0
+	root.add_child(_banner)
+	for i in 2:
+		# The accent's band first, a little down and to the right of the ink's.
+		var off := 1.0 - i
+		var band := Panel.new()
+		band.add_theme_stylebox_override("panel", UI.slab(UI.ACCENT if i == 0 else UI.INK, Color(0, 0, 0, 0), Vector2.ZERO, 70.0))
+		band.anchor_left = -0.1
+		band.anchor_right = 1.1
+		band.anchor_top = 0.5
+		band.anchor_bottom = 0.5
+		band.offset_top = -92.0 + off * 16.0
+		band.offset_bottom = 92.0 + off * 16.0
+		band.offset_left = off * 22.0
+		band.offset_right = off * 22.0
+		band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_banner.add_child(band)
+		_banner_bands.append(band)
 	banner_lbl = Label.new()
 	banner_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
 	banner_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	banner_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	banner_lbl.add_theme_font_override("font", CardFace.title_font())
-	banner_lbl.add_theme_font_size_override("font_size", 96)
-	banner_lbl.add_theme_constant_override("outline_size", 24)
-	banner_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	banner_lbl.modulate.a = 0.0
+	banner_lbl.add_theme_font_override("font", UI.display())
+	banner_lbl.add_theme_font_size_override("font_size", 92)
+	banner_lbl.add_theme_constant_override("outline_size", 22)
+	banner_lbl.add_theme_color_override("font_outline_color", UI.INK)
 	banner_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(banner_lbl)
+	_banner.add_child(banner_lbl)
 
 
-func _mk_label(parent: Control, fsize: int, col: Color) -> Label:
-	var l := Label.new()
-	l.add_theme_font_override("font", CardFace.title_font())
-	l.add_theme_font_size_override("font_size", fsize)
-	l.add_theme_color_override("font_color", col)
-	l.add_theme_constant_override("outline_size", 6)
-	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(l)
+## Light text inked around, for words that lie straight on the table.
+func _mk_label(parent: Control, fsize: int, col: Color, font: Font = null) -> Label:
+	var l := UI.label(parent, "", fsize, col, font if font != null else UI.heavy())
+	l.add_theme_constant_override("outline_size", 7)
+	l.add_theme_color_override("font_outline_color", UI.INK)
 	return l
 
 
@@ -211,17 +223,50 @@ func set_energy(avail: int, total: int) -> void:
 	energy_lbl.text = "Lanterns  %d / %d" % [avail, total]
 
 
+## The main button. When what it says or whether it can be pressed changes, it jumps;
+## while it can be pressed it keeps beating, to say "this is yours to press".
 func set_button(text: String, enabled: bool) -> void:
+	if btn.text == text and btn.disabled == (not enabled):
+		return
 	btn.text = text
 	btn.disabled = not enabled
+	if _btn_tw != null and _btn_tw.is_valid():
+		_btn_tw.kill()
+	btn.pivot_offset = btn.size * 0.5
+	btn.scale = Vector2(1.18, 1.18) if enabled else Vector2.ONE
+	if not enabled:
+		return
+	_btn_tw = btn.create_tween()
+	_btn_tw.tween_property(btn, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_btn_tw.tween_callback(func() -> void:
+		_btn_tw = btn.create_tween().set_loops()
+		_btn_tw.tween_property(btn, "scale", Vector2(1.045, 1.045), 0.55).set_trans(Tween.TRANS_SINE)
+		_btn_tw.tween_property(btn, "scale", Vector2.ONE, 0.55).set_trans(Tween.TRANS_SINE)
+	)
 
 
 func set_phase(text: String) -> void:
+	if phase_lbl.text == text:
+		return
 	phase_lbl.text = text
+	phase_lbl.visible = text != ""
+	UI.kick(phase_lbl, 1.2)
 
 
 func set_hint(text: String) -> void:
+	if hint_lbl.text == text:
+		return
 	hint_lbl.text = text
+	if text == "":
+		return
+	# New words slide in from the left.
+	if _hint_tw != null and _hint_tw.is_valid():
+		_hint_tw.kill()
+	hint_lbl.position.x = -40.0
+	hint_lbl.modulate.a = 0.0
+	_hint_tw = hint_lbl.create_tween().set_parallel()
+	_hint_tw.tween_property(hint_lbl, "modulate:a", 1.0, 0.12)
+	_hint_tw.tween_property(hint_lbl, "position:x", 20.0, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## A small tooltip beside the mouse at `at`; "" puts it away.
@@ -229,19 +274,10 @@ func set_tip(text: String, at := Vector2.ZERO) -> void:
 	if _tip == null:
 		if text == "":
 			return
-		_tip = PanelContainer.new()
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.05, 0.06, 0.1, 0.92)
-		sb.border_color = Color(0.85, 0.68, 0.32, 0.9)
-		sb.set_border_width_all(2)
-		sb.set_corner_radius_all(8)
-		sb.set_content_margin_all(8)
-		sb.content_margin_left = 14
-		sb.content_margin_right = 14
-		_tip.add_theme_stylebox_override("panel", sb)
+		_tip = UI.panel(UI.slab(UI.INK, UI.ACCENT, Vector2(4, 4), 8.0, Vector2(18, 7)))
 		_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_tip.z_index = 50
-		_tip_lbl = _mk_label(_tip, 22, Color(0.98, 0.95, 0.88))
+		_tip_lbl = UI.label(_tip, "", 20, UI.PAPER, UI.heavy())
 		hint_lbl.get_parent().add_child(_tip)
 	_tip.visible = text != ""
 	if text == "":
@@ -259,15 +295,33 @@ func banner(text: String, col: Color, hold := 0.7) -> void:
 		_banner_tw.kill()
 	banner_lbl.text = text
 	banner_lbl.add_theme_color_override("font_color", col)
-	banner_lbl.pivot_offset = banner_lbl.size * 0.5
-	banner_lbl.scale = Vector2(1.6, 1.6)
-	banner_lbl.modulate.a = 0.0
+	# Long words (a creature's name) are set smaller so they stay on the screen.
+	var vs := get_viewport().get_visible_rect().size
+	var fs := 92
+	while fs > 44 and UI.display().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > vs.x * 0.86:
+		fs -= 4
+	banner_lbl.add_theme_font_size_override("font_size", fs)
+	_banner.pivot_offset = vs * 0.5
+	_banner.position = Vector2.ZERO
+	_banner.modulate.a = 1.0
 	_banner_tw = create_tween()
-	_banner_tw.tween_property(banner_lbl, "modulate:a", 1.0, 0.18)
-	_banner_tw.parallel().tween_property(banner_lbl, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# The bands sweep across from the left, the ink's just behind the accent's ...
+	for i in 2:
+		var box: UIBox = _banner_bands[i].get_theme_stylebox("panel")
+		box.reveal = 0.0
+		_banner_tw.parallel().tween_property(box, "reveal", 1.0, 0.24).set_delay(i * 0.06).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	# ... and the words slam in after them, too big at first.
+	banner_lbl.modulate.a = 0.0
+	banner_lbl.position = Vector2(-vs.x * 0.3, 0)
+	banner_lbl.pivot_offset = vs * 0.5
+	banner_lbl.scale = Vector2(1.5, 1.5)
+	_banner_tw.parallel().tween_property(banner_lbl, "modulate:a", 1.0, 0.1).set_delay(0.1)
+	_banner_tw.parallel().tween_property(banner_lbl, "position:x", 0.0, 0.3).set_delay(0.1).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_banner_tw.parallel().tween_property(banner_lbl, "scale", Vector2.ONE, 0.3).set_delay(0.1).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_banner_tw.tween_interval(hold)
-	_banner_tw.tween_property(banner_lbl, "modulate:a", 0.0, 0.3)
-	_banner_tw.parallel().tween_property(banner_lbl, "scale", Vector2(0.9, 0.9), 0.3)
+	# Everything leaves to the right.
+	_banner_tw.tween_property(_banner, "modulate:a", 0.0, 0.2)
+	_banner_tw.parallel().tween_property(_banner, "position:x", vs.x * 0.4, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 
 
 ## `hp` is the creature's current HP, drawn over the card's HP pill (-1 for none).
@@ -289,7 +343,8 @@ func show_preview(tex: Texture2D, hp := -1, dmg := 0, note := "") -> void:
 		_preview_hp_cover.size = Vector2(44, 25)
 		_preview_hp_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		preview.add_child(_preview_hp_cover)
-		_preview_hp = _mk_label(preview, 30, Color.WHITE)
+		# In the cards' own typeface: it stands in for a number printed on the card.
+		_preview_hp = _mk_label(preview, 30, Color.WHITE, CardFace.title_font())
 		_preview_hp.position = Vector2(269, 9)
 		_preview_hp.size = Vector2(70, 40)
 		_preview_hp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -297,7 +352,7 @@ func show_preview(tex: Texture2D, hp := -1, dmg := 0, note := "") -> void:
 	_preview_hp.text = str(hp) if hp >= 0 else ""
 	_preview_hp_cover.visible = hp >= 0
 	if _preview_dmg == null:
-		_preview_dmg = _mk_label(preview, 30, Color.WHITE)
+		_preview_dmg = _mk_label(preview, 30, Color.WHITE, CardFace.title_font())
 		_preview_dmg.position = Vector2(266, 84)
 		_preview_dmg.size = Vector2(72, 72)
 		_preview_dmg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -361,7 +416,7 @@ func _build_settings() -> void:
 	AudioServer.set_bus_mute(0, not sound_on())
 	if fullscreen_on():
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-	settings_btn = _mk_button("Menu")
+	settings_btn = _mk_button("Menu", "ink")
 	settings_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	settings_btn.position = Vector2(-112, 12)
 	settings_btn.size = Vector2(100, 40)
@@ -381,20 +436,17 @@ func _build_settings() -> void:
 			toggle_settings())
 	root.add_child(_settings_shade)
 
-	settings = PanelContainer.new()
-	settings.add_theme_stylebox_override("panel", _panel_style(Color(1.0, 0.85, 0.5)))
+	settings = UI.panel(UI.dark(26.0))
 	settings.set_anchors_preset(Control.PRESET_CENTER)
 	settings.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	settings.grow_vertical = Control.GROW_DIRECTION_BOTH
 	settings.visible = false
 	root.add_child(settings)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
-	box.custom_minimum_size = Vector2(300, 0)
+	box.add_theme_constant_override("separation", 12)
+	box.custom_minimum_size = Vector2(360, 0)
 	settings.add_child(box)
-	var title := _mk_label(box, 28, Color(1.0, 0.85, 0.5))
-	title.text = "Menu"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(UITitle.new("Menu", 50, true))
 	_sound_btn = _mk_button("")
 	_sound_btn.pressed.connect(func() -> void:
 		set_sound(not sound_on())
@@ -429,6 +481,21 @@ func _refresh_settings() -> void:
 func toggle_settings() -> void:
 	settings.visible = not settings.visible
 	_settings_shade.visible = settings.visible
+	if settings.visible:
+		# The window drops in at a tilt and settles.
+		settings.pivot_offset = settings.size * 0.5
+		settings.rotation = deg_to_rad(-7.0)
+		settings.scale = Vector2(0.8, 0.8)
+		var tw := settings.create_tween().set_parallel()
+		tw.tween_property(settings, "rotation", deg_to_rad(-2.0), 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(settings, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		var nth := 0
+		for c: Node in settings.get_child(0).get_children():
+			if c is UITitle:
+				(c as UITitle).play()
+			else:
+				UI.enter(c, Vector2(-70, 0), 0.08 + nth * 0.04)
+				nth += 1
 	_surrender_armed = false
 	_refresh_settings()
 
@@ -449,39 +516,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _panel_style(border: Color) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.05, 0.06, 0.09, 0.96)
-	sb.set_corner_radius_all(12)
-	sb.set_border_width_all(2)
-	sb.border_color = border
-	sb.shadow_color = Color(0, 0, 0, 0.6)
-	sb.shadow_size = 12
-	sb.set_content_margin_all(12)
-	return sb
-
-
-func _mk_button(text: String) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_override("font", CardFace.title_font())
-	b.add_theme_font_size_override("font_size", 21)
-	b.add_theme_color_override("font_disabled_color", Color(0.45, 0.46, 0.5))
-	for st: String in ["normal", "hover", "pressed", "disabled"]:
-		var sb := StyleBoxFlat.new()
-		sb.set_corner_radius_all(8)
-		sb.set_content_margin_all(8)
-		sb.content_margin_left = 14
-		sb.content_margin_right = 14
-		sb.bg_color = Color(0.14, 0.16, 0.22)
-		if st == "hover":
-			sb.bg_color = Color(0.85, 0.5, 0.08)
-		elif st == "pressed":
-			sb.bg_color = Color(0.65, 0.36, 0.05)
-		elif st == "disabled":
-			sb.bg_color = Color(0.09, 0.1, 0.13)
-		b.add_theme_stylebox_override(st, sb)
+## A line in one of the ink windows: plain words until the pointer is on it, then a
+## stroke of paper under them. `kind` "ink" is a button in its own right instead.
+func _mk_button(text: String, kind := "menu") -> Button:
+	var b := UI.button(text, 21, kind)
+	if kind == "menu":
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	return b
 
 
@@ -511,7 +551,7 @@ func set_tucked(on: bool) -> void:
 		_tuck_x = win.position.x
 		show_preview(null)
 	if _tuck_tab == null:
-		_tuck_tab = _mk_button("«")
+		_tuck_tab = _mk_button("«", "ink")
 		_tuck_tab.tooltip_text = "Back to the choice"
 		_tuck_tab.add_theme_font_size_override("font_size", 34)
 		_tuck_tab.custom_minimum_size = Vector2(52, 130)
@@ -532,7 +572,7 @@ func _tuck_reset() -> void:
 
 ## The button in a choice window's title bar that puts the window away.
 func _mk_tuck_button() -> Button:
-	var b := _mk_button("Hide »")
+	var b := _mk_button("Hide »", "ink")
 	b.tooltip_text = "Put this window aside to look at the table"
 	b.pressed.connect(set_tucked.bind(true))
 	return b
@@ -542,8 +582,7 @@ func _mk_tuck_button() -> Button:
 ## With `tuck` it is a choice the game waits for, and gets a button to put it aside.
 func show_menu(title: String, items: Array, at: Vector2, tuck := false) -> void:
 	hide_menu()
-	menu = PanelContainer.new()
-	menu.add_theme_stylebox_override("panel", _panel_style(Color(1.0, 0.85, 0.5)))
+	menu = UI.panel(UI.dark())
 	root.add_child(menu)
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 6)
@@ -553,21 +592,24 @@ func show_menu(title: String, items: Array, at: Vector2, tuck := false) -> void:
 		head = HBoxContainer.new()
 		head.add_theme_constant_override("separation", 16)
 		vb.add_child(head)
-	var t := _mk_label(head, 22, Color(1.0, 0.9, 0.7))
-	t.text = title
+	var t := UI.label(head, title, 23, UI.GOLD)
 	if tuck:
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		head.add_child(_mk_tuck_button())
+	var nth := 0
 	for it: Dictionary in items:
 		var b := _mk_button(it.text)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.disabled = not it.on
+		# The lines arrive one after another.
+		UI.enter(b, Vector2(-60, 0), 0.06 + nth * 0.035)
+		nth += 1
 		var id: String = it.id
 		b.pressed.connect(func() -> void: action_chosen.emit(id))
 		vb.add_child(b)
 	var vs := get_viewport().get_visible_rect().size
 	var sz := menu.get_combined_minimum_size()
-	menu.position = Vector2(clampf(at.x, 10.0, vs.x - sz.x - 10.0), clampf(at.y, 10.0, vs.y - sz.y - 10.0))
+	menu.position = Vector2(clampf(at.x, 10.0, vs.x - sz.x - 18.0), clampf(at.y, 10.0, vs.y - sz.y - 18.0))
+	UI.slam(menu, Vector2(-50, 0))
 
 
 func hide_menu() -> void:
@@ -600,24 +642,24 @@ func show_cards(title: String, items: Array, pick: bool) -> void:
 	var width := vs.x - left - 40.0
 	var cols := maxi(int((width - 40.0) / 158.0), 1)
 	var rows := maxi(ceili(float(items.size()) / cols), 1)
-	browser = PanelContainer.new()
-	browser.add_theme_stylebox_override("panel", _panel_style(Color(0.45, 0.75, 1.0)))
+	browser = UI.panel(UI.paper(20.0))
 	root.add_child(browser)
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 10)
 	browser.add_child(vb)
 	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 12)
 	vb.add_child(head)
-	var t := _mk_label(head, 24, Color(0.85, 0.93, 1.0))
-	t.text = title
+	var t := UI.label(head, title, 23, UI.INK)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	t.clip_text = true
 	# The card selected so far (-1: none), its frame in each cell, and the button
 	# that settles the choice.
 	var chosen := [-1]
 	var frames := {}
 	var ok: Button = null
 	if pick:
-		ok = _mk_button("Confirm")
+		ok = UI.button("Confirm", 21, "primary")
 		ok.disabled = true
 		ok.pressed.connect(func() -> void:
 			if chosen[0] >= 0:
@@ -626,11 +668,10 @@ func show_cards(title: String, items: Array, pick: bool) -> void:
 		head.add_child(ok)
 		head.add_child(_mk_tuck_button())
 	else:
-		var cb := _mk_button("Close")
+		var cb := _mk_button("Close", "ink")
 		cb.pressed.connect(hide_cards)
 		head.add_child(cb)
-	var sc := ScrollContainer.new()
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var sc := UI.scroll(null)
 	sc.custom_minimum_size = Vector2(cols * 158.0 + 14.0, minf(rows * 240.0, vs.y - 230.0))
 	vb.add_child(sc)
 	var grid := GridContainer.new()
@@ -644,6 +685,8 @@ func show_cards(title: String, items: Array, pick: bool) -> void:
 		var cell := VBoxContainer.new()
 		cell.add_theme_constant_override("separation", 0)
 		grid.add_child(cell)
+		# The cards are dealt into the window.
+		UI.card_in(cell, 0.08 + mini(i, 24) * 0.022)
 		var tb := TextureButton.new()
 		tb.texture_normal = it.tex
 		tb.ignore_texture_size = true
@@ -657,9 +700,9 @@ func show_cards(title: String, items: Array, pick: bool) -> void:
 		if pick and on:
 			var frame := Panel.new()
 			var fs := StyleBoxFlat.new()
-			fs.bg_color = Color(1.0, 0.6, 0.1, 0.16)
-			fs.set_border_width_all(5)
-			fs.border_color = Color(1.0, 0.62, 0.12)
+			fs.bg_color = Color(UI.ACCENT, 0.14)
+			fs.set_border_width_all(6)
+			fs.border_color = UI.ACCENT
 			fs.set_corner_radius_all(9)
 			frame.add_theme_stylebox_override("panel", fs)
 			frame.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -674,12 +717,12 @@ func show_cards(title: String, items: Array, pick: bool) -> void:
 				ok.disabled = chosen[0] < 0
 			)
 		cell.add_child(tb)
-		var tag := _mk_label(cell, 16, Color(0.8, 0.85, 0.95))
-		tag.text = it.get("tag", "")
+		var tag := UI.label(cell, it.get("tag", ""), 15, UI.INK, UI.heavy())
 		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		tag.custom_minimum_size = Vector2(150, 22)
 	var sz := browser.get_combined_minimum_size()
 	browser.position = Vector2(left, maxf((vs.y - sz.y) * 0.5 - 30.0, 50.0))
+	UI.slam(browser, Vector2(70, 0))
 
 
 func hide_cards() -> void:
@@ -708,15 +751,15 @@ func show_prize_ui(need: int, top: float, head: float, foot: float, bottom: floa
 	prize_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
 	prize_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(prize_ui)
-	var gold := Color(1.0, 0.86, 0.5)
 	var h := head - top
-	var title := _mk_label(prize_ui, int(h * 0.36), gold)
-	title.text = "Select your Prize" if need == 1 else "Select your Prizes"
-	title.position = Vector2(0, top + h * 0.14)
-	title.size = Vector2(vs.x, h * 0.5)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	prize_sub = _mk_label(prize_ui, int(h * 0.19), Color(0.78, 0.84, 0.96))
+	# The heading in cut-out letters, dropping in once the sheet has swept across.
+	var fs := int(h * 0.36)
+	var title := UITitle.new("Select your Prize" if need == 1 else "Select your Prizes", fs, true)
+	title.position = Vector2((vs.x - title.custom_minimum_size.x) * 0.5, top + h * 0.36 - fs * 0.65)
+	title.pivot_offset = title.custom_minimum_size * 0.5
+	title.rotation = deg_to_rad(-2.0)
+	prize_ui.add_child(title)
+	prize_sub = _mk_label(prize_ui, int(h * 0.19), UI.GOLD)
 	prize_sub.position = Vector2(0, top + h * 0.64)
 	prize_sub.size = Vector2(vs.x, h * 0.28)
 	prize_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -727,47 +770,30 @@ func show_prize_ui(need: int, top: float, head: float, foot: float, bottom: floa
 	var bh := (bottom - foot) * 0.56
 	prize_btn.size = Vector2(bh * 4.6, bh)
 	prize_btn.position = Vector2((vs.x - bh * 4.6) * 0.5, (foot + bottom) * 0.5 - bh * 0.5)
-	prize_btn.add_theme_font_override("font", CardFace.title_font())
-	prize_btn.add_theme_font_size_override("font_size", int(bh * 0.46))
-	prize_btn.add_theme_color_override("font_color", Color(0.12, 0.07, 0.02))
-	prize_btn.add_theme_color_override("font_hover_color", Color(0.12, 0.07, 0.02))
-	prize_btn.add_theme_color_override("font_pressed_color", Color(0.12, 0.07, 0.02))
-	prize_btn.add_theme_color_override("font_disabled_color", Color(0.42, 0.44, 0.5))
-	for st: String in ["normal", "hover", "pressed", "disabled"]:
-		var sb := StyleBoxFlat.new()
-		sb.set_corner_radius_all(12)
-		sb.set_border_width_all(3)
-		match st:
-			"normal":
-				sb.bg_color = Color(1.0, 0.74, 0.22)
-				sb.border_color = Color(1.0, 0.95, 0.75)
-				sb.shadow_color = Color(1.0, 0.7, 0.2, 0.55)
-				sb.shadow_size = 16
-			"hover":
-				sb.bg_color = Color(1.0, 0.84, 0.36)
-				sb.border_color = Color(1.0, 1.0, 0.9)
-				sb.shadow_color = Color(1.0, 0.75, 0.25, 0.75)
-				sb.shadow_size = 22
-			"pressed":
-				sb.bg_color = Color(0.82, 0.56, 0.12)
-				sb.border_color = Color(1.0, 0.9, 0.6)
-			"disabled":
-				sb.bg_color = Color(0.1, 0.11, 0.15, 0.95)
-				sb.border_color = Color(0.28, 0.3, 0.36)
-		prize_btn.add_theme_stylebox_override(st, sb)
+	prize_btn.add_theme_font_override("font", UI.display())
+	prize_btn.add_theme_font_size_override("font_size", int(bh * 0.44))
+	UI.dress(prize_btn, "primary")
 	prize_btn.pressed.connect(func() -> void: prize_pressed.emit())
 	prize_ui.add_child(prize_btn)
-	prize_ui.modulate.a = 0.0
-	create_tween().tween_property(prize_ui, "modulate:a", 1.0, 0.25)
 	set_prize_count(0, need)
+	# The count and the button come up from below, after the sheet.
+	UI.slam(prize_sub, Vector2(-80, 0), 0.22)
+	UI.slam(prize_btn, Vector2(0, 70), 0.28)
 
 
 ## Update the Prize window: the button only lights up once `need` cards are chosen.
 func set_prize_count(chosen: int, need: int) -> void:
 	if prize_ui == null:
 		return
-	prize_sub.text = "%d of %d chosen" % [chosen, need]
-	prize_btn.disabled = chosen != need
+	var said := "%d of %d chosen" % [chosen, need]
+	var ready := chosen == need
+	# The count jumps when it changes, and the button when it becomes pressable.
+	if prize_sub.text != "" and prize_sub.text != said:
+		UI.kick(prize_sub, 1.3)
+	if ready and prize_btn.disabled:
+		UI.kick(prize_btn, 1.15)
+	prize_sub.text = said
+	prize_btn.disabled = not ready
 
 
 func hide_prize_ui() -> void:
