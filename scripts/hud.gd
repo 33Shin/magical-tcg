@@ -6,8 +6,11 @@ extends CanvasLayer
 signal main_pressed
 ## A button in the creature action menu was pressed.
 signal action_chosen(id: String)
-## A card in a selectable browser window was clicked.
-signal card_picked(i: int)
+## The choice in a card picking window was settled: the indices of the cards, in the
+## order they were selected.
+signal cards_picked(picks: Array)
+## The selection in a card picking window changed.
+signal pick_changed
 ## The Confirm button of the Prize window was pressed.
 signal prize_pressed
 ## Surrender was confirmed in the settings window.
@@ -46,6 +49,11 @@ var menu: PanelContainer
 var browser: PanelContainer
 var browser_items: Array = []
 var browser_pick := false
+## The card picking window: how many cards it asks for, the indices selected so far
+## (in the order they were selected) and the frame that marks each selectable card.
+var pick_need := 1
+var pick_sel: Array = []
+var _pick_frames := {}
 ## A window that asks for a choice can be put away off the right edge of the screen to
 ## look at the table; a tab on that edge brings it back. True while it is put away.
 var tucked := false
@@ -578,12 +586,67 @@ func hide_menu() -> void:
 		menu = null
 
 
-## Window showing a grid of cards. `items` are {tex, on, tag, note}. With `pick`, a
-## click on an enabled card selects it (a click on the selected card lets go of it
-## again, a click on another moves the selection there) and the Confirm button emits
-## card_picked(index); there is no Close button. Otherwise it is a viewer the player
-## closes.
-func show_cards(title: String, items: Array, pick: bool) -> void:
+## Whether the card picking window is open and holds as many cards as it asks for.
+func pick_ready() -> bool:
+	return picking() and pick_sel.size() == pick_need
+
+
+## Whether a card picking window is open (it may be put away, or behind a viewer).
+func picking() -> bool:
+	return (browser != null and browser_pick) or _stash != null
+
+
+## Settle the card picking window's choice, once it holds enough cards.
+func confirm_pick() -> void:
+	if pick_ready():
+		cards_picked.emit(pick_sel.duplicate())
+
+
+## Let go of every card selected in the card picking window.
+func clear_pick() -> void:
+	if picking() and not pick_sel.is_empty():
+		pick_sel.clear()
+		_show_pick()
+
+
+## A selectable card in the picking window was clicked.
+func _toggle_pick(i: int) -> void:
+	if pick_sel.has(i):
+		pick_sel.erase(i)
+	elif pick_need == 1:
+		pick_sel = [i]
+	elif pick_sel.size() < pick_need:
+		pick_sel.append(i)
+	else:
+		return
+	_show_pick()
+
+
+## Mark the selected cards (numbered in the order selected when several are asked for).
+func _show_pick() -> void:
+	for k: int in _pick_frames:
+		var frame: Panel = _pick_frames[k]
+		var at := pick_sel.find(k)
+		frame.visible = at >= 0
+		(frame.get_child(0) as Label).text = str(at + 1) if at >= 0 and pick_need > 1 else ""
+	pick_changed.emit()
+
+
+## A right-click anywhere while the card picking window is up cancels its selection.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT \
+			and browser != null and browser_pick and not tucked and not settings.visible:
+		clear_pick()
+		get_viewport().set_input_as_handled()
+
+
+## Window showing a grid of cards. `items` are {tex, on, tag, note}. With `pick` it
+## asks for `need` of the enabled cards: a click selects a card or lets go of it again
+## (when one card is asked for, a click on another moves the selection there, and a
+## double-click settles on that card at once), a right-click lets go of them all, and
+## confirm_pick() - the main button - emits cards_picked(indices); there is no Close
+## button. Otherwise it is a viewer the player closes.
+func show_cards(title: String, items: Array, pick: bool, need := 1) -> void:
 	if viewing():
 		hide_cards()
 	# A viewer opened while the card picker is put away takes its place for now.
@@ -611,19 +674,10 @@ func show_cards(title: String, items: Array, pick: bool) -> void:
 	var t := _mk_label(head, 24, Color(0.85, 0.93, 1.0))
 	t.text = title
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	# The card selected so far (-1: none), its frame in each cell, and the button
-	# that settles the choice.
-	var chosen := [-1]
-	var frames := {}
-	var ok: Button = null
 	if pick:
-		ok = _mk_button("Confirm")
-		ok.disabled = true
-		ok.pressed.connect(func() -> void:
-			if chosen[0] >= 0:
-				card_picked.emit(chosen[0])
-		)
-		head.add_child(ok)
+		pick_need = need
+		pick_sel = []
+		_pick_frames = {}
 		head.add_child(_mk_tuck_button())
 	else:
 		var cb := _mk_button("Close")
@@ -666,12 +720,19 @@ func show_cards(title: String, items: Array, pick: bool) -> void:
 			frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			frame.visible = false
 			tb.add_child(frame)
-			frames[i] = frame
-			tb.pressed.connect(func() -> void:
-				chosen[0] = -1 if chosen[0] == i else i
-				for k: int in frames:
-					(frames[k] as Panel).visible = k == chosen[0]
-				ok.disabled = chosen[0] < 0
+			var num := _mk_label(frame, 30, Color(1.0, 0.95, 0.8))
+			num.position = Vector2(10, 4)
+			num.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.0))
+			num.add_theme_constant_override("outline_size", 8)
+			_pick_frames[i] = frame
+			tb.pressed.connect(_toggle_pick.bind(i))
+			# A double-click on the one card asked for settles the choice.
+			tb.gui_input.connect(func(e: InputEvent) -> void:
+				if pick_need == 1 and e is InputEventMouseButton and e.pressed and e.double_click and e.button_index == MOUSE_BUTTON_LEFT:
+					pick_sel = [i]
+					_show_pick()
+					tb.accept_event()
+					confirm_pick()
 			)
 		cell.add_child(tb)
 		var tag := _mk_label(cell, 16, Color(0.8, 0.85, 0.95))
@@ -680,6 +741,8 @@ func show_cards(title: String, items: Array, pick: bool) -> void:
 		tag.custom_minimum_size = Vector2(150, 22)
 	var sz := browser.get_combined_minimum_size()
 	browser.position = Vector2(left, maxf((vs.y - sz.y) * 0.5 - 30.0, 50.0))
+	if pick:
+		pick_changed.emit()
 
 
 func hide_cards() -> void:

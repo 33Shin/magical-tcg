@@ -138,7 +138,7 @@ them and reports which primitives fired and any script errors.
 | `weaken` | During the opponent's next turn, the Defender's attacks do `n` less damage. | lab only |
 | `zap` | `n` damage to a creature chosen at random from every other creature in play, friend or foe; with `who` "foe", from the opponent's creatures only. No Weakness or Resistance. | Herald of the High Aerie • Lv. 38 |
 
-## Abilities (used, or on entering play) (21)
+## Abilities (used, or on entering play) (20)
 
 | Name | What it does | Used by |
 |---|---|---|
@@ -147,7 +147,6 @@ them and reports which primitives fired and any script errors.
 | `draw` | Draw `n` cards. | lab only |
 | `enter_draw_energy` | Put from 1 to `max` (chosen at random) basic Energy cards of element `elem` from the deck into the hand, then shuffle the deck. Meant for an "enter" ability. | Crown of Ash Phoenix Prime • Lv. 37 |
 | `fetch` | Search the deck for a card of kind `what`, put it into the hand, shuffle. | lab only |
-| `fuel` | Attach a basic Energy of element `elem` from the hand to one of your creatures of that element. Does not use up the turn's Energy attachment; give the ability "repeat": true to allow it any number of times a turn. | Admiral of the Drowned Bells |
 | `gust` | Choose one of the opponent's Benched creatures; it becomes their Active. | lab only |
 | `heal` | Heal `n` damage from one of your creatures. | Sylvara |
 | `heal_all` | Heal `n` damage from each of your creatures. | Wyrm of the Last Peal • Lv. 41 |
@@ -164,7 +163,7 @@ them and reports which primitives fired and any script errors.
 | `step_in` | If this creature is on the Bench, switch it with the Active. | Wyrm of the Last Peal • Lv. 45 |
 | `zap` | Do `n` damage to a creature chosen at random from every other creature in play, friend or foe; with `who` "foe", from the opponent's creatures only. No Weakness or Resistance. | Anvilcloud Roc Prime • Lv. 68 |
 
-## Passive abilities and Gear (21)
+## Passive abilities and Gear (22)
 
 | Name | What it does | Used by |
 |---|---|---|
@@ -177,6 +176,7 @@ them and reports which primitives fired and any script errors.
 | `dodge_any` | Whenever an attack would do anything to this creature (damage or any other effect), flip a coin: on heads the attack does nothing at all. | Shroud Usher • Lv. 17 |
 | `escort` | While this creature is on the Bench, attacks do `n` less damage to its owner's Active. | lab only |
 | `face_up` | The opponent plays with their hand face up. | Spiral Reliquary Snail |
+| `fuel` | Basic Energy of element `elem` that the owner attaches from the hand to one of their creatures of that element does not use up the turn's Energy attachment: they are simply played onto the creature, any number in a turn. | Admiral of the Drowned Bells |
 | `guard` | Its owner's Benched creatures take no damage from attacks and tactics. | lab only |
 | `halve` | Damage attacks do to this creature is halved, rounded down to the nearest 10. | Amber Buckler Beetle |
 | `hp` | This creature has `n` more HP. | lab only |
