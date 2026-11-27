@@ -30,3 +30,6 @@ __pycache__/
 
 # Generated art sheets waiting to be sliced into art/cards; the game never reads them
 art/sheets/
+
+# Standalone build made by build.bat
+build/

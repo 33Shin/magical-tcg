@@ -80,7 +80,7 @@ static func load_art(d: Dictionary) -> Texture2D:
 	for n: String in DB.art_names(d.name):
 		var base := "res://art/cards/" + DB.slug(n)
 		for ext in [".png", ".jpg", ".webp"]:
-			var gp := ProjectSettings.globalize_path(base + ext)
+			var gp := DB.disk_path(base + ext)
 			if FileAccess.file_exists(gp):
 				var img := Image.load_from_file(gp)
 				if img != null:

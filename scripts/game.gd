@@ -434,7 +434,7 @@ func set_ground(id: String) -> void:
 
 func _load_image_tex(base: String) -> Texture2D:
 	for ext in [".png", ".jpg", ".webp"]:
-		var gp := ProjectSettings.globalize_path(base + ext)
+		var gp := DB.disk_path(base + ext)
 		if FileAccess.file_exists(gp):
 			var img := Image.load_from_file(gp)
 			if img != null:
