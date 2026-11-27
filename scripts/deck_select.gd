@@ -5,12 +5,14 @@ extends CanvasLayer
 ## shown as tiles; the panel on the right describes the one chosen. Building and
 ## changing decks happens on the deck editor (DeckScreen), reached from here.
 
-## A button was pressed: `action` is "battle" or "edit". `mine` is the chosen deck's
-## id; `foe` the opponent's, "" for a random one.
+## A button was pressed: `action` is "battle", "edit", or "host" / "join" for a game
+## against another person. `mine` is the chosen deck's id; `foe` the opponent's, "" for
+## a random one. For "host" and "join" it is the address typed in instead.
 signal chosen(action: String, mine: String, foe: String)
 
 const LAST_FILE := "user://last_deck.txt"
 const LAST_GROUND := "user://last_ground.txt"
+const LAST_HOST := "user://last_host.txt"
 const GOLD := Color(1.0, 0.85, 0.5)
 const INK := Color(0.85, 0.88, 0.95)
 const DIM := Color(0.6, 0.64, 0.72)
@@ -39,6 +41,9 @@ var problems_lbl: Label
 var foe_pick: OptionButton
 var ground_pick: OptionButton
 var battle_btn: Button
+var addr_edit: LineEdit
+var host_btn: Button
+var join_btn: Button
 
 
 func _style(bg: Color, border: Color, radius := 10, width := 2, margin := 12) -> StyleBoxFlat:
@@ -143,8 +148,33 @@ func _ready() -> void:
 	ground_pick.item_selected.connect(func(i: int) -> void: ground_id = ground_pick.get_item_metadata(i))
 	right.add_child(ground_pick)
 	battle_btn = _big_button("Battle", 34, true)
-	battle_btn.pressed.connect(_on_battle)
+	battle_btn.pressed.connect(func() -> void: _go("battle"))
 	right.add_child(battle_btn)
+	# A game against another person: one hosts, the other joins at the host's address.
+	_label(right, "Play a friend online", 17, DIM)
+	var online := HBoxContainer.new()
+	online.add_theme_constant_override("separation", 8)
+	right.add_child(online)
+	host_btn = _big_button("Host", 22, false)
+	host_btn.custom_minimum_size.x = 96
+	host_btn.tooltip_text = "Open a game on this computer and wait for a friend to join it"
+	host_btn.pressed.connect(func() -> void: _go("host"))
+	online.add_child(host_btn)
+	addr_edit = LineEdit.new()
+	addr_edit.placeholder_text = "Host's address"
+	addr_edit.tooltip_text = "The address the host's game shows, such as 192.168.1.20"
+	addr_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	addr_edit.add_theme_font_override("font", CardFace.text_font())
+	addr_edit.add_theme_font_size_override("font_size", 19)
+	if FileAccess.file_exists(LAST_HOST):
+		addr_edit.text = FileAccess.get_file_as_string(LAST_HOST).strip_edges()
+	addr_edit.text_submitted.connect(func(_t: String) -> void: _go("join"))
+	online.add_child(addr_edit)
+	join_btn = _big_button("Join", 22, false)
+	join_btn.custom_minimum_size.x = 96
+	join_btn.tooltip_text = "Join the game hosted at this address"
+	join_btn.pressed.connect(func() -> void: _go("join"))
+	online.add_child(join_btn)
 	var edit_btn := _big_button("Deck editor", 22, false)
 	edit_btn.tooltip_text = "Look through this deck card by card, or build one of your own"
 	edit_btn.pressed.connect(func() -> void: chosen.emit("edit", deck.id, foe_id))
@@ -297,18 +327,29 @@ func _select(d: Dictionary) -> void:
 	problems_lbl.text = "This deck cannot be played yet. " + " ".join(probs.slice(0, 2)) if not probs.is_empty() else ""
 	problems_lbl.visible = not probs.is_empty()
 	battle_btn.disabled = not probs.is_empty()
+	host_btn.disabled = battle_btn.disabled
+	join_btn.disabled = battle_btn.disabled
 
 
-func _on_battle() -> void:
+## Leave with the chosen deck: "battle" against the AI, or "host" / "join" online.
+func _go(action: String) -> void:
 	if not Decks.legal(deck):
 		return
+	var addr := addr_edit.text.strip_edges()
+	if action == "join":
+		if addr == "":
+			addr_edit.grab_focus()
+			return
+		var hf := FileAccess.open(LAST_HOST, FileAccess.WRITE)
+		if hf != null:
+			hf.store_string(addr)
 	var f := FileAccess.open(LAST_FILE, FileAccess.WRITE)
 	if f != null:
 		f.store_string(deck.id)
 	var gf := FileAccess.open(LAST_GROUND, FileAccess.WRITE)
 	if gf != null:
 		gf.store_string(ground_id)
-	chosen.emit("battle", deck.id, foe_id)
+	chosen.emit(action, deck.id, foe_id if action == "battle" else addr)
 
 
 ## `--test`: the first visit looks at a deck and opens the editor; the second picks a
@@ -323,4 +364,4 @@ func demo(visit: int) -> void:
 	else:
 		_select(Decks.find("wide-net"))
 		await pause.call(1.2)
-		_on_battle()
+		_go("battle")

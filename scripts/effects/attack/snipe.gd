@@ -22,7 +22,7 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 					t = u
 			elif u.hp < t.hp:
 				t = u
-		if x.p == 0 and not g.auto and opts.size() > 1:
+		if g.human(x.p) and opts.size() > 1:
 			var pick := await g.pick_target(x.a, opts)
 			if pick != null:
 				t = pick

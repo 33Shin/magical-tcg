@@ -36,11 +36,11 @@ func use(g: Game, c: Card, ab: Dictionary, _target: Card) -> void:
 		"deck":
 			d = g.P[q].deck[-1]
 		"hand":
-			d = (g.P[q].hand.pick_random() as Card).data
+			d = (g.any_of(g.P[q].hand) as Card).data
 		_:
-			d = (g.P[q].prizes.pick_random() as Card).data
+			d = (g.any_of(g.P[q].prizes) as Card).data
 	g.note("P%d looks at a card: %s" % [p, String(pick[0]).to_lower()])
-	if g.human(p):
+	if g.mine(p):
 		g.hud.show_cards(pick[0], [g._tile(d)], false)
 
 

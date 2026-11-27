@@ -16,7 +16,7 @@ func run(g: Game, p: int, c: Card, _target: Card) -> void:
 		g.get_tree().create_timer(0.4).timeout.connect(h.queue_free)
 		await g.wait(0.06)
 	await g.wait(0.45)
-	pl.deck.shuffle()
+	g.mix(pl.deck)
 	g.update_deck(p)
 	await g.shuffle_anim(p)
 	await g.wait(0.2)

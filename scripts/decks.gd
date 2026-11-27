@@ -422,12 +422,21 @@ static func _free_id(name: String) -> String:
 ## The deck as shuffled card data for a game (last element = top card). Two Basic
 ## creatures (one, if the deck has only one) are always among the first seven cards
 ## drawn, so nobody starts without a creature or loses to a single early knock-out.
-static func build(deck: Dictionary) -> Array:
+## `rng` shuffles it instead of the global dice: an online game gives both players'
+## games the same one.
+static func build(deck: Dictionary, rng: RandomNumberGenerator = null) -> Array:
 	var out: Array = []
 	for r: Dictionary in rows(deck):
 		for i: int in r.n:
 			out.append(r.card)
-	out.shuffle()
+	if rng == null:
+		out.shuffle()
+	else:
+		for i in range(out.size() - 1, 0, -1):
+			var k := rng.randi_range(0, i)
+			var held: Dictionary = out[i]
+			out[i] = out[k]
+			out[k] = held
 	var top := maxi(out.size() - 7, 0)
 	var have := 0
 	for i in range(top, out.size()):

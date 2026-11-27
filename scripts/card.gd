@@ -17,6 +17,8 @@ static var _edge_mat: ShaderMaterial
 
 var data: Dictionary
 var owner_id := 0
+## The card's number in an online game, the same in both players' games.
+var net_id := ""
 ## deck, hand, stack, active, bench, attached, under, prize or grave.
 var zone := "deck"
 var flying := false

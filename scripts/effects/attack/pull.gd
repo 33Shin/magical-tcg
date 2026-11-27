@@ -13,7 +13,7 @@ func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 	for u: Card in bench:
 		if u.hp < t.hp:
 			t = u
-	if x.p == 0 and not g.auto and bench.size() > 1:
+	if g.human(x.p) and bench.size() > 1:
 		var pick := await g.pick_target(x.a, bench.duplicate())
 		if pick != null:
 			t = pick

@@ -17,7 +17,7 @@ func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 		var idx: Array = range(deck.size()).filter(func(k: int) -> bool: return deck[k].type == "unit")
 		if idx.is_empty():
 			break
-		var at: int = idx.pick_random()
+		var at: int = g.any_of(idx)
 		var d: Dictionary = deck[at]
 		deck.remove_at(at)
 		var c := g.make_card(d, q)
@@ -25,7 +25,7 @@ func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 		g.update_deck(q)
 		g.sfx("draw", -5.0, 0.8)
 		await g._into_hand(q, c, false, -1.0)
-	deck.shuffle()
+	g.mix(deck)
 	await g.shuffle_anim(q)
 
 

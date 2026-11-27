@@ -11,4 +11,4 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	if not op.get("random", false):
 		await g.force_switch(p)
 	elif g.P[p].active != null and not g.P[p].bench.is_empty():
-		await g.swap_active(p, g.P[p].bench.pick_random())
+		await g.swap_active(p, g.any_of(g.P[p].bench))

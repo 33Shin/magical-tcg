@@ -15,7 +15,7 @@ func run(g: Game, p: int, _c: Card, target: Card) -> void:
 	if opts.is_empty():
 		return
 	var e: Card = opts[-1]
-	if p == 0 and not g.auto:
+	if g.human(p):
 		var k: int = await g.choose_card("Choose an Energy for %s" % target.data.name, opts.map(func(x: Card) -> Dictionary: return g._tile(x.data)))
 		e = opts[k]
 	else:

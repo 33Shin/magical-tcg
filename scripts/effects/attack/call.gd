@@ -26,15 +26,15 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 		return
 	var pick := _ai_pick(g, p, opts)
 	if op.get("random", false):
-		pick = opts.pick_random()
-	elif p == 0 and not g.auto:
+		pick = g.any_of(opts)
+	elif g.human(p):
 		opts.sort_custom(func(a: int, b: int) -> bool: return deck[a].name < deck[b].name)
 		var k: int = await g.choose_card("Your deck  ·  choose a Basic creature for your Bench", opts.map(func(i: int) -> Dictionary: return g._tile(deck[i])))
 		if k >= 0 and k < opts.size():
 			pick = opts[k]
 	var d: Dictionary = deck[pick]
 	deck.remove_at(pick)
-	deck.shuffle()
+	g.mix(deck)
 	g.note("P%d calls %s from the deck" % [p, d.name])
 	var c := g.make_card(d, p)
 	c.snap(g.deck_top(p), Card.FLAT_DOWN, Game.PILE_S)

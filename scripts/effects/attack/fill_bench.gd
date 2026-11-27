@@ -17,7 +17,7 @@ func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 			var idx := _basics(g, q)
 			if idx.is_empty():
 				break
-			var at: int = idx.pick_random()
+			var at: int = g.any_of(idx)
 			var d: Dictionary = deck[at]
 			deck.remove_at(at)
 			g.note("P%d's %s comes out of the deck" % [q, d.name])
@@ -28,7 +28,7 @@ func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 			await g.place_basic(q, c)
 			put += 1
 		if put > 0:
-			deck.shuffle()
+			g.mix(deck)
 			await g.shuffle_anim(q)
 
 

@@ -4,13 +4,13 @@ extends Effect
 
 
 func power(_g: Game, x: Dictionary, op: Dictionary) -> void:
-	x.base = int(x.base) + 10 * randi_range(0, int(op.get("max", 40)) / 10)
+	x.base = int(x.base) + 10 * g.rng.randi_range(0, int(op.get("max", 40)) / 10)
 
 
 func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 	var d: Card = x.d
-	if d != null and d.hp > 0 and randf() < 0.5:
-		g.afflict(d, ["poison", "burn", "asleep", "paralyzed", "confused"].pick_random())
+	if d != null and d.hp > 0 and g.rng.randf() < 0.5:
+		g.afflict(d, g.any_of(["poison", "burn", "asleep", "paralyzed", "confused"]))
 		await g.wait(0.3)
 
 

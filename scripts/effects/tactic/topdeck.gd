@@ -12,7 +12,7 @@ func run(g: Game, p: int, c: Card, _target: Card) -> void:
 	if opts.is_empty():
 		return
 	var pick: Card = opts[-1]
-	if p == 0 and not g.auto and opts.size() > 1:
+	if g.human(p) and opts.size() > 1:
 		var i: int = await g.choose_card("Your discard pile  ·  choose a card for the top of your deck", opts.map(func(u: Card) -> Dictionary: return g._tile(u.data)))
 		if i >= 0 and i < opts.size():
 			pick = opts[i]

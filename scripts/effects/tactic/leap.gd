@@ -30,7 +30,7 @@ func run(g: Game, p: int, _c: Card, _target: Card) -> void:
 	for pr: Array in pairs:
 		if pr[1] == g.P[p].active:
 			pick = pr
-	if p == 0 and not g.auto and pairs.size() > 1:
+	if g.human(p) and pairs.size() > 1:
 		var i: int = await g.choose_card("Choose the evolution", pairs.map(func(pr: Array) -> Dictionary:
 			var top: Card = pr[0]
 			var base: Card = pr[1]

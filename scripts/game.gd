@@ -1,7 +1,8 @@
 class_name Game
 extends Node3D
 ## Aetherfall sandbox: a 3D card table for a creature-battling card game.
-## Player 0 is the human at the bottom of the screen, player 1 is a simple AI.
+## Player 0 is the human at the bottom of the screen, player 1 is a simple AI, or
+## another person playing over the network (see net.gd).
 ##
 ## Rules in brief: each side fights with one Active creature and keeps up to five on
 ## the Bench. Once per turn you may attach one Energy, play one Divine Tactic and retreat
@@ -19,6 +20,10 @@ extends Node3D
 ##                             --shots=<dir>     save periodic screenshots, then quit
 ##                             --faces=<dir>     save every card face as a PNG
 ##                             --log             print game events to the console
+##                             --host[=port]     host an online game straight away, with
+##                                               the deck named by --deck
+##                             --join=<address>  join the online game hosted at that address
+##                             --net-bot         the AI plays your seat in an online game
 ##                             --fx              keep showing the targeting arrow and the
 ##                                               draw effect, to look at them
 ##                             --status=<list>   draw every Active creature with these
@@ -99,6 +104,24 @@ var first_p := 0
 var setup := false
 var over := false
 var auto := false
+## An online game: player 1 is another person, whose game is linked to this one
+## through `net`. Both games play the same decisions out from the same seed.
+var net: Net
+var online := false
+## Which seat this game's player 0 holds: 0 for the host, 1 for the one who joined.
+## Wherever the order of the two players could matter, both games go by seat.
+var seat := 0
+## The player the next choice window is for; human() sets it.
+var asking := 0
+## The AI plays this game's own seat in an online game (`--net-bot`, for testing).
+var bot := false
+## Everything random in the rules is rolled here, so two online games roll alike.
+## (What is random only to the eye, like a card's wobble, uses the global functions.)
+var rng := RandomNumberGenerator.new()
+var _net_n := [0, 0]
+var _net_cards := {}
+var _net_decks: Array = []
+signal _lobby_done(ok: bool)
 
 var hover: Card = null
 var hover_hand := -1
@@ -158,9 +181,15 @@ var _shot_i := 0
 
 func _ready() -> void:
 	randomize()
+	rng.randomize()
+	net = Net.new()
+	net.name = "Net"
+	add_child(net)
 	Effects.check()
 	_time_scale = Engine.time_scale
 	var want := ["", ""]
+	var net_mode := ""
+	var net_addr := ""
 	var list_decks := false
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--deck="):
@@ -169,6 +198,14 @@ func _ready() -> void:
 			want[1] = a.substr(8)
 		elif a == "--decks":
 			list_decks = true
+		elif a == "--host" or a.begins_with("--host="):
+			net_mode = "host"
+			net_addr = ":" + a.substr(7) if a.length() > 7 else ""
+		elif a.begins_with("--join="):
+			net_mode = "join"
+			net_addr = a.substr(7)
+		elif a == "--net-bot":
+			bot = true
 		elif a == "--auto":
 			auto = true
 		elif a == "--test":
@@ -207,7 +244,17 @@ func _ready() -> void:
 	hud.main_pressed.connect(_on_main_pressed)
 	hud.action_chosen.connect(_on_action)
 	hud.prize_pressed.connect(_on_prize_pressed)
-	hud.surrender_pressed.connect(func() -> void: end_game(1, "You surrendered."))
+	hud.surrender_pressed.connect(func() -> void:
+		if online:
+			net.send(["quit"])
+		end_game(1, "You surrendered.")
+	)
+	net.verbose = verbose
+	net.quit.connect(func() -> void: end_game(0, "The opponent surrendered."))
+	net.lost.connect(func(why: String) -> void:
+		if online:
+			end_game(0, why, "GAME ENDED")
+	)
 	if "--menu" in OS.get_cmdline_user_args():
 		hud.toggle_settings()
 	hud.card_picked.connect(func(i: int) -> void:
@@ -222,11 +269,12 @@ func _ready() -> void:
 	await _bake_faces()
 	# A person at the table chooses the decks first, and can go to the deck editor and
 	# back; `--deck=` and the AI modes skip that.
-	if want[0] == "" and not auto and DB.only_set == "":
-		var visit := 0
-		# No battleground named on the command line: the screen starts on the last one played.
-		var ground_sel := ground_want if ground_want != "" else "?"
-		while true:
+	var pick_ui: bool = want[0] == "" and not auto and DB.only_set == ""
+	var visit := 0
+	# No battleground named on the command line: the screen starts on the last one played.
+	var ground_sel := ground_want if ground_want != "" else "?"
+	while true:
+		while pick_ui:
 			var sel := DeckSelect.new()
 			sel.faces = faces
 			sel.start_id = want[0]
@@ -239,20 +287,35 @@ func _ready() -> void:
 			var picked: Array = await sel.chosen
 			ground_sel = sel.ground_id
 			sel.queue_free()
-			want = [picked[1], picked[2]]
-			if picked[0] == "battle":
+			want[0] = picked[1]
+			if picked[0] == "edit":
+				want[1] = picked[2]
+				var editor := DeckScreen.new()
+				editor.faces = faces
+				editor.start_id = want[0]
+				add_child(editor)
+				if test_mode:
+					editor.demo()
+				want[0] = await editor.done
+				editor.queue_free()
+				continue
+			# "battle" against the AI, or "host" / "join" for a game against a person: then
+			# the third value is the address typed in. The host's battleground is played on.
+			net_mode = "" if picked[0] == "battle" else String(picked[0])
+			if net_mode == "":
+				want[1] = picked[2]
+			else:
+				net_addr = picked[2]
+			if net_mode != "join":
 				set_ground(ground_sel)
-				break
-			var editor := DeckScreen.new()
-			editor.faces = faces
-			editor.start_id = want[0]
-			add_child(editor)
-			if test_mode:
-				editor.demo()
-			want[0] = await editor.done
-			editor.queue_free()
+			break
+		if net_mode == "" or await _net_open(net_mode, net_addr, want[0]):
+			break
+		# Backed out of the online game: choose again.
+		net_mode = ""
+		pick_ui = true
 	for p in 2:
-		var deck := _pick_deck(want[p])
+		var deck: Dictionary = _net_decks[p ^ seat] if online else _pick_deck(want[p])
 		print("P%d plays the deck %s" % [p, deck.name])
 		P.append({
 			"deck": deck.cards, "deck_name": deck.name, "hand": [], "active": null, "bench": [],
@@ -712,6 +775,12 @@ func make_card(d: Dictionary, p: int) -> Card:
 	add_child(c)
 	c.setup(d, faces[d.name], back_tex)
 	c.owner_id = p
+	# Numbered by seat, in the order each seat's cards appear: the same card bears the
+	# same number in both games of an online match.
+	var s := p ^ seat
+	c.net_id = "%d:%d" % [s, _net_n[s]]
+	_net_n[s] += 1
+	_net_cards[c.net_id] = c
 	return c
 
 
@@ -909,7 +978,7 @@ func ability_of(c: Card, kind: String) -> Dictionary:
 ## Field) and its data (def).
 func sources() -> Array:
 	var out: Array = []
-	for p in 2:
+	for p: int in seats():
 		for u: Card in creatures(p):
 			var ab := ability_of(u, "passive")
 			if not ab.is_empty():
@@ -1270,19 +1339,34 @@ func refresh() -> void:
 		hud.set_phase("Opponent's turn")
 
 
-func end_game(winner: int, why: String) -> void:
+func end_game(winner: int, why: String, title := "") -> void:
 	if over:
 		return
 	over = true
+	if online:
+		net.send(["over"])
+		if bot:
+			print("NET OVER: seat %d wins. %s" % [winner ^ seat, why])
+	if title == "":
+		title = "VICTORY" if winner == 0 else "DEFEAT"
 	hud.set_surrender_enabled(false)
 	note("GAME OVER, winner P%d: %s" % [winner, why])
 	phase = "anim"
 	fx.arrow_hide()
 	hud.set_hint(why)
-	hud.banner("VICTORY" if winner == 0 else "DEFEAT", Color(1.0, 0.85, 0.4) if winner == 0 else Color(1.0, 0.4, 0.35), 3.2)
+	hud.banner(title, Color(1.0, 0.85, 0.4) if winner == 0 else Color(1.0, 0.4, 0.35), 3.2)
 	refresh()
 	turn_done.emit()
 	await wait(4.6)
+	if online:
+		# Let the other game reach its own end before the link is closed under it.
+		var held := 0.0
+		while net.is_open() and not net.peer_over and held < 12.0:
+			await wait(0.25)
+			held += 0.25
+		if bot:
+			get_tree().quit()
+			return
 	Engine.time_scale = _time_scale
 	get_tree().reload_current_scene()
 
@@ -1361,14 +1445,20 @@ func do_setup() -> void:
 	turn_p = 0
 	hud.banner("SET UP", Color(0.85, 0.9, 1.0))
 	await wait(0.9)
-	await ai_setup(1)
-	if auto:
+	if not online:
+		await ai_setup(1)
+	if auto or (online and bot):
 		await ai_setup(0)
 	else:
 		phase = "main"
 		refresh()
 		await turn_done
 		phase = "anim"
+	if online and not over:
+		# Each player sets up at their own table; then the other's creatures come down.
+		net.send(["end", ""])
+		refresh()
+		await remote_turn()
 	setup = false
 	hud.set_hint("")
 	refresh()
@@ -1397,7 +1487,9 @@ func take_turn(p: int) -> void:
 	await draw_card(p)
 	if over:
 		return
-	if p == 1 or auto:
+	if online and p == 1:
+		await remote_turn()
+	elif p == 1 or auto or (online and bot):
 		await ai_turn(p)
 	else:
 		phase = "main"
@@ -1407,6 +1499,8 @@ func take_turn(p: int) -> void:
 		close_menu()
 		hud.set_hint("")
 		refresh()
+	if online and p == 0 and not over:
+		net.send(["end", state_id()])
 	if not over:
 		await checkup(p)
 
@@ -1556,6 +1650,8 @@ func slam(c: Card, big: bool) -> void:
 func play_card(p: int, c: Card, target: Card = null) -> void:
 	busy += 1
 	var pl: Dictionary = P[p]
+	if online and p == 0:
+		net.send(["play", c.net_id, target.net_id if target != null else ""])
 	c.set_glow(Color.WHITE, 0.0)
 	if needs_target(c):
 		var opts := targets_for(p, c)
@@ -1564,12 +1660,13 @@ func play_card(p: int, c: Card, target: Card = null) -> void:
 			if opts.size() == 1:
 				target = opts[0]
 			elif opts.size() > 1:
-				if p == 0 and not auto:
-					var st := stack_slot()
-					c.set_orb(false)
-					c.flying = true
-					c.vel = c.vel.limit_length(10.0)
-					c.settle(st[0], st[1], st[2], 0.3, 0.62)
+				if human(p):
+					if p == 0:
+						var st := stack_slot()
+						c.set_orb(false)
+						c.flying = true
+						c.vel = c.vel.limit_length(10.0)
+						c.settle(st[0], st[1], st[2], 0.3, 0.62)
 					target = await pick_target(c, opts)
 					c.flying = false
 				else:
@@ -1601,20 +1698,31 @@ func play_card(p: int, c: Card, target: Card = null) -> void:
 
 
 ## Let the human pick one of `opts` with the targeting arrow. Returns null if cancelled.
-func pick_target(src: Card, opts: Array) -> Card:
-	var prev := phase
-	phase = "target"
-	target_src = src
-	target_opts = opts
-	hud.set_hint("Choose a creature for %s   ·   right-click to cancel" % src.data.name)
-	refresh()
-	var t: Variant = await target_chosen
-	phase = prev
-	target_src = null
-	target_opts = []
-	fx.arrow_hide()
-	hud.set_hint("")
-	refresh()
+## In an online game the pick is the opponent's when it is theirs to make, and a pick
+## made here is passed on to them unless `share` is false.
+func pick_target(src: Card, opts: Array, share := true) -> Card:
+	if online and asking == 1:
+		var k := int((await _net_take("t"))[1])
+		return opts[k] if k >= 0 and k < opts.size() else null
+	var t: Variant = null
+	if online and bot:
+		t = opts[randi() % opts.size()] if not opts.is_empty() else null
+	else:
+		var prev := phase
+		phase = "target"
+		target_src = src
+		target_opts = opts
+		hud.set_hint("Choose a creature for %s   ·   right-click to cancel" % src.data.name)
+		refresh()
+		t = await target_chosen
+		phase = prev
+		target_src = null
+		target_opts = []
+		fx.arrow_hide()
+		hud.set_hint("")
+		refresh()
+	if online and share:
+		net.send(["t", opts.find(t)])
 	return t as Card
 
 
@@ -1828,6 +1936,12 @@ func _tile(d: Dictionary, on := true, tag := "") -> Dictionary:
 
 ## Show the human a window of cards and wait until one is picked. Returns its index.
 func choose_card(title: String, items: Array) -> int:
+	if online and asking == 1:
+		return int((await _net_take("c"))[1])
+	if online and bot:
+		var b := _bot_choice(items)
+		net.send(["c", b])
+		return b
 	var prev := phase
 	phase = "choose"
 	close_menu()
@@ -1837,12 +1951,20 @@ func choose_card(title: String, items: Array) -> int:
 	hud.hide_cards()
 	phase = prev
 	refresh()
+	if online:
+		net.send(["c", i])
 	return i
 
 
 ## Show the human a short list of named options and wait until one is picked. Returns
 ## its index.
 func choose_option(title: String, labels: Array) -> int:
+	if online and asking == 1:
+		return clampi(int((await _net_take("c"))[1]), 0, labels.size() - 1)
+	if online and bot:
+		var b := randi() % labels.size()
+		net.send(["c", b])
+		return b
 	var prev := phase
 	phase = "choose"
 	close_menu()
@@ -1856,12 +1978,49 @@ func choose_option(title: String, labels: Array) -> int:
 	hud.hide_menu()
 	phase = prev
 	refresh()
-	return clampi(i, 0, labels.size() - 1)
+	i = clampi(i, 0, labels.size() - 1)
+	if online:
+		net.send(["c", i])
+	return i
 
 
-## Whether player `p`'s choices are made by a person rather than the AI.
+## Whether player `p`'s choices are made by a person rather than the AI. Ask this
+## right before opening a choice window for them: in an online game both players are
+## people, and the window that follows is then answered by whoever `p` is.
 func human(p: int) -> bool:
-	return p == 0 and not auto
+	if online:
+		asking = p
+		return true
+	return not auto and p == 0
+
+
+## Whether player `p` is the person at this screen.
+func mine(p: int) -> bool:
+	return not auto and p == 0
+
+
+## The two players in seat order. Both games of an online match walk them alike.
+func seats() -> Array:
+	return [seat, 1 - seat]
+
+
+## Every creature in play, in seat order.
+func everyone() -> Array:
+	return creatures(seat) + creatures(1 - seat)
+
+
+## Shuffle `a` with the rules' dice.
+func mix(a: Array) -> void:
+	for i in range(a.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var held: Variant = a[i]
+		a[i] = a[j]
+		a[j] = held
+
+
+## One of `a` at random, by the rules' dice.
+func any_of(a: Array) -> Variant:
+	return a[rng.randi_range(0, a.size() - 1)]
 
 
 ## Look through the whole deck, take one card of kind `what` into the hand, shuffle.
@@ -1869,7 +2028,7 @@ func search_deck(p: int, what: String) -> void:
 	var pl: Dictionary = P[p]
 	var deck: Array = pl.deck
 	var pick := -1
-	if p == 0 and not auto:
+	if human(p):
 		# Shown in the deck's own order, top card first (the top is the end of the array).
 		# The deck is shuffled afterwards, so the order seen here tells nothing later.
 		var order: Array = range(deck.size())
@@ -1885,7 +2044,7 @@ func search_deck(p: int, what: String) -> void:
 		return
 	var d: Dictionary = deck[pick]
 	deck.remove_at(pick)
-	deck.shuffle()
+	mix(deck)
 	note("P%d searches the deck for %s" % [p, d.name])
 	var c := make_card(d, p)
 	c.snap(deck_top(p), Card.FLAT_DOWN, PILE_S)
@@ -1902,7 +2061,7 @@ func recover(p: int, what: String, n: int) -> void:
 		if opts.is_empty():
 			break
 		var c: Card = opts[-1]
-		if p == 0 and not auto:
+		if human(p):
 			var title := "Your discard pile  ·  choose %s" % WHAT_NAME[what]
 			if n > 1:
 				title += "  (%d of %d)" % [k + 1, n]
@@ -2040,7 +2199,7 @@ func deal(c: Card, n: int, big := false) -> void:
 
 ## Flip a coin over card `at`. Returns true for heads.
 func flip(at: Card) -> bool:
-	var heads := randf() < 0.5
+	var heads := rng.randf() < 0.5
 	var pos := Vector3(0, 1.2, 0)
 	if at != null:
 		pos = at.position + Vector3(0, 1.1, 0)
@@ -2212,7 +2371,7 @@ func discard_energy(c: Card, n: int, elem: String, by: int) -> void:
 		var names := {}
 		for x: Card in pool:
 			names[x.data.name] = true
-		if by == 0 and not auto and pool.size() > n - i and names.size() > 1:
+		if pool.size() > n - i and names.size() > 1 and human(by):
 			var items: Array = []
 			for x: Card in pool:
 				items.append(_tile(x.data))
@@ -2276,7 +2435,7 @@ func marked(c: Card, mname: String) -> int:
 func _expire_marks(p: int) -> void:
 	for u: Card in creatures(p):
 		u.last_hit = 0
-	for q in 2:
+	for q: int in seats():
 		for u: Card in creatures(q):
 			var gone := false
 			for m: String in u.marks.keys():
@@ -2339,7 +2498,7 @@ func pick_hand(p: int, n: int, title: String, what := "any") -> Array:
 		if opts.is_empty():
 			break
 		var c := _ai_spare(p, opts)
-		if p == 0 and not auto:
+		if human(p):
 			var label := title if n == 1 else "%s  (%d of %d)" % [title, k + 1, n]
 			var i: int = await choose_card(label, opts.map(func(h: Card) -> Dictionary: return _tile(h.data)))
 			if i >= 0 and i < opts.size():
@@ -2378,7 +2537,7 @@ func return_to_deck(p: int, cards: Array, shuffle := true) -> void:
 	layout_hand(p, 0.25)
 	restack_grave(p)
 	if shuffle:
-		pl.deck.shuffle()
+		mix(pl.deck)
 		await shuffle_anim(p)
 
 
@@ -2422,7 +2581,7 @@ func pay_cost(p: int, c: Card, target: Card) -> void:
 			for u: Card in opts:
 				if from == P[p].active or (u != P[p].active and u.attached.size() > from.attached.size()):
 					from = u
-			if p == 0 and not auto and opts.size() > 1:
+			if opts.size() > 1 and human(p):
 				var t := await pick_target(c, opts)
 				if t != null:
 					from = t
@@ -2543,6 +2702,8 @@ func discard_token(c: Card) -> void:
 	var p := c.owner_id
 	var pl: Dictionary = P[p]
 	busy += 1
+	if online and p == 0:
+		net.send(["toss", c.net_id])
 	var loose: Array = c.attached.duplicate()
 	if c.tool != null:
 		loose.append(c.tool)
@@ -2601,7 +2762,7 @@ func scry(p: int, q: int, n: int) -> void:
 	for i in n:
 		top.append(deck.pop_back())
 	var order: Array = []
-	if p == 0 and not auto:
+	if human(p):
 		while top.size() > 1:
 			var k: int = await choose_card("%s deck  ·  choose the card to go on top (%d left)" % ["Your" if q == 0 else "The opponent's", top.size()], top.map(func(d: Dictionary) -> Dictionary: return _tile(d)))
 			k = clampi(k, 0, top.size() - 1)
@@ -2643,7 +2804,11 @@ func pick_bench(p: int, hint: String) -> Card:
 	if pl.bench.is_empty():
 		return null
 	var c: Card = null
-	if p == 0 and not auto:
+	if online and p == 1:
+		var k := int((await _net_take("b"))[1])
+		if k >= 0 and k < pl.bench.size():
+			c = pl.bench[k]
+	elif not auto and p == 0 and not (online and bot):
 		var prev := phase
 		phase = "promote"
 		close_menu()
@@ -2657,6 +2822,8 @@ func pick_bench(p: int, hint: String) -> Card:
 		refresh()
 	if c == null or not pl.bench.has(c):
 		c = best_bench(p)
+	if online and p == 0:
+		net.send(["b", pl.bench.find(c)])
 	return c
 
 
@@ -2718,6 +2885,8 @@ func retreat(p: int, b: Card) -> void:
 	var pl: Dictionary = P[p]
 	var a: Card = pl.active
 	busy += 1
+	if online and p == 0:
+		net.send(["retreat", b.net_id])
 	pl.retreated = true
 	a.armed = false
 	for e: Card in _retreat_discards(a, retreat_cost(p)):
@@ -2740,9 +2909,11 @@ func use_ability(c: Card) -> void:
 	var col: Color = DB.ELEM[c.data.elem]
 	var eff := Effects.of("ability", ab.op)
 	var target: Card = null
+	if online and p == 0:
+		net.send(["abil", c.net_id])
 	if eff.needs_target():
 		var opts := eff.targets(self, c, ab)
-		if p == 0 and not auto and opts.size() > 1:
+		if opts.size() > 1 and human(p):
 			target = await pick_target(c, opts)
 		elif not opts.is_empty():
 			target = eff.ai_pick(self, c, ab, opts)
@@ -2778,6 +2949,8 @@ func attack(p: int, idx: int) -> void:
 		return
 	var atk: Dictionary = attacks_of(a)[idx]
 	var ops: Array = atk.get("fx", [])
+	if online and p == 0:
+		net.send(["atk", idx])
 	var prev := phase
 	phase = "anim"
 	close_menu()
@@ -2899,7 +3072,7 @@ func strike(a: Card, d: Card, dmg: int, weak: bool) -> void:
 ## Knock out every creature at 0 HP, hand out Prize cards, then fill empty Active spots.
 func check_ko() -> void:
 	var ko: Array = []
-	for p in 2:
+	for p: int in seats():
 		for c: Card in creatures(p):
 			if c.hp <= 0:
 				ko.append(c)
@@ -2918,17 +3091,17 @@ func check_ko() -> void:
 	layout_field(0)
 	layout_field(1)
 	refresh()
-	for p in 2:
+	for p: int in seats():
 		await take_prizes(p, owed[p])
-	for p in 2:
+	for p: int in seats():
 		if P[p].prizes.is_empty():
 			end_game(p, "You took your last Prize card." if p == 0 else "The opponent took their last Prize card.")
 			return
-	for p in 2:
+	for p: int in seats():
 		if creatures(p).is_empty():
 			end_game(1 - p, "You have no creatures left in play." if p == 0 else "The opponent has no creatures left in play.")
 			return
-	for p in 2:
+	for p: int in seats():
 		if P[p].active == null:
 			await promote(p)
 
@@ -2966,7 +3139,14 @@ func take_prizes(p: int, n: int) -> void:
 		return
 	var gold := Color(1.0, 0.85, 0.4)
 	var taken: Array = []
-	if p == 0 and not auto and pl.prizes.size() > n:
+	var choose: bool = pl.prizes.size() > n
+	if online and p == 1 and choose:
+		for k: Variant in (await _net_take("z"))[1]:
+			if int(k) >= 0 and int(k) < pl.prizes.size() and not taken.has(pl.prizes[int(k)]):
+				taken.append(pl.prizes[int(k)])
+	elif online and bot and choose:
+		taken = pl.prizes.slice(0, n)
+	elif not auto and p == 0 and choose:
 		var prev := phase
 		phase = "prize"
 		close_menu()
@@ -3000,8 +3180,10 @@ func take_prizes(p: int, n: int) -> void:
 				await wait(0.05)
 	else:
 		var pool: Array = pl.prizes.duplicate()
-		pool.shuffle()
+		mix(pool)
 		taken = pool.slice(0, n)
+	if online and p == 0 and choose:
+		net.send(["z", taken.map(func(z: Card) -> int: return pl.prizes.find(z))])
 	for c: Card in taken:
 		pl.prizes.erase(c)
 		c.set_glow(Color.WHITE, 0.0)
@@ -3418,7 +3600,9 @@ func _on_action(id: String) -> void:
 		if id == "retreat":
 			b = P[0].bench[0]
 			if P[0].bench.size() > 1:
-				b = await pick_target(P[0].active, P[0].bench.duplicate())
+				# Only the retreat itself is told to an online opponent.
+				asking = 0
+				b = await pick_target(P[0].active, P[0].bench.duplicate(), false)
 		if b != null and P[0].bench.has(b):
 			await retreat(0, b)
 	busy -= 1
@@ -3450,7 +3634,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			var c := creature_of(_field_at_mouse())
 			if c != null:
 				view_creature(c)
-	elif e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F1:
+	elif e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F1 and not online:
 		auto = not auto
 		close_menu()
 		refresh()
@@ -3723,6 +3907,218 @@ func _process(dt: float) -> void:
 			_shot_i += 1
 		if _shot_t >= shot_end:
 			get_tree().quit()
+
+
+# ──────────────────────────────────────────────────────── online play ──
+# Two games linked through `net` play the same match. Each plays its own player as
+# player 0 and the other as player 1, and both run the whole game from one seed, so
+# they only have to tell each other what their player decides: the cards played, the
+# attacks, and every choice an effect asks for, in the order they are made.
+
+## Open the link for an online game and agree on the match with the other player.
+## `mode` is "host" or "join", `addr` the host's address (the host may give ":port")
+## and `deck_id` the deck this player brings. False if the player backed out.
+func _net_open(mode: String, addr: String, deck_id: String) -> bool:
+	var d := Decks.find(deck_id)
+	if d.is_empty() or not Decks.legal(d):
+		var legal: Array = Decks.all().filter(func(x: Dictionary) -> bool: return Decks.legal(x))
+		d = legal.pick_random()
+	var deck := {"name": d.name, "cards": d.cards}
+	var at := Net.parse(addr)
+	var host_addr: String = at[0] if at[0] != "" else "127.0.0.1"
+	var port: int = at[1]
+	var lobby := NetLobby.new()
+	add_child(lobby)
+	var say := func(title: String, text: String, button: String) -> void:
+		lobby.say(title, text, button)
+		if bot:
+			print("NET LOBBY: %s %s" % [title, text.replace("\n", " ")])
+			if button == "Back":
+				get_tree().quit()
+	var err := net.host(port) if mode == "host" else net.join(host_addr, port)
+	if err != OK:
+		if mode == "host":
+			say.call("Cannot host", "Port %d could not be opened. Another game may already be hosting on it." % port, "Back")
+		else:
+			say.call("Cannot join", "%s is not an address this game can connect to." % host_addr, "Back")
+	elif mode == "host":
+		var where: Array = Net.local_addresses().map(func(a: String) -> String: return a if port == Net.PORT else "%s:%d" % [a, port])
+		var text := "Waiting for your opponent to join.\n\n"
+		if where.is_empty():
+			text += "This computer has no network address yet."
+		else:
+			text += "On the same network they join at\n%s" % "   or   ".join(where)
+		text += "\n\nOver the internet they need your public address, and your router must forward UDP port %d to this computer." % port
+		say.call("Hosting  ·  %s" % d.name, text, "Cancel")
+	else:
+		say.call("Joining  ·  %s" % d.name, "Connecting to %s ..." % (host_addr if port == Net.PORT else "%s:%d" % [host_addr, port]), "Cancel")
+	var fail := func(why: String) -> void:
+		if not online:
+			say.call("No game", why, "Back")
+	net.lost.connect(fail)
+	lobby.cancelled.connect(func() -> void: _lobby_done.emit(false))
+	if err == OK:
+		_net_shake(mode, deck, say)
+	var ok: bool = await _lobby_done
+	net.lost.disconnect(fail)
+	lobby.queue_free()
+	if not ok:
+		net.close()
+	return ok
+
+
+## Whether `d`, a deck as it came over the link, can be played here.
+func _net_deck_ok(d: Variant) -> bool:
+	if not d is Dictionary or not d.get("name") is String or not d.get("cards") is Dictionary:
+		return false
+	for k: Variant in d.cards:
+		if not k is String or not d.cards[k] is int:
+			return false
+	return Decks.legal(d)
+
+
+## The two games agree on the match: the joiner shows its cards' fingerprint and its
+## deck, and the host answers with the seed, its own deck and the battleground.
+func _net_shake(mode: String, deck: Dictionary, say: Callable) -> void:
+	var g := net.gen
+	var id := Net.cards_id()
+	if mode == "host":
+		var m: Array = await net.take()
+		var why := ""
+		if m.size() != 4 or m[0] != "hello":
+			why = "The other game did not introduce itself properly."
+		elif not m[1] is int or m[1] != Net.PROTO or not m[2] is String or m[2] != id:
+			why = "The two games are not the same version, or do not have the same cards."
+		elif not _net_deck_ok(m[3]):
+			why = "The opponent's deck cannot be played in this game."
+		if why != "":
+			net.send(["no", why])
+			say.call("No game", why, "Back")
+			return
+		var sd := randi()
+		net.send(["start", sd, deck, ground_id])
+		_net_begin(0, sd, [deck, m[3]])
+	else:
+		await net.linked
+		if g != net.gen:
+			return
+		say.call("Joining  ·  %s" % deck.name, "Connected. Waiting for the host to start the game ...", "Cancel")
+		net.send(["hello", Net.PROTO, id, deck])
+		var m: Array = await net.take()
+		if m.size() == 4 and m[0] == "start" and m[1] is int and m[3] is String and _net_deck_ok(m[2]):
+			set_ground(m[3])
+			_net_begin(1, m[1], [m[2], deck])
+		else:
+			say.call("No game", String(m[1]) if m.size() == 2 and m[0] == "no" and m[1] is String else "The host did not start the game properly.", "Back")
+			return
+	_lobby_done.emit(true)
+
+
+## Start an online match in seat `s` from seed `sd`. `decks` are the two decks, the
+## host's first. Everything here is rolled alike in both games.
+func _net_begin(s: int, sd: int, decks: Array) -> void:
+	online = true
+	seat = s
+	auto = false
+	rng.seed = sd
+	_net_decks = []
+	for d: Dictionary in decks:
+		_net_decks.append({"name": String(d.name), "cards": Decks.build(d, rng)})
+	first_p = (rng.randi() % 2) ^ seat
+
+
+## The card numbered `id` in both games (null if there is none).
+func net_card(id: Variant) -> Card:
+	if not id is String or not _net_cards.has(id) or not is_instance_valid(_net_cards[id]):
+		return null
+	return _net_cards[id]
+
+
+## The next thing the opponent decided, which must be of `kind`.
+func _net_take(kind: String) -> Array:
+	if not over:
+		hud.set_hint("Waiting for the opponent")
+	var m: Array = await net.take()
+	if not over:
+		hud.set_hint("")
+	if m.size() < 2 or m[0] != kind:
+		_net_broken("expected %s, got %s" % [kind, m])
+		await net.never
+	return m
+
+
+## The two games no longer agree; there is no way to go on.
+func _net_broken(what: String) -> void:
+	push_warning("Online game out of step: %s" % what)
+	if bot:
+		print("NET BROKEN: %s" % what)
+	end_game(0, "The two games fell out of step with each other.", "GAME ENDED")
+
+
+## Play out the opponent's turn (or their setup) as their game reports it.
+func remote_turn() -> void:
+	while not over:
+		hud.set_hint("Waiting for the opponent to set up" if setup else "")
+		var m: Array = await net.take()
+		if over:
+			return
+		var c: Card = net_card(m[1]) if m.size() > 1 else null
+		var ok := false
+		match m[0]:
+			"play":
+				if c != null and P[1].hand.has(c) and m.size() == 3:
+					ok = true
+					await play_card(1, c, net_card(m[2]))
+			"abil":
+				if c != null and c.owner_id == 1 and not setup:
+					ok = true
+					await use_ability(c)
+			"atk":
+				if m.size() == 2 and m[1] is int and P[1].active != null and not setup and m[1] >= 0 and m[1] < attacks_of(P[1].active).size():
+					ok = true
+					await attack(1, m[1])
+			"retreat":
+				if c != null and P[1].bench.has(c) and not setup:
+					ok = true
+					await retreat(1, c)
+			"toss":
+				if c != null and creatures(1).has(c) and not setup:
+					ok = true
+					await discard_token(c)
+			"end":
+				if m.size() == 2 and (setup or m[1] == state_id()):
+					hud.set_hint("")
+					return
+				if bot:
+					print("NET STATE here %s there %s" % [state_id(), m[1]])
+		if not ok and not over:
+			_net_broken("could not follow %s" % [m])
+			return
+
+
+## A fingerprint of the whole table, the same in both games as long as they agree.
+func state_id() -> String:
+	var ids := func(list: Array) -> Array: return list.map(func(c: Card) -> String: return c.net_id)
+	var unit := func(c: Card) -> Array:
+		if c == null:
+			return []
+		var marks: Array = c.marks.keys()
+		marks.sort()
+		return [c.net_id, c.data.name, c.hp, c.max_hp, c.poison, c.burn, c.cond, c.shield, marks, ids.call(c.attached), ids.call(c.under), c.tool.net_id if c.tool != null else ""]
+	var all: Array = [str(rng.state), field.net_id if field != null else ""]
+	for p: int in seats():
+		var pl: Dictionary = P[p]
+		all.append([
+			pl.deck.map(func(d: Dictionary) -> String: return d.name), ids.call(pl.hand), ids.call(pl.prizes),
+			ids.call(pl.grave), unit.call(pl.active), pl.bench.map(unit), pl.turns,
+		])
+	return JSON.stringify(all).md5_text()
+
+
+## What the AI playing this seat picks in a card window: any card that may be picked.
+func _bot_choice(items: Array) -> int:
+	var open: Array = range(items.size()).filter(func(i: int) -> bool: return items[i].get("on", true))
+	return open[randi() % open.size()] if not open.is_empty() else 0
 
 
 # ─────────────────────────────────────────────── scripted input test ──

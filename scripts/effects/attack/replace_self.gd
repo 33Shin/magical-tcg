@@ -22,7 +22,7 @@ func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 		a.refresh_stats()
 		g.update_status(a)
 		return
-	var d: Dictionary = (opts.pick_random() as Dictionary).duplicate()
+	var d: Dictionary = (g.any_of(opts) as Dictionary).duplicate()
 	d.was = a.data.get("was", a.data.name)
 	g.note("%s becomes a copy of %s" % [a.data.name, d.name])
 	var col: Color = DB.ELEM[d.elem]

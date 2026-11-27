@@ -54,7 +54,7 @@ func ai_use(g: Game, c: Card, ab: Dictionary) -> bool:
 func use(g: Game, c: Card, ab: Dictionary, target: Card) -> void:
 	var n := int(ab.get("n", 10))
 	var to := _to(g, c, ab, target)
-	if c.owner_id == 0 and not g.auto:
+	if g.human(c.owner_id):
 		var others: Array = g.creatures(_side(c)).filter(func(u: Card) -> bool: return u != target and (not true or u.hp > n))
 		if others.is_empty():
 			return

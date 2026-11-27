@@ -254,6 +254,43 @@ tests all of this: `Godot --path . --headless -s tools/deck_check.gd`.
 - 10 staple tactics, the same in every deck
 - 4 extras drawn at random from the remaining tactics, Gear and neutral Fields
 
+## Playing online
+
+Two people can play each other, each on their own computer. There is no server: one
+player's game hosts and the other's joins it, over Godot's own networking
+(`scripts/net.gd`).
+
+1. Both pick a deck on the deck selection screen.
+2. One presses **Host**. Their game opens UDP port 24565 and shows the addresses the
+   other player can use. The battleground chosen by the host is the one played on.
+3. The other types that address next to **Join** and presses it.
+
+On the same home network the host's local address (such as `192.168.1.20`) is all
+that is needed. Over the internet the joiner needs the host's public address, and the
+host's router must forward UDP port 24565 to the host's computer. A host can use
+another port by typing `:port` (for example `:30000`) in the address box before
+pressing **Host**; the joiner then adds it to the address, `203.0.113.5:30000`.
+
+Both games must be the same version with the same cards; the host turns away a game
+that is not, and a deck that is not legal. Decks you built yourself can be played:
+the list is sent to the other game.
+
+How it works: each game shows its own player at the bottom, and both play the whole
+match out from one seed chosen by the host, so the shuffles and coin flips come out
+alike. All the two games send each other is what their player decides: cards played,
+attacks, retreats and every choice an effect asks for. At the end of each turn they
+compare a fingerprint of the table, and stop the game if they ever disagree. Leaving,
+or **Surrender** in the menu, ends the game for both.
+
+Because both games hold the whole match, a player who went looking in their own
+game's memory could find the opponent's hand. This is meant for games between friends.
+
+| Option | What it does |
+|---|---|
+| `--host` or `--host=<port>` | Host straight away with the deck from `--deck`. |
+| `--join=<address>` | Join the game hosted there, with the deck from `--deck`. |
+| `--net-bot` | The AI plays your seat in an online game: two games started with it play a whole match by themselves, to test that they stay in step. |
+
 ## Where this lives in the project
 
 - Cards: `data/cards/*.json`
@@ -261,3 +298,4 @@ tests all of this: `Godot --path . --headless -s tools/deck_check.gd`.
 - Recipe for generated decks: `data/decks.json`
 - Effects: one script each in `scripts/effects/`
 - Rules: `scripts/game.gd`
+- Online play: `scripts/net.gd` (the link), `scripts/net_lobby.gd` (the hosting and joining window)

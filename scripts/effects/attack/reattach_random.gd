@@ -12,9 +12,9 @@ func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 		u.attached = []
 	if all.is_empty() or us.is_empty():
 		return
-	all.shuffle()
+	g.mix(all)
 	for e: Card in all:
-		var t: Card = us.pick_random()
+		var t: Card = g.any_of(us)
 		t.attached.append(e)
 		e.host = t
 	g.note("P%d's %d Energy cards are scattered at random among their creatures" % [p, all.size()])

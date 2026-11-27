@@ -6,7 +6,7 @@ extends Effect
 func use(g: Game, c: Card, ab: Dictionary, _target: Card) -> void:
 	var p := c.owner_id
 	var deck: Array = g.P[p].deck
-	var n := randi_range(1, int(ab.get("max", 4)))
+	var n := g.rng.randi_range(1, int(ab.get("max", 4)))
 	var got := 0
 	for i in n:
 		var at := -1
@@ -25,5 +25,5 @@ func use(g: Game, c: Card, ab: Dictionary, _target: Card) -> void:
 		await g._into_hand(p, e, false, -1.0)
 		got += 1
 	g.note("P%d takes %d %s Energy from the deck (of %d rolled)" % [p, got, ab.elem, n])
-	deck.shuffle()
+	g.mix(deck)
 	await g.shuffle_anim(p)

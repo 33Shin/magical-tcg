@@ -57,7 +57,7 @@ func use(g: Game, c: Card, ab: Dictionary, target: Card) -> void:
 	if not plan.is_empty() and plan[0] == target:
 		e = plan[1]
 		to = plan[2]
-	if p == 0 and not g.auto:
+	if g.human(p):
 		if others.size() > 1:
 			var pick := await g.pick_target(target, others)
 			if pick == null:

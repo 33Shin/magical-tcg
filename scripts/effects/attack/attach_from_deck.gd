@@ -38,7 +38,7 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 				break
 	var d: Dictionary = deck[at]
 	deck.remove_at(at)
-	deck.shuffle()
+	g.mix(deck)
 	g.note("P%d searches the deck for %s" % [p, d.name])
 	var e := g.make_card(d, p)
 	e.snap(g.deck_top(p), Card.FLAT_DOWN, Game.PILE_S)

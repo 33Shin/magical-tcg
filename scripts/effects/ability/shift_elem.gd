@@ -8,7 +8,7 @@ func needs_target() -> bool:
 
 
 func targets(g: Game, c: Card, _ab: Dictionary) -> Array:
-	return (g.creatures(0) + g.creatures(1)).filter(func(u: Card) -> bool:
+	return g.everyone().filter(func(u: Card) -> bool:
 		return u != c and u.data.elem != "neutral" and u.data.elem != c.data.elem)
 
 
