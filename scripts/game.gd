@@ -2959,10 +2959,29 @@ func retreat(p: int, b: Card) -> void:
 		net.send(["retreat", b.net_id])
 	pl.retreated = true
 	a.armed = false
-	for e: Card in _retreat_discards(a, retreat_cost(p)):
+	# Pay one Energy card at a time. A person picks each card whenever there is a real
+	# choice (the cards differ and not all of them are needed); otherwise, and for the
+	# AI, the cards the creature needs least go first.
+	var cost := retreat_cost(p)
+	var paid := 0
+	while paid < cost and not a.attached.is_empty():
+		var left := cost - paid
+		var e: Card = _retreat_discards(a, left)[0]
+		var names := {}
+		var total := 0
+		for k: Card in a.attached:
+			names[k.data.name] = true
+			total += DB.provides(k.data).size()
+		if names.size() > 1 and total > left and human(p):
+			var title := "%s  ·  choose an Energy to discard for the retreat%s" % [a.data.name, "" if left == 1 else "  (%d more to pay)" % left]
+			var i: int = await choose_card(title, a.attached.map(func(k: Card) -> Dictionary: return _tile(k.data)))
+			if i >= 0 and i < a.attached.size():
+				e = a.attached[i]
 		a.attached.erase(e)
+		paid += DB.provides(e.data).size()
 		to_grave(e)
 		sfx("tap", -8.0, 0.9)
+		layout_field(p, 0.2)
 		await wait(0.12)
 	note("P%d retreats %s" % [p, a.data.name])
 	await swap_active(p, b)
