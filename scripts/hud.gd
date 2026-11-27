@@ -19,6 +19,7 @@ const SETTINGS_FILE := "user://settings.cfg"
 var settings_btn: Button
 var settings: PanelContainer
 var _sound_btn: Button
+var _fullscreen_btn: Button
 var _surrender_btn: Button
 var _surrender_armed := false
 var _settings_shade: ColorRect
@@ -328,10 +329,29 @@ static func set_sound(on: bool) -> void:
 	cf.save(SETTINGS_FILE)
 
 
-## The Menu button in the top right corner and the window it opens: sound on or off, and
+## Whether the game fills the screen (the saved setting; windowed when nothing is saved).
+static func fullscreen_on() -> bool:
+	var cf := ConfigFile.new()
+	if cf.load(SETTINGS_FILE) != OK:
+		return false
+	return bool(cf.get_value("display", "fullscreen", false))
+
+
+static func set_fullscreen(on: bool) -> void:
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)
+	var cf := ConfigFile.new()
+	cf.load(SETTINGS_FILE)
+	cf.set_value("display", "fullscreen", on)
+	cf.save(SETTINGS_FILE)
+
+
+## The Menu button in the top right corner and the window it opens: sound on or off,
+## fullscreen on or off (also F11 and Alt+Enter), and
 ## Surrender, which asks once more before it gives the game away. Esc opens and closes it.
 func _build_settings() -> void:
 	AudioServer.set_bus_mute(0, not sound_on())
+	if fullscreen_on():
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	settings_btn = _mk_button("Menu")
 	settings_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	settings_btn.position = Vector2(-112, 12)
@@ -371,6 +391,11 @@ func _build_settings() -> void:
 		set_sound(not sound_on())
 		_refresh_settings())
 	box.add_child(_sound_btn)
+	_fullscreen_btn = _mk_button("")
+	_fullscreen_btn.pressed.connect(func() -> void:
+		set_fullscreen(not fullscreen_on())
+		_refresh_settings())
+	box.add_child(_fullscreen_btn)
 	_surrender_btn = _mk_button("")
 	_surrender_btn.pressed.connect(func() -> void:
 		if not _surrender_armed:
@@ -388,6 +413,7 @@ func _build_settings() -> void:
 
 func _refresh_settings() -> void:
 	_sound_btn.text = "Sound: On" if sound_on() else "Sound: Off"
+	_fullscreen_btn.text = "Fullscreen: On" if fullscreen_on() else "Fullscreen: Off"
 	_surrender_btn.text = "Really surrender? Click again" if _surrender_armed else "Surrender"
 
 
@@ -404,6 +430,11 @@ func set_surrender_enabled(on: bool) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo 			and (event.keycode == KEY_F11 or (event.keycode == KEY_ENTER and event.alt_pressed)):
+		set_fullscreen(not fullscreen_on())
+		_refresh_settings()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		toggle_settings()
 		get_viewport().set_input_as_handled()
