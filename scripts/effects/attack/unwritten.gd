@@ -3,7 +3,7 @@ extends Effect
 ## the time, gives the Defender a Special Condition picked at random.
 
 
-func power(_g: Game, x: Dictionary, op: Dictionary) -> void:
+func power(g: Game, x: Dictionary, op: Dictionary) -> void:
 	x.base = int(x.base) + 10 * g.rng.randi_range(0, int(op.get("max", 40)) / 10)
 
 

@@ -2226,6 +2226,12 @@ func printed(c: Card) -> void:
 	if c.data.has("was"):
 		var d := DB.by_name(c.data.was)
 		c.become(d, faces[d.name])
+		# The card has left play: a creature goes back to its own printed HP, not the
+		# HP of whatever it had turned into.
+		if d.type == "unit":
+			c.max_hp = int(d.hp)
+			c.hp = c.max_hp
+			c.refresh_stats()
 
 
 ## Return a creature card to its printed state when it leaves play.

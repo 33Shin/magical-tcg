@@ -7,7 +7,7 @@ func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 	var foe: int = 1 - int(x.p)
 	var bench: Array = g.P[foe].bench
 	var d: Card = x.d
-	if bench.is_empty() or d.hp <= 0 or g.P[foe].active != d:
+	if bench.is_empty() or d.hp <= 0 or g.P[foe].active != d or d.marks.has("veil"):
 		return
 	var t: Card = bench[0]
 	for u: Card in bench:

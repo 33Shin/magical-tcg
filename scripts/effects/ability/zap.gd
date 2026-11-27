@@ -9,7 +9,7 @@ func use(g: Game, c: Card, ab: Dictionary, _target: Card) -> void:
 
 
 ## The strike itself, from creature `c`. The attack step of the same name uses it too.
-func strike(g: Game, c: Card, n: int, who := "any") -> void:
+func strike(g: Game, c: Card, n: int, who := "any", attack := false) -> void:
 	var all: Array = g.creatures(1 - c.owner_id)
 	if who != "foe":
 		all = g.everyone().filter(func(u: Card) -> bool: return u != c)
@@ -18,6 +18,12 @@ func strike(g: Game, c: Card, n: int, who := "any") -> void:
 	var t: Card = g.any_of(all)
 	var col: Color = DB.ELEM[c.data.elem]
 	await g.wait(g.fx.projectile(c.position + Vector3(0, 3, 0), t.position, col, 0.3, 2.0, 0.6))
+	# Nothing an attack does reaches a veiled creature (an ability still does).
+	if attack and t.marks.has("veil"):
+		g.note("%s strikes at %s, but it is untouchable" % [c.data.name, t.data.name])
+		g.fx.number(t.position + Vector3(0, 0.6, 0), "Blocked", Color(0.7, 0.9, 1.0))
+		await g.wait(0.3)
+		return
 	g.fx.impact(t.position, col, 1.0)
 	g.sfx("blast", -3.0)
 	g.note("%s strikes %s for %d" % [c.data.name, t.data.name, n])

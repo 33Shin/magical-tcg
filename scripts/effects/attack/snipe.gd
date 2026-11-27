@@ -12,7 +12,7 @@ func _opts(g: Game, x: Dictionary, op: Dictionary) -> Array:
 func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var done: Array = []
 	for k in int(op.get("count", 1)):
-		var opts := _opts(g, x, op).filter(func(u: Card) -> bool: return u.hp > 0 and not done.has(u))
+		var opts := _opts(g, x, op).filter(func(u: Card) -> bool: return u.hp > 0 and not done.has(u) and not u.marks.has("veil"))
 		if opts.is_empty():
 			return
 		var t: Card = opts[0]
