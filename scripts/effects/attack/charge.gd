@@ -7,6 +7,9 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var a: Card = x.a
 	if op.has("mult"):
 		g.mark(a, "focus", int(op.mult), int(x.p), 1)
+		# No mark is left on an attacker that has already been knocked out.
+		if not a.marks.has("focus"):
+			return
 		a.marks.focus["name"] = op.get("name", "")
 	else:
 		g.mark(a, "charge", int(op.n), int(x.p), 1)

@@ -24,6 +24,12 @@ func strike(g: Game, c: Card, n: int, who := "any", attack := false) -> void:
 		g.fx.number(t.position + Vector3(0, 0.6, 0), "Blocked", Color(0.7, 0.9, 1.0))
 		await g.wait(0.3)
 		return
+	# Nor does an attack's damage reach a guarded Bench.
+	if attack and t.zone == "bench" and g.guarded(t.owner_id):
+		g.note("%s strikes at %s, but it is guarded on the Bench" % [c.data.name, t.data.name])
+		g.fx.number(t.position + Vector3(0, 0.6, 0), "Guarded", Color(0.8, 0.9, 1.0))
+		await g.wait(0.3)
+		return
 	g.fx.impact(t.position, col, 1.0)
 	g.sfx("blast", -3.0)
 	g.note("%s strikes %s for %d" % [c.data.name, t.data.name, n])
