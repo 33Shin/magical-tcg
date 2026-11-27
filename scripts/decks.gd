@@ -419,9 +419,8 @@ static func _free_id(name: String) -> String:
 
 # ── playing a deck ───────────────────────────────────────────────────────────
 
-## The deck as shuffled card data for a game (last element = top card). Two Basic
-## creatures (one, if the deck has only one) are always among the first seven cards
-## drawn, so nobody starts without a creature or loses to a single early knock-out.
+## The deck as shuffled card data for a game (last element = top card). Nothing is
+## arranged: an opening hand without a Basic creature is a mulligan (Game.mulligans).
 ## `rng` shuffles it instead of the global dice: an online game gives both players'
 ## games the same one.
 static func build(deck: Dictionary, rng: RandomNumberGenerator = null) -> Array:
@@ -437,24 +436,4 @@ static func build(deck: Dictionary, rng: RandomNumberGenerator = null) -> Array:
 			var held: Dictionary = out[i]
 			out[i] = out[k]
 			out[k] = held
-	var top := maxi(out.size() - 7, 0)
-	var have := 0
-	for i in range(top, out.size()):
-		if DB.matches(out[i], "basic"):
-			have += 1
-	# Trade Basics from lower down for opening cards that are not Basics.
-	var j := top
-	for i in top:
-		if have >= 2:
-			break
-		if not DB.matches(out[i], "basic"):
-			continue
-		while j < out.size() and DB.matches(out[j], "basic"):
-			j += 1
-		if j >= out.size():
-			break
-		var held: Dictionary = out[j]
-		out[j] = out[i]
-		out[i] = held
-		have += 1
 	return out

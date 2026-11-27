@@ -17,7 +17,7 @@ You win when any of these happens:
 |---|---|
 | Active | The one creature that attacks and is attacked. |
 | Bench | Up to 5 waiting creatures. |
-| Hand | Cards you can play. You start with 7. |
+| Hand | Cards you can play. You start with 7. With no Basic creature among them it is a **mulligan**: the hand is shown, shuffled back into the deck and 7 new cards are drawn, as often as it takes. The player who took fewer mulligans may then draw up to one extra card for each one the other player took beyond their own. |
 | Deck | Face down; you draw 1 card at the start of each turn. |
 | Discard pile | Used and knocked-out cards. Anyone may look through it. |
 | Prizes | 6 face-down cards set aside at the start. |
