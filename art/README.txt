@@ -1,7 +1,6 @@
 art/
   cards/            one picture per card (file names: see docs/making_cards.md)
-  back/             back.png is the card back the game uses; back_full.png is its
-                    full-size original
+  back/             back.png, the card back
   grounds/
     stone/          table.png, the stone table (the default battleground)
     forest/         the Enchanted Forest: ground.png, its props, and ground_prompt.txt

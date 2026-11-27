@@ -79,7 +79,6 @@ const COL_TARGET := Color(1.0, 0.9, 0.3)
 const COL_PICK := Color(0.35, 0.6, 1.0)
 const COL_HURT := Color(1.0, 0.2, 0.15)
 
-const HINT_MAIN := "Drag cards from your hand to play them   ·   Click your creatures to attack, retreat or use abilities   ·   Click a discard pile or right-click a creature to look at its cards   ·   Right-click a card in your hand to see it large   ·   F1 auto-play"
 
 var cam: Camera3D
 var cam_xf: Transform3D
@@ -1367,7 +1366,6 @@ func do_setup() -> void:
 		await ai_setup(0)
 	else:
 		phase = "main"
-		hud.set_hint("Drag a Basic creature onto the table: the first becomes your Active, the rest go to your Bench. Then press Begin.")
 		refresh()
 		await turn_done
 		phase = "anim"
@@ -1403,7 +1401,6 @@ func take_turn(p: int) -> void:
 		await ai_turn(p)
 	else:
 		phase = "main"
-		hud.set_hint(HINT_MAIN)
 		refresh()
 		await turn_done
 		phase = "anim"
@@ -1616,7 +1613,7 @@ func pick_target(src: Card, opts: Array) -> Card:
 	target_src = null
 	target_opts = []
 	fx.arrow_hide()
-	hud.set_hint(HINT_MAIN if not setup else "")
+	hud.set_hint("")
 	refresh()
 	return t as Card
 
@@ -2656,7 +2653,7 @@ func pick_bench(p: int, hint: String) -> Card:
 		var t: Variant = await target_chosen
 		c = t as Card
 		phase = prev
-		hud.set_hint(HINT_MAIN if (turn_p == 0 and prev == "main") else "")
+		hud.set_hint("")
 		refresh()
 	if c == null or not pl.bench.has(c):
 		c = best_bench(p)
@@ -2993,7 +2990,7 @@ func take_prizes(p: int, n: int) -> void:
 		prize_sel = []
 		phase = prev
 		_prize_window(false)
-		hud.set_hint(HINT_MAIN if (turn_p == 0 and prev == "main") else "")
+		hud.set_hint("")
 		# The ones left behind go back to their places on the table.
 		for c: Card in row:
 			c.set_glow(Color.WHITE, 0.0)
@@ -3554,6 +3551,15 @@ func _update_hover() -> void:
 	if hh < 0 and drag == null and free:
 		raw = _field_at_mouse()
 	hover = creature_of(raw)
+	# Over the opponent's hand: say how many cards they hold.
+	var foe_n: int = P[1].hand.size()
+	var on_foe := false
+	if hh < 0 and drag == null and hud.browser == null and phase != "prize":
+		for c: Card in P[1].hand:
+			if not c.flying and _ray_hit(o, d, c.global_transform) >= 0.0:
+				on_foe = true
+				break
+	hud.set_tip("Opponent's hand: %d card%s" % [foe_n, "" if foe_n == 1 else "s"] if on_foe else "", m)
 	# While a card window is open it drives the preview itself.
 	if not free or phase == "prize":
 		return

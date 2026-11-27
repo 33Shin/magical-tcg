@@ -205,6 +205,14 @@ func _elem_text(d: Dictionary) -> String:
 	return " and ".join(names) if names.size() <= 2 else ", ".join(names)
 
 
+## Make a one-line label's text smaller, down to `least`, until it is no wider than `width`.
+func _fit(l: Label, fsize: int, least: int, width: float) -> void:
+	var font := l.get_theme_font("font")
+	while fsize > least and font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x > width:
+		fsize -= 1
+	l.add_theme_font_size_override("font_size", fsize)
+
+
 func _tile(d: Dictionary) -> Button:
 	var el := Decks.elems(d)
 	var col: Color = DB.ELEM[el[0]] if not el.is_empty() else Color(0.5, 0.5, 0.55)
@@ -235,6 +243,7 @@ func _tile(d: Dictionary) -> Button:
 	b.add_child(vb)
 	var nm := _label(vb, d.name, 22, Color(0.98, 0.95, 0.88))
 	nm.clip_text = true
+	_fit(nm, 22, 15, vb.size.x)
 	var legal := Decks.legal(d)
 	var sub := _elem_text(d) + ("  ·  yours" if d.user else "")
 	_label(vb, sub if legal else "Not finished  ·  %d / %d cards" % [Decks.count(d), Decks.SIZE], 15, col.lightened(0.4) if legal else BAD)

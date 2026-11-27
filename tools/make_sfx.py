@@ -47,5 +47,3 @@ d = 0.9; x = t(d); crackle = noise(d) * (rng.uniform(0, 1, len(x)) > 0.93); save
 d = 0.9; x = t(d); save("turn", (np.sin(2*np.pi*523*x) + np.sin(2*np.pi*784*x) * (x > 0.12) + 0.4*np.sin(2*np.pi*1046*x)) * env(d, 0.004, 4), 0.4)
 # attack swoosh
 d = 0.22; x = t(d); save("swing", lowpass(noise(d), 0.05 + 0.5 * (x / d) ** 2) * (x / d) ** 1.5, 0.5)
-# face hit: big thud
-d = 0.6; save("face", sweep(d, 90, 38) * env(d, 0.002, 5) * 1.3 + 0.5 * lowpass(noise(d), 0.2) * env(d, 0.001, 12), 0.95)

@@ -30,6 +30,8 @@ var phase_lbl: Label
 var energy_lbl: Label
 var banner_lbl: Label
 var hint_lbl: Label
+var _tip: PanelContainer
+var _tip_lbl: Label
 var preview: TextureRect
 var vignette: ColorRect
 var _banner_tw: Tween
@@ -210,6 +212,36 @@ func set_phase(text: String) -> void:
 
 func set_hint(text: String) -> void:
 	hint_lbl.text = text
+
+
+## A small tooltip beside the mouse at `at`; "" puts it away.
+func set_tip(text: String, at := Vector2.ZERO) -> void:
+	if _tip == null:
+		if text == "":
+			return
+		_tip = PanelContainer.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.05, 0.06, 0.1, 0.92)
+		sb.border_color = Color(0.85, 0.68, 0.32, 0.9)
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(8)
+		sb.set_content_margin_all(8)
+		sb.content_margin_left = 14
+		sb.content_margin_right = 14
+		_tip.add_theme_stylebox_override("panel", sb)
+		_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_tip.z_index = 50
+		_tip_lbl = _mk_label(_tip, 22, Color(0.98, 0.95, 0.88))
+		hint_lbl.get_parent().add_child(_tip)
+	_tip.visible = text != ""
+	if text == "":
+		return
+	if _tip_lbl.text != text:
+		_tip_lbl.text = text
+		_tip.reset_size()
+	# Below and to the right of the pointer, kept on the screen.
+	var room := get_viewport().get_visible_rect().size - _tip.size - Vector2(8, 8)
+	_tip.position = Vector2(clampf(at.x + 18.0, 8.0, room.x), clampf(at.y + 22.0, 8.0, room.y))
 
 
 func banner(text: String, col: Color, hold := 0.7) -> void:
