@@ -4,7 +4,7 @@ render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabl
 // Laid over a creature while it is under Special Conditions, one look for each; they are
 // drawn together when it has several. The quad is larger than the card so that flames,
 // Zs and stars can leave its edges.
-//   Poisoned   a sickly murk over the face with bubbles rising through it
+//   Poisoned   a purple tint; one bubble at a time rises from the middle and pops above it
 //   Burned     flames climbing from the foot of the card, embers along its edge
 //   Asleep     the card goes dark and Zs drift off its corner
 //   Paralyzed  a faint charge on its edge; every few seconds arcs of electricity snap across it
@@ -43,28 +43,6 @@ void over(inout vec3 c, inout float a, vec3 lc, float la) {
 	a = na;
 }
 
-// One sheet of bubbles rising at `speed`; `cell` is their spacing.
-float bubbles(vec2 p, float cell, float speed, float s) {
-	vec2 g = vec2(p.x, p.y - TIME * speed) / cell;
-	vec2 id = floor(g);
-	// Every column runs at its own height, so the bubbles do not rise in rows.
-	g.y += hash(id.x + s) * 7.0;
-	id = floor(g);
-	vec2 f = fract(g) - 0.5;
-	float h = hash2(id + s);
-	if (h < 0.45) {
-		return 0.0;
-	}
-	vec2 c = (vec2(hash2(id + s + 3.1), hash2(id + s + 7.7)) - 0.5) * 0.45;
-	c.x += sin(TIME * 2.0 + h * 40.0) * 0.06;
-	float rad = mix(0.12, 0.26, hash2(id + s + 1.3));
-	float r = length(f - c);
-	float ring = smoothstep(0.05, 0.0, abs(r - rad));
-	float fill = smoothstep(rad, rad - 0.05, r) * 0.25;
-	float shine = smoothstep(rad * 0.35, 0.0, length(f - c - vec2(-rad, rad) * 0.42));
-	return ring * 0.8 + fill + shine * 0.9;
-}
-
 void fragment() {
 	vec2 p = (UV - 0.5) * quad_size;
 	p.y = -p.y;
@@ -98,16 +76,30 @@ void fragment() {
 	// ── Poisoned
 	if (ail.x > 0.001) {
 		float k = ail.x;
-		float murk = texture(noise_tex, vec2(p.x * 0.3 + sin(t * 0.4) * 0.1, p.y * 0.3 - t * 0.07)).r;
-		float murk2 = texture(noise_tex, vec2(p.x * 0.55 + 0.37, p.y * 0.55 - t * 0.12)).r;
-		float m = smoothstep(0.25, 0.8, murk * 0.6 + murk2 * 0.4);
-		vec3 pc = mix(vec3(0.3, 0.05, 0.45), vec3(0.6, 0.2, 0.85), m);
-		over(col, a, pc, mask * k * (0.16 + 0.26 * m));
-		over(col, a, vec3(0.75, 0.35, 1.0) * 1.5, exp(-abs(sd) * 26.0) * k * (0.35 + 0.2 * sin(t * 2.2)));
-		// Bubbles come up through the card and pop a little way above it.
-		float b = bubbles(p, 0.2, 0.34, seed) + bubbles(p + 0.53, 0.13, 0.5, seed + 9.0) * 0.8;
-		float reach = smoothstep(hc.x + 0.06, hc.x - 0.02, abs(p.x)) * smoothstep(-hc.y - 0.02, -hc.y + 0.25, p.y) * smoothstep(hc.y + 0.3, hc.y - 0.1, p.y);
-		over(col, a, vec3(0.85, 0.6, 1.0) * 1.7, b * reach * k);
+		float breathe = 0.5 + 0.5 * sin(t * 1.3);
+		vec3 pc = vec3(0.45, 0.12, 0.65);
+		over(col, a, pc, mask * k * (0.2 + 0.08 * breathe));
+		over(col, a, vec3(0.75, 0.35, 1.0) * 1.5, exp(-abs(sd) * 26.0) * k * (0.3 + 0.2 * breathe));
+		// One bubble at a time comes up from the middle of the card, swells, and pops
+		// a little way above it; then a rest before the next.
+		float every = 2.6;
+		float ph = fract(t / every) * every;
+		float u = ph / 1.7;
+		if (u < 1.0) {
+			float nth = floor(t / every);
+			vec2 c = vec2(sin(u * 6.0 + nth * 2.3) * 0.07, mix(-0.12, hc.y + 0.24, u * (0.6 + 0.4 * u)));
+			float pop = smoothstep(0.88, 1.0, u);
+			float rad = mix(0.07, 0.17, u) * (1.0 + pop * 0.5);
+			float r = length(p - c);
+			float show = smoothstep(0.0, 0.12, u) * (1.0 - pop) * k;
+			float ring = smoothstep(0.024, 0.006, abs(r - rad));
+			float fill = smoothstep(rad, rad - 0.05, r) * 0.3;
+			float shine = smoothstep(rad * 0.32, 0.0, length(p - c - vec2(-rad, rad) * 0.42));
+			over(col, a, vec3(0.1, 0.0, 0.18), smoothstep(0.06, 0.025, abs(r - rad)) * show * 0.8);
+			over(col, a, vec3(0.7, 0.4, 0.95), fill * show);
+			over(col, a, vec3(0.88, 0.65, 1.0) * 1.6, ring * show);
+			over(col, a, vec3(1.0, 0.92, 1.0) * 1.7, shine * show * 0.9);
+		}
 	}
 
 	// ── Burned

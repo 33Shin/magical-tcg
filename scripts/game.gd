@@ -3842,7 +3842,7 @@ func _update_hover() -> void:
 	var hand: Array = P[0].hand
 	var n := hand.size()
 	# A choice window put aside leaves the table free to be looked at (not played on).
-	var free := (hud.browser == null and phase != "choose") or hud.tucked
+	var free := (hud.browser == null and phase != "choose") or (hud.tucked and not hud.viewing())
 	if free and drag == null and phase != "target" and phase != "promote" and phase != "prize" and not over:
 		# Resting slots decide first, so sliding sideways switches cards even while the
 		# enlarged hovered card overlaps its neighbours; its raised part is the fallback.
@@ -3894,7 +3894,20 @@ func _update_hover() -> void:
 
 
 func _press() -> void:
-	if over or P.size() < 2 or phase == "choose":
+	if over or P.size() < 2:
+		return
+	if phase == "choose":
+		# With the choice window put away the table can be looked into: a click opens
+		# a discard pile or a creature, the next click closes it again.
+		if hud.tucked:
+			if hud.viewing():
+				hud.hide_cards()
+			elif hover != null:
+				view_creature(hover)
+			else:
+				var pile := _extra_at_mouse()
+				if pile != null and pile.zone == "grave":
+					view_pile(pile.owner_id)
 		return
 	if hud.browser != null:
 		hud.hide_cards()

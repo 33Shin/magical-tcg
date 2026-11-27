@@ -51,6 +51,10 @@ var browser_pick := false
 var tucked := false
 var _tuck_tab: Button
 var _tuck_x := 0.0
+## The card picker that was put away, kept here while a viewer (a discard pile, a
+## creature) is open in its place.
+var _stash: PanelContainer
+var _stash_items: Array = []
 var prize_ui: Control
 var prize_sub: Label
 var prize_btn: Button
@@ -481,6 +485,11 @@ func _mk_button(text: String) -> Button:
 	return b
 
 
+## Whether a window for looking at cards (not for picking one) is open.
+func viewing() -> bool:
+	return browser != null and not browser_pick
+
+
 ## The window that can be put away now: the card picker or the list of options.
 func _tuck_window() -> Control:
 	if browser != null and browser_pick:
@@ -490,6 +499,9 @@ func _tuck_window() -> Control:
 
 ## Put the choice window away off the right edge of the screen, or bring it back.
 func set_tucked(on: bool) -> void:
+	# Back to the choice: whatever was being looked at meanwhile closes.
+	if not on and viewing():
+		hide_cards()
 	var win := _tuck_window()
 	if win == null or on == tucked:
 		return
@@ -572,7 +584,15 @@ func hide_menu() -> void:
 ## card_picked(index); there is no Close button. Otherwise it is a viewer the player
 ## closes.
 func show_cards(title: String, items: Array, pick: bool) -> void:
-	hide_cards()
+	if viewing():
+		hide_cards()
+	# A viewer opened while the card picker is put away takes its place for now.
+	if not pick and tucked and browser != null and browser_pick:
+		_stash = browser
+		_stash_items = browser_items
+		browser = null
+	else:
+		hide_cards()
 	browser_items = items
 	browser_pick = pick
 	var vs := get_viewport().get_visible_rect().size
@@ -670,6 +690,12 @@ func hide_cards() -> void:
 		browser = null
 		browser_items = []
 		show_preview(null)
+		if _stash != null:
+			browser = _stash
+			browser_items = _stash_items
+			browser_pick = true
+			_stash = null
+			_stash_items = []
 
 
 ## The text and button of the Prize window (its frame is drawn in 3D behind the cards).
