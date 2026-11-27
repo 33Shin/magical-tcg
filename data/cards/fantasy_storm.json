@@ -192,7 +192,7 @@
       ],
       "tails": [
        {
-        "op": "flip_fail"
+        "op": "fail"
        }
       ]
      }
@@ -608,7 +608,8 @@
      {
       "op": "bench",
       "n": 10,
-      "elem": "defender"
+      "elem": "defender",
+      "who": "all"
      }
     ],
     "text": "If the Defending summon isn't Neutral, this attack does 10 damage to each Benched summon of the same type as the Defending summon (including your own)."

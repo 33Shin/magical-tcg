@@ -248,7 +248,9 @@
   "elem": "neutral",
   "fx": "devolve",
   "rank": "choose",
-  "text": "Choose 1 of your own summons in play and a rank of ascension. Discard all ascension cards of that rank or higher attached to that summon. That summon is no longer Asleep, Confused, Paralyzed, Poisoned, or anything else that might be the result of an attack (just as if you had ascended it)."
+  "text": "Choose 1 of your own summons in play and a rank of ascension. Discard all ascension cards of that rank or higher attached to that summon. That summon is no longer Asleep, Confused, Paralyzed, Poisoned, or anything else that might be the result of an attack (just as if you had ascended it).",
+  "aim": "evolved",
+  "to": "grave"
  },
  {
   "name": "Dewglass Phial",
@@ -307,7 +309,7 @@
   "elem": "neutral",
   "fx": "revive",
   "who": "foe",
-  "text": "Choose 1 base summon card from your opponent's discard pile and put it onto his or her Bench. (You can't play summon Flute if your opponent's Bench is full.)"
+  "text": "Choose 1 base summon card from your opponent's discard pile and put it onto his or her Bench. (You can't play Reed of Returning if your opponent's Bench is full.)"
  },
  {
   "name": "The Dice Witch",
@@ -316,8 +318,8 @@
   "elem": "neutral",
   "fx": "reshuffle",
   "n": 8,
-  "flip": true,
-  "text": "Shuffle your hand into your deck. Flip a coin. If heads, draw 8 cards. If tails, draw 1 card."
+  "text": "Shuffle your hand into your deck. Flip a coin. If heads, draw 8 cards. If tails, draw 1 card.",
+  "tails": 1
  },
  {
   "name": "Wheel of Return",

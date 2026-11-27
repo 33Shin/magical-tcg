@@ -830,7 +830,13 @@ func can_use_attack(p: int, i: int) -> bool:
 		if a.marks.has(m) and int(a.marks[m].n) == i:
 			return false
 	var atks := attacks_of(a)
-	return i >= 0 and i < atks.size() and missing_for(a, atks[i].cost).is_empty() and can_pay_extra(a, atks[i])
+	if i < 0 or i >= atks.size():
+		return false
+	# A step marked "only_if_damaged" needs damage on the attacker to be used at all.
+	for op: Dictionary in atks[i].get("fx", []):
+		if op.get("only_if_damaged", false) and a.hp >= a.max_hp:
+			return false
+	return missing_for(a, atks[i].cost).is_empty() and can_pay_extra(a, atks[i])
 
 
 ## An attack's `extra_cost`: {"energy": n} Energy cards (of `elem`, if given) discarded
@@ -964,13 +970,16 @@ func calc_damage(a: Card, d: Card, base: int, pierce := false) -> Array:
 		return [0, false, false]
 	var dmg := base + attack_bonus(a) + marked(a, "charge") - marked(a, "weaken")
 	if pierce:
-		return [maxi(dmg, 0), false, false]
+		return [maxi(dmg + (marked(a, "spur") if dmg > 0 else 0), 0), false, false]
 	var weak: bool = weak_of(d) == a.data.elem
 	var res: bool = resist_of(d) == a.data.elem
 	if weak:
 		dmg *= 2
 	if res:
 		dmg -= 20
+	# Added after Weakness and Resistance, and only to an attack that still does damage.
+	if dmg > 0:
+		dmg += marked(a, "spur")
 	dmg = int(ask("damage_taken", {"a": a, "d": d, "n": dmg}).n)
 	if d.marks.has("halve"):
 		dmg = (dmg / 20) * 10
@@ -999,8 +1008,19 @@ func needs_target(c: Card) -> bool:
 		"unit":
 			return c.data.stage > 0
 		"tactic":
-			return Effects.of("tactic", c.data.fx).aim() != ""
+			return tactic_aim(c) != ""
 	return false
+
+
+## Aims that only ever point at the player's own creatures.
+const OWN_AIMS := ["hurt", "sick", "bench", "own", "evolved"]
+
+
+## What a tactic card is aimed at: the card's own `aim` if it gives one, otherwise its
+## effect's.
+func tactic_aim(c: Card) -> String:
+	var kind: String = c.data.get("aim", "")
+	return kind if kind != "" else Effects.of("tactic", c.data.fx).aim()
 
 
 ## The creatures a hand card may legally be played onto.
@@ -1016,7 +1036,14 @@ func targets_for(p: int, c: Card) -> Array:
 			var from := DB.species(c.data.evolves)
 			return creatures(p).filter(func(u: Card) -> bool: return DB.species(u.data.name) == from and not u.fresh)
 		"tactic":
-			return aim_targets(p, Effects.of("tactic", c.data.fx).aim())
+			var kind := tactic_aim(c)
+			var opts := aim_targets(p, kind)
+			# A cost paid in Energy comes off the creature the card is played on, so
+			# that creature must have it.
+			var en := int(c.data.get("cost", {}).get("energy", 0))
+			if en > 0 and OWN_AIMS.has(kind):
+				opts = opts.filter(func(u: Card) -> bool: return u.attached.size() >= en)
+			return opts
 	return []
 
 
@@ -2269,7 +2296,7 @@ func discard_energy(c: Card, n: int, elem: String, by: int) -> void:
 const MARK_NAME := {
 	"brace": "Braced", "harden": "Hardened", "veil": "Untouchable", "weaken": "Weakened",
 	"blind": "Blinded", "disarm": "Cannot attack", "seal": "Attack sealed", "root": "Cannot retreat",
-	"bond": "Bond", "charge": "Charged", "spent": "Recovering", "halve": "Half damage", "attune": "Attuned", "focus": "Focused",
+	"bond": "Bond", "charge": "Charged", "spent": "Recovering", "halve": "Half damage", "attune": "Attuned", "focus": "Focused", "spur": "Spurred",
 }
 
 
@@ -2279,7 +2306,7 @@ const MARK_LOOK := {
 	"brace": "armour", "harden": "armour", "halve": "armour", "veil": "veil",
 	"charge": "power", "focus": "power", "weaken": "weaken", "blind": "blind",
 	"disarm": "disarm", "seal": "seal", "spent": "spent", "root": "root",
-	"bond": "bond", "attune": "attune",
+	"bond": "bond", "attune": "attune", "spur": "power",
 }
 
 
@@ -2295,6 +2322,7 @@ const MARK_LOOK := {
 ##   root        it cannot retreat                       bond      if an attack knocks it out, the attacker goes too
 ##   halve       attacks do half damage to it            attune    its Energy all counts as one element
 ##   focus n     one named attack of its does n times its base damage
+##   spur n      its attacks do n more, added after Weakness and Resistance
 func mark(c: Card, mname: String, n := 1, ends := -1, skip := 0) -> void:
 	if c == null or c.hp <= 0:
 		return
@@ -3734,7 +3762,7 @@ func _process(dt: float) -> void:
 	if phase == "target" and target_src != null:
 		var to := _mouse_on_plane(0.3)
 		var col := Color(1.0, 0.4, 0.2)
-		if target_src.data.type != "tactic" or not Effects.of("tactic", target_src.data.fx).hostile():
+		if target_src.data.type != "tactic" or not Effects.of("tactic", target_src.data.fx).hostile() or OWN_AIMS.has(tactic_aim(target_src)):
 			col = (DB.ELEM[target_src.data.elem] as Color).lightened(0.2)
 		if hover != null and target_opts.has(hover):
 			to = hover.position + Vector3(0, 0.15, 0)

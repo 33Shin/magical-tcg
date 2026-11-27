@@ -1,6 +1,8 @@
 extends Effect
-## Take the top Evolution card off an evolved creature in play (either player's) and
-## put it into its owner's hand (the discard pile with "to": "grave").
+## Take the top Evolution card off an evolved creature in play (either player's; give
+## the card "aim": "evolved" for your own only) and put it into its owner's hand (the
+## discard pile with "to": "grave"). With "rank": "choose" the player may take every
+## Evolution card off a twice-evolved creature instead of only the top one.
 
 
 func aim() -> String:
@@ -11,12 +13,23 @@ func hostile() -> bool:
 	return true
 
 
-func run(g: Game, _p: int, c: Card, target: Card) -> void:
+func run(g: Game, p: int, c: Card, target: Card) -> void:
 	await g.wait(g.fx.projectile(c.position, target.position, DB.ELEM[c.data.elem], 0.4, 2.2, 0.8))
-	await g.devolve(target, c.data.get("to", "hand"))
+	var n := 1
+	if c.data.get("rank", "") == "choose" and target.under.size() > 1 and g.human(p):
+		var k: int = await g.choose_option("Take off which cards?", ["The top Evolution card only", "Every Evolution card"])
+		n = target.under.size() if k == 1 else 1
+	var to: String = c.data.get("to", "hand")
+	for i in n:
+		if target.under.is_empty():
+			break
+		target = await g.devolve(target, to)
 
 
-func ai_wants(g: Game, p: int, _c: Card) -> bool:
+## The AI uses it against the opponent's evolved creatures, never on its own.
+func ai_wants(g: Game, p: int, c: Card) -> bool:
+	if c.data.get("aim", "") == "evolved":
+		return false
 	return not g.aim_targets(p, "foe_evolved").is_empty()
 
 

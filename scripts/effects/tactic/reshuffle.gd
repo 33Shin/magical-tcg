@@ -1,5 +1,6 @@
 extends Effect
-## Shuffle the hand into the deck, then draw `n` cards.
+## Shuffle the hand into the deck, then draw `n` cards. With `tails`, a coin is flipped
+## after the shuffle: heads draws `n` cards, tails draws `tails` cards.
 
 
 func can_play(g: Game, p: int, _c: Card) -> bool:
@@ -20,7 +21,10 @@ func run(g: Game, p: int, c: Card, _target: Card) -> void:
 	g.update_deck(p)
 	await g.shuffle_anim(p)
 	await g.wait(0.2)
-	for i in int(c.data.n):
+	var n := int(c.data.n)
+	if c.data.has("tails") and not await g.flip(c):
+		n = int(c.data.tails)
+	for i in n:
 		g.draw_card(p)
 		await g.wait(0.3 / Game.DRAW_SPEED)
 	await g.wait(0.75)

@@ -1,6 +1,7 @@
 extends Effect
 ## Move `n` damage (10 if not given) from one of your creatures to another, without
-## knocking it out. "repeat": true allows it any number of times a turn.
+## knocking it out. "repeat": true allows it any number of times a turn. With "to":
+## "self" the damage can only go onto the creature that has the ability.
 
 
 func can_use(g: Game, c: Card, ab: Dictionary) -> bool:
@@ -15,16 +16,27 @@ func _side(c: Card) -> int:
 	return c.owner_id
 
 
+func _to_self(ab: Dictionary) -> bool:
+	return ab.get("to", "") == "self"
+
+
 ## The creature the damage is taken from.
 func targets(g: Game, c: Card, ab: Dictionary) -> Array:
 	var all := g.creatures(_side(c))
 	if all.size() < 2:
 		return []
-	return all.filter(func(u: Card) -> bool: return u.max_hp - u.hp >= int(ab.get("n", 10)))
+	var n := int(ab.get("n", 10))
+	if _to_self(ab):
+		if c.hp <= n:
+			return []
+		all = all.filter(func(u: Card) -> bool: return u != c)
+	return all.filter(func(u: Card) -> bool: return u.max_hp - u.hp >= n)
 
 
 func _to(g: Game, c: Card, ab: Dictionary, from: Card) -> Card:
 	var n := int(ab.get("n", 10))
+	if _to_self(ab):
+		return c if (c != from and c.hp > n) else null
 	var best: Card = null
 	for u: Card in g.creatures(_side(c)):
 		if u == from or (true and u.hp <= n):
@@ -54,7 +66,7 @@ func ai_use(g: Game, c: Card, ab: Dictionary) -> bool:
 func use(g: Game, c: Card, ab: Dictionary, target: Card) -> void:
 	var n := int(ab.get("n", 10))
 	var to := _to(g, c, ab, target)
-	if c.owner_id == 0 and not g.auto:
+	if not _to_self(ab) and c.owner_id == 0 and not g.auto:
 		var others: Array = g.creatures(_side(c)).filter(func(u: Card) -> bool: return u != target and (not true or u.hp > n))
 		if others.is_empty():
 			return

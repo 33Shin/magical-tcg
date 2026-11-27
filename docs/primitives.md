@@ -63,13 +63,13 @@ They are loaded only with `--lab` and are not part of the game. `--deck=lab-a` t
 `lab-f` are decks made of them, and `python tools/lab_run.py 3` plays AI games with
 them and reports which primitives fired and any script errors.
 
-## Attack steps (69)
+## Attack steps (70)
 
 | Name | What it does | Used by |
 |---|---|---|
 | `attach_from_deck` | Search the deck for a card of kind `what` (a basic Energy by default), attach it to one of your creatures, shuffle. | Thunder Censer • Lv. 35 |
 | `ban_tactics` | The opponent cannot play tactic cards (of either kind) during their next turn. | Wellwater Novice |
-| `bench` | `n` damage to each Benched creature: the opponent's, or with `who` "own" / "all". With `elem` only creatures of that element are hit ("defender" = the Defender's). | Twin Flue Fiend |
+| `bench` | `n` damage to each Benched creature: the opponent's, or with `who` "own" / "all". With `elem` only creatures of that element are hit ("defender" = the Defender's; a Neutral Defender has no type to match, so nothing is hit). | Twin Flue Fiend |
 | `blind` | During the opponent's next turn, the Defender must flip a coin to attack: on tails the attack does nothing. | Crucible Imp • Lv. 31 |
 | `bond` | If an attack knocks the attacker out during the opponent's next turn, the creature that did it is knocked out too. | Votive Wisp • Lv. 8 |
 | `brace` | During the opponent's next turn, attacks do `n` less damage to the attacker. | Gutterwax Ooze |
@@ -85,6 +85,7 @@ them and reports which primitives fired and any script errors.
 | `draw` | The attacking player draws `n` cards. | Silverglass Kitten • Lv. 15 |
 | `either` | Flip one coin: on heads the steps listed in `heads` happen, on tails the steps in `tails`. Each is a list of attack steps like `fx` itself; either may be left out. | King of the Thorn March |
 | `extra_energy` | `n` more damage for each Energy attached to the attacker beyond the attack's cost, for at most `max` extra Energy. With `elem` only Energy of that element counts. | Admiral of the Drowned Bells |
+| `fail` | The attack does nothing, not even damage. For one side of an `either` coin (which has already been flipped; `flip_fail` would flip a second one). | lab only |
 | `fetch` | Search the deck for a card of kind `what`, put it into the hand, shuffle. | lab only |
 | `fill_bench` | Each player fills their Bench with Basic creatures taken at random from their deck (all of them, if there are too few), then shuffles the deck. | Ivory Oathkeeper • Lv. 32 |
 | `flip_bonus` | Flip a coin. If heads, `n` more damage. | Slagmaw Hound • Lv. 34 |
@@ -98,7 +99,7 @@ them and reports which primitives fired and any script errors.
 | `harden` | During the opponent's next turn, damage of `n` or less done to the attacker by an attack is prevented. | Basalt Porter |
 | `heal_self` | Heal `n` damage from the attacker (all of it with "all": true). With "if_dealt": true only if the attack did damage to the Defender. | Acorn Fawn |
 | `if_status` | `n` more damage if the Defender has a Special Condition. | lab only |
-| `mill` | Discard the top `n` cards of the opponent's deck (the attacker's own with "who": "self"). | Crown of Ash Phoenix Prime • Lv. 35 |
+| `mill` | Discard the top `n` cards of the opponent's deck (the attacker's own with "who": "self"). With "n": "discarded" the attacker may first discard any number of the Energy cards attached to it (only those of element `elem`, if given), and that many cards are discarded from the deck. | Crown of Ash Phoenix Prime • Lv. 35 |
 | `mimic` | Use one of the Defender's attacks as this attack: the one that would do the most, or with "choose": true one the attacker chooses. Its Energy cost is ignored. | Bellstar Sprite |
 | `minus_damage` | `n` less damage for each 10 damage on the attacker. | Glyphwright Champion |
 | `mirror` | Does the damage the last attack did to the attacker during the opponent's last turn. Fails if it took none. | Pennant Falcon |
@@ -113,29 +114,29 @@ them and reports which primitives fired and any script errors.
 | `per_named` | `n` more damage for each creature called `name` its owner has in play. | Queen of the Rose Gate |
 | `pierce` | This attack's damage is not affected by Weakness, Resistance or anything protecting the Defender. | Orrery Swarm • Lv. 35 |
 | `plus` | The attack does `n` more damage. Useful inside `either`: heads adds damage, tails does something else. | lab only |
-| `pull` | The attacker chooses one of the opponent's Benched creatures; it becomes their Active. | Banquet Maw |
+| `pull` | The attacker chooses one of the opponent's Benched creatures; it becomes their Active. | Ninewick Vixen • Lv. 32 |
 | `reattach_random` | Take every Energy card off all of the attacker's side's creatures and put each one back on one of them at random. | Lodestone Mote • Lv. 15 |
-| `recharge` | Attach up to `n` basic Energy cards (of element `elem`, if given) from the discard pile to the attacker. | Exiled Mirror Scion • Lv. 60 |
+| `recharge` | Attach up to `n` basic Energy cards (of element `elem`, if given) from the discard pile to the attacker. "what": "anyenergy" allows special Energy cards too. | Exiled Mirror Scion • Lv. 60 |
 | `recoil` | The attacker does `n` damage to itself. | Slagmaw Hound • Lv. 45 |
 | `replace_self` | Remove all damage, Special Conditions and marks from the attacker, then turn it into a copy of a Basic creature picked at random from its owner's deck (never the same card). It stays that copy until it leaves play; the card copied stays in the deck. | Mimic Droplet |
-| `reresist` | The attacker's Resistance becomes element `elem` (the Defender's element if none is given) for as long as it stays in play. With "elem": "choose" the attacker picks the element. | Folded Vellum Imp |
-| `reweak` | The Defender's Weakness becomes element `elem` (the attacker's element if none is given) for as long as it stays in play. With "elem": "choose" the attacker picks the element. | Folded Vellum Imp |
+| `reresist` | The attacker's Resistance becomes element `elem` (the Defender's element if none is given) for as long as it stays in play. With "elem": "choose" the attacker picks the element (never Neutral). | Folded Vellum Imp |
+| `reweak` | The Defender's Weakness becomes element `elem` (the attacker's element if none is given) for as long as it stays in play. With "elem": "choose" the attacker picks the element (never Neutral), and a Defender with no Weakness is left alone. | Folded Vellum Imp |
 | `root` | The Defender cannot retreat during the opponent's next turn. | Banquet Maw |
 | `salvage` | Put up to `n` cards of kind `what` from the discard pile into the hand. | Drowsy Tide Imp • Lv. 18 |
 | `scoop_foe_cond` | Unless the attack knocked the Defender out, the Defender and every card attached to it go back to the opponent's hand. | Herald of the High Aerie • Lv. 40 |
-| `scry` | Look at the top `n` cards of your deck (the opponent's with "who": "foe") and put them back in any order. | Pendulum Mesmerist |
+| `scry` | Look at the top `n` cards of your deck (the opponent's with "who": "foe"; whichever the attacker chooses with "who": "choose") and put them back in any order. | Pendulum Mesmerist |
 | `seal` | During the opponent's next turn, the Defender cannot use one of its attacks: the one that does the most damage, or with "choose": true one the attacker chooses. | Eddy Warden |
 | `shield` | Attacks do no damage to the attacker during the opponent's next turn. | Lantern Chrysalis |
 | `snipe` | `n` damage to one of the opponent's Benched creatures (to any of their creatures with "who": "any"), chosen by the attacker. No Weakness or Resistance. With `count` it hits up to that many different creatures. | Ribbonstep Initiate |
 | `spent_permanent` | This attack cannot be used again for as long as the attacker stays in play, whether or not it worked and even if the attacker goes to the Bench and comes back. | Wandrush Pilgrim |
 | `status` | Give status `s` to the Defender, or to the attacker with "who": "self". With `n`, Poison does that much damage between turns instead of 10. | Hearthwick Fox |
 | `status_either` | Flip a coin: the Defender gets status `heads` or status `tails`. | Soot Bladder |
-| `switch_foe` | The opponent switches their Active with a Benched creature: one they choose, or one picked at random with "random": true. | Ninewick Vixen • Lv. 32 |
+| `switch_foe` | The opponent switches their Active with a Benched creature: one they choose, or one picked at random with "random": true. | Moonveil Seraph |
 | `switch_self` | The attacker switches with one of its owner's Benched creatures: one its owner chooses, or one picked at random with "random": true. | Council Oak |
 | `unwritten` | Does a random amount of damage (0 to `max`, 40 by default, in tens) and then, half the time, gives the Defender a Special Condition picked at random. | Opal Wishling • Lv. 15 |
 | `veil` | During the opponent's next turn, no damage or other effects of attacks reach the attacker. (Give the step "flip": "heads" to make it depend on a coin.) | Pyrecrest Courser |
 | `weaken` | During the opponent's next turn, the Defender's attacks do `n` less damage. | lab only |
-| `zap` | `n` damage to a creature chosen at random from every other creature in play, friend or foe. No Weakness or Resistance. | Herald of the High Aerie • Lv. 38 |
+| `zap` | `n` damage to a creature chosen at random from every other creature in play, friend or foe; with `who` "foe", from the opponent's creatures only. No Weakness or Resistance. | Herald of the High Aerie • Lv. 38 |
 
 ## Abilities (used, or on entering play) (21)
 
@@ -151,7 +152,7 @@ them and reports which primitives fired and any script errors.
 | `heal` | Heal `n` damage from one of your creatures. | Sylvara |
 | `heal_all` | Heal `n` damage from each of your creatures. | Wyrm of the Last Peal • Lv. 41 |
 | `hex` | Move `n` damage (10 if not given) from one of the opponent's creatures to another of theirs. | King Behind the Veil |
-| `move_damage` | Move `n` damage (10 if not given) from one of your creatures to another, without knocking it out. "repeat": true allows it any number of times a turn. | Grandmaster of the Silent Choir |
+| `move_damage` | Move `n` damage (10 if not given) from one of your creatures to another, without knocking it out. "repeat": true allows it any number of times a turn. With "to": "self" the damage can only go onto the creature that has the ability. | Grandmaster of the Silent Choir |
 | `move_energy` | Move a basic Energy of element `elem` (any Energy card if none is given) from one of your creatures to another. "repeat": true allows it any number of times a turn. | Thousand-Ring Stag Prime • Lv. 67 |
 | `peek` | Look at one of: the top card of either deck, a random card in the opponent's hand, or one of either player's Prize cards (picked at random). | Clapper Imp |
 | `ping` | Do `n` damage to one of the opponent's creatures. | lab only |
@@ -161,13 +162,13 @@ them and reports which primitives fired and any script errors.
 | `shift_elem` | Change this creature's element to that of another creature in play (never to neutral). It keeps the new element until it leaves play. | Quillwing Enchanter |
 | `status` | Give status `s` to the opposing Active. | Hoarfrost Swan Prime • Lv. 37 |
 | `step_in` | If this creature is on the Bench, switch it with the Active. | Wyrm of the Last Peal • Lv. 45 |
-| `zap` | Do `n` damage to a creature chosen at random from every other creature in play, friend or foe. No Weakness or Resistance. | Anvilcloud Roc Prime • Lv. 68 |
+| `zap` | Do `n` damage to a creature chosen at random from every other creature in play, friend or foe; with `who` "foe", from the opponent's creatures only. No Weakness or Resistance. | Anvilcloud Roc Prime • Lv. 68 |
 
 ## Passive abilities and Gear (21)
 
 | Name | What it does | Used by |
 |---|---|---|
-| `aloof` | Attacks of evolved creatures do no damage to this creature. | Opal Wishling • Lv. 8 |
+| `aloof` | Attacks of evolved creatures do no damage to this creature. With "all": true they do nothing to it at all: no damage and no other effect. | Opal Wishling • Lv. 8 |
 | `armor` | Attacks do `n` less damage to this creature. | lab only |
 | `attune` | Every Energy attached to this creature counts as element `elem`. | lab only |
 | `boost` | Attacks of this side's creatures of element `elem` (any, if not given) do `n` more damage to the Defender. | lab only |
@@ -198,10 +199,10 @@ them and reports which primitives fired and any script errors.
 | `center` | Heal all damage from each of your creatures. Discard every Energy attached to the creatures healed this way. | Sanctuary of the Blue Lamp |
 | `cure` | Remove all Special Conditions from one of your creatures. | Panacea Bell |
 | `damage` | Do `n` damage to one of the opponent's creatures. | lab only |
-| `devolve` | Take the top Evolution card off an evolved creature in play (either player's) and put it into its owner's hand (the discard pile with "to": "grave"). | Rite of Unmaking |
+| `devolve` | Take the top Evolution card off an evolved creature in play (either player's; give the card "aim": "evolved" for your own only) and put it into its owner's hand (the discard pile with "to": "grave"). With "rank": "choose" the player may take every Evolution card off a twice-evolved creature instead of only the top one. | Rite of Unmaking |
 | `discard_draw` | Discard your hand, then draw `n` cards. | High Archivist Oriel |
 | `draw` | Draw `n` cards. | Mira the Copyist |
-| `expiring_gear` | A short-lived boost for one of your creatures. `gear` "dmg": its attacks do `n` more damage; "armor": attacks do `n` less damage to it. `expire` "end_own": it goes on your Active and lasts until the end of this turn; "end_foe": it goes on the creature you choose and lasts until the end of the opponent's next turn. The card itself is discarded at once; the creature shows the boost as a mark. | Ruby Spur |
+| `expiring_gear` | A short-lived boost for one of your creatures. `gear` "dmg": its attacks do `n` more damage (added after Weakness and Resistance); "armor": attacks do `n` less damage to it. `expire` "end_own": it goes on your Active and lasts until the end of this turn; "end_foe": it goes on the creature you choose and lasts until the end of the opponent's next turn. The card itself is discarded at once; the creature shows the boost as a mark. | Ruby Spur |
 | `flipdraw` | Flip a coin. If heads, draw `n` cards. If tails, draw 1 card. | lab only |
 | `foe_reshuffle` | The opponent shuffles their hand into their deck, then draws `n` cards. | False Archivist |
 | `guard` | Until the end of the opponent's next turn, attacks do `n` less damage to one of your creatures (while it stays where it is). | lab only |
@@ -213,7 +214,7 @@ them and reports which primitives fired and any script errors.
 | `rain` | Do `n` damage to each of the opponent's creatures. | lab only |
 | `reattach` | Attach a basic Energy card from the discard pile to one of your creatures. | lab only |
 | `recover` | Put up to `n` cards of kind `what` from the discard pile into the hand. | Crystal Dowsing |
-| `reshuffle` | Shuffle the hand into the deck, then draw `n` cards. | The Dice Witch |
+| `reshuffle` | Shuffle the hand into the deck, then draw `n` cards. With `tails`, a coin is flipped after the shuffle: heads draws `n` cards, tails draws `tails` cards. | The Dice Witch |
 | `revive` | Put a Basic creature from your discard pile onto your Bench, at half HP with "half": true. With "who": "foe" it is the opponent's Basic and the opponent's Bench. | Rekindling Rite |
 | `scoop` | Return one of your creatures to your hand: its Basic card comes back, every other card on it is discarded. With "to": "deck" the creature and everything on it are shuffled into the deck instead. `aim` "bench" limits it to Benched creatures. | Brother Sable |
 | `scry` | Look at the top `n` cards of your deck (the opponent's with "who": "foe") and put them back in any order. | The Gilded Bestiary |
