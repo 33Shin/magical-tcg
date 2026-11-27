@@ -7,10 +7,14 @@ extends Effect
 func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var a: Card = x.a
 	var tails := 0
-	for u: Card in g.P[1 - int(x.p)].bench.duplicate():
+	# One coin for each of them, all flipped at the same time.
+	var bench: Array = g.P[1 - int(x.p)].bench.duplicate()
+	var res: Array = await g.flips(bench.size(), a, bench.map(func(u: Card) -> String: return u.data.name))
+	for i in bench.size():
+		var u: Card = bench[i]
 		if g.over:
 			return
-		if await g.flip(u):
+		if res[i]:
 			g.note("%s takes %d on the Bench" % [u.data.name, int(op.n)])
 			g.bench_hit(u, int(op.n))
 			await g.wait(0.3)

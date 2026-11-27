@@ -40,6 +40,8 @@ signal turn_done
 signal target_chosen(t: Variant)
 ## The human picked card number `i` in a selectable card window.
 signal choice_made(i: int)
+## The pictures of the coin's two sides: [heads, tails]. Loaded at the first flip.
+var _coin_tex: Array = []
 ## The human settled a card picking window: the indices of the cards, in the order picked.
 signal cards_chosen(picks: Array)
 ## The human pressed Confirm on their choice of Prize cards.
@@ -2353,99 +2355,30 @@ func deal(c: Card, n: int, big := false) -> void:
 	fx.number(c.position + Vector3(0, 0.7, 0), "-%d" % n, Color(1.0, 0.35, 0.3), big)
 
 
-## Flip a coin over card `at`. Returns true for heads.
+## Flip a coin for card `at`. Returns true for heads.
 func flip(at: Card) -> bool:
-	var heads := rng.randf() < 0.5
-	var pos := Vector3(0, 1.2, 0)
-	if at != null:
-		pos = at.position + Vector3(0, 1.1, 0)
-	await _coin_toss(pos, heads)
-	fx.number(pos + Vector3(0, 1.15, 0), "HEADS" if heads else "TAILS", Color(1.0, 0.88, 0.45) if heads else Color(0.72, 0.75, 0.82), heads, 0.55)
-	note("coin flip: %s" % ("heads" if heads else "tails"))
-	# Long enough for the coin and the word to have gone before anything else happens.
-	await wait(1.0)
-	return heads
+	return (await flips(1, at))[0]
 
 
-## The coin of a flip: tossed up from `pos` spinning, it lands facing the camera with its
-## gold side (heads) or its silver side (tails) showing, flashes and then shrinks away.
-## Returns when it has landed, a little under a second after the toss.
-func _coin_toss(pos: Vector3, heads: bool) -> void:
-	var gold := Color(1.0, 0.8, 0.28)
-	var silver := Color(0.78, 0.82, 0.9)
-	var holder := Node3D.new()
-	holder.position = pos
-	holder.quaternion = cam_q
-	holder.scale = Vector3.ONE * 0.35
-	add_child(holder)
-	var spin := Node3D.new()
-	holder.add_child(spin)
-	# The rim, then a picture on each side (art/coin). The coin's faces look along the
-	# holder's Z axis, which points at the camera.
-	var rim := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.262
-	cyl.bottom_radius = 0.262
-	cyl.height = 0.04
-	cyl.radial_segments = 48
-	var rim_mat := StandardMaterial3D.new()
-	rim_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	rim_mat.albedo_color = Color(0.62, 0.45, 0.14)
-	cyl.material = rim_mat
-	rim.mesh = cyl
-	rim.rotation.x = PI * 0.5
-	rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	spin.add_child(rim)
-	for side: Array in [["heads", 0.022, 0.0], ["tails", -0.022, PI]]:
-		var face := MeshInstance3D.new()
-		var quad := QuadMesh.new()
-		quad.size = Vector2(0.54, 0.54)
-		var fm := StandardMaterial3D.new()
-		fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-		fm.alpha_scissor_threshold = 0.5
-		fm.albedo_texture = _load_image_tex("res://art/coin/" + side[0])
-		quad.material = fm
-		face.mesh = quad
-		face.position.z = side[1]
-		# The back is turned over about X, so it is the right way up once the coin has
-		# landed on that side.
-		face.rotation.x = side[2]
-		face.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		spin.add_child(face)
+## Flip `n` coins for card `at`, all at the same time, in the coin toss window. Returns
+## true for each heads, in order. `tags` may name what each coin is flipped for.
+func flips(n: int, at: Card = null, tags: Array = []) -> Array:
+	var res: Array = []
+	for i in n:
+		res.append(rng.randf() < 0.5)
+	if n <= 0:
+		return res
+	if _coin_tex.is_empty():
+		_coin_tex = [_load_image_tex("res://art/coin/heads"), _load_image_tex("res://art/coin/tails")]
 	sfx("tap", -5.0, 1.6)
-	var top := pos + Vector3(0, 2.0, 0)
-	var land := pos + Vector3(0, 0.45, 0)
-	var tw := create_tween().set_parallel(true)
-	tw.tween_property(holder, "scale", Vector3.ONE * 1.9, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(holder, "position", top, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_property(holder, "position", land, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).set_delay(0.42)
-	tw.tween_property(spin, "rotation:x", TAU * 5.0 + (0.0 if heads else PI), 0.84).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	await tw.finished
-	sfx("land", -6.0, 1.7 if heads else 1.2)
-	# Landing: the coin punches out and a ring of its colour bursts from it.
-	var ring := MeshInstance3D.new()
-	var tor := TorusMesh.new()
-	tor.inner_radius = 0.27
-	tor.outer_radius = 0.31
-	var rm := StandardMaterial3D.new()
-	rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	rm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	rm.albedo_color = gold if heads else silver
-	tor.material = rm
-	ring.mesh = tor
-	ring.rotation.x = PI * 0.5
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	holder.add_child(ring)
-	holder.scale = Vector3.ONE * 2.7
-	var out := create_tween().set_parallel(true)
-	out.tween_property(holder, "scale", Vector3.ONE * 1.9, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	out.tween_property(ring, "scale", Vector3.ONE * 2.6, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	out.tween_property(rm, "albedo_color:a", 0.0, 0.45)
-	# It stays a moment to be read, then shrinks away, just before flip() carries on.
-	out.chain().tween_interval(0.4)
-	out.chain().tween_property(holder, "scale", Vector3.ONE * 0.01, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-	out.chain().tween_callback(holder.queue_free)
+	await hud.coin_toss(res, _coin_tex[0], _coin_tex[1], at.data.name if at != null else "", tags)
+	sfx("land", -6.0, 1.7 if res.has(true) else 1.2)
+	for heads: bool in res:
+		note("coin flip: %s" % ("heads" if heads else "tails"))
+	# Long enough for the result to be read and the window to have gone before
+	# anything else happens.
+	await wait(1.4)
+	return res
 
 
 ## Give the Active creature `c` a Special Condition. Asleep, Paralyzed and Confused
