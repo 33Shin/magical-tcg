@@ -65,6 +65,10 @@ func _add_mat(particles: bool) -> StandardMaterial3D:
 	m.billboard_keep_scale = true
 	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 	m.disable_receive_shadows = true
+	# Sprites face the camera, so one that dips into the table or a card would be cut
+	# off in a hard line there. Soften that edge.
+	m.proximity_fade_enabled = true
+	m.proximity_fade_distance = 0.05
 	return m
 
 
@@ -96,6 +100,10 @@ func burst(pos: Vector3, col: Color, amount := 24, speed := 3.0, flat := true, l
 	p.explosiveness = 1.0
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(p)
+	# Dust sprayed along the table rides just above it: a sprite centred on the table
+	# would have its lower half inside it.
+	if flat:
+		pos.y = maxf(pos.y, size * 0.5 + 0.02)
 	p.position = pos
 	p.emitting = true
 	_later(life + 0.6, p)
@@ -164,7 +172,7 @@ func impact(pos: Vector3, col: Color, power := 1.0) -> void:
 
 
 ## Floating combat text.
-func number(pos: Vector3, text: String, col: Color, big := false) -> void:
+func number(pos: Vector3, text: String, col: Color, big := false, rise := 0.9) -> void:
 	var l := Label3D.new()
 	l.text = text
 	l.font = CardFace.title_font()
@@ -182,7 +190,7 @@ func number(pos: Vector3, text: String, col: Color, big := false) -> void:
 	var tw := l.create_tween()
 	tw.tween_property(l, "scale", Vector3.ONE * 1.25, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(l, "scale", Vector3.ONE, 0.1)
-	tw.parallel().tween_property(l, "position", pos + Vector3(0, 1.1, -0.2), 0.9).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(l, "position", pos + Vector3(0, 1.1, -0.2), rise).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tw.tween_property(l, "modulate:a", 0.0, 0.3)
 	tw.parallel().tween_property(l, "outline_modulate:a", 0.0, 0.3)
 	tw.tween_callback(l.queue_free)
@@ -369,3 +377,178 @@ func arrow_show(a: Vector3, b: Vector3, col: Color) -> void:
 
 func arrow_hide() -> void:
 	_arrow.visible = false
+
+
+# ─────────────────────────────────────────────── whose turn it is ──
+
+## How wide the turn effects on a player's half of the table are.
+const TURN_W := 12.5
+
+var _turn_side := -1
+var _turn_quads: Array[MeshInstance3D] = []
+var _turn_mats: Array[ShaderMaterial] = []
+var _turn_tw: Array = [null, null]
+var _turn_motes: GPUParticles3D
+var _turn_motes_mat: ParticleProcessMaterial
+## The chevrons either side of the middle of the table that point at that player. They
+## sit beside the centre, clear of the Active creatures, on a pivot that is turned to
+## point them at the other player.
+var _turn_mark: Node3D
+var _turn_mark_mat: ShaderMaterial
+var _turn_mark_tw: Tween
+var _turn_mark_str := 0.0
+## How big each chevron marker is and how far from the centre it sits, in table units.
+const TURN_MARK := 0.8
+const TURN_MARK_X := 1.75
+const TURN_MARK_Z := 0.55
+
+
+func _turn_build() -> void:
+	var sh: Shader = load("res://shaders/turn_field.gdshader")
+	for side in 2:
+		var m := ShaderMaterial.new()
+		m.shader = sh
+		m.set_shader_parameter("sweep", 2.0)
+		var q := MeshInstance3D.new()
+		q.mesh = _plane
+		q.material_override = m
+		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		q.visible = false
+		# The opponent's half is the same sheet turned round, so that for both the
+		# wave runs from the centre line towards the player.
+		if side == 1:
+			q.rotation.y = PI
+		add_child(q)
+		_turn_quads.append(q)
+		_turn_mats.append(m)
+	_turn_mark_mat = ShaderMaterial.new()
+	_turn_mark_mat.shader = load("res://shaders/turn_mark.gdshader")
+	_turn_mark_mat.set_shader_parameter("strength", 0.0)
+	_turn_mark = Node3D.new()
+	_turn_mark.position = Vector3(0, 0.015, 0)
+	_turn_mark.visible = false
+	add_child(_turn_mark)
+	for sx: float in [-1.0, 1.0]:
+		var k := MeshInstance3D.new()
+		k.mesh = _plane
+		k.material_override = _turn_mark_mat
+		k.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		k.scale = Vector3(TURN_MARK, 1.0, TURN_MARK)
+		k.position = Vector3(sx * TURN_MARK_X, 0, TURN_MARK_Z)
+		_turn_mark.add_child(k)
+	# Motes of light rising slowly off that half of the table.
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 0))
+	g.set_color(1, Color(1, 1, 1, 0))
+	g.add_point(0.25, Color(1, 1, 1, 1))
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = g
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(TURN_W * 0.44, 0.02, 2.0)
+	pm.direction = Vector3(0, 1, 0)
+	pm.spread = 25.0
+	pm.initial_velocity_min = 0.12
+	pm.initial_velocity_max = 0.45
+	pm.gravity = Vector3.ZERO
+	pm.scale_min = 0.03
+	pm.scale_max = 0.08
+	pm.color_ramp = ramp
+	_turn_motes_mat = pm
+	_turn_motes = GPUParticles3D.new()
+	_turn_motes.process_material = pm
+	_turn_motes.draw_pass_1 = _quad
+	_turn_motes.amount = 16
+	_turn_motes.lifetime = 3.6
+	# Motes already in the air stay where they are when the turn changes sides.
+	_turn_motes.local_coords = false
+	_turn_motes.visibility_aabb = AABB(Vector3(-10, -2, -12), Vector3(20, 8, 24))
+	_turn_motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_turn_motes.emitting = false
+	add_child(_turn_motes)
+
+
+func _turn_mark_set(v: float) -> void:
+	_turn_mark_str = v
+	_turn_mark_mat.set_shader_parameter("strength", v)
+
+
+## Point the (faded out) markers along +z or, turned by PI, at the opponent.
+func _turn_mark_place(turn: float, col: Color) -> void:
+	_turn_mark.rotation.y = turn
+	_turn_mark.visible = true
+	_turn_mark_mat.set_shader_parameter("color", col)
+
+
+## Mark player `p`'s half of the table in `col` for their turn (-1: neither half).
+## `depth` is how far that half reaches from the centre line. A few motes of light rise
+## from that half all turn, and a pair of chevron markers either side of the middle of
+## the table points at that player. When the turn changes sides a soft wave of light and
+## a few sparks roll from the centre line across the half of the player whose turn begins.
+func turn_side(p: int, col := Color.WHITE, depth := 4.9) -> void:
+	if _turn_quads.is_empty():
+		if p < 0:
+			return
+		_turn_build()
+	if p == _turn_side:
+		return
+	_turn_side = p
+	_turn_motes.emitting = p >= 0
+	# The markers go out where they were and come up pointing at the player whose turn
+	# it is, as the wave leaves the centre line.
+	if _turn_mark_tw != null and _turn_mark_tw.is_valid():
+		_turn_mark_tw.kill()
+	if p >= 0 or _turn_mark_str > 0.0:
+		_turn_mark_tw = create_tween()
+		if _turn_mark_str > 0.0:
+			_turn_mark_tw.tween_method(_turn_mark_set, _turn_mark_str, 0.0, 0.18)
+		if p >= 0:
+			_turn_mark_tw.tween_callback(_turn_mark_place.bind(0.0 if p == 0 else PI, col))
+			_turn_mark_tw.tween_method(_turn_mark_set, 0.0, 1.0, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	if p < 0:
+		return
+	var sgn := 1.0 if p == 0 else -1.0
+	var q := _turn_quads[p]
+	q.scale = Vector3(TURN_W, 1.0, depth)
+	q.position = Vector3(0, 0.01, sgn * depth * 0.5)
+	q.visible = true
+	var m := _turn_mats[p]
+	m.set_shader_parameter("color", col)
+	# The sheet is only there while the wave crosses it.
+	var old: Tween = _turn_tw[p]
+	if old != null and old.is_valid():
+		old.kill()
+	var tw := create_tween()
+	tw.tween_method(func(v: float) -> void: m.set_shader_parameter("sweep", v), -0.1, 1.4, 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(q.hide)
+	_turn_tw[p] = tw
+	_turn_motes_mat.emission_box_extents = Vector3(TURN_W * 0.44, 0.02, depth * 0.42)
+	_turn_motes_mat.color = Color(col.r, col.g, col.b, 0.7)
+	_turn_motes.position = Vector3(0, 0.15, sgn * depth * 0.5)
+	# Sparks thrown from the centre line across the half, in step with the wave.
+	var s := GPUParticles3D.new()
+	var sm := ParticleProcessMaterial.new()
+	sm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	sm.emission_box_extents = Vector3(TURN_W * 0.44, 0.02, 0.1)
+	sm.direction = Vector3(0, 0.12, sgn)
+	sm.spread = 8.0
+	sm.initial_velocity_min = 2.5
+	sm.initial_velocity_max = 6.0
+	sm.damping_min = 2.5
+	sm.damping_max = 4.5
+	sm.gravity = Vector3.ZERO
+	sm.scale_min = 0.04
+	sm.scale_max = 0.1
+	sm.color = Color(col.r, col.g, col.b, 0.8)
+	sm.color_ramp = _fade
+	s.process_material = sm
+	s.draw_pass_1 = _quad
+	s.amount = 26
+	s.lifetime = 1.0
+	s.one_shot = true
+	s.explosiveness = 0.85
+	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(s)
+	s.position = Vector3(0, 0.08, 0)
+	s.emitting = true
+	_later(1.8, s)

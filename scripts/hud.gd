@@ -46,6 +46,11 @@ var menu: PanelContainer
 var browser: PanelContainer
 var browser_items: Array = []
 var browser_pick := false
+## A window that asks for a choice can be put away off the right edge of the screen to
+## look at the table; a tab on that edge brings it back. True while it is put away.
+var tucked := false
+var _tuck_tab: Button
+var _tuck_x := 0.0
 var prize_ui: Control
 var prize_sub: Label
 var prize_btn: Button
@@ -476,8 +481,54 @@ func _mk_button(text: String) -> Button:
 	return b
 
 
+## The window that can be put away now: the card picker or the list of options.
+func _tuck_window() -> Control:
+	if browser != null and browser_pick:
+		return browser
+	return menu
+
+
+## Put the choice window away off the right edge of the screen, or bring it back.
+func set_tucked(on: bool) -> void:
+	var win := _tuck_window()
+	if win == null or on == tucked:
+		return
+	tucked = on
+	var vs := get_viewport().get_visible_rect().size
+	if on:
+		_tuck_x = win.position.x
+		show_preview(null)
+	if _tuck_tab == null:
+		_tuck_tab = _mk_button("«")
+		_tuck_tab.tooltip_text = "Back to the choice"
+		_tuck_tab.add_theme_font_size_override("font_size", 34)
+		_tuck_tab.custom_minimum_size = Vector2(52, 130)
+		_tuck_tab.pressed.connect(set_tucked.bind(false))
+		root.add_child(_tuck_tab)
+	_tuck_tab.position = Vector2(vs.x - 58.0, vs.y * 0.5 - 65.0)
+	_tuck_tab.visible = on
+	var tw := win.create_tween()
+	tw.tween_property(win, "position:x", vs.x + 20.0 if on else _tuck_x, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+func _tuck_reset() -> void:
+	tucked = false
+	if _tuck_tab != null:
+		_tuck_tab.queue_free()
+		_tuck_tab = null
+
+
+## The button in a choice window's title bar that puts the window away.
+func _mk_tuck_button() -> Button:
+	var b := _mk_button("Hide »")
+	b.tooltip_text = "Put this window aside to look at the table"
+	b.pressed.connect(set_tucked.bind(true))
+	return b
+
+
 ## Pop-up list of actions. `items` are {id, text, on}; a click emits action_chosen(id).
-func show_menu(title: String, items: Array, at: Vector2) -> void:
+## With `tuck` it is a choice the game waits for, and gets a button to put it aside.
+func show_menu(title: String, items: Array, at: Vector2, tuck := false) -> void:
 	hide_menu()
 	menu = PanelContainer.new()
 	menu.add_theme_stylebox_override("panel", _panel_style(Color(1.0, 0.85, 0.5)))
@@ -485,8 +536,16 @@ func show_menu(title: String, items: Array, at: Vector2) -> void:
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 6)
 	menu.add_child(vb)
-	var t := _mk_label(vb, 22, Color(1.0, 0.9, 0.7))
+	var head: Control = vb
+	if tuck:
+		head = HBoxContainer.new()
+		head.add_theme_constant_override("separation", 16)
+		vb.add_child(head)
+	var t := _mk_label(head, 22, Color(1.0, 0.9, 0.7))
 	t.text = title
+	if tuck:
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head.add_child(_mk_tuck_button())
 	for it: Dictionary in items:
 		var b := _mk_button(it.text)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -501,6 +560,8 @@ func show_menu(title: String, items: Array, at: Vector2) -> void:
 
 func hide_menu() -> void:
 	if menu != null:
+		if _tuck_window() == menu:
+			_tuck_reset()
 		menu.queue_free()
 		menu = null
 
@@ -528,7 +589,9 @@ func show_cards(title: String, items: Array, pick: bool) -> void:
 	var t := _mk_label(head, 24, Color(0.85, 0.93, 1.0))
 	t.text = title
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if not pick:
+	if pick:
+		head.add_child(_mk_tuck_button())
+	else:
 		var cb := _mk_button("Close")
 		cb.pressed.connect(hide_cards)
 		head.add_child(cb)
@@ -570,6 +633,8 @@ func show_cards(title: String, items: Array, pick: bool) -> void:
 
 func hide_cards() -> void:
 	if browser != null:
+		if browser_pick:
+			_tuck_reset()
 		browser.queue_free()
 		browser = null
 		browser_items = []

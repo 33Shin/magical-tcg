@@ -83,6 +83,12 @@ const COL_ATTACK := Color(1.0, 0.3, 0.15)
 const COL_TARGET := Color(1.0, 0.9, 0.3)
 const COL_PICK := Color(0.35, 0.6, 1.0)
 const COL_HURT := Color(1.0, 0.2, 0.15)
+## The colour of the turn effects on the table. It is the
+## battleground's own accent colour (`mid_color`); this is the stone hall's.
+const COL_TURN := Color(1.0, 0.84, 0.55)
+var turn_col := COL_TURN
+## The player whose half the turn effects belong on now, or -1 outside the turns.
+var _turn_lit := -1
 
 
 var cam: Camera3D
@@ -445,6 +451,7 @@ func set_ground(id: String) -> void:
 	_sun.light_color = Color(1.0, 0.96, 0.9)
 	_floor_mat.albedo_color = Color(0.02, 0.022, 0.03)
 	var gdef := {} if ground_id == Ground.HALL else Ground.load_def(ground_id)
+	turn_col = Color.html(gdef.mid_color) if gdef.has("mid_color") else COL_TURN
 	active_z = float(gdef.get("active_z", ACTIVE_Z[0]))
 	bench_z = float(gdef.get("bench_z", BENCH_Z[0]))
 	active_s = float(gdef.get("active_s", ACTIVE_S))
@@ -1371,6 +1378,8 @@ func end_game(winner: int, why: String, title := "") -> void:
 	if over:
 		return
 	over = true
+	_turn_lit = -1
+	_show_turn_fx()
 	if online:
 		net.send(["over"])
 		if bot:
@@ -1522,6 +1531,12 @@ func reveal_setup() -> void:
 	await wait(0.45)
 
 
+## Put the turn effects (the motes rising from the active player's half of the table,
+## the chevrons beside the centre, the wave at a change of turn) where they belong.
+func _show_turn_fx() -> void:
+	fx.turn_side(_turn_lit, turn_col, bench_z + 1.6)
+
+
 func take_turn(p: int) -> void:
 	turn_p = p
 	phase = "anim"
@@ -1535,6 +1550,8 @@ func take_turn(p: int) -> void:
 		c.armed = false
 		c.ability_used = false
 	hud.banner("YOUR TURN" if p == 0 else "OPPONENT'S TURN", Color(0.55, 0.9, 1.0) if p == 0 else Color(1.0, 0.55, 0.45))
+	_turn_lit = p
+	_show_turn_fx()
 	layout_field(p, 0.4)
 	refresh()
 	sfx("turn", -4.0)
@@ -2035,7 +2052,7 @@ func choose_option(title: String, labels: Array) -> int:
 	for i in labels.size():
 		items.append({"id": "opt:%d" % i, "text": String(labels[i]), "on": true})
 	var vs := get_viewport().get_visible_rect().size
-	hud.show_menu(title, items, Vector2(vs.x * 0.5 - 140.0, vs.y * 0.36))
+	hud.show_menu(title, items, Vector2(vs.x * 0.5 - 140.0, vs.y * 0.36), true)
 	refresh()
 	var i: int = await choice_made
 	hud.hide_menu()
@@ -2267,9 +2284,10 @@ func flip(at: Card) -> bool:
 	if at != null:
 		pos = at.position + Vector3(0, 1.1, 0)
 	await _coin_toss(pos, heads)
-	fx.number(pos + Vector3(0, 1.15, 0), "HEADS" if heads else "TAILS", Color(1.0, 0.88, 0.45) if heads else Color(0.72, 0.75, 0.82), heads)
+	fx.number(pos + Vector3(0, 1.15, 0), "HEADS" if heads else "TAILS", Color(1.0, 0.88, 0.45) if heads else Color(0.72, 0.75, 0.82), heads, 0.55)
 	note("coin flip: %s" % ("heads" if heads else "tails"))
-	await wait(0.8)
+	# Long enough for the coin and the word to have gone before anything else happens.
+	await wait(1.0)
 	return heads
 
 
@@ -2348,8 +2366,8 @@ func _coin_toss(pos: Vector3, heads: bool) -> void:
 	out.tween_property(holder, "scale", Vector3.ONE * 1.9, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	out.tween_property(ring, "scale", Vector3.ONE * 2.6, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	out.tween_property(rm, "albedo_color:a", 0.0, 0.45)
-	# It stays a moment to be read, then shrinks away; nobody waits for that.
-	out.chain().tween_interval(0.9)
+	# It stays a moment to be read, then shrinks away, just before flip() carries on.
+	out.chain().tween_interval(0.4)
 	out.chain().tween_property(holder, "scale", Vector3.ONE * 0.01, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 	out.chain().tween_callback(holder.queue_free)
 
@@ -3775,7 +3793,8 @@ func _update_hover() -> void:
 	var hh := -1
 	var hand: Array = P[0].hand
 	var n := hand.size()
-	var free := hud.browser == null and phase != "choose"
+	# A choice window put aside leaves the table free to be looked at (not played on).
+	var free := (hud.browser == null and phase != "choose") or hud.tucked
 	if free and drag == null and phase != "target" and phase != "promote" and phase != "prize" and not over:
 		# Resting slots decide first, so sliding sideways switches cards even while the
 		# enlarged hovered card overlaps its neighbours; its raised part is the fallback.

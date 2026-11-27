@@ -7,7 +7,7 @@ render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabl
 //   shield   a barrier of glowing hexagons with a sheen passing over it
 //   veil     silver mist: the creature cannot be reached
 //   armour   steel brackets on the card's corners (it takes less damage)
-//   power    streaks of gold rising along its sides (it hits harder)
+//   power    a warm gold halo breathing round it, motes drifting up its sides (it hits harder)
 //   weaken   the card greys and grey streaks sink down it (it hits softer)
 //   blind    black smoke over the picture
 //   disarm   two red chains crossed over the card (it cannot attack)
@@ -57,6 +57,25 @@ float streaks(vec2 p, float w, float speed, float t, float s) {
 	float f = fract(p.y * (0.5 + h * 0.5) - t * speed * (0.6 + h) + h * 9.0);
 	float across = 1.0 - abs(fract(p.x / w) - 0.5) * 2.0;
 	return pow(f, 5.0) * smoothstep(0.25, 0.8, across) * step(0.35, hash(id + s + 5.0));
+}
+
+// Soft motes of light drifting up at `speed`; `cell` is their spacing.
+float motes(vec2 p, float cell, float speed, float t, float s) {
+	vec2 g = vec2(p.x, p.y - t * speed) / cell;
+	float col = floor(g.x);
+	// Every column runs at its own height, so the motes do not rise in rows.
+	g.y += hash(col + s) * 7.0;
+	vec2 id = floor(g);
+	vec2 f = fract(g) - 0.5;
+	float h = hash(id.x * 13.1 + id.y * 7.7 + s);
+	if (h < 0.62) {
+		return 0.0;
+	}
+	vec2 c = vec2(hash(h * 31.0) - 0.5, hash(h * 57.0) - 0.5) * 0.5;
+	c.x += sin(t * 1.1 + h * 40.0) * 0.08;
+	vec2 d = f - c;
+	float twinkle = 0.65 + 0.35 * sin(t * 2.0 + h * 50.0);
+	return exp(-dot(d, d) / 0.011) * twinkle;
 }
 
 // A chain lying along the x axis: links as beads on a bar. Returns (body, outline).
@@ -207,12 +226,16 @@ void fragment() {
 	// ── power
 	if (g1.w > 0.001) {
 		float k = g1.w;
-		// Along the sides and just outside them, thinning towards the middle.
-		float where = smoothstep(-0.34, -0.02, sd) * smoothstep(0.2, 0.03, sd);
-		float s = streaks(p, 0.075, 0.9, t, seed) + streaks(p + 0.031, 0.05, 1.3, t, seed + 4.0) * 0.7;
 		vec3 pc = vec3(1.0, 0.72, 0.2);
-		over(col, a, mix(pc, vec3(1.0, 0.95, 0.7), clamp(s, 0.0, 1.0)) * 2.1, s * where * k);
-		over(col, a, pc * 1.8, exp(-abs(sd) * 20.0) * k * (0.5 + 0.25 * sin(t * 5.0)));
+		float breathe = 0.5 + 0.5 * sin(t * 1.6);
+		// A halo outside the card that swells and settles slowly.
+		float halo = exp(-max(sd, 0.0) * 10.0) * smoothstep(-0.03, 0.0, sd);
+		over(col, a, pc * 1.5, halo * k * (0.25 + 0.2 * breathe));
+		over(col, a, mix(pc, vec3(1.0, 0.95, 0.7), 0.35 * breathe) * 1.8, exp(-abs(sd) * 22.0) * k * (0.6 + 0.2 * breathe));
+		// A few motes drifting up along the edge and just outside it.
+		float where = smoothstep(-0.2, -0.02, sd) * smoothstep(0.3, 0.06, sd);
+		float m = motes(p, 0.2, 0.16, t, seed) + motes(p + 0.37, 0.14, 0.24, t, seed + 4.0) * 0.7;
+		over(col, a, vec3(1.0, 0.93, 0.6) * 2.0, m * where * k);
 	}
 
 	// ── seal: one chain across the attacks, a lock in its middle.

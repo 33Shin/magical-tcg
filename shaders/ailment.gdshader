@@ -7,7 +7,7 @@ render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabl
 //   Poisoned   a sickly murk over the face with bubbles rising through it
 //   Burned     flames climbing from the foot of the card, embers along its edge
 //   Asleep     the card goes dark and Zs drift off its corner
-//   Paralyzed  arcs of electricity snapping across it
+//   Paralyzed  a faint charge on its edge; every few seconds arcs of electricity snap across it
 //   Confused   stars circling over its head and a slow whirl on its face
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
@@ -140,13 +140,17 @@ void fragment() {
 	// ── Paralyzed
 	if (ail.w > 0.001) {
 		float k = ail.w;
-		float tick = floor(t * 11.0);
+		// A short crackle, then a long rest before the next one.
+		float every = 2.8;
+		float ph = fract(t / every) * every;
+		float burst = step(ph, 0.38) * smoothstep(0.38, 0.22, ph);
+		// Within a crackle the arcs jump a few times.
+		float tick = floor(t / every) * 7.0 + floor(ph * 13.0);
 		float near = smoothstep(0.1, 0.0, sd);
 		float bolts = 0.0;
 		for (int i = 0; i < 3; i++) {
 			float s = tick + float(i) * 17.0;
-			// Each arc lives for a few ticks, then jumps somewhere else.
-			if (hash(s + 0.5) < 0.3) {
+			if (burst <= 0.0 || hash(s + 0.5) < 0.2) {
 				continue;
 			}
 			float ang = hash(s) * 3.14159;
@@ -157,10 +161,10 @@ void fragment() {
 			float d = abs(r.y - off - jag);
 			bolts += 0.0035 / (d + 0.0035);
 		}
-		bolts = clamp(bolts, 0.0, 1.3) * near;
-		float flick = hash(tick + 9.0);
-		over(col, a, vec3(1.0, 0.9, 0.25), mask * k * 0.1 * (0.5 + flick));
-		over(col, a, vec3(1.0, 0.92, 0.4) * 1.6, exp(-abs(sd) * 28.0) * k * (0.3 + 0.5 * flick));
+		bolts = clamp(bolts, 0.0, 1.3) * near * burst;
+		float flick = hash(tick + 9.0) * burst;
+		over(col, a, vec3(1.0, 0.9, 0.25), mask * k * (0.05 + 0.12 * flick));
+		over(col, a, vec3(1.0, 0.92, 0.4) * 1.6, exp(-abs(sd) * 28.0) * k * (0.28 + 0.06 * sin(t * 1.4) + 0.5 * flick));
 		over(col, a, mix(vec3(1.0, 0.85, 0.2), vec3(1.0, 1.0, 0.9), clamp(bolts - 0.4, 0.0, 1.0)) * 2.4, bolts * k);
 	}
 
