@@ -128,6 +128,11 @@ var _net_n := [0, 0]
 var _net_cards := {}
 var _net_decks: Array = []
 signal _lobby_done(ok: bool)
+## Online set-up: the opponent's is played out here while this player does their own.
+## `_foe_set` is whether the opponent has finished, `_me_set` whether this player has.
+var _foe_set := false
+var _me_set := false
+signal _foe_set_up
 
 var hover: Card = null
 var hover_hand := -1
@@ -1485,6 +1490,12 @@ func do_setup() -> void:
 	await wait(0.9)
 	if not online:
 		await ai_setup(1)
+	else:
+		# Each player sets up at their own table, both at once: the opponent's creatures
+		# come down here, face down, the moment they are put down there.
+		_foe_set = false
+		_me_set = false
+		_remote_setup()
 	if auto or (online and bot):
 		await ai_setup(0)
 	else:
@@ -1494,14 +1505,23 @@ func do_setup() -> void:
 		phase = "anim"
 		refresh()
 	if online and not over:
-		# Each player sets up at their own table; then the other's creatures come down.
 		net.send(["end", ""])
+		_me_set = true
 		refresh()
-		await remote_turn()
+		if not _foe_set:
+			hud.set_hint("Waiting for the opponent to set up")
+			await _foe_set_up
 	await reveal_setup()
 	setup = false
 	hud.set_hint("")
 	refresh()
+
+
+## Follow the opponent's set-up as their game reports it, alongside this player's own.
+func _remote_setup() -> void:
+	await remote_turn()
+	_foe_set = true
+	_foe_set_up.emit()
 
 
 ## Turn the opponent's face-down set-up creatures over, the Active one first.
@@ -1724,7 +1744,10 @@ func slam(c: Card, big: bool) -> void:
 ## tactics) use `target` if it is legal, otherwise ask for one; cancelling returns
 ## the card to the hand.
 func play_card(p: int, c: Card, target: Card = null) -> void:
-	busy += 1
+	# The opponent's set-up plays of an online game happen while this player is busy
+	# with their own, and must not lock their input.
+	var hold := 0 if (online and setup and p == 1) else 1
+	busy += hold
 	var pl: Dictionary = P[p]
 	if online and p == 0:
 		net.send(["play", c.net_id, target.net_id if target != null else ""])
@@ -1749,7 +1772,7 @@ func play_card(p: int, c: Card, target: Card = null) -> void:
 					target = ai_target(p, c, opts)
 		if target == null or over:
 			layout_hand(p, 0.25)
-			busy -= 1
+			busy -= hold
 			refresh()
 			return
 	pl.hand.erase(c)
@@ -1769,7 +1792,7 @@ func play_card(p: int, c: Card, target: Card = null) -> void:
 			await attach_gear(p, c, target)
 		"field":
 			await play_field(p, c)
-	busy -= 1
+	busy -= hold
 	refresh()
 
 
@@ -2243,6 +2266,12 @@ func printed(c: Card) -> void:
 	if c.data.has("was"):
 		var d := DB.by_name(c.data.was)
 		c.become(d, faces[d.name])
+		# The card has left play: a creature goes back to its own printed HP, not the
+		# HP of whatever it had turned into.
+		if d.type == "unit":
+			c.max_hp = int(d.hp)
+			c.hp = c.max_hp
+			c.refresh_stats()
 
 
 ## Return a creature card to its printed state when it leaves play.
@@ -2971,10 +3000,29 @@ func retreat(p: int, b: Card) -> void:
 		net.send(["retreat", b.net_id])
 	pl.retreated = true
 	a.armed = false
-	for e: Card in _retreat_discards(a, retreat_cost(p)):
+	# Pay one Energy card at a time. A person picks each card whenever there is a real
+	# choice (the cards differ and not all of them are needed); otherwise, and for the
+	# AI, the cards the creature needs least go first.
+	var cost := retreat_cost(p)
+	var paid := 0
+	while paid < cost and not a.attached.is_empty():
+		var left := cost - paid
+		var e: Card = _retreat_discards(a, left)[0]
+		var names := {}
+		var total := 0
+		for k: Card in a.attached:
+			names[k.data.name] = true
+			total += DB.provides(k.data).size()
+		if names.size() > 1 and total > left and human(p):
+			var title := "%s  ·  choose an Energy to discard for the retreat%s" % [a.data.name, "" if left == 1 else "  (%d more to pay)" % left]
+			var i: int = await choose_card(title, a.attached.map(func(k: Card) -> Dictionary: return _tile(k.data)))
+			if i >= 0 and i < a.attached.size():
+				e = a.attached[i]
 		a.attached.erase(e)
+		paid += DB.provides(e.data).size()
 		to_grave(e)
 		sfx("tap", -8.0, 0.9)
+		layout_field(p, 0.2)
 		await wait(0.12)
 	note("P%d retreats %s" % [p, a.data.name])
 	await swap_active(p, b)
@@ -4144,7 +4192,9 @@ func _net_broken(what: String) -> void:
 ## Play out the opponent's turn (or their setup) as their game reports it.
 func remote_turn() -> void:
 	while not over:
-		hud.set_hint("Waiting for the opponent to set up" if setup else "")
+		# During set-up this runs beside the player's own: leave their hints alone.
+		if not setup:
+			hud.set_hint("")
 		var m: Array = await net.take()
 		if over:
 			return
@@ -4173,7 +4223,8 @@ func remote_turn() -> void:
 					await discard_token(c)
 			"end":
 				if m.size() == 2 and (setup or m[1] == state_id()):
-					hud.set_hint("")
+					if not setup or _me_set:
+						hud.set_hint("")
 					return
 				if bot:
 					print("NET STATE here %s there %s" % [state_id(), m[1]])

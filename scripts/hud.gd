@@ -567,8 +567,10 @@ func hide_menu() -> void:
 
 
 ## Window showing a grid of cards. `items` are {tex, on, tag, note}. With `pick`, a
-## click on an enabled card emits card_picked(index) and there is no Close button;
-## otherwise it is a viewer the player closes.
+## click on an enabled card selects it (a click on the selected card lets go of it
+## again, a click on another moves the selection there) and the Confirm button emits
+## card_picked(index); there is no Close button. Otherwise it is a viewer the player
+## closes.
 func show_cards(title: String, items: Array, pick: bool) -> void:
 	hide_cards()
 	browser_items = items
@@ -589,7 +591,19 @@ func show_cards(title: String, items: Array, pick: bool) -> void:
 	var t := _mk_label(head, 24, Color(0.85, 0.93, 1.0))
 	t.text = title
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# The card selected so far (-1: none), its frame in each cell, and the button
+	# that settles the choice.
+	var chosen := [-1]
+	var frames := {}
+	var ok: Button = null
 	if pick:
+		ok = _mk_button("Confirm")
+		ok.disabled = true
+		ok.pressed.connect(func() -> void:
+			if chosen[0] >= 0:
+				card_picked.emit(chosen[0])
+		)
+		head.add_child(ok)
 		head.add_child(_mk_tuck_button())
 	else:
 		var cb := _mk_button("Close")
@@ -621,7 +635,24 @@ func show_cards(title: String, items: Array, pick: bool) -> void:
 		var note: String = it.get("note", "")
 		tb.mouse_entered.connect(func() -> void: show_preview(tex, -1, 0, note))
 		if pick and on:
-			tb.pressed.connect(func() -> void: card_picked.emit(i))
+			var frame := Panel.new()
+			var fs := StyleBoxFlat.new()
+			fs.bg_color = Color(1.0, 0.6, 0.1, 0.16)
+			fs.set_border_width_all(5)
+			fs.border_color = Color(1.0, 0.62, 0.12)
+			fs.set_corner_radius_all(9)
+			frame.add_theme_stylebox_override("panel", fs)
+			frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+			frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			frame.visible = false
+			tb.add_child(frame)
+			frames[i] = frame
+			tb.pressed.connect(func() -> void:
+				chosen[0] = -1 if chosen[0] == i else i
+				for k: int in frames:
+					(frames[k] as Panel).visible = k == chosen[0]
+				ok.disabled = chosen[0] < 0
+			)
 		cell.add_child(tb)
 		var tag := _mk_label(cell, 16, Color(0.8, 0.85, 0.95))
 		tag.text = it.get("tag", "")

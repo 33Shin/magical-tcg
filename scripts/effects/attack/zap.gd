@@ -7,7 +7,7 @@ extends Effect
 func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var a: Card = x.a
 	if a.hp > 0:
-		await Effects.of("ability", "zap").call("strike", g, a, int(op.n), str(op.get("who", "any")))
+		await Effects.of("ability", "zap").call("strike", g, a, int(op.n), str(op.get("who", "any")), true)
 
 
 func ai_score(_g: Game, _x: Dictionary, op: Dictionary) -> float:

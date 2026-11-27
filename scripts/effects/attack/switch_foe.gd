@@ -6,7 +6,7 @@ extends Effect
 func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var d: Card = x.d
 	var foe: int = 1 - int(x.p)
-	if d.hp <= 0:
+	if d.hp <= 0 or d.marks.has("veil"):
 		return
 	if not op.get("random", false):
 		await g.force_switch(foe)

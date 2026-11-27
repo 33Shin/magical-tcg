@@ -6,7 +6,7 @@ extends Effect
 func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 	var d: Card = x.d
 	var q := d.owner_id
-	if g.over or d.hp <= 0 or not g.creatures(q).has(d):
+	if g.over or d.hp <= 0 or d.marks.has("veil") or not g.creatures(q).has(d):
 		return
 	g.fx.shockwave(d.position, Color(0.85, 0.9, 1.0), 2.0, 0.5)
 	await g.scoop(d, "hand_all")
