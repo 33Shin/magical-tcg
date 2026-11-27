@@ -1181,9 +1181,10 @@ func _place_stack(c: Card, base: Vector3, s: float, dur: float, skip: Card) -> v
 
 
 func _send(c: Card, pos: Vector3, s: float, dur: float, skip: Card) -> void:
-	c.home = [pos, Card.FLAT_UP, s]
+	var q := Card.FLAT_DOWN if c.hidden else Card.FLAT_UP
+	c.home = [pos, q, s]
 	if c != skip and not c.flying:
-		c.settle(pos, Card.FLAT_UP, s, dur)
+		c.settle(pos, q, s, dur)
 
 
 func refresh() -> void:
@@ -1355,7 +1356,8 @@ func deal_prize(p: int, i: int) -> void:
 
 
 ## Both players put a Basic creature in the Active spot (and any others on the Bench)
-## before the first turn.
+## before the first turn. The opponent's lie face down until both players are ready,
+## then they are turned over and the game starts.
 func do_setup() -> void:
 	setup = true
 	turn_p = 0
@@ -1369,9 +1371,38 @@ func do_setup() -> void:
 		refresh()
 		await turn_done
 		phase = "anim"
+		refresh()
+	await reveal_setup()
 	setup = false
 	hud.set_hint("")
 	refresh()
+
+
+## Turn the opponent's face-down set-up creatures over, the Active one first.
+func reveal_setup() -> void:
+	var cards: Array = creatures(1).filter(func(c: Card) -> bool: return c.hidden)
+	if cards.is_empty() or over:
+		return
+	await wait(0.35)
+	for c: Card in cards:
+		c.hidden = false
+		var pos: Vector3 = c.home[0]
+		var s: float = c.home[2]
+		c.home[1] = Card.FLAT_UP
+		c.flying = true
+		c.move(pos, Card.FLAT_UP, s, 0.42, Vector3(0, 1.3, 0), Tween.TRANS_SINE, Tween.EASE_IN_OUT)
+		sfx("draw", -8.0, 0.9)
+		await wait(0.42)
+		c.flying = false
+		var col: Color = DB.ELEM[c.data.elem]
+		c.set_labels(true)
+		c.refresh_stats()
+		c.punch(0.14)
+		c.flash(col.lerp(Color.WHITE, 0.5), 0.45)
+		fx.shockwave(pos, col, 1.5, 0.5)
+		sfx("land", -6.0, 1.1)
+		await wait(0.12)
+	await wait(0.45)
 
 
 func take_turn(p: int) -> void:
@@ -1520,7 +1551,8 @@ func slam(c: Card, big: bool) -> void:
 	var pos: Vector3 = c.home[0]
 	var q: Quaternion = c.home[1]
 	var s: float = c.home[2]
-	var col: Color = DB.ELEM[c.data.elem]
+	# A face-down card gives nothing away, its element's colour included.
+	var col: Color = Color(0.75, 0.78, 0.85) if c.hidden else DB.ELEM[c.data.elem]
 	var rise := 0.42 if big else 0.24
 	c.flying = true
 	# Wind-up: the card rears back towards the viewer at the top of its rise, then
@@ -1627,6 +1659,10 @@ func place_basic(p: int, c: Card) -> void:
 		pl.bench.append(c)
 		c.zone = "bench"
 	c.fresh = true
+	# During set-up the opponent's creatures go down unseen; do_setup turns them over.
+	if setup and p == 1:
+		c.hidden = true
+		c.set_labels(false)
 	update_status(c)
 	note("P%d plays %s" % [p, c.data.name])
 	layout_field(p, 0.3, c)
@@ -3550,6 +3586,9 @@ func _update_hover() -> void:
 	var raw: Card = null
 	if hh < 0 and drag == null and free:
 		raw = _field_at_mouse()
+		# A face-down creature cannot be looked at or clicked.
+		if raw != null and creature_of(raw).hidden:
+			raw = null
 	hover = creature_of(raw)
 	# Over the opponent's hand: say how many cards they hold.
 	var foe_n: int = P[1].hand.size()
