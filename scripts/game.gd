@@ -1444,6 +1444,7 @@ func _run() -> void:
 		draw_card(1)
 		await wait(0.12 / DRAW_SPEED)
 	await wait(1.0)
+	await mulligans()
 	for i in PRIZES:
 		for p in 2:
 			deal_prize(p, i)
@@ -1467,6 +1468,77 @@ func _run() -> void:
 		if over:
 			break
 		turn_p = 1 - turn_p
+
+
+## The mulligan: a player whose opening hand holds no Basic creature shows it, shuffles
+## it back into the deck and draws seven new cards, as often as it takes (only the
+## first is played out; further ones are counted on screen). Whoever did
+## that less often is then offered one extra card for each mulligan the other player
+## took beyond their own, and may draw any number of them.
+func mulligans() -> void:
+	var is_basic := func(d: Dictionary) -> bool: return DB.matches(d, "basic")
+	var took: Array[int] = [0, 0]
+	for p: int in seats():
+		var pl: Dictionary = P[p]
+		if over or pl.hand.any(func(c: Card) -> bool: return is_basic.call(c.data)):
+			continue
+		# A deck without a single Basic could never stop.
+		if not pl.deck.any(is_basic):
+			continue
+		took[p] = 1
+		note("P%d has no Basic creature in hand: mulligan" % p)
+		hud.banner("MULLIGAN", Color(1.0, 0.8, 0.5), 0.9)
+		sfx("tap", -6.0, 0.8)
+		if p == 1 and not auto:
+			# The opponent's hand is shown, as the rule asks.
+			hud.show_cards("The opponent has no Basic creature  ·  mulligan", pl.hand.map(func(c: Card) -> Dictionary: return _tile(c.data)), false)
+			await wait(2.4)
+			if hud.viewing():
+				hud.hide_cards()
+		else:
+			hud.set_hint("You have no Basic creature  ·  mulligan" if p == 0 else "")
+			await wait(1.6)
+			hud.set_hint("")
+		await return_to_deck(p, pl.hand.duplicate())
+		# Only that first one is played out. If the next seven cards would again hold no
+		# Basic, those mulligans happen unseen - the deck is just shuffled again and the
+		# count goes up on screen - so the hand that is drawn can always be played.
+		var top := func() -> Array: return pl.deck.slice(maxi(pl.deck.size() - 7, 0))
+		while took[p] < 60 and not top.call().any(is_basic):
+			took[p] += 1
+			mix(pl.deck)
+			note("P%d has no Basic creature in hand: mulligan %d" % [p, took[p]])
+			hud.banner("MULLIGAN  x%d" % took[p], Color(1.0, 0.8, 0.5), 0.5)
+			sfx("tap", -6.0, 0.8 + 0.05 * took[p])
+			await wait(0.75)
+		if took[p] > 1:
+			await wait(0.5)
+		for i in 7:
+			draw_card(p, false)
+			await wait(0.12 / DRAW_SPEED)
+		await wait(1.0)
+	if took[0] == took[1] or over:
+		return
+	var who := 0 if took[0] < took[1] else 1
+	# Never so many that the Prize cards and a first draw could not be dealt.
+	var most := mini(absi(took[0] - took[1]), P[who].deck.size() - PRIZES - 1)
+	if most <= 0:
+		return
+	var n := most
+	if human(who):
+		var labels: Array = []
+		for k in range(most, -1, -1):
+			labels.append("Draw no extra card" if k == 0 else ("Draw 1 extra card" if k == 1 else "Draw %d extra cards" % k))
+		var more: int = took[1 - who] - took[who]
+		var title := "%s took %d more mulligan%s than %s" % ["The opponent" if who == 0 else "You", more, "" if more == 1 else "s", "you" if who == 0 else "the opponent"]
+		var skip: int = await choose_option(title, labels)
+		n = most - skip
+	note("P%d draws %d extra card%s for the mulligans" % [who, n, "" if n == 1 else "s"])
+	for i in n:
+		draw_card(who, false)
+		await wait(0.12 / DRAW_SPEED)
+	if n > 0:
+		await wait(1.0)
 
 
 func deal_prize(p: int, i: int) -> void:
