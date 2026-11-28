@@ -23,6 +23,7 @@ var settings_btn: Button
 var settings: PanelContainer
 var _sound_btn: Button
 var _fullscreen_btn: Button
+var _lit_btn: Button
 var _surrender_btn: Button
 var _surrender_armed := false
 var _settings_shade: ColorRect
@@ -538,8 +539,25 @@ static func set_fullscreen(on: bool) -> void:
 	cf.save(SETTINGS_FILE)
 
 
+## Whether cards are lit by the battleground's light (the saved setting; off when nothing
+## is saved: cards are self-lit and show their printed colours).
+static func cards_lit() -> bool:
+	var cf := ConfigFile.new()
+	if cf.load(SETTINGS_FILE) != OK:
+		return false
+	return bool(cf.get_value("display", "cards_lit", false))
+
+
+static func set_cards_lit(on: bool) -> void:
+	Card.set_lit(on)
+	var cf := ConfigFile.new()
+	cf.load(SETTINGS_FILE)
+	cf.set_value("display", "cards_lit", on)
+	cf.save(SETTINGS_FILE)
+
+
 ## The Menu button in the top right corner and the window it opens: sound on or off,
-## fullscreen on or off (also F11 and Alt+Enter), and
+## fullscreen on or off (also F11 and Alt+Enter), battlefield light on cards on or off, and
 ## Surrender, which asks once more before it gives the game away. Esc opens and closes it.
 func _build_settings() -> void:
 	AudioServer.set_bus_mute(0, not sound_on())
@@ -589,6 +607,11 @@ func _build_settings() -> void:
 		set_fullscreen(not fullscreen_on())
 		_refresh_settings())
 	box.add_child(_fullscreen_btn)
+	_lit_btn = _mk_button("")
+	_lit_btn.pressed.connect(func() -> void:
+		set_cards_lit(not cards_lit())
+		_refresh_settings())
+	box.add_child(_lit_btn)
 	_surrender_btn = _mk_button("")
 	_surrender_btn.pressed.connect(func() -> void:
 		if not _surrender_armed:
@@ -607,6 +630,7 @@ func _build_settings() -> void:
 func _refresh_settings() -> void:
 	_sound_btn.text = "Sound: On" if sound_on() else "Sound: Off"
 	_fullscreen_btn.text = "Fullscreen: On" if fullscreen_on() else "Fullscreen: Off"
+	_lit_btn.text = "Battlefield light on cards: On" if cards_lit() else "Battlefield light on cards: Off"
 	_surrender_btn.text = "Really surrender? Click again" if _surrender_armed else "Surrender"
 
 
