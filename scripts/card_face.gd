@@ -140,6 +140,13 @@ static func type_line(d: Dictionary) -> String:
 const HP_PLATE := Color(0.07, 0.075, 0.1)
 
 
+## The plate behind a card's name and type line, and the lettering on it. Every card has
+## a dark plate except a Tactic, which is told apart at a glance by a pale one.
+const PLATE := Color(0.07, 0.075, 0.1)
+const TACTIC_PLATE := Color(0.9, 0.87, 0.78)
+const TACTIC_INK := Color(0.1, 0.09, 0.08)
+
+
 static func build(d: Dictionary) -> SubViewport:
 	var vp := SubViewport.new()
 	vp.size = SZ
@@ -151,6 +158,8 @@ static func build(d: Dictionary) -> SubViewport:
 	var is_shard: bool = d.type == "energy"
 	var is_unit: bool = d.type == "unit"
 
+	var is_tactic: bool = d.type == "tactic"
+	var plate := TACTIC_PLATE if is_tactic else PLATE
 	var root := _panel(vp, Rect2(0, 0, SZ.x, SZ.y), _box(Color(0.035, 0.04, 0.06), 0))
 	_panel(root, Rect2(9, 9, 494, 698), _box(col.darkened(0.78), 24, 3, trim.darkened(0.15)))
 
@@ -203,12 +212,12 @@ static func build(d: Dictionary) -> SubViewport:
 	# A creature's plate starts right of its stage badge and stops short of the HP pill.
 	var name_x := 20.0 + STAGE_W + 6.0 if is_unit else 20.0
 	var name_w := 388.0 - name_x if is_unit else 472.0
-	_panel(root, Rect2(name_x, 18, name_w, 48), _box(Color(0.07, 0.075, 0.1), 12, 2, trim))
+	_panel(root, Rect2(name_x, 18, name_w, 48), _box(plate, 12, 2, trim))
 	# Long names step down in size until they fit the plate.
 	var name_fs := 26
 	while name_fs > 14 and title_font().get_string_size(d.name, HORIZONTAL_ALIGNMENT_LEFT, -1, name_fs).x > name_w - 24.0:
 		name_fs -= 1
-	_label(root, Rect2(name_x + 12.0, 18, name_w - 20.0, 48), d.name, title_font(), name_fs, Color(0.97, 0.93, 0.84))
+	_label(root, Rect2(name_x + 12.0, 18, name_w - 20.0, 48), d.name, title_font(), name_fs, TACTIC_INK if is_tactic else Color(0.97, 0.93, 0.84))
 	if is_unit:
 		_panel(root, Rect2(394, 13, 102, 58), _box(col.darkened(0.25), 29, 4, Color(1, 1, 1, 0.85)))
 		_panel(root, Rect2(409, 21, 72, 42), _box(HP_PLATE, 12))
@@ -217,8 +226,8 @@ static func build(d: Dictionary) -> SubViewport:
 
 	# Type line
 	var type_y := art_r.end.y + 6.0 if not is_shard else 634.0
-	_panel(root, Rect2(20, type_y, 472, 36), _box(Color(0.07, 0.075, 0.1), 10, 2, trim))
-	_label(root, Rect2(34, type_y, 446, 36), type_line(d), title_font(), 19, trim.lightened(0.4))
+	_panel(root, Rect2(20, type_y, 472, 36), _box(plate, 10, 2, trim))
+	_label(root, Rect2(34, type_y, 446, 36), type_line(d), title_font(), 19, TACTIC_INK if is_tactic else trim.lightened(0.4))
 
 	var ink := Color(0.1, 0.09, 0.08)
 	if d.type == "tactic" or d.type == "gear" or d.type == "field":

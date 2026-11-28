@@ -16,5 +16,7 @@
  "active_s": 1.12,
  "bench_z": 3.6,
  "shade": "#dcd8ee",
- "sky": "#070512"
+ "sky": "#070512",
+ "sun": "#dccbff",
+ "ambient": "#8d77d4"
 }

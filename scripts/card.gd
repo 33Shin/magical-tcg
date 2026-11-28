@@ -144,8 +144,23 @@ static func noise() -> NoiseTexture2D:
 	return _noise
 
 
+static var _lit_ready := false
+
+## Whether cards take the battleground's light (the "Battlefield light on cards"
+## setting) or are self-lit and show their printed colours. The card shader reads it
+## from a global, which has to exist before the shader is first loaded.
+static func set_lit(on: bool) -> void:
+	if _lit_ready:
+		RenderingServer.global_shader_parameter_set("card_lit", on)
+	else:
+		RenderingServer.global_shader_parameter_add("card_lit", RenderingServer.GLOBAL_VAR_TYPE_BOOL, on)
+		_lit_ready = true
+
+
 static func card_shader() -> Shader:
 	if _shader == null:
+		if not _lit_ready:
+			set_lit(Hud.cards_lit())
 		_shader = load("res://shaders/card.gdshader")
 	return _shader
 

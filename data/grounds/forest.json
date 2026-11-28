@@ -17,6 +17,8 @@
  "bench_z": 3.6,
  "shade": "#d6dcea",
  "sky": "#10261a",
+ "sun": "#fff1c9",
+ "ambient": "#9fd4a6",
  "props": [
   {"t": "grass_3", "x": -5.19, "z": -7.83, "h": 0.63, "sway": 0.07, "flip": true},
   {"t": "bush_4", "x": 8.04, "z": -7.83, "h": 0.86, "sway": 0.02, "flip": true},
