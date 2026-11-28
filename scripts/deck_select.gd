@@ -40,6 +40,8 @@ var stats_lbl: Label
 var problems_lbl: Label
 var foe_pick: OptionButton
 var ground_pick: OptionButton
+var back_pick: OptionButton
+var back_view: TextureRect
 var battle_btn: Button
 var addr_edit: LineEdit
 var host_btn: Button
@@ -147,6 +149,34 @@ func _ready() -> void:
 	ground_pick.add_theme_font_size_override("font_size", 20)
 	ground_pick.item_selected.connect(func(i: int) -> void: ground_id = ground_pick.get_item_metadata(i))
 	right.add_child(ground_pick)
+	# The back of every card on the table, with a small picture of the one chosen.
+	_label(right, "Card back", 17, DIM)
+	var back_row := HBoxContainer.new()
+	back_row.add_theme_constant_override("separation", 12)
+	right.add_child(back_row)
+	back_view = TextureRect.new()
+	back_view.custom_minimum_size = Vector2(66, 92)
+	back_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	back_view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	back_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	back_row.add_child(back_view)
+	back_pick = OptionButton.new()
+	back_pick.focus_mode = Control.FOCUS_NONE
+	back_pick.add_theme_font_override("font", CardFace.title_font())
+	back_pick.add_theme_font_size_override("font_size", 20)
+	back_pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	back_pick.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	back_row.add_child(back_pick)
+	var back_now := Hud.card_back()
+	for b: String in Card.back_ids():
+		back_pick.add_item(Card.back_title(b))
+		back_pick.set_item_metadata(back_pick.item_count - 1, b)
+		if b == back_now:
+			back_pick.select(back_pick.item_count - 1)
+	back_view.texture = Card.load_back(back_pick.get_item_metadata(back_pick.selected))
+	back_pick.item_selected.connect(func(i: int) -> void:
+		Hud.set_card_back(back_pick.get_item_metadata(i))
+		back_view.texture = Card.load_back(back_pick.get_item_metadata(i)))
 	battle_btn = _big_button("Battle", 34, true)
 	battle_btn.pressed.connect(func() -> void: _go("battle"))
 	right.add_child(battle_btn)

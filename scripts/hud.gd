@@ -556,6 +556,22 @@ static func set_cards_lit(on: bool) -> void:
 	cf.save(SETTINGS_FILE)
 
 
+## The card back the player chose (the saved setting; the first back when nothing is saved).
+static func card_back() -> String:
+	var cf := ConfigFile.new()
+	if cf.load(SETTINGS_FILE) != OK:
+		return Card.BACK_DEFAULT
+	return String(cf.get_value("cards", "back", Card.BACK_DEFAULT))
+
+
+static func set_card_back(id: String) -> void:
+	Card.set_back(Card.load_back(id))
+	var cf := ConfigFile.new()
+	cf.load(SETTINGS_FILE)
+	cf.set_value("cards", "back", id)
+	cf.save(SETTINGS_FILE)
+
+
 ## The Menu button in the top right corner and the window it opens: sound on or off,
 ## fullscreen on or off (also F11 and Alt+Enter), battlefield light on cards on or off, and
 ## Surrender, which asks once more before it gives the game away. Esc opens and closes it.

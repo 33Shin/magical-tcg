@@ -165,6 +165,44 @@ static func card_shader() -> Shader:
 	return _shader
 
 
+## The folder of card backs (one picture each) and the one a new player starts with.
+const BACK_DIR := "res://art/back"
+const BACK_DEFAULT := "back"
+
+
+## Every card back there is a picture for: the first one, then the rest by name.
+static func back_ids() -> Array:
+	var out: Array = []
+	for f: String in DirAccess.get_files_at(DB.disk_path(BACK_DIR)):
+		if f.get_extension() in ["png", "jpg", "webp"] and f.get_basename() != BACK_DEFAULT:
+			out.append(f.get_basename())
+	out.sort()
+	out.push_front(BACK_DEFAULT)
+	return out
+
+
+## What a card back is called on screen (its file name: azure_vortex -> Azure Vortex).
+static func back_title(id: String) -> String:
+	return "Classic" if id == BACK_DEFAULT else id.capitalize()
+
+
+static func load_back(id: String) -> Texture2D:
+	for ext in [".png", ".jpg", ".webp"]:
+		var gp := DB.disk_path("%s/%s%s" % [BACK_DIR, id, ext])
+		if FileAccess.file_exists(gp):
+			var img := Image.load_from_file(gp)
+			if img != null:
+				img.generate_mipmaps()
+				return ImageTexture.create_from_image(img)
+	return null
+
+
+## Put another back on every card: they all share one material.
+static func set_back(back: Texture2D) -> void:
+	if back != null:
+		back_mat(back).set_shader_parameter("albedo_tex", back)
+
+
 static func back_mat(back: Texture2D) -> ShaderMaterial:
 	if _back_mat == null:
 		_back_mat = ShaderMaterial.new()
