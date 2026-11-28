@@ -1445,22 +1445,6 @@ func _run() -> void:
 		await wait(0.12 / DRAW_SPEED)
 	await wait(1.0)
 	await mulligans()
-	for i in PRIZES:
-		for p in 2:
-			deal_prize(p, i)
-		await wait(0.15 / PRIZE_SPEED)
-	await wait(0.8)
-	# With all twelve down, a gleam runs along both rows.
-	var gold := Color(1.0, 0.85, 0.4)
-	for i in PRIZES:
-		for p in 2:
-			if i < P[p].prizes.size():
-				var c: Card = P[p].prizes[i]
-				c.flash(gold, 0.55)
-				c.punch(0.1)
-		sfx("tap", -12.0, 1.3 + i * 0.09)
-		await wait(0.055)
-	await wait(0.5)
 	await do_setup()
 	turn_p = first_p
 	while not over:
@@ -1541,6 +1525,26 @@ func mulligans() -> void:
 		await wait(1.0)
 
 
+## Both players lay out their Prize cards, side by side.
+func deal_prizes() -> void:
+	for i in PRIZES:
+		for p in 2:
+			deal_prize(p, i)
+		await wait(0.15 / PRIZE_SPEED)
+	await wait(0.8)
+	# With all twelve down, a gleam runs along both rows.
+	var gold := Color(1.0, 0.85, 0.4)
+	for i in PRIZES:
+		for p in 2:
+			if i < P[p].prizes.size():
+				var c: Card = P[p].prizes[i]
+				c.flash(gold, 0.55)
+				c.punch(0.1)
+		sfx("tap", -12.0, 1.3 + i * 0.09)
+		await wait(0.055)
+	await wait(0.5)
+
+
 func deal_prize(p: int, i: int) -> void:
 	var pl: Dictionary = P[p]
 	if pl.deck.is_empty():
@@ -1571,8 +1575,8 @@ func deal_prize(p: int, i: int) -> void:
 
 
 ## Both players put a Basic creature in the Active spot (and any others on the Bench)
-## before the first turn. The opponent's lie face down until both players are ready,
-## then they are turned over and the game starts.
+## before the first turn. The opponent's lie face down until both players are ready;
+## then the Prize cards are laid out, the creatures are turned over and the game starts.
 func do_setup() -> void:
 	setup = true
 	turn_p = 0
@@ -1601,6 +1605,11 @@ func do_setup() -> void:
 		if not _foe_set:
 			hud.set_hint("Waiting for the opponent to set up")
 			await _foe_set_up
+	hud.set_hint("")
+	if not over:
+		phase = "anim"
+		refresh()
+		await deal_prizes()
 	await reveal_setup()
 	setup = false
 	hud.set_hint("")

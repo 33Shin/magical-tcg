@@ -176,7 +176,7 @@ them and reports which primitives fired and any script errors.
 | `dodge_any` | Whenever an attack would do anything to this creature (damage or any other effect), flip a coin: on heads the attack does nothing at all. | Shroud Usher • Lv. 17 |
 | `escort` | While this creature is on the Bench, attacks do `n` less damage to its owner's Active. | lab only |
 | `face_up` | The opponent plays with their hand face up. | Spiral Reliquary Snail |
-| `fuel` | Basic Energy of element `elem` that the owner attaches from the hand to one of their creatures of that element does not use up the turn's Energy attachment: they are simply played onto the creature, any number in a turn. | Admiral of the Drowned Bells |
+| `fuel` | Basic Energy of element `elem` that its owner attaches from the hand to one of their creatures of that element does not use up the turn's Energy attachment, so any number of them can be attached in a turn. | Admiral of the Drowned Bells |
 | `guard` | Its owner's Benched creatures take no damage from attacks and tactics. | lab only |
 | `halve` | Damage attacks do to this creature is halved, rounded down to the nearest 10. | Amber Buckler Beetle |
 | `hp` | This creature has `n` more HP. | lab only |
@@ -210,7 +210,7 @@ them and reports which primitives fired and any script errors.
 | `heal` | Heal `n` damage from one of your creatures. | Dewglass Phial |
 | `leap` | Put a Stage 2 card from your hand straight onto the Basic creature it grows from, skipping Stage 1. The Basic must not have come into play this turn. | Rite of Coronation |
 | `plus` | This turn, your Active's attacks do `n` more damage. | lab only |
-| `purge` | Both players shuffle every card of kind `what` in their hands into their decks. | Tollgate Witch |
+| `purge` | Both players show each other their hands, then shuffle every card of kind `what` in their hands into their decks. | Tollgate Witch |
 | `rain` | Do `n` damage to each of the opponent's creatures. | lab only |
 | `reattach` | Attach a basic Energy card from the discard pile to one of your creatures. | lab only |
 | `recover` | Put up to `n` cards of kind `what` from the discard pile into the hand. | Crystal Dowsing |

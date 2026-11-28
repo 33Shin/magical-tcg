@@ -31,5 +31,8 @@ __pycache__/
 # Generated art sheets waiting to be sliced into art/cards; the game never reads them
 art/sheets/
 
+# Working folder for trial sheets, backups and reference images; the game never reads it
+art/preview/
+
 # Standalone build made by build.bat
 build/
