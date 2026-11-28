@@ -3245,7 +3245,6 @@ func attack(p: int, idx: int) -> void:
 		var clear := await flip(a)
 		if not clear:
 			note("%s is confused and hurts itself" % a.data.name)
-			fx.number(a.position + Vector3(0, 0.6, 0), "Confused!", DB.STATUS_COL.confused)
 			sfx("hit", -3.0)
 			deal(a, 30)
 			await wait(0.6)
