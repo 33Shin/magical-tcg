@@ -559,7 +559,10 @@ func _bake_faces() -> void:
 		var vp := CardFace.build(d)
 		add_child(vp)
 		vps[d.name] = vp
-	back_tex = _load_image_tex("res://art/back/back")
+	# The back the player chose last time; the first one if that picture has gone.
+	back_tex = Card.load_back(Hud.card_back())
+	if back_tex == null:
+		back_tex = Card.load_back(Card.BACK_DEFAULT)
 	var bvp: SubViewport = null
 	if back_tex == null:
 		bvp = _back_viewport()

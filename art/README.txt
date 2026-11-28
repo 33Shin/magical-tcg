@@ -1,6 +1,7 @@
 art/
   cards/            one picture per card (file names: see docs/making_cards.md)
-  back/             back.png, the card back
+  back/             the card backs, one picture each, 5:7 (512x716 or larger); back.png is the
+                    first; the player picks one on the deck screen, named after its file
   grounds/
     stone/          table.png, the stone table (the default battleground)
     forest/         the Enchanted Forest: ground.png, its props, and ground_prompt.txt
