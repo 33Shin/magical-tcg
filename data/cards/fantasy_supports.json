@@ -167,6 +167,8 @@
   "fx": "search",
   "what": "unit",
   "flip": true,
+  "show": true,
+  "may": true,
   "text": "Flip a coin. If heads, you may search your deck for any base summon or ascension card. Show that card to your opponent, then put it into your hand. Shuffle your deck afterward."
  },
  {

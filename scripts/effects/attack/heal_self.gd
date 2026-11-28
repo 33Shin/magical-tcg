@@ -1,12 +1,18 @@
 extends Effect
 ## Heal `n` damage from the attacker (all of it with "all": true). With "if_dealt": true
-## only if the attack did damage to the Defender.
+## only if the attack did damage to the Defender. With "may": true a person is asked
+## whether to heal.
 
 
 func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	if op.get("if_dealt", false) and int(x.dmg) <= 0:
 		return
 	var a: Card = x.a
+	if op.get("may", false) and g.human(x.p):
+		if a.hp >= a.max_hp or a.hp <= 0:
+			return
+		if await g.choose_option("Remove damage from %s?" % a.data.name, ["Remove %d damage" % int(op.n), "Leave it"]) != 0:
+			return
 	g.heal(a, a.max_hp if op.get("all", false) else int(op.n))
 	await g.wait(0.3)
 

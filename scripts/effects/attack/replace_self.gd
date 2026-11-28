@@ -36,6 +36,7 @@ func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 	a.hp = a.max_hp
 	a.refresh_stats()
 	g.update_status(a)
+	g.reface(a)
 	await g.wait(0.5)
 
 

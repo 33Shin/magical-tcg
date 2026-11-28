@@ -1,5 +1,11 @@
 extends Effect
-## The attack does nothing unless the Defender has Special Condition `s`.
+## The attack cannot be used unless the Defender has Special Condition `s` (and does
+## nothing if it is copied against one that has not).
+
+
+func usable(g: Game, p: int, _a: Card, op: Dictionary) -> bool:
+	var d: Card = g.P[1 - p].active
+	return d != null and g.status_list(d).has(op.s)
 
 
 func power(g: Game, x: Dictionary, op: Dictionary) -> void:

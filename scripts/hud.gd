@@ -52,6 +52,8 @@ var browser_pick := false
 ## The card picking window: how many cards it asks for, the indices selected so far
 ## (in the order they were selected) and the frame that marks each selectable card.
 var pick_need := 1
+## The fewest cards a pick may settle on (`pick_need` unless the pick is "up to").
+var pick_least := 1
 var pick_sel: Array = []
 var _pick_frames := {}
 ## A window that asks for a choice can be put away off the right edge of the screen to
@@ -762,7 +764,7 @@ func hide_menu() -> void:
 
 ## Whether the card picking window is open and holds as many cards as it asks for.
 func pick_ready() -> bool:
-	return picking() and pick_sel.size() == pick_need
+	return picking() and pick_sel.size() >= pick_least and pick_sel.size() <= pick_need
 
 
 ## Whether a card picking window is open (it may be put away, or behind a viewer).
@@ -818,9 +820,10 @@ func _input(event: InputEvent) -> void:
 ## asks for `need` of the enabled cards: a click selects a card or lets go of it again
 ## (when one card is asked for, a click on another moves the selection there, and a
 ## double-click settles on that card at once), a right-click lets go of them all, and
-## confirm_pick() - the main button - emits cards_picked(indices); there is no Close
+## confirm_pick() - the main button - emits cards_picked(indices) (with `least` given,
+## as few as that many cards will do: an "up to" pick); there is no Close
 ## button. Otherwise it is a viewer the player closes.
-func show_cards(title: String, items: Array, pick: bool, need := 1) -> void:
+func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1) -> void:
 	if viewing():
 		hide_cards()
 	# A viewer opened while the card picker is put away takes its place for now.
@@ -850,6 +853,7 @@ func show_cards(title: String, items: Array, pick: bool, need := 1) -> void:
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if pick:
 		pick_need = need
+		pick_least = need if least < 0 else mini(least, need)
 		pick_sel = []
 		_pick_frames = {}
 		head.add_child(_mk_tuck_button())

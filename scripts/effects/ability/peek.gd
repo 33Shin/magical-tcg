@@ -1,6 +1,6 @@
 extends Effect
 ## Look at one of: the top card of either deck, a random card in the opponent's hand,
-## or one of either player's Prize cards (picked at random).
+## or one of either player's Prize cards (a person chooses which one).
 
 
 func _choices(g: Game, p: int) -> Array:
@@ -38,7 +38,12 @@ func use(g: Game, c: Card, ab: Dictionary, _target: Card) -> void:
 		"hand":
 			d = (g.any_of(g.P[q].hand) as Card).data
 		_:
-			d = (g.any_of(g.P[q].prizes) as Card).data
+			var prizes: Array = g.P[q].prizes
+			if g.human(p) and prizes.size() > 1:
+				var at: int = await g.choose_option("Look at which Prize card?", range(prizes.size()).map(func(i: int) -> String: return "Prize card %d" % (i + 1)))
+				d = (prizes[clampi(at, 0, prizes.size() - 1)] as Card).data
+			else:
+				d = (g.any_of(prizes) as Card).data
 	g.note("P%d looks at a card: %s" % [p, String(pick[0]).to_lower()])
 	if g.mine(p):
 		g.hud.show_cards(pick[0], [g._tile(d)], false)

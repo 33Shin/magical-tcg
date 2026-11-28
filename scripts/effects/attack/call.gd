@@ -1,7 +1,8 @@
 extends Effect
 ## Search the deck for a Basic creature and put it onto the attacker's Bench. `elem`
 ## limits it to Basics of that element and `names` to the ones in that list; with
-## "random": true the Basic is picked at random instead of chosen.
+## "random": true the Basic is picked at random instead of chosen. The attack cannot be
+## used while the Bench is full.
 
 
 func _ok(d: Dictionary, op: Dictionary) -> bool:
@@ -15,6 +16,10 @@ func _ok(d: Dictionary, op: Dictionary) -> bool:
 func _opts(g: Game, p: int, op: Dictionary) -> Array:
 	var deck: Array = g.P[p].deck
 	return range(deck.size()).filter(func(i: int) -> bool: return _ok(deck[i], op))
+
+
+func usable(g: Game, p: int, _a: Card, _op: Dictionary) -> bool:
+	return g.P[p].bench.size() < Game.BENCH_MAX
 
 
 func after(g: Game, x: Dictionary, op: Dictionary) -> void:

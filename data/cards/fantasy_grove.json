@@ -20,7 +20,8 @@
      {
       "op": "heal_self",
       "n": 10,
-      "if_dealt": true
+      "if_dealt": true,
+      "may": true
      }
     ],
     "text": "Unless all damage from this attack is prevented, you may remove 1 damage counter from Acorn Fawn."
@@ -1338,7 +1339,8 @@
      {
       "op": "heal_self",
       "n": 10,
-      "if_dealt": true
+      "if_dealt": true,
+      "may": true
      }
     ],
     "text": "Unless all damage from this attack is prevented, you may remove 1 damage counter from Acorn Council."

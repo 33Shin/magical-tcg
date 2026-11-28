@@ -36,6 +36,8 @@ usage: python tools/art_prompts.py            list the grids and which are done
        python tools/art_prompts.py <n>        print the prompt for grid n (1-based)
        python tools/art_prompts.py <n> names  print the file names grid n is sliced into
        python tools/art_prompts.py wide [names]   the same for the 16:9 pictures
+       python tools/art_prompts.py pick [names] <card> ...   a trial sheet of the six named cards
+       python tools/art_prompts.py trial <file.json> <n> [names]   sheet n of a style trial (see art/preview)
 """
 import glob, json, os, re, sys
 
@@ -46,12 +48,17 @@ PER_GRID = 6
 WIDE = []
 
 LOOK = (
-    "Style: polished anime-style fantasy illustration. Bold clean dark outlines of even "
-    "weight, flat cel shading with crisp hard-edged shadow shapes, vibrant saturated colours, "
-    "ornate and charming costume and prop design with brass gears, small lanterns, leaves and "
-    "gems as accents, expressive anime faces. Background of each cell: a simple flat stylized "
-    "backdrop in one or two colours that suit the subject, with only a few large simple "
-    "shapes, so the subject stands out. All surfaces are spotless smooth flat colour: no "
+    "Style: polished anime-style high-fantasy illustration of mythical magical creatures, "
+    "majestic and ornate. Bold clean dark outlines of even weight, flat cel shading with "
+    "crisp hard-edged shadow shapes, vibrant saturated colours, elegant costume and regalia "
+    "design with fine ornamental detail, expressive anime faces. Draw every subject in "
+    "exactly the body colours its cell names. The one prop its cell names is its signature; "
+    "regalia and magic are added as the cell says, but no lanterns, bells, gears or gems "
+    "unless the cell says so. Background of each cell: the "
+    "backdrop its cell names, as a simple flat stylized backdrop of two or three large "
+    "simple shapes, clearly lighter or darker than the subject so the subject stands out, "
+    "never the same colour as the subject's body. The six cells must look different from "
+    "one another in colour, pose and backdrop. All surfaces are spotless smooth flat colour: no "
     "stains, no scratches, no weathering, no speckles. NOT photorealistic, NOT painterly, no grit, no dirt, "
     "no grain, no noise, no rough textures, no muddy colours. Absolutely no text, letters, "
     "numbers, card frames or watermarks anywhere. "
@@ -87,10 +94,15 @@ STYLE_WIDE = (
 
 # Added for the grids of characters and creatures, and the wide one.
 COOL = (
-    "Character direction: the characters and creatures must look cool, proud and heroic "
-    "rather than frightening: confident poses, standing tall with head held high, the "
-    "small ones cute and eager, the strongest ones with a glowing aura of their element "
-    "behind them. Only a creature whose cell says it is deadly or fearsome may look menacing. "
+    "Character direction: every creature is a mythical magical being of a fantasy world, "
+    "never an ordinary animal from a picture book or a mascot: it has glowing eyes, the "
+    "noble bearing of a legendary beast and the magic its cell names visibly at work "
+    "around it. It is appealing and awe-inspiring rather than frightening, in the pose and "
+    "mood its cell describes: the small ones cute and wondrous, the grown ones proud and "
+    "heroic, the greatest ones majestic and godlike. A halo, aura or rays are drawn only "
+    "where the cell asks, stay behind the figure, and never repaint the backdrop: the "
+    "place the cell names still shows around them. Creatures in different cells that are described as the same kind "
+    "of animal with the same colours are the same creature at different ages. "
 )
 
 # ── the cards ────────────────────────────────────────────────────────────────
@@ -117,6 +129,51 @@ ELEM_LOOK = {
 }
 FOLK = ["a fox", "an owl", "a cat", "a rabbit", "an otter", "a badger", "a raven", "a mouse", "a frog", "a hedgehog",
         "a deer", "a squirrel", "a lizard", "a wolf", "a heron", "a raccoon", "a bat", "a goat", "a tortoise"]
+# How grand a creature is drawn. A hand-written description says what the creature is
+# (animal, coat, prop, place); this is added to it, so that the set keeps the majesty of
+# mythical beasts whoever wrote the description. Per element: the magic at work around
+# the creature, the colour its magic and eyes glow, and what its regalia is made of
+# (different in every element, so the grand ones do not all end up in the same gold).
+MAGIC = {
+    "ember": ("flames, sparks and drifting embers", "orange-gold", "red gold and dark bronze"),
+    "tide": ("curling water, spray and bubbles", "aqua", "silver and pearl"),
+    "grove": ("swirling leaves, petals and motes of pollen light", "spring green", "living wood and green-gold leafwork"),
+    "storm": ("crackling lightning and wind streaks", "electric yellow-white", "polished steel and sky-blue enamel"),
+    "void": ("drifting stars, moonlight and wisps of shadow", "pale violet", "moon-silver and amethyst"),
+    # Not runes: asked for those, the model draws scribbled letters.
+    "neutral": ("drifting motes and thin rings of white light","warm white", "ivory and carved stone with thin gold lines"),
+}
+GRAND = [
+    # A young or small creature.
+    "It is plainly a magical creature, not an ordinary animal: bright eyes glowing {col}, "
+    "and a little of its magic ({magic}) playing around it.",
+    # A grown one.
+    "It is a proud mythical beast in its prime: eyes glowing {col}, its magic ({magic}) "
+    "swirling around it in bold shapes, adorned with a few elegant pieces of regalia in "
+    "{metal} (such as a circlet, a pauldron or a mantle clasp) that suit it, in a "
+    "confident heroic bearing.",
+    # The last of its line, or a Prime.
+    "This is a legendary being and must look majestic and godlike, far grander and more "
+    "ornate than the other cells: towering, seen from slightly below, in a dramatic noble "
+    "pose that fills the cell; eyes glowing {col}; layered regalia of {metal} in intricate "
+    "fine detail (a crown or great crest, mantle, ornaments); its magic ({magic}) sweeping "
+    "around it in great arcs; a radiant {col} halo with rays of light behind its head and "
+    "shoulders. It keeps its own body colours, and its backdrop still shows around the "
+    "halo. Still the whole head visible with space above it.",
+]
+
+
+def grandeur(c, last):
+    """The sentence of GRAND for creature card `c`; `last` if nothing evolves from it."""
+    tier = min(int(c["stage"]), 2)
+    if " Prime" in c["name"]:
+        tier = 2
+    elif tier == 0 and last and int(c.get("hp", 0)) >= 80:
+        tier = 1
+    magic, col, metal = MAGIC[c["elem"]]
+    return GRAND[tier].format(magic=magic, col=col, metal=metal)
+
+
 STAGE_LOOK = [
     "a small young creature, cute and eager",
     "a grown creature in its prime, confident",
@@ -142,8 +199,13 @@ def load_cards():
 
 
 def load_subjects():
+    """The hand-written description of each picture, in sheet order: the pictures are put
+    on the sheets six at a time in the order they are listed in art_subjects.json, so a
+    line of creatures listed together is drawn together. (A plain ' in a name stands for
+    the card's ’.)"""
     p = os.path.join(ROOT, "tools", "art_subjects.json")
-    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+    d = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+    return {k.replace("'", "’"): v for k, v in d.items()}
 
 
 def describe(name, c):
@@ -173,21 +235,30 @@ def pictures():
     """Every picture the card pool needs, in a fixed order: (art name, description, type)."""
     subjects = load_subjects()
     seen = {}
-    for c in load_cards():
+    cards = load_cards()
+    parents = {art_name(c["evolves"]) for c in cards if c.get("evolves")}
+    for c in cards:
         n = art_name(c["name"])
         if n not in seen:
-            seen[n] = (n, subjects.get(n) or describe(n, c), c["type"])
+            what = subjects.get(n) or describe(n, c)
+            if c["type"] == "unit":
+                what = what.rstrip(". ") + ". " + grandeur(c, n not in parents)
+            seen[n] = (n, what, c["type"])
+    # Pictures with a hand-written description come first, in the order they are
+    # written in; any card without one follows, creatures before the rest.
+    listed = [seen[n] for n in subjects if n in seen]
     order = {"unit": 0, "tactic": 1, "gear": 1, "field": 1, "energy": 2}
-    return sorted(seen.values(), key=lambda p: order.get(p[2], 1))
+    rest = sorted((p for n, p in seen.items() if n not in subjects), key=lambda p: order.get(p[2], 1))
+    return listed + rest
 
 
 # Pictures nobody uses, to fill the last grid up.
 SPARE = [
-    ("", "a lamplit wizard's workshop interior at night", ""),
-    ("", "a lantern-lit cobbled street in the rain", ""),
-    ("", "a harbour at dusk full of lanterns", ""),
-    ("", "a ruined bell tower under a starry sky", ""),
-    ("", "a mossy stone circle in a forest clearing", ""),
+    ("", "a caldera city of forges and kilns at night, black rock and rivers of orange", ""),
+    ("", "a harbour town with a lighthouse at dawn, pale sky and deep blue sea", ""),
+    ("", "an ancient forest path with a rose hedge on one side and a thorn hedge on the other", ""),
+    ("", "a mountain village roped to a peak above the clouds, bright kites flying", ""),
+    ("", "a moonlit valley city of silver roofs under a midnight blue sky", ""),
 ]
 
 CARDS = pictures()
@@ -241,6 +312,23 @@ if __name__ == "__main__":
     args = sys.argv[1:]
     if not args or args[0] == "todo":
         listing(bool(args))
+    elif args[0] == "pick":
+        # A trial sheet of any six pictures, to try a style out: pick [names] <card> ...
+        want = [a for a in args[1:] if a != "names"]
+        by = {c[0].lower(): c for c in CARDS}
+        cards = [by[w.replace("'", "’").lower()] for w in want]
+        if "names" in args[1:]:
+            print(" ".join(slug(c[0]) for c in cards))
+        else:
+            print(STYLE.format(who=COOL) + cells(cards))
+    elif args[0] == "trial":
+        # A style trial kept in a file of its own: trial <file.json> <n> [names]
+        t = json.load(open(args[1], encoding="utf-8"))
+        sheet = t["sheets"][int(args[2]) - 1]
+        if len(args) > 3:
+            print(" ".join(slug(n) for n in sheet["names"]))
+        else:
+            print(t["style"] + chr(10) + chr(10).join("%d. %s." % (k + 1, c.rstrip(".")) for k, c in enumerate(sheet["cells"])))
     elif args[0] == "wide":
         print(" ".join(slug(c[0]) for c in WIDE_CARDS) if len(args) > 1 else prompt_wide())
     elif len(args) > 1:

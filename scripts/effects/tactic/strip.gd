@@ -1,5 +1,6 @@
 extends Effect
-## Discard `n` Energy from one of the opponent's creatures.
+## Discard `n` Energy from one of the opponent's creatures. With `n` above 1 it is
+## "up to `n`": a person chooses which cards, and may choose fewer.
 
 
 func aim() -> String:
@@ -14,7 +15,23 @@ func run(g: Game, p: int, c: Card, target: Card) -> void:
 	var col: Color = DB.ELEM[c.data.elem]
 	await g.wait(g.fx.projectile(c.position, target.position, col, 0.4, 2.2, 0.8))
 	g.fx.impact(target.position, col, 1.0)
-	await g.discard_energy(target, int(c.data.n), "", p)
+	var n := int(c.data.n)
+	if n > 1 and g.human(p) and not target.attached.is_empty():
+		var all: Array = target.attached.duplicate()
+		var take := mini(n, all.size())
+		var title := "%s  ·  choose up to %d Energy to discard" % [target.data.name, take]
+		var ks: Array = await g.choose_cards(title, all.map(func(e: Card) -> Dictionary: return g._tile(e.data)), take, 0)
+		for k: int in ks:
+			var e: Card = all[clampi(k, 0, all.size() - 1)]
+			if not target.attached.has(e):
+				continue
+			target.attached.erase(e)
+			g.note("%s is discarded from %s" % [e.data.name, target.data.name])
+			g.to_grave(e)
+			g.sfx("tap", -8.0, 0.9)
+		g.layout_field(target.owner_id, 0.25)
+		return
+	await g.discard_energy(target, n, "", p)
 
 
 func ai_target(g: Game, p: int, _c: Card, opts: Array) -> Card:

@@ -56,6 +56,8 @@ var weak_as := ""
 var resist_as := ""
 ## Damage the last attack against this creature did.
 var last_hit := 0
+## The Special Conditions that attack gave it.
+var last_fx: Array = []
 ## Attacks (by number) it may not use again while it stays in play.
 var locked: Array = []
 var home: Array = []
@@ -314,6 +316,14 @@ func become(d: Dictionary, face: Texture2D) -> void:
 	set_labels(d.type == "unit")
 	if d.type == "unit":
 		refresh_stats()
+
+
+## Change the picture on the card's face, leaving the card what it is.
+func set_face(face: Texture2D) -> void:
+	if face == null or face == face_tex:
+		return
+	face_tex = face
+	(mesh_i.get_surface_override_material(0) as ShaderMaterial).set_shader_parameter("albedo_tex", face)
 
 
 func refresh_stats() -> void:
