@@ -2271,8 +2271,21 @@ func reveal(title: String, datas: Array) -> void:
 		hud.hide_cards()
 
 
+## Fly card `c` to the middle of the screen and hold it there face up, where both
+## players see it. The card is left hanging: the caller sends it on.
+func show_card(c: Card, hold := 1.2) -> void:
+	printed(c)
+	c.flying = true
+	c.set_glow(Color.WHITE, 0.0)
+	sfx("draw", -4.0, 0.85)
+	c.move(cam_xf * Vector3(0.0, 0.25, -5.0), cam_q, 0.8, 0.45, cam_xf.basis * Vector3(0, 0.5, 0.8), Tween.TRANS_CUBIC, Tween.EASE_OUT)
+	await wait(0.45 + hold)
+
+
 ## Look through the whole deck, take one card of kind `what` into the hand, shuffle.
-func search_deck(p: int, what: String) -> Dictionary:
+## With `show` the card is held up for both players on its way to the hand. `shuffle`
+## false leaves out the shuffle animation, for a deck that was just seen shuffling.
+func search_deck(p: int, what: String, show := false, shuffle := true) -> Dictionary:
 	var pl: Dictionary = P[p]
 	var deck: Array = pl.deck
 	var pick := -1
@@ -2297,9 +2310,20 @@ func search_deck(p: int, what: String) -> Dictionary:
 	var c := make_card(d, p)
 	c.snap(deck_top(p), Card.FLAT_DOWN, PILE_S)
 	update_deck(p)
-	sfx("draw", -4.0, 0.7)
-	await _into_hand(p, c, true, -1.0)
-	await shuffle_anim(p)
+	if show:
+		await show_card(c)
+		c.zone = "hand"
+		pl.hand.append(c)
+		c.flying = false
+		sfx("draw", -6.0, 1.0)
+		layout_hand(p, 0.32)
+		await wait(0.45)
+		refresh()
+	else:
+		sfx("draw", -4.0, 0.7)
+		await _into_hand(p, c, true, -1.0)
+	if shuffle:
+		await shuffle_anim(p)
 	return d
 
 
@@ -3571,7 +3595,11 @@ func promote(p: int) -> void:
 	var pl: Dictionary = P[p]
 	if pl.bench.is_empty():
 		return
-	var c := await pick_bench(p, "Your Active was knocked out: click a Benched creature to take its place")
+	# A lone Benched creature steps up by itself: there is nothing to choose. Both
+	# games of an online match skip the choice alike, so no message is sent for it.
+	var c: Card = pl.bench[0]
+	if pl.bench.size() > 1:
+		c = await pick_bench(p, "Your Active was knocked out: click a Benched creature to take its place")
 	note("P%d promotes %s" % [p, c.data.name])
 	pl.bench.erase(c)
 	pl.active = c
