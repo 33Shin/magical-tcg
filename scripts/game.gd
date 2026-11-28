@@ -101,6 +101,8 @@ var cam_q: Quaternion
 var fx: Fx
 var hud: Hud
 var faces := {}
+## Faces redrawn for creatures an effect has changed, by what they now show.
+var alt_faces := {}
 var back_tex: Texture2D
 var deck_nodes: Array = []
 
@@ -922,6 +924,8 @@ func can_use_attack(p: int, i: int) -> bool:
 	for op: Dictionary in atks[i].get("fx", []):
 		if op.get("only_if_damaged", false) and a.hp >= a.max_hp:
 			return false
+		if not Effects.of("attack", op.op).usable(self, p, a, op):
+			return false
 	return missing_for(a, atks[i].cost).is_empty() and can_pay_extra(a, atks[i])
 
 
@@ -1370,7 +1374,7 @@ func refresh() -> void:
 		hud.set_prize_count(prize_sel.size(), prize_need)
 	elif phase == "choose" and hud.picking():
 		# The main button settles a card picking window, once enough cards are selected.
-		txt = "Confirm" if hud.pick_need == 1 else "Confirm  %d / %d" % [hud.pick_sel.size(), hud.pick_need]
+		txt = "Confirm" if hud.pick_need == 1 and hud.pick_least == 1 else "Confirm  %d / %d" % [hud.pick_sel.size(), hud.pick_need]
 		en = hud.pick_ready()
 	elif phase == "choose":
 		txt = "Choose an Option"
@@ -2148,15 +2152,18 @@ func choose_card(title: String, items: Array) -> int:
 
 ## Show the human a window of cards and wait until `need` of them are picked and
 ## confirmed (never more than can be picked). Returns their indices in the order picked.
-func choose_cards(title: String, items: Array, need: int) -> Array:
+func choose_cards(title: String, items: Array, need: int, least := -1) -> Array:
 	var open: Array = range(items.size()).filter(func(i: int) -> bool: return items[i].get("on", true))
 	need = mini(need, open.size())
 	var picks: Array = []
 	if need <= 0:
 		return picks
 	if online and asking == 1:
+		# An "up to" pick comes padded with -1 for the cards not taken.
 		for k in need:
-			picks.append(int((await _net_take("c"))[1]))
+			var got := int((await _net_take("c"))[1])
+			if got >= 0:
+				picks.append(got)
 		return picks
 	if online and bot:
 		open.shuffle()
@@ -2167,7 +2174,7 @@ func choose_cards(title: String, items: Array, need: int) -> Array:
 	var prev := phase
 	phase = "choose"
 	close_menu()
-	hud.show_cards(title, items, true, need)
+	hud.show_cards(title, items, true, need, least)
 	refresh()
 	picks = await cards_chosen
 	hud.hide_cards()
@@ -2176,6 +2183,8 @@ func choose_cards(title: String, items: Array, need: int) -> Array:
 	if online:
 		for i: int in picks:
 			net.send(["c", i])
+		for k in need - picks.size():
+			net.send(["c", -1])
 	return picks
 
 
@@ -2246,8 +2255,21 @@ func any_of(a: Array) -> Variant:
 	return a[rng.randi_range(0, a.size() - 1)]
 
 
+## Show the cards in `datas` to the person at this screen for a few seconds; a click
+## on the window's Close button ends it sooner. Nothing is shown in a game without one.
+func reveal(title: String, datas: Array) -> void:
+	if auto or datas.is_empty():
+		return
+	hud.show_cards(title, datas.map(func(d: Dictionary) -> Dictionary: return _tile(d)), false)
+	var timer := get_tree().create_timer(2.5 + 0.5 * datas.size())
+	while timer.time_left > 0.0 and hud.viewing():
+		await get_tree().process_frame
+	if hud.viewing():
+		hud.hide_cards()
+
+
 ## Look through the whole deck, take one card of kind `what` into the hand, shuffle.
-func search_deck(p: int, what: String) -> void:
+func search_deck(p: int, what: String) -> Dictionary:
 	var pl: Dictionary = P[p]
 	var deck: Array = pl.deck
 	var pick := -1
@@ -2264,7 +2286,7 @@ func search_deck(p: int, what: String) -> void:
 	else:
 		pick = ai_search(p, what)
 	if pick < 0:
-		return
+		return {}
 	var d: Dictionary = deck[pick]
 	deck.remove_at(pick)
 	mix(deck)
@@ -2275,9 +2297,11 @@ func search_deck(p: int, what: String) -> void:
 	sfx("draw", -4.0, 0.7)
 	await _into_hand(p, c, true, -1.0)
 	await shuffle_anim(p)
+	return d
 
 
-## Take up to `n` cards of kind `what` from the discard pile into the hand.
+## Take up to `n` cards of kind `what` from the discard pile into the hand: a person
+## asked for more than one may take fewer, or none.
 func recover(p: int, what: String, n: int) -> void:
 	# A person picks all of them in one window.
 	var picked: Array = []
@@ -2287,9 +2311,9 @@ func recover(p: int, what: String, n: int) -> void:
 		var take := mini(n, all.size())
 		if take > 0:
 			var title := "Your discard pile  ·  choose %s" % WHAT_NAME[what]
-			if take > 1:
-				title += "  (%d cards)" % take
-			for i: int in await choose_cards(title, all.map(func(x: Card) -> Dictionary: return _tile(x.data)), take):
+			if n > 1:
+				title += "  (up to %d cards)" % take
+			for i: int in await choose_cards(title, all.map(func(x: Card) -> Dictionary: return _tile(x.data)), take, 0 if n > 1 else -1):
 				picked.append(all[clampi(i, 0, all.size() - 1)])
 	for k in n:
 		var opts := grave_cards(p, what)
@@ -2404,6 +2428,48 @@ func printed(c: Card) -> void:
 			c.refresh_stats()
 
 
+## What creature `c` shows on its face now, when an effect has changed what is printed
+## on it: its type, Weakness, Resistance, or the damage of an attack it has charged up.
+func _shown(c: Card) -> Dictionary:
+	var d: Dictionary = c.data.duplicate()
+	d.weak = weak_of(c)
+	d.resist = resist_of(c)
+	if c.marks.has("focus") and c.marks.focus.get("name", "") != "":
+		var atks: Array = []
+		for atk: Dictionary in d.get("attacks", []):
+			if atk.name == c.marks.focus.name:
+				atk = atk.duplicate()
+				atk.dmg = int(atk.dmg) * int(c.marks.focus.n)
+			atks.append(atk)
+		d.attacks = atks
+	return d
+
+
+## Redraw the face of a creature in play after an effect changed what it shows (or
+## changed it back). The new face is drawn over the next frames and then swapped in.
+func reface(c: Card) -> void:
+	if c == null or c.data.type != "unit" or c.data.get("token", false):
+		return
+	var d := _shown(c)
+	var key := JSON.stringify([d.name, d.elem, d.weak, d.resist, d.get("attacks", []).map(func(k: Dictionary) -> int: return int(k.dmg))])
+	var plain: Dictionary = DB.by_name(d.name)
+	if not alt_faces.has(key):
+		if not plain.is_empty() and key == JSON.stringify([plain.name, plain.elem, DB.weak_of(plain), DB.resist_of(plain), plain.get("attacks", []).map(func(k: Dictionary) -> int: return int(k.dmg))]):
+			alt_faces[key] = faces[d.name]
+		else:
+			var vp := CardFace.build(d)
+			add_child(vp)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			if not alt_faces.has(key):
+				alt_faces[key] = _bake(vp)
+			vp.queue_free()
+	# Only if it is still in play and still looks like that.
+	if is_instance_valid(c) and (c.zone == "active" or c.zone == "bench") and c.data.name == d.name and _shown(c).hash() == d.hash():
+		c.set_face(alt_faces[key])
+
+
 ## Return a creature card to its printed state when it leaves play.
 func _reset_unit(c: Card) -> void:
 	c.max_hp = int(c.data.hp)
@@ -2417,11 +2483,14 @@ func _reset_unit(c: Card) -> void:
 	c.weak_as = ""
 	c.resist_as = ""
 	c.last_hit = 0
+	c.last_fx = []
 	c.locked = []
 	c.tool = null
 	c.fresh = false
 	c.armed = false
 	c.ability_used = false
+	if faces.has(c.data.name):
+		c.set_face(faces[c.data.name])
 	c.refresh_stats()
 	update_status(c)
 
@@ -2614,6 +2683,7 @@ func marked(c: Card, mname: String) -> int:
 func _expire_marks(p: int) -> void:
 	for u: Card in creatures(p):
 		u.last_hit = 0
+		u.last_fx = []
 	for q: int in seats():
 		for u: Card in creatures(q):
 			var gone := false
@@ -2628,6 +2698,7 @@ func _expire_marks(p: int) -> void:
 					gone = true
 			if gone:
 				update_status(u)
+				reface(u)
 
 
 func weak_of(c: Card) -> String:
@@ -3030,6 +3101,7 @@ func swap_active(p: int, b: Card) -> void:
 	b.armed = false
 	a.marks = {}
 	cure(a)
+	reface(a)
 	sfx("swing", -8.0, 0.8)
 	layout_field(p, 0.4)
 	refresh()
@@ -3218,6 +3290,7 @@ func attack(p: int, idx: int) -> void:
 		fx.number(d.position + Vector3(0, 0.35, 0), "Resisted", Color(0.8, 0.85, 0.95))
 	x.dmg = dmg
 	d.last_hit = dmg
+	var had := status_list(d)
 	if dmg > 0:
 		await tell("after_hit", x)
 	if dmg > 0 and d.hp <= 0 and d.marks.has("bond") and a.hp > 0:
@@ -3235,6 +3308,9 @@ func attack(p: int, idx: int) -> void:
 			if heads != (str(op.flip) != "tails"):
 				continue
 		await Effects.of("attack", op.op).after(self, x, op)
+	# What the attack left on the Defender besides damage, for an attack that answers it.
+	d = x.d
+	d.last_fx = status_list(d).filter(func(s: String) -> bool: return not had.has(s))
 	await wait(0.2)
 	await check_ko()
 	phase = prev
@@ -3832,7 +3908,7 @@ func _input(e: InputEvent) -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		if e.pressed:
-			_press()
+			_press(e.double_click)
 		else:
 			_release()
 	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_RIGHT and e.pressed:
@@ -3978,7 +4054,7 @@ func _update_hover() -> void:
 	hud.show_preview(raw.face_tex if raw != null else null, raw.max_hp if live else -1, raw.max_hp - raw.hp if live else 0, status_text(raw) if live else "")
 
 
-func _press() -> void:
+func _press(twice := false) -> void:
 	if over or P.size() < 2:
 		return
 	if phase == "choose":
@@ -4007,7 +4083,12 @@ func _press() -> void:
 			target_chosen.emit(hover)
 	elif phase == "prize":
 		var pz := _prize_at_mouse()
-		if pz != null:
+		if pz != null and twice and prize_need == 1:
+			# A double-click on the one Prize asked for takes it at once.
+			if not prize_sel.has(pz):
+				_toggle_prize(pz)
+			prize_confirmed.emit()
+		elif pz != null:
 			_toggle_prize(pz)
 	elif can_act() and hover_hand >= 0 and hover_hand < P[0].hand.size():
 		var c: Card = P[0].hand[hover_hand]

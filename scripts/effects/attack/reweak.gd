@@ -1,7 +1,8 @@
 extends Effect
 ## The Defender's Weakness becomes element `elem` (the attacker's element if none is
 ## given) for as long as it stays in play. With "elem": "choose" the attacker picks
-## the element (never Neutral), and a Defender with no Weakness is left alone.
+## the element (never Neutral) or leaves it as it is, and a Defender with no Weakness
+## is left alone.
 
 
 func _elem(x: Dictionary, op: Dictionary) -> String:
@@ -20,10 +21,16 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 			return
 		var all: Array = DB.ENERGY.keys().filter(func(k: String) -> bool: return k != "neutral")
 		if g.human(x.p):
-			el = all[await g.choose_option("%s becomes weak to" % d.data.name, all.map(func(k: String) -> String: return k.capitalize()))]
+			var labels: Array = all.map(func(k: String) -> String: return k.capitalize())
+			labels.append("Leave its Weakness")
+			var k: int = await g.choose_option("%s becomes weak to" % d.data.name, labels)
+			if k >= all.size():
+				return
+			el = all[k]
 		elif not all.has(el):
 			return
 	d.weak_as = el
+	g.reface(d)
 	g.note("%s is now weak to %s" % [d.data.name, d.weak_as])
 	g.fx.number(d.position + Vector3(0, 0.6, 0), "Weak to %s" % String(d.weak_as).capitalize(), DB.ELEM[d.weak_as])
 	await g.wait(0.4)

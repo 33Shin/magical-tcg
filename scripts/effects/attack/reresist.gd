@@ -20,6 +20,7 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 		elif not all.has(el):
 			return
 	a.resist_as = el
+	g.reface(a)
 	g.note("%s now resists %s" % [a.data.name, a.resist_as])
 	g.fx.number(a.position + Vector3(0, 0.6, 0), "Resists %s" % String(a.resist_as).capitalize(), DB.ELEM[a.resist_as])
 	await g.wait(0.4)

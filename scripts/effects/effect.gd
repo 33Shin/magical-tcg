@@ -22,6 +22,12 @@ extends RefCounted
 # Also in x: pierce (set it to ignore Weakness, Resistance and anything protecting the
 # Defender) and ops (the steps being run; a step may append more).
 
+## Whether the attack this step belongs to can be used at all by player `p`'s Active
+## `a` (the menu greys it out otherwise).
+func usable(_g: Game, _p: int, _a: Card, _op: Dictionary) -> bool:
+	return true
+
+
 ## Before the blow: change x.base, or clear x.hit to make the attack fail.
 func power(_g: Game, _x: Dictionary, _op: Dictionary) -> void:
 	pass

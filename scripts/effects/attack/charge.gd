@@ -11,6 +11,7 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 		if not a.marks.has("focus"):
 			return
 		a.marks.focus["name"] = op.get("name", "")
+		g.reface(a)
 	else:
 		g.mark(a, "charge", int(op.n), int(x.p), 1)
 	g.fx.shockwave(a.position, DB.ELEM[a.data.elem], 1.6, 0.5)

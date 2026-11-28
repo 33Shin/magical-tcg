@@ -1,6 +1,7 @@
 extends Effect
 ## Change this creature's element to that of another creature in play (never to
-## neutral). It keeps the new element until it leaves play.
+## neutral). It keeps the new element until it leaves play; its face is redrawn in
+## the new type.
 
 
 func needs_target() -> bool:
@@ -20,9 +21,13 @@ func use(g: Game, c: Card, _ab: Dictionary, target: Card) -> void:
 	if target == null:
 		return
 	var d: Dictionary = c.data.duplicate()
+	# Only the type changes: its Weakness and Resistance stay what they were.
+	d.weak = DB.weak_of(c.data)
+	d.resist = DB.resist_of(c.data)
 	d.elem = target.data.elem
 	d.was = c.data.get("was", c.data.name)
 	c.data = d
+	g.reface(c)
 	var col: Color = DB.ELEM[d.elem]
 	g.note("%s is now %s" % [c.data.name, d.elem])
 	c.wave(col)

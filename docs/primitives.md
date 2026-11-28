@@ -73,7 +73,7 @@ them and reports which primitives fired and any script errors.
 | `blind` | During the opponent's next turn, the Defender must flip a coin to attack: on tails the attack does nothing. | Crucible Imp • Lv. 31 |
 | `bond` | If an attack knocks the attacker out during the opponent's next turn, the creature that did it is knocked out too. | Votive Wisp • Lv. 8 |
 | `brace` | During the opponent's next turn, attacks do `n` less damage to the attacker. | Gutterwax Ooze |
-| `call` | Search the deck for a Basic creature and put it onto the attacker's Bench. `elem` limits it to Basics of that element and `names` to the ones in that list; with "random": true the Basic is picked at random instead of chosen. | Rose Briarling |
+| `call` | Search the deck for a Basic creature and put it onto the attacker's Bench. `elem` limits it to Basics of that element and `names` to the ones in that list; with "random": true the Basic is picked at random instead of chosen. The attack cannot be used while the Bench is full. | Rose Briarling |
 | `charge` | During the attacker's next turn, its attacks do `n` more damage. With `name` and `mult` instead, the base damage of its attack called `name` is multiplied by `mult`. | Crescent Mantid |
 | `cooldown` | The attacker cannot use this attack during its next turn. | lab only |
 | `cure_all` | Remove every Special Condition from the attacking player's creatures; from both players' with "who": "all", from the two Active creatures only with "who": "active". | lab only |
@@ -97,13 +97,13 @@ them and reports which primitives fired and any script errors.
 | `halve` | Does damage equal to half the Defender's remaining HP, rounded up to the next 10. | Wicktooth Prowler |
 | `halve_turn` | During the opponent's next turn, attacks do only half their damage to the attacker (after Weakness and Resistance, rounded down to the nearest 10). | Tesla Lynx Kit • Lv. 20 |
 | `harden` | During the opponent's next turn, damage of `n` or less done to the attacker by an attack is prevented. | Basalt Porter |
-| `heal_self` | Heal `n` damage from the attacker (all of it with "all": true). With "if_dealt": true only if the attack did damage to the Defender. | Acorn Fawn |
+| `heal_self` | Heal `n` damage from the attacker (all of it with "all": true). With "if_dealt": true only if the attack did damage to the Defender. With "may": true a person is asked whether to heal. | Acorn Fawn |
 | `if_status` | `n` more damage if the Defender has a Special Condition. | lab only |
 | `mill` | Discard the top `n` cards of the opponent's deck (the attacker's own with "who": "self"). With "n": "discarded" the attacker may first discard any number of the Energy cards attached to it (only those of element `elem`, if given), and that many cards are discarded from the deck. | Crown of Ash Phoenix Prime • Lv. 35 |
 | `mimic` | Use one of the Defender's attacks as this attack: the one that would do the most, or with "choose": true one the attacker chooses. Its Energy cost is ignored. | Bellstar Sprite |
 | `minus_damage` | `n` less damage for each 10 damage on the attacker. | Glyphwright Champion |
-| `mirror` | Does the damage the last attack did to the attacker during the opponent's last turn. Fails if it took none. | Pennant Falcon |
-| `only_if` | The attack does nothing unless the Defender has Special Condition `s`. | Shroud Usher • Lv. 22 |
+| `mirror` | Does to the Defender what the last attack did to the attacker during the opponent's last turn: the same damage (no Weakness or Resistance) and the same Special Conditions. Fails if that attack did neither. | Pennant Falcon |
+| `only_if` | The attack cannot be used unless the Defender has Special Condition `s` (and does nothing if it is copied against one that has not). | Shroud Usher • Lv. 22 |
 | `per_bench` | `n` more damage for each of the attacker's Benched creatures. | Velvet Chorister |
 | `per_damage` | `n` more damage for each 10 damage on the attacker. | Slagmaw Hound • Lv. 34 |
 | `per_energy` | `n` more damage for each Energy attached to the attacker. | lab only |
@@ -120,7 +120,7 @@ them and reports which primitives fired and any script errors.
 | `recoil` | The attacker does `n` damage to itself. | Slagmaw Hound • Lv. 45 |
 | `replace_self` | Remove all damage, Special Conditions and marks from the attacker, then turn it into a copy of a Basic creature picked at random from its owner's deck (never the same card). It stays that copy until it leaves play; the card copied stays in the deck. | Mimic Droplet |
 | `reresist` | The attacker's Resistance becomes element `elem` (the Defender's element if none is given) for as long as it stays in play. With "elem": "choose" the attacker picks the element (never Neutral). | Folded Vellum Imp |
-| `reweak` | The Defender's Weakness becomes element `elem` (the attacker's element if none is given) for as long as it stays in play. With "elem": "choose" the attacker picks the element (never Neutral), and a Defender with no Weakness is left alone. | Folded Vellum Imp |
+| `reweak` | The Defender's Weakness becomes element `elem` (the attacker's element if none is given) for as long as it stays in play. With "elem": "choose" the attacker picks the element (never Neutral) or leaves it as it is, and a Defender with no Weakness is left alone. | Folded Vellum Imp |
 | `root` | The Defender cannot retreat during the opponent's next turn. | Banquet Maw |
 | `salvage` | Put up to `n` cards of kind `what` from the discard pile into the hand. | Drowsy Tide Imp • Lv. 18 |
 | `scoop_foe_cond` | Unless the attack knocked the Defender out, the Defender and every card attached to it go back to the opponent's hand. | Herald of the High Aerie • Lv. 40 |
@@ -153,12 +153,12 @@ them and reports which primitives fired and any script errors.
 | `hex` | Move `n` damage (10 if not given) from one of the opponent's creatures to another of theirs. | King Behind the Veil |
 | `move_damage` | Move `n` damage (10 if not given) from one of your creatures to another, without knocking it out. "repeat": true allows it any number of times a turn. With "to": "self" the damage can only go onto the creature that has the ability. | Grandmaster of the Silent Choir |
 | `move_energy` | Move a basic Energy of element `elem` (any Energy card if none is given) from one of your creatures to another. "repeat": true allows it any number of times a turn. | Thousand-Ring Stag Prime • Lv. 67 |
-| `peek` | Look at one of: the top card of either deck, a random card in the opponent's hand, or one of either player's Prize cards (picked at random). | Clapper Imp |
+| `peek` | Look at one of: the top card of either deck, a random card in the opponent's hand, or one of either player's Prize cards (a person chooses which one). | Clapper Imp |
 | `ping` | Do `n` damage to one of the opponent's creatures. | lab only |
 | `recall` | Return this creature to its owner's hand; every other card on it is discarded. Cannot be used by the owner's last creature in play, nor, with "not_fresh": true, on the turn the creature came into play. | Tideglass Polyp |
 | `rekindle` | Attach a basic Energy of element `elem` from the discard pile to this creature. | lab only |
 | `scry` | Look at the top `n` cards of your deck (the opponent's with "who": "foe") and put them back in any order. | lab only |
-| `shift_elem` | Change this creature's element to that of another creature in play (never to neutral). It keeps the new element until it leaves play. | Quillwing Enchanter |
+| `shift_elem` | Change this creature's element to that of another creature in play (never to neutral). It keeps the new element until it leaves play; its face is redrawn in the new type. | Quillwing Enchanter |
 | `status` | Give status `s` to the opposing Active. | Hoarfrost Swan Prime • Lv. 37 |
 | `step_in` | If this creature is on the Bench, switch it with the Active. | Wyrm of the Last Peal • Lv. 45 |
 | `zap` | Do `n` damage to a creature chosen at random from every other creature in play, friend or foe; with `who` "foe", from the opponent's creatures only. No Weakness or Resistance. | Anvilcloud Roc Prime • Lv. 68 |
@@ -195,7 +195,7 @@ them and reports which primitives fired and any script errors.
 | Name | What it does | Used by |
 |---|---|---|
 | `afflict` | Give status `s` to the opponent's Active (your own with "who": "self"). | Pell the Motley |
-| `broker` | Trade a creature card in your hand for a creature card from your deck: the one from the hand is shuffled into the deck, the one chosen from the deck goes to the hand. | Familiar Broker |
+| `broker` | Trade a creature card in your hand for a creature card from your deck: the one from the hand is shuffled into the deck, the one chosen from the deck goes to the hand. Both cards are shown to the other player. | Familiar Broker |
 | `center` | Heal all damage from each of your creatures. Discard every Energy attached to the creatures healed this way. | Sanctuary of the Blue Lamp |
 | `cure` | Remove all Special Conditions from one of your creatures. | Panacea Bell |
 | `damage` | Do `n` damage to one of the opponent's creatures. | lab only |
@@ -218,8 +218,8 @@ them and reports which primitives fired and any script errors.
 | `revive` | Put a Basic creature from your discard pile onto your Bench, at half HP with "half": true. With "who": "foe" it is the opponent's Basic and the opponent's Bench. | Rekindling Rite |
 | `scoop` | Return one of your creatures to your hand: its Basic card comes back, every other card on it is discarded. With "to": "deck" the creature and everything on it are shuffled into the deck instead. `aim` "bench" limits it to Benched creatures. | Brother Sable |
 | `scry` | Look at the top `n` cards of your deck (the opponent's with "who": "foe") and put them back in any order. | The Gilded Bestiary |
-| `search` | Search the deck for a card of kind `what`, put it into the hand, shuffle. | Prospector’s Compass |
-| `strip` | Discard `n` Energy from one of the opponent's creatures. | Sever the Facet |
+| `search` | Search the deck for a card of kind `what`, put it into the hand, shuffle. With "show": true the card found is shown to the other player; with "may": true a person is asked whether to search at all. | Prospector’s Compass |
+| `strip` | Discard `n` Energy from one of the opponent's creatures. With `n` above 1 it is "up to `n`": a person chooses which cards, and may choose fewer. | Sever the Facet |
 | `switch` | Switch your Active with one of your Benched creatures. | Exchange of Places |
 | `token_summon` | The card is played as a Basic creature with `hp` HP (10 if not given). In play it is a creature with no attacks that cannot retreat or be given Special Conditions, and knocking it out gives no Prize card. Its owner may discard it from play on their turn (creature menu). It does not count as the turn's Divine Tactic. | Bellstar Effigy |
 | `topdeck` | Put a card of kind `what` from your discard pile on top of your deck. (Give the card "flip": true to make it depend on a coin.) | Wheel of Return |
