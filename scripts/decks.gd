@@ -207,6 +207,32 @@ static func elems(deck: Dictionary) -> Array:
 	return out
 
 
+## The cards that show what a deck is about: its Primes and its highest evolutions.
+static func key_cards(deck: Dictionary, n: int) -> Array:
+	var units := rows(deck).filter(func(r: Dictionary) -> bool: return r.card.type == "unit")
+	units.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
+		var kx := int(x.card.stage) * 10 + (15 if int(x.card.get("prize", 1)) > 1 else 0) + int(x.n)
+		var ky := int(y.card.stage) * 10 + (15 if int(y.card.get("prize", 1)) > 1 else 0) + int(y.n)
+		return kx > ky
+	)
+	return units.slice(0, n).map(func(r: Dictionary) -> String: return r.card.name)
+
+
+## The card whose picture stands for the deck: its first key card, or any card it has.
+static func cover(deck: Dictionary) -> Dictionary:
+	var keys := key_cards(deck, 1)
+	if not keys.is_empty():
+		return DB.by_name(keys[0])
+	var any := rows(deck)
+	return any[0].card if not any.is_empty() else {}
+
+
+## The elements of a deck in words: "Ember and Void".
+static func elem_text(deck: Dictionary) -> String:
+	var names: Array = elems(deck).map(func(e: String) -> String: return DB.elem_name(e))
+	return " and ".join(names) if names.size() <= 2 else ", ".join(names)
+
+
 ## How many cards of one name a deck may hold (see named()).
 static func limit(card: String) -> int:
 	return SIZE if DB.matches(DB.by_name(card), "energy") else COPIES
