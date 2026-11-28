@@ -164,6 +164,11 @@ Every level of a creature shares one picture: `spark_kit.png` serves Spark Kit â
 to the creature's usual picture without one. A single level can still be given a
 picture of its own under its full name (`spark_kit_lv_16.png`).
 
+A card with a lot of rules text has a short, wide art window. For those the game looks
+first in `art/cards_wide/` for a 16:10 version under the same file name: the same art
+with more background at the left and right, so the whole figure still fits. Without one
+it crops the square picture.
+
 `python tools/art_prompts.py` lists every picture the card pool needs, six to a grid,
 and which are still missing; `python tools/art_prompts.py <n>` prints the prompt for
 grid n. What each picture shows is written from the card's name, element, stage and

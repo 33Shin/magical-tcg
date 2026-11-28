@@ -76,16 +76,23 @@ static func placeholder_art(col: Color) -> Texture2D:
 	return t
 
 
-static func load_art(d: Dictionary) -> Texture2D:
+## An art window wider than this (width over height) takes the card's 16:10 picture from
+## art/cards_wide, the same art with more background at the sides, where there is one.
+const WIDE_FROM := 1.1
+
+
+## `wide` asks for the 16:10 version first; the square picture stands in where none exists.
+static func load_art(d: Dictionary, wide := false) -> Texture2D:
 	for n: String in DB.art_names(d.name):
-		var base := "res://art/cards/" + DB.slug(n)
-		for ext in [".png", ".jpg", ".webp"]:
-			var gp := DB.disk_path(base + ext)
-			if FileAccess.file_exists(gp):
-				var img := Image.load_from_file(gp)
-				if img != null:
-					img.generate_mipmaps()
-					return ImageTexture.create_from_image(img)
+		for dir: String in (["cards_wide", "cards"] if wide else ["cards"]):
+			var base := "res://art/%s/%s" % [dir, DB.slug(n)]
+			for ext in [".png", ".jpg", ".webp"]:
+				var gp := DB.disk_path(base + ext)
+				if FileAccess.file_exists(gp):
+					var img := Image.load_from_file(gp)
+					if img != null:
+						img.generate_mipmaps()
+						return ImageTexture.create_from_image(img)
 	return null
 
 
@@ -178,7 +185,7 @@ static func build(d: Dictionary) -> SubViewport:
 		art_r = Rect2(24, 74, 464, 550)
 	elif is_unit:
 		art_r = Rect2(24, 74, 464, clampf(636.0 - 74.0 - 48.0 - by - 2.0, 230.0, 464.0))
-	var tex := load_art(d)
+	var tex := load_art(d, art_r.size.x / art_r.size.y > WIDE_FROM)
 	if tex == null:
 		tex = placeholder_art(col)
 	_art(root, art_r, tex, float(d.get("art_y", -1.0)))
