@@ -474,7 +474,7 @@ func show_preview(tex: Texture2D, hp := -1, dmg := 0, note := "") -> void:
 		_preview_hp_cover.size = Vector2(44, 25)
 		_preview_hp_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		preview.add_child(_preview_hp_cover)
-		_preview_hp = _mk_label(preview, 30, Color.WHITE)
+		_preview_hp = _mk_label(preview, 24, Color.WHITE)
 		_preview_hp.position = Vector2(269, 9)
 		_preview_hp.size = Vector2(70, 40)
 		_preview_hp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -273,18 +273,18 @@ func _make_labels() -> void:
 	hp_cover.mesh = qm
 	# Or it would throw a small square of shadow on the table from a card in the hand.
 	hp_cover.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	hp_cover.position = Vector3(0.465, 0.777, CardMesh.T * 0.5 + 0.002)
+	hp_cover.position = Vector3(0.460, 0.777, CardMesh.T * 0.5 + 0.002)
 	pivot.add_child(hp_cover)
 	hp_label = Label3D.new()
 	hp_label.font = CardFace.title_font()
-	hp_label.font_size = 62
+	hp_label.font_size = 42
 	hp_label.pixel_size = 0.0023
-	hp_label.outline_size = 18
+	hp_label.outline_size = 8
 	hp_label.outline_modulate = Color(0, 0, 0, 0.95)
 	hp_label.double_sided = false
 	hp_label.shaded = false
 	hp_label.render_priority = 1
-	hp_label.position = Vector3(0.465, 0.777, CardMesh.T * 0.5 + 0.004)
+	hp_label.position = Vector3(0.460, 0.763, CardMesh.T * 0.5 + 0.004)
 	pivot.add_child(hp_label)
 	# The damage counter, in the top right of the art.
 	dmg_disc = Node3D.new()
