@@ -29,10 +29,16 @@ const ELEM := {
 	"grove": Color(0.38, 0.85, 0.3),
 	"storm": Color(1.0, 0.84, 0.25),
 	"void": Color(0.72, 0.38, 1.0),
-	"neutral": Color(0.78, 0.78, 0.84),
+	# Stone, the element of rock and earth: grey and orange. Its id is still "neutral".
+	"neutral": Color(0.86, 0.6, 0.38),
 }
 
 const ANY_COL := Color(0.82, 0.82, 0.86)
+
+## What the player reads for an element: its id with a capital, except "neutral", which is
+## the Stone element.
+static func elem_name(elem: String) -> String:
+	return "Stone" if elem == "neutral" else elem.capitalize()
 
 ## elem -> the element whose attacks deal double damage to it.
 const WEAK := {"ember": "tide", "tide": "grove", "grove": "ember", "storm": "void", "void": "storm"}

@@ -47,7 +47,9 @@ static func _panel(parent: Node, r: Rect2, style: StyleBox) -> Panel:
 
 static func _label(parent: Node, r: Rect2, text: String, font: Font, fsize: int, col: Color, center := false) -> Label:
 	var l := Label.new()
-	l.position = r.position
+	# A line is centred by its whole box, which keeps room under the letters for tails
+	# like g and y; nudged down, the capitals and digits sit in the middle of the plate.
+	l.position = r.position + Vector2(0, roundf(fsize * 0.16))
 	l.size = r.size
 	l.text = text
 	l.add_theme_font_override("font", font)
@@ -116,7 +118,7 @@ static func _para(parent: Node, x: float, y: float, w: float, text: String, font
 
 
 static func type_line(d: Dictionary) -> String:
-	var el := String(d.elem).capitalize()
+	var el := DB.elem_name(d.elem)
 	match d.type:
 		"unit":
 			# The stage itself is on the badge in the card's top left corner.
@@ -127,8 +129,11 @@ static func type_line(d: Dictionary) -> String:
 		"energy":
 			return ("Special Energy  ·  %s" % d.text) if d.has("provides") else ("Energy  ·  %s" % el)
 		"tactic":
-			# A Divine Tactic says so on a badge over its art (see build).
-			return "Tactic"
+			# That the card is a Tactic is on the badge in its top left corner; this line
+			# names its kind and how many of that kind a turn allows.
+			if d.get("kind", "") == "divine":
+				return "Divine  ·  Play only 1 Divine per turn"
+			return "Cantrip  ·  Play any number per turn"
 		"gear":
 			return "Gear  ·  attach to a creature"
 		"field":
@@ -136,9 +141,50 @@ static func type_line(d: Dictionary) -> String:
 	return el
 
 
+## Width on the card face of the emblem a Divine Tactic carries (art/emblem/divine.png).
+const DIVINE_W := 216
+
+static var _divine: Texture2D
+
+## The emblem, already at the size it is drawn on the face. The file is several times
+## larger, and a picture shrunk that far while it is drawn loses pixels and looks
+## broken, so it is resampled once here and then drawn pixel for pixel.
+static func divine_emblem() -> Texture2D:
+	if _divine == null:
+		var gp := DB.disk_path("res://art/emblem/divine.png")
+		if FileAccess.file_exists(gp):
+			var img := Image.load_from_file(gp)
+			if img != null:
+				img.resize(DIVINE_W, roundi(float(DIVINE_W) * img.get_height() / img.get_width()), Image.INTERPOLATE_LANCZOS)
+				_divine = ImageTexture.create_from_image(img)
+	return _divine
+
+
 ## The dark plate the HP number stands on.
 const HP_PLATE := Color(0.07, 0.075, 0.1)
 
+
+## A creature card's body is its element's colour darkened by this much where it has no
+## picture, and the lines round its plates and art are this pale colour.
+const UNIT_BODY_DARK := 0.42
+## The body of every Energy card.
+const ENERGY_BODY := Color(0.07, 0.075, 0.09)
+const UNIT_TRIM := Color(0.9, 0.88, 0.82)
+
+static var _frames := {}
+
+## The painted material of an element's card body ("tactic": of every Tactic's), or null
+## where there is none.
+static func frame_texture(elem: String) -> Texture2D:
+	if not _frames.has(elem):
+		var tex: Texture2D = null
+		var gp := DB.disk_path("res://art/frame/%s.png" % elem)
+		if FileAccess.file_exists(gp):
+			var img := Image.load_from_file(gp)
+			if img != null:
+				tex = ImageTexture.create_from_image(img)
+		_frames[elem] = tex
+	return _frames[elem]
 
 ## The plate behind a card's name and type line, and the lettering on it. Every card has
 ## a dark plate except a Tactic, which is told apart at a glance by a pale one.
@@ -161,7 +207,30 @@ static func build(d: Dictionary) -> SubViewport:
 	var is_tactic: bool = d.type == "tactic"
 	var plate := TACTIC_PLATE if is_tactic else PLATE
 	var root := _panel(vp, Rect2(0, 0, SZ.x, SZ.y), _box(Color(0.035, 0.04, 0.06), 0))
-	_panel(root, Rect2(9, 9, 494, 698), _box(col.darkened(0.78), 24, 3, trim.darkened(0.15)))
+	# A creature's whole card body is its element's material (art/frame/<element>.png; its
+	# plain colour where there is no picture), with pale lines round its parts (gold on an
+	# epic). Other cards have a near-black body and coloured lines.
+	var fill := col.darkened(0.78)
+	var body_r := Rect2(9, 9, 494, 698)
+	if is_shard:
+		# An Energy card's body is plain dark whatever its element; its lines keep the colour.
+		fill = ENERGY_BODY
+	if is_unit:
+		fill = col.darkened(UNIT_BODY_DARK)
+		if not epic:
+			trim = UNIT_TRIM
+	var body_p := _panel(root, body_r, _box(fill, 24))
+	var ftex: Texture2D = frame_texture(d.elem) if is_unit else (frame_texture("tactic") if is_tactic else null)
+	if ftex != null:
+		# The rounded panel clips the picture laid inside it to its own shape.
+		body_p.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+		var fr := TextureRect.new()
+		fr.texture = ftex
+		fr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		fr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		fr.size = body_r.size
+		body_p.add_child(fr)
+	_panel(root, body_r, _box(Color(0, 0, 0, 0), 24, 3, trim.darkened(0.15)))
 
 	# A creature's rules are laid out first, so its art can take all the room they leave.
 	var body := Control.new()
@@ -199,19 +268,26 @@ static func build(d: Dictionary) -> SubViewport:
 		tex = placeholder_art(col)
 	_art(root, art_r, tex, float(d.get("art_y", -1.0)))
 	_panel(root, art_r.grow(2), _box(Color(0, 0, 0, 0), 6, 3, trim))
-	# A Divine Tactic (one per turn) carries a gold badge in the bottom left of its art.
+	# A Divine Tactic (one per turn) carries the Divine emblem in the bottom left of its art.
 	if d.type == "tactic" and d.get("kind", "") == "divine":
-		var gold := Color(1.0, 0.82, 0.4)
-		var br := Rect2(art_r.position.x + 10.0, art_r.end.y - 48.0, 128.0, 38.0)
-		_panel(root, br, _box(Color(0.07, 0.06, 0.03, 0.94), 10, 3, gold))
-		_label(root, br, "DIVINE", title_font(), 21, gold.lightened(0.25), true)
+		var em := divine_emblem()
+		if em != null:
+			var er := TextureRect.new()
+			er.texture = em
+			er.position = Vector2(art_r.position.x + 2.0, roundf(art_r.end.y - em.get_height()))
+			root.add_child(er)
 
 	# Name plate, plus the HP pill on creatures. The pill shows the printed HP on a dark
 	# plate; for a creature in play the game covers that plate with the live number
 	# (Card.hp_cover and the HUD's preview).
 	# A creature's plate starts right of its stage badge and stops short of the HP pill.
-	var name_x := 20.0 + STAGE_W + 6.0 if is_unit else 20.0
-	var name_w := 388.0 - name_x if is_unit else 472.0
+	# A Tactic's starts right of its TACTIC badge and runs to the card's right edge.
+	var name_x := 20.0 + STAGE_W + 6.0 if is_unit or is_tactic else 20.0
+	var name_w := 472.0
+	if is_unit:
+		name_w = 388.0 - name_x
+	elif is_tactic:
+		name_w = 492.0 - name_x
 	_panel(root, Rect2(name_x, 18, name_w, 48), _box(plate, 12, 2, trim))
 	# Long names step down in size until they fit the plate.
 	var name_fs := 26
@@ -219,15 +295,25 @@ static func build(d: Dictionary) -> SubViewport:
 		name_fs -= 1
 	_label(root, Rect2(name_x + 12.0, 18, name_w - 20.0, 48), d.name, title_font(), name_fs, TACTIC_INK if is_tactic else Color(0.97, 0.93, 0.84))
 	if is_unit:
-		_panel(root, Rect2(394, 13, 102, 58), _box(col.darkened(0.25), 29, 4, Color(1, 1, 1, 0.85)))
-		_panel(root, Rect2(409, 21, 72, 42), _box(HP_PLATE, 12))
-		_label(root, Rect2(409, 21, 72, 42), str(int(d.get("hp", 0))), title_font(), 30, Color.WHITE, true)
+		# The HP plate matches the name plate beside it: same height, corners and line.
+		_panel(root, Rect2(394, 18, 98, 48), _box(HP_PLATE, 12, 2, trim))
+		_label(root, Rect2(394, 18, 98, 48), str(int(d.get("hp", 0))), title_font(), 30, Color.WHITE, true)
 		_stage(root, d, col, trim)
+	elif is_tactic:
+		# The badge a creature has for its stage, in the Tactic's own pale plate.
+		_panel(root, Rect2(20, 18, STAGE_W, 48), _box(plate, 12, 2, trim))
+		_label(root, Rect2(20, 18, STAGE_W, 48), "TACTIC", title_font(), 17, TACTIC_INK, true)
 
 	# Type line
 	var type_y := art_r.end.y + 6.0 if not is_shard else 634.0
 	_panel(root, Rect2(20, type_y, 472, 36), _box(plate, 10, 2, trim))
-	_label(root, Rect2(34, type_y, 446, 36), type_line(d), title_font(), 19, TACTIC_INK if is_tactic else trim.lightened(0.4))
+	# A Tactic's line is a short rule the player has to read, so it is set larger.
+	# A creature's and an Energy's line opens with the icon of its element.
+	var type_x := 34.0
+	if is_unit or (is_shard and not d.has("provides")):
+		_pip(root, Vector2(27, type_y + 6.0), d.elem, 24.0)
+		type_x = 62.0
+	_label(root, Rect2(type_x, type_y, 480.0 - type_x, 36), type_line(d), title_font(), 23 if is_tactic else 19, TACTIC_INK if is_tactic else trim.lightened(0.4))
 
 	var ink := Color(0.1, 0.09, 0.08)
 	if d.type == "tactic" or d.type == "gear" or d.type == "field":
@@ -385,7 +471,35 @@ static func _art(root: Control, r: Rect2, tex: Texture2D, fixed := -1.0) -> void
 	clip.add_child(pic)
 
 
-## Energy symbol: a disc in the element's colour ("any" is pale grey).
+static var _icons := {}
+
+## The crystal icon of an element's Energy (art/emblem/energy_<element>.png; "any" shows
+## the colourless one), resampled once to the size it is drawn at. Null without a picture.
+static func energy_icon(elem: String, px: int) -> Texture2D:
+	var e := elem if DB.ELEM.has(elem) else "any"
+	var key := "%s %d" % [e, px]
+	if not _icons.has(key):
+		var tex: Texture2D = null
+		var gp := DB.disk_path("res://art/emblem/energy_%s.png" % e)
+		if FileAccess.file_exists(gp):
+			var img := Image.load_from_file(gp)
+			if img != null:
+				img.resize(px, px, Image.INTERPOLATE_LANCZOS)
+				tex = ImageTexture.create_from_image(img)
+		_icons[key] = tex
+	return _icons[key]
+
+
+## Energy symbol: the element's crystal icon, a little larger than the disc it replaces
+## and centred on it. Without a picture, a disc in the element's colour.
 static func _pip(parent: Node, pos: Vector2, elem: String, d: float) -> void:
+	var px := int(d) + 8
+	var icon := energy_icon(elem, px)
+	if icon != null:
+		var ir := TextureRect.new()
+		ir.texture = icon
+		ir.position = Vector2(roundf(pos.x + d * 0.5 - px * 0.5), roundf(pos.y + d * 0.5 - px * 0.5))
+		parent.add_child(ir)
+		return
 	var col: Color = DB.ELEM.get(elem, DB.ANY_COL)
 	_panel(parent, Rect2(pos.x, pos.y, d, d), _box(col, int(d * 0.5), 3, Color(0.05, 0.04, 0.03)))

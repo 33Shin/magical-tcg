@@ -419,7 +419,7 @@ func _row(d: Dictionary, n: int) -> Control:
 	if d.type == "unit":
 		info = ("Basic" if d.stage == 0 else "Stage %d" % d.stage) + ("  Prime" if int(d.get("prize", 1)) > 1 else "")
 	elif d.type == "tactic":
-		info = "Divine Tactic" if d.kind == "divine" else "Tactic"
+		info = "Tactic  Divine" if d.kind == "divine" else "Tactic  Cantrip"
 	_label(row, info, 14, DIM, false)
 	if deck.user:
 		var minus := _button("−", 16)

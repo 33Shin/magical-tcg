@@ -90,7 +90,7 @@ An **ability** has a `name`, a `kind`, an `op` and a `text`:
 
 | Field | Meaning |
 |---|---|
-| `kind` | `normal` (a Tactic: any number a turn) or `divine` (a Divine Tactic: one a turn). |
+| `kind` | `normal` (a Cantrip: any number a turn) or `divine` (a Divine: one a turn). The card shows it on its type line. |
 | `fx` | The primitive, from the `tactic` list, with its numbers beside it. |
 | `flip` | `true`: flip a coin, the card only works on heads. |
 | `cost` | Something extra to pay: `{"discard": 2}` (other cards from the hand), `{"return": 2, "what": "energy"}` (hand cards shuffled into the deck), `{"energy": 1}` (Energy discarded from one of your creatures). |
