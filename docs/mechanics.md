@@ -181,7 +181,7 @@ effect happen.
 ## Decks
 
 Every deck has exactly 60 cards. It may hold up to 4 cards of one name (any number of
-basic Lanterns): the levels and Alternate printings of a creature share its name, so
+basic Lanterns): the levels and Echo printings of a creature share its name, so
 "Spark Kit • Lv. 12" and "Spark Kit • Lv. 16" count together. It needs at least one Basic creature, and every Evolution in it needs the
 creature it evolves from.
 

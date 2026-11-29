@@ -107,7 +107,7 @@
   "text": "Couriers follow the blue sparks caught in its whiskers when fog hides the road."
  },
  {
-  "name": "Spark Kit • Alternate • Lv. 16",
+  "name": "Spark Kit • Echo • Lv. 16",
   "type": "unit",
   "elem": "storm",
   "stage": 0,
@@ -225,7 +225,7 @@
   "text": "Reef pilots lash a sliver of driftglass beneath its paws before the tide turns."
  },
  {
-  "name": "Waveborne Spark Kit • Alternate • Lv. 13",
+  "name": "Waveborne Spark Kit • Echo • Lv. 13",
   "type": "unit",
   "elem": "storm",
   "stage": 0,
@@ -253,7 +253,7 @@
   "stage": 1,
   "hp": 80,
   "retreat": 1,
-  "evolves": "Spark Kit • Alternate • Lv. 16",
+  "evolves": "Spark Kit • Echo • Lv. 16",
   "weak": "neutral",
   "resist": "",
   "attacks": [
@@ -300,7 +300,7 @@
   "stage": 1,
   "hp": 90,
   "retreat": 1,
-  "evolves": "Spark Kit • Alternate • Lv. 16",
+  "evolves": "Spark Kit • Echo • Lv. 16",
   "weak": "neutral",
   "resist": "",
   "attacks": [

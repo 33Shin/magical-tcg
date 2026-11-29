@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c1co7i6ebbkge"
-path="res://.godot/imported/exiled_mirror_scion_alternate.png-82e5dadbf9b4802b279f0ad5c592bb25.ctex"
+uid="uid://2maijog2utwt"
+path="res://.godot/imported/exiled_mirror_scion_echo.png-c6c6ea33654f52952c7fe4f2dc22802a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/cards_wide/exiled_mirror_scion_alternate.png"
-dest_files=["res://.godot/imported/exiled_mirror_scion_alternate.png-82e5dadbf9b4802b279f0ad5c592bb25.ctex"]
+source_file="res://art/cards/exiled_mirror_scion_echo.png"
+dest_files=["res://.godot/imported/exiled_mirror_scion_echo.png-c6c6ea33654f52952c7fe4f2dc22802a.ctex"]
 
 [params]
 

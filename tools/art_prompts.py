@@ -28,7 +28,7 @@ How the art is made:
      Slice the wide one last: it replaces the square pictures of the WIDE cards.
 
 The pictures are listed from the card pool (see "the cards" below): one for each
-creature whatever its level, one for each Alternate printing, one for each other card.
+creature whatever its level, one for each Echo printing, one for each other card.
 Grid numbers stay the same until cards are added to or removed from data/cards.
 
 usage: python tools/art_prompts.py            list the grids and which are done
@@ -108,7 +108,7 @@ COOL = (
 # ── the cards ────────────────────────────────────────────────────────────────
 # The list of pictures is read from the card pool (data/cards/*.json), so it follows the
 # cards. Every level of a creature shares one picture ("Spark Kit • Lv. 12" and "• Lv. 16"
-# both use spark_kit.png); an Alternate printing has its own. The game looks for a card's
+# both use spark_kit.png); an Echo printing has its own. The game looks for a card's
 # picture the same way (DB.art_names in scripts/db.gd).
 #
 # What a picture shows is written here from the card's name, element, stage and flavour
@@ -213,7 +213,7 @@ def describe(name, c):
     look = ELEM_LOOK[c["elem"]]
     if c["type"] == "unit":
         who = "a legendary guardian beast, majestic" if " Prime" in name else STAGE_LOOK[min(int(c["stage"]), 2)]
-        alt = " An alternate depiction: a different pose and setting from the usual one." if "Alternate" in name else ""
+        alt = " An alternate depiction: a different pose and setting from the usual one." if " • Echo" in name else ""
         # An Evolution must be the same kind of animal as the card it grows from; the
         # image model changes species along a line unless it is told not to.
         evo = (" It is the grown-up form of \"%s\" in the cell before it: clearly the very same kind of animal or being, "

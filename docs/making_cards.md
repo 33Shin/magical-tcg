@@ -45,7 +45,7 @@ must say what the card's mechanics do.
 | Field | Meaning |
 |---|---|
 | `stage` | 0 = Basic, 1 or 2 = an Evolution. |
-| `evolves` | For stage 1 and 2: the name of the card it is played onto. Only the name before the first ` • ` counts, so any level or Alternate printing of that creature will do. |
+| `evolves` | For stage 1 and 2: the name of the card it is played onto. Only the name before the first ` • ` counts, so any level or Echo printing of that creature will do. |
 | `hp` | Hit points, in tens. |
 | `retreat` | Energy discarded to retreat. |
 | `attacks` | One or two attacks (see below). |
@@ -157,10 +157,10 @@ and full stops dropped:
 |---|---|
 | Kiln Newt | `art/cards/kiln_newt.png` |
 | Relic Seeker’s Rod | `art/cards/relic_seekers_rod.png` |
-| Spark Kit • Alternate • Lv. 16 | `art/cards/spark_kit_alternate.png` |
+| Spark Kit • Echo • Lv. 16 | `art/cards/spark_kit_echo.png` |
 
 Every level of a creature shares one picture: `spark_kit.png` serves Spark Kit • Lv. 12,
-14 and 16. An Alternate printing has its own (`spark_kit_alternate.png`) and falls back
+14 and 16. An Echo printing has its own (`spark_kit_echo.png`) and falls back
 to the creature's usual picture without one. A single level can still be given a
 picture of its own under its full name (`spark_kit_lv_16.png`).
 
@@ -229,7 +229,7 @@ plays the deck yourself.
 - **The card does nothing.** The `op` or `fx` name is misspelt, or it is from the wrong
   list (an attack step used as an ability, say). The start-up error names the card.
 - **An Evolution cannot be played.** `evolves` must name a card that exists; in play
-  it matches on the name before the first ` • ` (the `Lv.` and `Alternate` tags are ignored).
+  it matches on the name before the first ` • ` (the `Lv.` and `Echo` tags are ignored).
 - **The deck is refused.** It is not exactly 60 cards, or has more than 4 of a card.
 - **No picture on the card.** The file name does not match the card's name (see the
   table above).

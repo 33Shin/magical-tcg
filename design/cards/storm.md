@@ -19,25 +19,25 @@ shaggy white and eagle brown.
 
 ## Spark Kit → Stormruff Sentinel
 
-**Was:** Spark Kit (Lv. 12, Lv. 14, Lv. 16, Alternate Lv. 16), Kitebound Spark Kit,
-Waveborne Spark Kit (Lv. 13, Alternate Lv. 13), Stormruff Sentinel (Lv. 40, Lv. 45).
+**Was:** Spark Kit (Lv. 12, Lv. 14, Lv. 16, Echo Lv. 16), Kitebound Spark Kit,
+Waveborne Spark Kit (Lv. 13, Echo Lv. 13), Stormruff Sentinel (Lv. 40, Lv. 45).
 
 **Look.** The mascot. A very fluffy mountain kitten: **storm-cloud grey coat, white ruff,
 gold tail tip**, and a tail that kinks like a fork of lightning. When it is
 charged, every hair stands out and it doubles in size. It wears nothing. Grey, not
 cream, so it cannot be mistaken for the Storm Prism beside it.
 
-The game gives every level of a creature one shared picture and each Alternate its
+The game gives every level of a creature one shared picture and each Echo its
 own, so the seven printings are **five pictures**, each with its own scene and
 backdrop colour:
 
 | Printing | Scene | Backdrop |
 |---|---|---|
 | Lv. 12, 14, 16 (one picture) | Puffed to a ball on a doorstep, standing guard, tiny frown. | a red door |
-| Alternate Lv. 16 | Asleep in a kite-maker's basket, fur crackling. | workshop, warm wood |
+| Echo Lv. 16 | Asleep in a kite-maker's basket, fur crackling. | workshop, warm wood |
 | Kitebound | Hanging from a striped kite's string, high above the roofs, delighted. | open blue, the town tiny below |
 | Waveborne Lv. 13 | Riding a board on a breaking wave: a visitor to the Pearl Reach. | green sea, white foam |
-| Waveborne Alternate | Shaking itself dry on the beach, the board stuck in the sand. | sunset orange |
+| Waveborne Echo | Shaking itself dry on the beach, the board stuck in the sand. | sunset orange |
 
 - **Stormruff Sentinel** (Ascended). A lion-sized cat, the white ruff now a mane that
   holds a standing charge; the fork tail long as a whip. It sits on a watchtower

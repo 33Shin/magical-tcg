@@ -150,7 +150,7 @@ ones who still think it will end.
 
 ## Mirror Scion
 
-**Was:** Exiled Mirror Scion (Lv. 53, Lv. 60, Alternate Lv. 60).
+**Was:** Exiled Mirror Scion (Lv. 53, Lv. 60, Echo Lv. 60).
 
 **Look.** A named hero. A **black jaguar**, rosettes just visible in the sheen, pale
 silver eyes; a torn violet half-cape. Prop: a **crown of broken mirror shards** that
@@ -160,7 +160,7 @@ not in the room.
 **Stages**
 - **Mirror Scion** (Lv. 53, Lv. 60). Walking through a hall of tall bright mirrors,
   looking back over one shoulder, a black shape against silver.
-- **Alternate**. The same hall from the mirror's side: the jaguar seen through
+- **Echo**. The same hall from the mirror's side: the jaguar seen through
   cracked glass, one paw raised to it.
 
 **Lore.** Heir to the House of Mirrors, exiled for breaking one. The House says it
