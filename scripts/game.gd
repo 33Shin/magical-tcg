@@ -1442,6 +1442,7 @@ func end_game(winner: int, why: String, title := "") -> void:
 
 func _run() -> void:
 	await wait(0.5)
+	await first_toss()
 	shuffle_anim(1)
 	await shuffle_anim(0)
 	await wait(0.3)
@@ -1459,6 +1460,25 @@ func _run() -> void:
 		if over:
 			break
 		turn_p = 1 - turn_p
+
+
+## The coin toss for who goes first. One player, picked at random, calls heads or
+## tails; a coin is flipped, and whoever is right takes the first turn.
+func first_toss() -> void:
+	var caller: int = seats()[rng.randi() % 2]
+	var heads := true
+	if human(caller) and not test_mode:
+		heads = await choose_option("Coin toss for the first turn: call it", ["Heads", "Tails"]) == 0
+	else:
+		heads = randi() % 2 == 0
+	var call_name := "Heads" if heads else "Tails"
+	note("P%d calls %s" % [caller, call_name])
+	var came: bool = (await flips(1, null, [("Your call: %s" if mine(caller) else "Opponent: %s") % call_name]))[0]
+	first_p = caller if came == heads else 1 - caller
+	note("P%d goes first" % first_p)
+	if not auto:
+		hud.banner("You go first" if first_p == 0 else "The opponent goes first", COL_TURN, 1.2)
+		await wait(1.5)
 
 
 ## The mulligan: a player whose opening hand holds no Basic creature shows it, shuffles
@@ -4367,7 +4387,6 @@ func _net_begin(s: int, sd: int, decks: Array) -> void:
 	_net_decks = []
 	for d: Dictionary in decks:
 		_net_decks.append({"name": String(d.name), "cards": Decks.build(d, rng)})
-	first_p = (rng.randi() % 2) ^ seat
 
 
 ## The card numbered `id` in both games (null if there is none).
