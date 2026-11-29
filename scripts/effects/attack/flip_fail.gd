@@ -8,3 +8,9 @@ func power(g: Game, x: Dictionary, _op: Dictionary) -> void:
 
 func ai_power(_g: Game, x: Dictionary, _op: Dictionary) -> void:
 	x.mult = 0.5
+
+
+func preview(_g: Game, x: Dictionary, _op: Dictionary) -> void:
+	x.coin = true
+	if not x.best:
+		x.hit = false

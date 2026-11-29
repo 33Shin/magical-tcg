@@ -19,3 +19,7 @@ func power(g: Game, x: Dictionary, op: Dictionary) -> void:
 
 func ai_power(g: Game, x: Dictionary, op: Dictionary) -> void:
 	power(g, x, op)
+
+
+func preview(g: Game, x: Dictionary, op: Dictionary) -> void:
+	power(g, x, op)

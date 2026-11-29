@@ -16,3 +16,7 @@ func power(g: Game, x: Dictionary, op: Dictionary) -> void:
 func ai_power(g: Game, x: Dictionary, op: Dictionary) -> void:
 	if not g.status_list(x.d).has(op.s):
 		x.base = 0.0
+
+
+func preview(g: Game, x: Dictionary, op: Dictionary) -> void:
+	power(g, x, op)

@@ -69,6 +69,7 @@ var _stash_items: Array = []
 var prize_ui: Control
 ## The coin toss window, while one is up.
 var _coin_ui: Control
+var _coin_icon: Texture2D
 var prize_sub: Label
 var prize_btn: Button
 
@@ -115,37 +116,13 @@ func _ready() -> void:
 	energy_lbl = _mk_label(root, 26, Color(0.6, 0.9, 1.0))
 	energy_lbl.size = Vector2(220, 40)
 
-	btn = Button.new()
-	btn.text = "End Turn"
+	btn = UiKit.button("End Turn", 26, true)
 	btn.custom_minimum_size = Vector2(230, 66)
 	btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	btn.position = Vector2(-270, -128)
 	btn.size = Vector2(230, 66)
 	btn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	btn.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	btn.add_theme_font_override("font", CardFace.title_font())
-	btn.add_theme_font_size_override("font_size", 26)
-	btn.focus_mode = Control.FOCUS_NONE
-	for st: String in ["normal", "hover", "pressed", "disabled"]:
-		var sb := StyleBoxFlat.new()
-		sb.set_corner_radius_all(14)
-		sb.set_border_width_all(3)
-		sb.shadow_color = Color(0, 0, 0, 0.5)
-		sb.shadow_size = 8
-		match st:
-			"normal":
-				sb.bg_color = Color(0.85, 0.5, 0.08)
-				sb.border_color = Color(1.0, 0.85, 0.5)
-			"hover":
-				sb.bg_color = Color(1.0, 0.62, 0.12)
-				sb.border_color = Color(1.0, 0.95, 0.75)
-			"pressed":
-				sb.bg_color = Color(0.65, 0.36, 0.05)
-				sb.border_color = Color(1.0, 0.85, 0.5)
-			"disabled":
-				sb.bg_color = Color(0.2, 0.21, 0.25, 0.9)
-				sb.border_color = Color(0.35, 0.36, 0.4)
-		btn.add_theme_stylebox_override(st, sb)
 	btn.pressed.connect(func() -> void: main_pressed.emit())
 	root.add_child(btn)
 	_build_settings()
@@ -226,7 +203,12 @@ func set_energy(avail: int, total: int) -> void:
 
 func set_button(text: String, enabled: bool) -> void:
 	btn.text = text
-	btn.disabled = not enabled
+	if btn.disabled == enabled or not btn.has_meta("set"):
+		btn.set_meta("set", true)
+		UiKit.enable(btn, enabled)
+		# It is this player's move again: the button says so.
+		if enabled:
+			UiKit.pop(btn, 1.12, 0.35)
 
 
 func set_phase(text: String) -> void:
@@ -465,7 +447,11 @@ func show_preview(tex: Texture2D, hp := -1, dmg := 0, note := "") -> void:
 		_preview_note.size = Vector2(430, 60)
 		_preview_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_preview_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_preview_note.text = note
+	# Going away: what lies over the card (the live HP, damage, the note) stays as it
+	# is while the card fades, so the numbers printed underneath never show through.
+	var leaving := tex == null
+	if not leaving:
+		_preview_note.text = note
 	if _preview_hp == null:
 		# Covers the HP printed on the face; the live number goes on top.
 		_preview_hp_cover = ColorRect.new()
@@ -479,8 +465,9 @@ func show_preview(tex: Texture2D, hp := -1, dmg := 0, note := "") -> void:
 		_preview_hp.size = Vector2(70, 40)
 		_preview_hp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_preview_hp.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_preview_hp.text = str(hp) if hp >= 0 else ""
-	_preview_hp_cover.visible = hp >= 0
+	if not leaving:
+		_preview_hp.text = str(hp) if hp >= 0 else ""
+		_preview_hp_cover.visible = hp >= 0
 	if _preview_dmg == null:
 		_preview_dmg = _mk_label(preview, 30, Color.WHITE)
 		_preview_dmg.position = Vector2(266, 84)
@@ -493,8 +480,9 @@ func show_preview(tex: Texture2D, hp := -1, dmg := 0, note := "") -> void:
 		ds.set_border_width_all(5)
 		ds.set_corner_radius_all(36)
 		_preview_dmg.add_theme_stylebox_override("normal", ds)
-	_preview_dmg.text = str(dmg)
-	_preview_dmg.visible = dmg > 0
+	if not leaving:
+		_preview_dmg.text = str(dmg)
+		_preview_dmg.visible = dmg > 0
 	if tex == preview.texture and preview.modulate.a > 0.0:
 		return
 	if _preview_tw != null and _preview_tw.is_valid():
@@ -659,7 +647,7 @@ func toggle_settings() -> void:
 
 ## Surrender is only offered while a game is being played.
 func set_surrender_enabled(on: bool) -> void:
-	_surrender_btn.disabled = not on
+	UiKit.enable(_surrender_btn, on)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -673,39 +661,18 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## A window: the menus' dark glass, with `border` as its thin edge.
 func _panel_style(border: Color) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.05, 0.06, 0.09, 0.96)
-	sb.set_corner_radius_all(12)
-	sb.set_border_width_all(2)
-	sb.border_color = border
-	sb.shadow_color = Color(0, 0, 0, 0.6)
-	sb.shadow_size = 12
-	sb.set_content_margin_all(12)
+	var sb := UiKit.flat(Color(0.04, 0.055, 0.105, 0.94), Color(border, 0.55), 16, 1, 14)
+	sb.shadow_color = Color(0, 0, 0, 0.55)
+	sb.shadow_size = 20
+	sb.shadow_offset = Vector2(0, 6)
 	return sb
 
 
 func _mk_button(text: String) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_override("font", CardFace.title_font())
-	b.add_theme_font_size_override("font_size", 21)
-	b.add_theme_color_override("font_disabled_color", Color(0.45, 0.46, 0.5))
-	for st: String in ["normal", "hover", "pressed", "disabled"]:
-		var sb := StyleBoxFlat.new()
-		sb.set_corner_radius_all(8)
-		sb.set_content_margin_all(8)
-		sb.content_margin_left = 14
-		sb.content_margin_right = 14
-		sb.bg_color = Color(0.14, 0.16, 0.22)
-		if st == "hover":
-			sb.bg_color = Color(0.85, 0.5, 0.08)
-		elif st == "pressed":
-			sb.bg_color = Color(0.65, 0.36, 0.05)
-		elif st == "disabled":
-			sb.bg_color = Color(0.09, 0.1, 0.13)
-		b.add_theme_stylebox_override(st, sb)
+	var b := UiKit.button(text, 21)
+	b.custom_minimum_size.y = 42
 	return b
 
 
@@ -785,13 +752,180 @@ func show_menu(title: String, items: Array, at: Vector2, tuck := false) -> void:
 	for it: Dictionary in items:
 		var b := _mk_button(it.text)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.disabled = not it.on
+		UiKit.enable(b, it.on)
 		var id: String = it.id
 		b.pressed.connect(func() -> void: action_chosen.emit(id))
 		vb.add_child(b)
 	var vs := get_viewport().get_visible_rect().size
 	var sz := menu.get_combined_minimum_size()
 	menu.position = Vector2(clampf(at.x, 10.0, vs.x - sz.x - 10.0), clampf(at.y, 10.0, vs.y - sz.y - 10.0))
+
+
+## How wide the text of an attack is set in the action window.
+const ACTION_W := 430.0
+## The paper and ink of the rules box on a card face (CardFace): attacks look the same here.
+const PAPER := Color(0.9, 0.87, 0.78)
+const PAPER_INK := Color(0.1, 0.09, 0.08)
+
+
+## The window for one of the player's creatures. `items` are its attacks and abilities
+## in full, {id, kind: "attack" | "ability", name, cost, text, dmg, printed, chips, on,
+## why, read_only, hot, cold}, and the plain things to do with it, {id, kind: "action",
+## name, text, on}. A click on one that is `on` emits action_chosen(id). A chip is
+## {text, col} and shows a coin with `coin`. `sub` goes beside the title.
+func show_actions(title: String, sub: String, items: Array, at: Vector2, tint: Color) -> void:
+	hide_menu()
+	menu = PanelContainer.new()
+	menu.add_theme_stylebox_override("panel", _panel_style(tint.lightened(0.35)))
+	root.add_child(menu)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 8)
+	menu.add_child(vb)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 12)
+	vb.add_child(head)
+	var t := UiKit.label(head, title, 24, UiKit.GOLD)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UiKit.label(head, sub, 17, UiKit.DIM)
+	UiKit.divider(vb)
+	var n := 0
+	for it: Dictionary in items:
+		if it.kind != "action":
+			var row := _action_row(it)
+			vb.add_child(row)
+			UiKit.appear(row, 0.04 * n, 0.2)
+			n += 1
+	var foot := HBoxContainer.new()
+	foot.add_theme_constant_override("separation", 8)
+	vb.add_child(foot)
+	for it: Dictionary in items:
+		if it.kind == "action":
+			var b := UiKit.button(it.name, 17)
+			b.custom_minimum_size.y = 40
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.tooltip_text = String(it.text).capitalize() if it.text != "" else ""
+			UiKit.enable(b, it.on)
+			var id: String = it.id
+			b.pressed.connect(func() -> void: action_chosen.emit(id))
+			foot.add_child(b)
+	# The rows wrap their text, so the window's height is only known once laid out.
+	var place := func() -> void:
+		var vs := get_viewport().get_visible_rect().size
+		var sz := menu.size
+		menu.position = Vector2(clampf(at.x, 10.0, vs.x - sz.x - 10.0), clampf(at.y, 10.0, vs.y - sz.y - 10.0))
+	menu.resized.connect(place)
+	place.call()
+	menu.pivot_offset = Vector2(0, 120)
+	menu.scale = Vector2.ONE * 0.94
+	menu.modulate.a = 0.0
+	UiKit.tween(menu, "scale", Vector2.ONE, 0.18, Tween.TRANS_BACK)
+	UiKit.tween(menu, "modulate:a", 1.0, 0.12)
+
+
+## One attack or ability in the action window: the Energy it costs, its name and the
+## damage it would do now on the first line, then what marks it (coins, Weakness, what
+## must be discarded), then what the card says. Lit, it is pressed like a button.
+func _action_row(it: Dictionary) -> Control:
+	var on: bool = it.on
+	# The paper and ink of a card's own rules box; greyer where it cannot be used.
+	var base := PAPER if on or it.read_only else PAPER.darkened(0.38)
+	var edge := Color(0.35, 0.3, 0.22, 0.9)
+	var row := PanelContainer.new()
+	var sb := UiKit.flat(base, edge, 8, 2, 12)
+	row.add_theme_stylebox_override("panel", sb)
+	row.custom_minimum_size.x = ACTION_W + 26.0
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 6)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(col)
+	var ink := PAPER_INK if on or it.read_only else Color(PAPER_INK, 0.62)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 8)
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(top)
+	if it.kind == "ability":
+		var tag := UiKit.label(top, "Ability", 13, PAPER)
+		var chip := UiKit.flat(Color(0.62, 0.12, 0.08), Color(0, 0, 0, 0), 8, 0, 2)
+		chip.content_margin_left = 7
+		chip.content_margin_right = 7
+		tag.add_theme_stylebox_override("normal", chip)
+		tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var pips := HBoxContainer.new()
+	pips.add_theme_constant_override("separation", 1)
+	pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pips.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	for e: String in it.get("cost", []):
+		pips.add_child(UiKit.icon(CardFace.energy_icon(e, 44), 24))
+	if pips.get_child_count() > 0:
+		top.add_child(pips)
+	else:
+		pips.free()
+	var nm := UiKit.label(top, it.name, 21, ink)
+	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nm.clip_text = true
+	if it.printed != "":
+		var was := UiKit.label(top, it.printed, 13, Color(PAPER_INK, 0.6), false)
+		was.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if it.dmg != "":
+		var dcol := Color(0.72, 0.1, 0.06) if it.hot else (Color(0.12, 0.28, 0.6) if it.cold else PAPER_INK)
+		UiKit.label(top, it.dmg, 28, dcol if on or it.read_only else ink)
+	if not (it.chips as Array).is_empty():
+		var chips := HFlowContainer.new()
+		chips.add_theme_constant_override("h_separation", 6)
+		chips.add_theme_constant_override("v_separation", 4)
+		chips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.add_child(chips)
+		for ch: Dictionary in it.chips:
+			chips.add_child(_chip(ch))
+	if it.text != "":
+		var body := UiKit.label(col, it.text, 15, Color(0.16, 0.14, 0.12, ink.a), false)
+		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		body.custom_minimum_size.x = ACTION_W
+	if it.why != "":
+		UiKit.label(col, it.why, 15, Color(0.6, 0.08, 0.05), false)
+	if not on:
+		return row
+	# Lit: it brightens under the mouse and is chosen with a click.
+	row.mouse_filter = Control.MOUSE_FILTER_STOP
+	row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var id: String = it.id
+	row.mouse_entered.connect(func() -> void:
+		row.create_tween().tween_property(sb, "bg_color", Color(1.0, 0.97, 0.86), 0.1)
+		row.create_tween().tween_property(sb, "border_color", Color(1.0, 0.72, 0.2), 0.1))
+	row.mouse_exited.connect(func() -> void:
+		row.create_tween().tween_property(sb, "bg_color", base, 0.18)
+		row.create_tween().tween_property(sb, "border_color", edge, 0.18))
+	row.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and not e.pressed and row.get_global_rect().has_point(e.global_position):
+			action_chosen.emit(id))
+	return row
+
+
+## A small rounded tag; with `coin` it starts with a picture of the coin.
+func _chip(ch: Dictionary) -> Control:
+	var col: Color = ch.col
+	var pc := PanelContainer.new()
+	# Dark, to stand on the paper.
+	var sb := UiKit.flat(Color(0.1, 0.1, 0.15, 0.92), Color(col, 0.7), 9, 1, 2)
+	sb.content_margin_left = 8
+	sb.content_margin_right = 8
+	pc.add_theme_stylebox_override("panel", sb)
+	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 5)
+	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pc.add_child(hb)
+	if ch.get("coin", false):
+		if _coin_icon == null:
+			var gp := DB.disk_path("res://art/coin/heads.png")
+			if FileAccess.file_exists(gp):
+				var img := Image.load_from_file(gp)
+				img.resize(40, 40, Image.INTERPOLATE_LANCZOS)
+				_coin_icon = ImageTexture.create_from_image(img)
+		if _coin_icon != null:
+			hb.add_child(UiKit.icon(_coin_icon, 18))
+	UiKit.label(hb, ch.text, 14, col.lightened(0.25))
+	return pc
 
 
 func hide_menu() -> void:
@@ -1002,40 +1136,11 @@ func show_prize_ui(need: int, top: float, head: float, foot: float, bottom: floa
 	prize_sub.size = Vector2(vs.x, h * 0.28)
 	prize_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prize_sub.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	prize_btn = Button.new()
-	prize_btn.text = "Confirm"
-	prize_btn.focus_mode = Control.FOCUS_NONE
 	var bh := (bottom - foot) * 0.56
+	prize_btn = UiKit.button("Confirm", int(bh * 0.46), true)
+	prize_btn.custom_minimum_size = Vector2.ZERO
 	prize_btn.size = Vector2(bh * 4.6, bh)
 	prize_btn.position = Vector2((vs.x - bh * 4.6) * 0.5, (foot + bottom) * 0.5 - bh * 0.5)
-	prize_btn.add_theme_font_override("font", CardFace.title_font())
-	prize_btn.add_theme_font_size_override("font_size", int(bh * 0.46))
-	prize_btn.add_theme_color_override("font_color", Color(0.12, 0.07, 0.02))
-	prize_btn.add_theme_color_override("font_hover_color", Color(0.12, 0.07, 0.02))
-	prize_btn.add_theme_color_override("font_pressed_color", Color(0.12, 0.07, 0.02))
-	prize_btn.add_theme_color_override("font_disabled_color", Color(0.42, 0.44, 0.5))
-	for st: String in ["normal", "hover", "pressed", "disabled"]:
-		var sb := StyleBoxFlat.new()
-		sb.set_corner_radius_all(12)
-		sb.set_border_width_all(3)
-		match st:
-			"normal":
-				sb.bg_color = Color(1.0, 0.74, 0.22)
-				sb.border_color = Color(1.0, 0.95, 0.75)
-				sb.shadow_color = Color(1.0, 0.7, 0.2, 0.55)
-				sb.shadow_size = 16
-			"hover":
-				sb.bg_color = Color(1.0, 0.84, 0.36)
-				sb.border_color = Color(1.0, 1.0, 0.9)
-				sb.shadow_color = Color(1.0, 0.75, 0.25, 0.75)
-				sb.shadow_size = 22
-			"pressed":
-				sb.bg_color = Color(0.82, 0.56, 0.12)
-				sb.border_color = Color(1.0, 0.9, 0.6)
-			"disabled":
-				sb.bg_color = Color(0.1, 0.11, 0.15, 0.95)
-				sb.border_color = Color(0.28, 0.3, 0.36)
-		prize_btn.add_theme_stylebox_override(st, sb)
 	prize_btn.pressed.connect(func() -> void: prize_pressed.emit())
 	prize_ui.add_child(prize_btn)
 	prize_ui.modulate.a = 0.0
@@ -1048,7 +1153,7 @@ func set_prize_count(chosen: int, need: int) -> void:
 	if prize_ui == null:
 		return
 	prize_sub.text = "%d of %d chosen" % [chosen, need]
-	prize_btn.disabled = chosen != need
+	UiKit.enable(prize_btn, chosen == need)
 
 
 func hide_prize_ui() -> void:

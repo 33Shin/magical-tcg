@@ -20,3 +20,10 @@ func ai_power(_g: Game, x: Dictionary, op: Dictionary) -> void:
 
 func ai_score(_g: Game, _x: Dictionary, _op: Dictionary) -> float:
 	return 5.0
+
+
+func preview(_g: Game, x: Dictionary, op: Dictionary) -> void:
+	# Rolled when the attack is used: anything from nothing to `max` more.
+	x.vary = true
+	if x.best:
+		x.base = int(x.base) + int(op.get("max", 40))

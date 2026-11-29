@@ -25,3 +25,21 @@ func ai_score(g: Game, x: Dictionary, op: Dictionary) -> float:
 		for o: Dictionary in op.get(side, []):
 			score += Effects.of("attack", o.op).ai_score(g, x, o) * 0.5
 	return score
+
+
+func preview(g: Game, x: Dictionary, op: Dictionary) -> void:
+	x.coin = true
+	# Whichever side of the coin is better, or worse, for the attacker.
+	var pick := {}
+	for side: String in ["heads", "tails"]:
+		var y := x.duplicate()
+		for o: Dictionary in op.get(side, []):
+			Effects.of("attack", o.op).preview(g, y, o)
+			if Effects.of("attack", o.op).flips_after(o):
+				y.coin_after = true
+		var worth: int = int(y.base) if y.hit else -1
+		var best_yet: int = (int(pick.base) if pick.hit else -1) if not pick.is_empty() else worth
+		if pick.is_empty() or (worth > best_yet if x.best else worth < best_yet):
+			pick = y
+	for k: String in pick:
+		x[k] = pick[k]

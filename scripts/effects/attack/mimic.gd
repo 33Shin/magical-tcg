@@ -41,3 +41,11 @@ func ai_power(g: Game, x: Dictionary, _op: Dictionary) -> void:
 	var atk := _best(g, x)
 	if not atk.is_empty():
 		x.base = float(atk.dmg)
+
+
+func preview(g: Game, x: Dictionary, _op: Dictionary) -> void:
+	var atk := _best(g, x)
+	if atk.is_empty():
+		x.hit = false
+	else:
+		x.base = int(atk.dmg)

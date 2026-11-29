@@ -27,3 +27,7 @@ func ai_power(_g: Game, x: Dictionary, _op: Dictionary) -> void:
 	var a: Card = x.a
 	x.base = float(a.last_hit)
 	x.pierce = true
+
+
+func preview(g: Game, x: Dictionary, op: Dictionary) -> void:
+	power(g, x, op)

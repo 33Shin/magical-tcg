@@ -9,3 +9,7 @@ func power(_g: Game, x: Dictionary, _op: Dictionary) -> void:
 
 func ai_power(_g: Game, x: Dictionary, _op: Dictionary) -> void:
 	x.base = 0.0
+
+
+func preview(g: Game, x: Dictionary, op: Dictionary) -> void:
+	power(g, x, op)
