@@ -107,7 +107,7 @@ static func copies(deck: Dictionary, card: String) -> int:
 	return int(deck.cards.get(card, 0))
 
 
-## How many cards with `card`'s name the deck holds. A creature's levels and Alternate
+## How many cards with `card`'s name the deck holds. A creature's levels and Echo
 ## printings all bear one name ("Spark Kit • Lv. 12" and "Spark Kit • Lv. 16" are both
 ## Spark Kit), and it is the name the copy limit counts.
 static func named(deck: Dictionary, card: String) -> int:

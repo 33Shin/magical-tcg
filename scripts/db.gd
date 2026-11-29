@@ -189,7 +189,7 @@ static func by_name(n: String) -> Dictionary:
 	return _by_name.get(n, {})
 
 
-## A card's name without its " • Lv. 16" or " • Alternate" tags. Evolution goes by this:
+## A card's name without its " • Lv. 16" or " • Echo" tags. Evolution goes by this:
 ## a card that evolves from "Spark Kit • Lv. 16" can be played onto any Spark Kit.
 static func species(n: String) -> String:
 	return n.get_slice(" • ", 0)
@@ -203,7 +203,7 @@ static func slug(n: String) -> String:
 
 ## The names a card's picture is looked for under, most specific first: its own name,
 ## the name without its level (every level of a creature shares one picture unless it
-## has its own; an Alternate printing has its own), then the bare creature name.
+## has its own; an Echo printing has its own), then the bare creature name.
 static func art_names(n: String) -> Array:
 	var out: Array = [n]
 	var parts := n.split(" • ")

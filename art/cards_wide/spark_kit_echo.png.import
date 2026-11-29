@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cqr8cfg4cw2a6"
-path="res://.godot/imported/waveborne_spark_kit_alternate.png-3fe2e161d0704f3228d645de2b106a58.ctex"
+uid="uid://dko3vieho251n"
+path="res://.godot/imported/spark_kit_echo.png-679028c6b44762a59490e2ba2b038755.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/cards/waveborne_spark_kit_alternate.png"
-dest_files=["res://.godot/imported/waveborne_spark_kit_alternate.png-3fe2e161d0704f3228d645de2b106a58.ctex"]
+source_file="res://art/cards_wide/spark_kit_echo.png"
+dest_files=["res://.godot/imported/spark_kit_echo.png-679028c6b44762a59490e2ba2b038755.ctex"]
 
 [params]
 

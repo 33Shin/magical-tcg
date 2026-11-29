@@ -53,7 +53,7 @@ Not every face smiles. Tricksters smirk, guardians frown, sleepers sleep.
 
 Ascending keeps the species, the coat and the markings, and enlarges the prop. Change
 only size, age, bearing and how much magic is in the air. (Different **printings** of
-one creature — its levels — share one picture; an **Alternate** shows the same
+one creature — its levels — share one picture; an **Echo** shows the same
 creature in another scene.)
 
 ### 6. Same finish as now
@@ -111,7 +111,7 @@ Each picture is one cell of a six-cell sheet, cropped square, and shown at card
 size. From the pre-generation review:
 
 - **One picture per creature.** Every level of a creature shares a picture; only an
-  Alternate printing gets its own. Design one scene per creature, not per level.
+  Echo printing gets its own. Design one scene per creature, not per level.
 - **No writing.** The style forbids text and the model writes gibberish when
   invited. Books show blank pages or ink blots; letters, signs, labels, ledgers and
   maps are blank or left out.
