@@ -8,6 +8,10 @@ extends CanvasLayer
 ## card, with its name, numbers and the Done button. The card under the mouse is shown
 ## large beside it.
 ##
+## Things move to show what happened: the cards are dealt into the grid, a card grows
+## under the mouse, a copy put into the deck flies across to its strip in the list, the
+## strip and the numbers that changed flash and swell, and what cannot be done shakes.
+##
 ## Both lists can be swiped: hold the left button and move up or down (DragScroll).
 ## In the grid, a left click puts a copy of the card into the deck and a right click
 ## takes one out. In the list it is the other way round: a left click takes one out and
@@ -58,6 +62,12 @@ var copy_btn: Button
 var play_btn: Button
 ## Card name -> [picture, the pips under it, the count beside them].
 var _cells := {}
+## Card name -> how many copies its pips last showed, to see which one changed.
+var _shown := {}
+## Card name -> its strip in the deck list.
+var _pills := {}
+var _root: Control
+var _count := -1
 var _grid_swipe: DragScroll
 var _list_swipe: DragScroll
 
@@ -76,6 +86,7 @@ func _ready() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(root)
+	_root = root
 	UiKit.background(root, 0.55)
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -94,7 +105,9 @@ func _ready() -> void:
 	var bar := HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 6)
 	left.add_child(bar)
-	bar.add_child(UiKit.icon(UiKit.tex("icon_search"), 30))
+	var glass := UiKit.icon(UiKit.tex("icon_search"), 26)
+	glass.modulate = UiKit.DIM
+	bar.add_child(glass)
 	search = UiKit.edit("Search name or rules text", 18, false)
 	search.custom_minimum_size = Vector2(300, 46)
 	search.clear_button_enabled = true
@@ -109,14 +122,14 @@ func _ready() -> void:
 	all_btn.tooltip_text = "Every kind of card"
 	all_btn.pressed.connect(func() -> void:
 		f_type = ""
-		_fill_grid())
+		_fill_grid(true))
 	bar.add_child(all_btn)
 	for t: Array in TYPE_TABS:
 		var b := UiKit.icon_toggle(UiKit.tex(t[2]), t[1])
 		var id: String = t[0]
 		b.pressed.connect(func() -> void:
 			f_type = "" if f_type == id else id
-			_fill_grid())
+			_fill_grid(true))
 		bar.add_child(b)
 		type_btns[id] = b
 	var gap2 := Control.new()
@@ -126,7 +139,7 @@ func _ready() -> void:
 		var b := UiKit.icon_toggle(CardFace.energy_icon(e, 64), DB.elem_name(e))
 		b.pressed.connect(func() -> void:
 			f_elem = "" if f_elem == e else e
-			_fill_grid())
+			_fill_grid(true))
 		bar.add_child(b)
 		elem_btns[e] = b
 	var gap3 := Control.new()
@@ -176,7 +189,7 @@ func _ready() -> void:
 	count_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	count_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	count_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	count_bar.add_theme_stylebox_override("background", UiKit.flat(Color(0.02, 0.03, 0.06, 0.9), UiKit.GOLD.darkened(0.55), 6, 1, 0))
+	count_bar.add_theme_stylebox_override("background", UiKit.flat(Color(0.02, 0.03, 0.06, 0.8), Color(0.72, 0.82, 1.0, 0.2), 6, 1, 0))
 	count_row.add_child(count_bar)
 	problems_lbl = UiKit.label(right, "", 14, UiKit.BAD, false)
 	problems_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -217,6 +230,9 @@ func _ready() -> void:
 
 	var start := Decks.find(start_id)
 	_select(start if not start.is_empty() else Decks.all()[0])
+	# The screen arrives: the bar fades in and the deck's panel follows.
+	UiKit.appear(bar, 0.0, 0.3)
+	UiKit.appear(right.get_parent(), 0.08, 0.35)
 
 
 func _fit_grid() -> void:
@@ -235,26 +251,26 @@ func _select(d: Dictionary) -> void:
 	about_edit.visible = deck.user
 	about_lbl.text = deck.about
 	about_lbl.visible = not deck.user and deck.about != ""
+	_shown = {}
+	_count = -1
 	_fill_banner()
 	_fill_deck()
-	_fill_grid()
+	_fill_grid(true)
 
 
 ## The head of the deck panel: the key card's picture with the deck's name over it.
 func _fill_banner() -> void:
 	_clear(banner)
-	var art := UiKit.cover(UiKit.art(Decks.cover(deck)), Vector2.ZERO, Vector2.ONE)
-	art.set_anchors_preset(Control.PRESET_FULL_RECT)
-	banner.add_child(art)
-	var shade := UiKit.fade(Color(0.03, 0.04, 0.08, 0.2), Color(0.03, 0.04, 0.08, 0.95), true)
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	banner.add_child(shade)
+	var art := UiKit.box({"tex": UiKit.art(Decks.cover(deck)), "radius": 12.0, "rim": Color(1, 1, 1, 0.22), "shade": Color(0.03, 0.04, 0.08, 0.95), "shade_from": 0.2, "tex_zoom": 1.14})
+	UiKit.fill(banner, art)
+	UiKit.glide(art, {"tex_zoom": 1.0}, 0.7)
+	UiKit.appear(art, 0.0, 0.25)
 	name_edit = UiKit.edit("Deck name", 26)
 	name_edit.max_length = 40
 	name_edit.text = deck.name
 	name_edit.editable = deck.user
 	name_edit.add_theme_color_override("font_color", UiKit.GOLD)
-	name_edit.add_theme_stylebox_override("normal", UiKit.flat(Color(0, 0, 0, 0), Color(1.0, 0.85, 0.5, 0.25), 8, 1, 6))
+	name_edit.add_theme_stylebox_override("normal", UiKit.flat(Color(0, 0, 0, 0.25), Color(1.0, 0.85, 0.5, 0.3), 10, 1, 8))
 	name_edit.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	name_edit.offset_left = 6
 	name_edit.offset_right = -6
@@ -275,10 +291,12 @@ func _fit_name() -> void:
 	name_edit.add_theme_font_size_override("font_size", fsize)
 
 
-## The deck list and everything that depends on what is in the deck.
-func _fill_deck() -> void:
+## The deck list and everything that depends on what is in the deck. `changed` is the
+## card that was just put in or taken out: its strip flashes.
+func _fill_deck(changed := "", added := true) -> void:
 	var keep := rows_scroll.scroll_vertical
 	_clear(rows_box)
+	_pills = {}
 	for sec: Dictionary in Decks.sections(deck):
 		var head := UiKit.label(rows_box, "%s  ·  %d" % [sec.title, sec.n], 16, UiKit.GOLD)
 		head.custom_minimum_size.y = 28
@@ -299,7 +317,15 @@ func _fill_deck() -> void:
 	var col := UiKit.GOOD if probs.is_empty() else (UiKit.BAD if n > Decks.SIZE else UiKit.GOLD)
 	count_lbl.text = "%d / %d" % [n, Decks.SIZE]
 	count_lbl.add_theme_color_override("font_color", col)
-	count_bar.value = mini(n, Decks.SIZE)
+	if _count < 0:
+		count_bar.value = 0
+		UiKit.tween(count_bar, "value", float(mini(n, Decks.SIZE)), 0.6, Tween.TRANS_CUBIC, Tween.EASE_OUT, 0.15)
+	elif n != _count:
+		UiKit.tween(count_bar, "value", float(mini(n, Decks.SIZE)), 0.25, Tween.TRANS_CUBIC)
+		UiKit.pop(count_lbl, 1.18, 0.28)
+	_count = n
+	if changed != "" and _pills.has(changed):
+		_flash(_pills[changed], added)
 	count_bar.add_theme_stylebox_override("fill", UiKit.flat(col.darkened(0.15), Color(0, 0, 0, 0), 6, 0, 0))
 	problems_lbl.text = "\n".join(probs.slice(0, 2)) + ("\n… and %d more" % (probs.size() - 2) if probs.size() > 2 else "")
 	problems_lbl.tooltip_text = "\n".join(probs)
@@ -312,6 +338,7 @@ func _fill_deck() -> void:
 			var ic := UiKit.icon(UiKit.tex(t[2]), 22)
 			ic.tooltip_text = t[1]
 			types_row.add_child(ic)
+			ic.modulate = UiKit.GOLD
 			var c := UiKit.label(types_row, "%d" % s.types[t[0]], 17, UiKit.INK)
 			c.custom_minimum_size.x = 30
 	# Energy the attacks ask for against the Energy cards that pay for it.
@@ -337,15 +364,16 @@ func _pill(d: Dictionary, n: int) -> Control:
 	row.mouse_filter = Control.MOUSE_FILTER_STOP
 	var card_name: String = d.name
 	var base := Color(0.07, 0.085, 0.14)
+	var art: Control = null
 	var bg := Panel.new()
-	var sb := UiKit.flat(base, col.darkened(0.2), 6, 0, 0)
-	sb.border_width_left = 5
+	var sb := UiKit.flat(base, col.darkened(0.1), 8, 0, 0)
+	sb.border_width_left = 4
 	bg.add_theme_stylebox_override("panel", sb)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(bg)
 	if d.type != "?":
-		var art := UiKit.cover(UiKit.art(d), Vector2.ZERO, Vector2.ONE)
+		art = UiKit.cover(UiKit.art(d), Vector2.ZERO, Vector2.ONE)
 		art.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
 		art.offset_left = -170
 		art.offset_right = 0
@@ -381,12 +409,28 @@ func _pill(d: Dictionary, n: int) -> Control:
 		tag.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 1))
 		tag.add_theme_constant_override("shadow_offset_x", 1)
 		tag.add_theme_constant_override("shadow_offset_y", 1)
+	# Under the mouse the strip lightens and its picture slides out a little further.
+	var glow := ColorRect.new()
+	glow.color = Color(col.lightened(0.3), 0.0)
+	glow.set_anchors_preset(Control.PRESET_FULL_RECT)
+	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(glow)
+	row.set_meta("glow", glow)
+	row.set_meta("count", cnt)
+	row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	row.mouse_entered.connect(func() -> void:
-		sb.bg_color = base.lightened(0.12)
+		row.create_tween().tween_property(sb, "bg_color", base.lightened(0.14), 0.12)
+		UiKit.tween(line, "offset_left", 18.0, 0.16, Tween.TRANS_BACK)
+		if art != null:
+			UiKit.tween(art, "offset_left", -200.0, 0.2)
 		UiKit.show_preview(preview, faces.get(card_name), rows_scroll))
 	row.mouse_exited.connect(func() -> void:
-		sb.bg_color = base
+		row.create_tween().tween_property(sb, "bg_color", base, 0.2)
+		UiKit.tween(line, "offset_left", 12.0, 0.2)
+		if art != null:
+			UiKit.tween(art, "offset_left", -170.0, 0.25)
 		preview.visible = false)
+	_pills[card_name] = row
 	row.gui_input.connect(func(e: InputEvent) -> void:
 		if e is InputEventMouseButton and not _list_swipe.dragging:
 			if e.button_index == MOUSE_BUTTON_LEFT and not e.pressed:
@@ -396,7 +440,9 @@ func _pill(d: Dictionary, n: int) -> Control:
 	return row
 
 
-func _fill_grid() -> void:
+## `deal` deals the cards in one after another: when the screen opens or the filters
+## change, not when a card was only put in or taken out.
+func _fill_grid(deal := false) -> void:
 	only_btn.button_pressed = only_deck
 	all_btn.button_pressed = f_type == ""
 	for id: String in type_btns:
@@ -414,11 +460,16 @@ func _fill_grid() -> void:
 	var cards: Array = Decks.pool(filter)
 	if only_deck:
 		cards = cards.filter(func(d: Dictionary) -> bool: return deck.cards.has(d.name))
+	var i := 0
 	for d: Dictionary in cards:
 		grid.add_child(_cell(d))
+		# Only the ones that can be on screen: the rest are far down the list.
+		if deal and i < 28:
+			UiKit.rise(_cells[d.name][0], i * 0.018, 20.0, 0.3)
+		i += 1
 	_fit_grid()
 	_badge_all()
-	grid_scroll.set_deferred("scroll_vertical", keep)
+	grid_scroll.set_deferred("scroll_vertical", 0 if deal else keep)
 	hint_lbl.add_theme_color_override("font_color", UiKit.DIM)
 	if cards.is_empty():
 		hint_lbl.text = "No cards match." if not only_deck or not deck.cards.is_empty() else "Nothing in this deck yet. Turn off \"In this deck\" to see every card."
@@ -433,30 +484,47 @@ func _fill_grid() -> void:
 func _cell(d: Dictionary) -> Control:
 	var cell := VBoxContainer.new()
 	cell.add_theme_constant_override("separation", 2)
+	# The card sits in a holder the grid places, so that it is free to grow and move.
+	var hold := Control.new()
+	hold.custom_minimum_size = CELL
+	hold.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cell.add_child(hold)
 	var tb := TextureButton.new()
 	tb.texture_normal = faces.get(d.name)
 	tb.ignore_texture_size = true
 	tb.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	tb.custom_minimum_size = CELL
+	tb.size = CELL
+	tb.pivot_offset = CELL * 0.5
 	tb.focus_mode = Control.FOCUS_NONE
+	tb.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var card_name: String = d.name
-	tb.mouse_entered.connect(func() -> void: UiKit.show_preview(preview, faces.get(card_name), tb))
-	tb.mouse_exited.connect(func() -> void: preview.visible = false)
+	tb.mouse_entered.connect(func() -> void:
+		cell.z_index = 2
+		UiKit.tween(tb, "scale", Vector2.ONE * 1.07, 0.14, Tween.TRANS_BACK)
+		UiKit.show_preview(preview, faces.get(card_name), tb))
+	tb.mouse_exited.connect(func() -> void:
+		cell.z_index = 0
+		UiKit.tween(tb, "scale", Vector2.ONE, 0.18)
+		preview.visible = false)
 	tb.gui_input.connect(func(e: InputEvent) -> void:
 		if e is InputEventMouseButton and not _grid_swipe.dragging:
 			if e.button_index == MOUSE_BUTTON_LEFT and not e.pressed:
-				_put(card_name)
+				_put(card_name, tb)
 			elif e.button_index == MOUSE_BUTTON_RIGHT and e.pressed:
-				_take(card_name))
-	cell.add_child(tb)
+				_take(card_name, tb))
+	hold.add_child(tb)
 	var under := HBoxContainer.new()
 	under.alignment = BoxContainer.ALIGNMENT_CENTER
-	under.add_theme_constant_override("separation", 3)
+	under.add_theme_constant_override("separation", 5)
 	under.custom_minimum_size.y = 20
 	cell.add_child(under)
 	var pips: Array = []
 	for i in Decks.COPIES:
-		var pip := UiKit.icon(UiKit.tex("icon_energy"), 16)
+		var pip := Panel.new()
+		pip.custom_minimum_size = Vector2(22, 6)
+		pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pip.add_theme_stylebox_override("panel", UiKit.flat(Color.WHITE, Color(0, 0, 0, 0), 3, 0, 0))
 		under.add_child(pip)
 		pips.append(pip)
 	var num := UiKit.label(under, "", 16, UiKit.GOLD)
@@ -476,45 +544,59 @@ func _badge_all() -> void:
 		var counted := most > Decks.COPIES
 		# What is left of the name's four copies once its other levels are counted.
 		var room := most - (Decks.named(deck, k) - n)
+		var was: int = _shown.get(k, n)
 		for i in pips.size():
-			var pip: TextureRect = pips[i]
+			var pip: Panel = pips[i]
 			pip.visible = not counted and i < maxi(room, n)
-			pip.modulate = Color.WHITE if i < n else Color(0.35, 0.38, 0.5, 0.55)
+			UiKit.tween(pip, "modulate", UiKit.GOLD if i < n else Color(0.5, 0.56, 0.75, 0.3), 0.15)
+			# The pip that just lit, or just went out.
+			if i == maxi(n, was) - 1 and n != was:
+				UiKit.pop(pip, 1.8, 0.3)
 		num.visible = counted
 		num.text = "× %d" % n if n > 0 else "—"
 		num.add_theme_color_override("font_color", UiKit.GOLD if n > 0 else UiKit.DIM)
-		tb.modulate = Color.WHITE if only_deck or n > 0 or not deck.user else Color(0.7, 0.7, 0.78)
+		if counted and n != was:
+			UiKit.pop(num, 1.4, 0.3)
+		_shown[k] = n
+		# The picture alone is dimmed: the whole card's fade is left to its animations.
+		tb.self_modulate = Color.WHITE if only_deck or n > 0 or not deck.user else Color(0.62, 0.64, 0.74)
 
 
 func _set_only(on: bool) -> void:
 	only_deck = on
-	_fill_grid()
+	_fill_grid(true)
 
 
 # ── changing the deck ────────────────────────────────────────────────────────
 
-func _put(card: String) -> void:
+## `from` is what was clicked: a card in the grid sends a copy flying to the deck list,
+## and shakes if it may not go in.
+func _put(card: String, from: Control = null) -> void:
 	var why := Decks.why_not(deck, card)
 	if why != "":
-		_say(why)
+		_say(why, from)
 		return
 	Decks.add(deck, card)
-	_changed()
+	_changed(card, true)
+	if from != null:
+		_fly(card, from)
 
 
-func _take(card: String) -> void:
+func _take(card: String, from: Control = null) -> void:
 	if not deck.user:
-		_say(Decks.why_not(deck, card))
+		_say(Decks.why_not(deck, card), from)
 		return
 	if Decks.remove(deck, card):
-		_changed()
+		_changed(card, false)
+	elif from != null:
+		UiKit.shake(from)
 
 
 ## Save the deck and redraw what depends on its cards.
-func _changed() -> void:
+func _changed(card := "", added := true) -> void:
 	var err := Decks.save(deck)
 	preview.visible = false
-	_fill_deck()
+	_fill_deck(card, added)
 	if only_deck:
 		_fill_grid()
 	else:
@@ -523,9 +605,55 @@ func _changed() -> void:
 		_say(err)
 
 
-func _say(msg: String) -> void:
+## A strip of the deck list whose card was just put in (gold) or taken from (red): it
+## lights up and fades back, and its count swells.
+func _flash(row: Control, added: bool) -> void:
+	var glow: ColorRect = row.get_meta("glow")
+	var col := Color(1.0, 0.86, 0.5) if added else Color(1.0, 0.4, 0.32)
+	glow.color = Color(col, 0.55)
+	UiKit.tween(glow, "color", Color(col, 0.0), 0.5)
+	UiKit.pop(row.get_meta("count"), 1.5, 0.35)
+
+
+## A copy of the card leaves the grid and flies into the deck list, shrinking as it goes.
+func _fly(card: String, from: Control) -> void:
+	var face: Texture2D = faces.get(card)
+	if face == null:
+		return
+	var ghost := TextureRect.new()
+	ghost.texture = face
+	ghost.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ghost.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ghost.z_index = 30
+	var r := from.get_global_rect()
+	ghost.size = r.size
+	ghost.position = r.position
+	ghost.pivot_offset = r.size * 0.5
+	_root.add_child(ghost)
+	# The strips are laid out a frame after the list is filled.
+	await get_tree().process_frame
+	var list := rows_scroll.get_global_rect()
+	var to := list.get_center()
+	if _pills.has(card) and is_instance_valid(_pills[card]):
+		var pr: Rect2 = (_pills[card] as Control).get_global_rect()
+		to = Vector2(pr.get_center().x, clampf(pr.get_center().y, list.position.y, list.end.y))
+	var tw := ghost.create_tween().set_parallel()
+	tw.tween_property(ghost, "position", to - r.size * 0.5, 0.38).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(ghost, "scale", Vector2.ONE * 0.22, 0.38).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_property(ghost, "rotation", 0.25, 0.38)
+	tw.tween_property(ghost, "modulate:a", 0.0, 0.14).set_delay(0.26)
+	tw.chain().tween_callback(ghost.queue_free)
+
+
+## Say why something cannot be done: the line of help turns red and shakes, and so does
+## the card that was clicked.
+func _say(msg: String, from: Control = null) -> void:
 	hint_lbl.text = msg
 	hint_lbl.add_theme_color_override("font_color", UiKit.BAD)
+	UiKit.pop(hint_lbl, 1.06, 0.25)
+	if from != null:
+		UiKit.shake(from)
 	var tw := create_tween()
 	tw.tween_interval(1.6)
 	tw.tween_callback(func() -> void: hint_lbl.add_theme_color_override("font_color", UiKit.DIM))
@@ -574,7 +702,7 @@ func demo() -> void:
 	var first: Array = deck.cards.keys()
 	_set_only(false)
 	f_elem = "void"
-	_fill_grid()
+	_fill_grid(true)
 	await pause.call(1.0)
 	if not first.is_empty():
 		_take(first[0])

@@ -1,7 +1,7 @@
 class_name DeckSelect
 extends CanvasLayer
-## The screen before a battle. On the left every deck stands as a deck box showing the
-## picture of its key card; the bar above filters them and the bar below makes, copies,
+## The screen before a battle. On the left every deck lies as a small stack of cards,
+## its key card's picture on top; the bar above filters them and the bar below copies,
 ## deletes and opens one. The panel on the right describes the deck chosen and holds
 ## what a battle needs: the opponent's deck, the battleground, the card back, and Battle.
 ## Changing a deck's cards happens in the deck editor (DeckScreen), reached from here.
@@ -14,12 +14,14 @@ signal chosen(action: String, mine: String, foe: String)
 const LAST_FILE := "user://last_deck.txt"
 const LAST_GROUND := "user://last_ground.txt"
 const LAST_HOST := "user://last_host.txt"
-## A deck box on screen, and the strip under it for the deck's name.
+## A deck on screen is a small stack of cards: the room the stack has, and the tile
+## with the strip under it for the deck's name.
 const BOX := Vector2(176, 268)
 const TILE := Vector2(176, 318)
-## Where the box picture's window and name plate are, as fractions of the picture.
-const WINDOW := Rect2(0.080, 0.126, 0.839, 0.692)
-const PLATE := Rect2(0.10, 0.853, 0.80, 0.095)
+## The card on top of a tile's stack, and how far the two under it are turned, in degrees.
+const CARD := Vector2(150, 210)
+const CARD_AT := Vector2(13, 44)
+const FAN := [-6.0, 5.0]
 
 ## Card name -> baked face texture, from the game.
 var faces := {}
@@ -58,6 +60,14 @@ var copy_btn: Button
 var del_btn: Button
 var preview: TextureRect
 var _del_armed := false
+var _root: Control
+var _leaving := false
+## The card back in use, and every box on screen that shows it.
+var _back_tex: Texture2D
+var _backs: Array = []
+## The banner's picture, and which deck the panel on the right was last filled for.
+var _banner_box: ColorRect
+var _shown_id := ""
 var _swipe: DragScroll
 
 
@@ -67,6 +77,8 @@ func _ready() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(root)
+	_root = root
+	_back_tex = Card.load_back(Hud.card_back())
 	UiKit.background(root, 0.25)
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -144,12 +156,21 @@ func _ready() -> void:
 	banner.clip_contents = true
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	right.add_child(banner)
+	_banner_box = UiKit.box({"radius": 12.0, "rim": Color(1, 1, 1, 0.22), "shade": Color(0.03, 0.04, 0.08, 0.95), "shade_from": 0.25})
+	UiKit.fill(banner, _banner_box)
+	name_lbl = UiKit.label(banner, "", 30, UiKit.GOLD)
+	name_lbl.position = Vector2(14, 84)
+	name_lbl.size = Vector2(384, 42)
+	name_lbl.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	name_lbl.clip_text = true
+	name_lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	name_lbl.add_theme_constant_override("shadow_offset_y", 2)
 	kind_lbl = UiKit.label(right, "", 16, UiKit.DIM)
 	about_lbl = UiKit.label(right, "", 16, UiKit.INK, false)
 	about_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	about_lbl.max_lines_visible = 3
 	cards_row = HBoxContainer.new()
-	cards_row.add_theme_constant_override("separation", 8)
+	cards_row.add_theme_constant_override("separation", 10)
 	cards_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	right.add_child(cards_row)
 	stats_lbl = UiKit.label(right, "", 16, UiKit.INK, false)
@@ -194,14 +215,24 @@ func _ready() -> void:
 		back_pick.set_item_metadata(back_pick.item_count - 1, b)
 		if b == back_now:
 			back_pick.select(back_pick.item_count - 1)
-	back_view.texture = Card.load_back(back_pick.get_item_metadata(back_pick.selected))
+	back_view.texture = _back_tex
 	back_pick.item_selected.connect(func(i: int) -> void:
 		Hud.set_card_back(back_pick.get_item_metadata(i))
-		back_view.texture = Card.load_back(back_pick.get_item_metadata(i)))
+		_back_tex = Card.load_back(back_pick.get_item_metadata(i))
+		back_view.texture = _back_tex
+		UiKit.pop(back_view, 1.3)
+		# Every stack on screen shows the new back.
+		for bx: ColorRect in _backs:
+			UiKit.paint(bx, {"tex": _back_tex}))
 	battle_btn = UiKit.button("Battle", 36, true)
 	battle_btn.custom_minimum_size.y = 76
 	battle_btn.pressed.connect(func() -> void: _go("battle"))
 	right.add_child(battle_btn)
+	# Battle breathes: its glow swells and fades.
+	var breath := battle_btn.create_tween().set_loops()
+	var bbg: ColorRect = battle_btn.get_meta("bg")
+	breath.tween_property(bbg.material, "shader_parameter/glow", Color(1.0, 0.7, 0.25, 0.75), 1.2).set_trans(Tween.TRANS_SINE)
+	breath.tween_property(bbg.material, "shader_parameter/glow", Color(1.0, 0.68, 0.22, 0.3), 1.2).set_trans(Tween.TRANS_SINE)
 	# A game against another person: one hosts, the other joins at the host's address.
 	var online := HBoxContainer.new()
 	online.add_theme_constant_override("separation", 8)
@@ -252,6 +283,10 @@ func _ready() -> void:
 	var start := Decks.find(start_id)
 	deck = start if not start.is_empty() else all[0]
 	_fill_tiles()
+	# The screen arrives: the bars fade in and the panel on the right follows.
+	UiKit.appear(top, 0.0, 0.3)
+	UiKit.appear(acts, 0.15, 0.3)
+	UiKit.appear(right.get_parent(), 0.08, 0.35)
 
 
 func _fit_grid() -> void:
@@ -269,6 +304,7 @@ func _fill_tiles() -> void:
 		tile_grid.remove_child(c)
 		c.queue_free()
 	tiles = {}
+	_backs = []
 	if f_kind != "made":
 		tile_grid.add_child(_new_tile())
 	var shown: Array = []
@@ -282,61 +318,117 @@ func _fill_tiles() -> void:
 		tiles[d.id] = t
 		shown.append(d)
 	_fit_grid()
+	# They are dealt in one after another.
+	var i := 0
+	for t: Button in tile_grid.get_children():
+		UiKit.rise(t.get_meta("body"), minf(i, 16.0) * 0.03)
+		i += 1
 	if not tiles.has(deck.get("id", "")) and not shown.is_empty():
 		deck = shown[0]
 	_select(deck)
 
 
-## The painted box with `inside` showing through its window.
-func _box(inside: Control) -> Control:
-	var holder := Control.new()
-	holder.size = BOX
-	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var back := ColorRect.new()
-	back.color = UiKit.NAVY
-	back.position = WINDOW.position * BOX - Vector2(2, 2)
-	back.size = WINDOW.size * BOX + Vector2(4, 4)
-	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	holder.add_child(back)
-	if inside != null:
-		inside.position = back.position
-		inside.size = back.size
-		holder.add_child(inside)
-	var box := TextureRect.new()
-	box.texture = UiKit.tex("deck_box", 352)
-	box.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	box.stretch_mode = TextureRect.STRETCH_SCALE
-	box.size = BOX
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	holder.add_child(box)
-	return holder
+## A tile's stack of cards: the card on top, drawn with `look`, and the two under it
+## fanned out, showing the card back in use. Returns the top card.
+func _stack(b: Button, look: Dictionary) -> ColorRect:
+	var body := Control.new()
+	body.size = TILE
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(body)
+	var stack := Control.new()
+	stack.size = BOX
+	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.add_child(stack)
+	var at := CARD_AT - Vector2.ONE * UiKit.PAD
+	var full := CARD + Vector2.ONE * UiKit.PAD * 2.0
+	var backs: Array = []
+	for k in 2:
+		var back := UiKit.box({"tex": _back_tex, "pad": UiKit.PAD, "radius": 9.0, "rim": Color(1, 1, 1, 0.25), "glow": Color(0, 0, 0, 0.45), "glow_r": 7.0})
+		back.position = at
+		back.size = full
+		back.pivot_offset = Vector2(full.x * 0.5, full.y - UiKit.PAD)
+		back.rotation = deg_to_rad(FAN[k])
+		stack.add_child(back)
+		backs.append(back)
+		_backs.append(back)
+	var top_look := {"pad": UiKit.PAD, "radius": 9.0, "rim": Color(1, 1, 1, 0.34), "glow": Color(0, 0, 0, 0.55), "glow_r": 8.0, "sheen_every": 2.6}
+	top_look.merge(look, true)
+	var top := UiKit.box(top_look)
+	top.position = at
+	top.size = full
+	top.pivot_offset = full * 0.5
+	stack.add_child(top)
+	b.set_meta("body", body)
+	b.set_meta("stack", stack)
+	b.set_meta("top", top)
+	b.set_meta("backs", backs)
+	b.set_meta("hov", false)
+	b.mouse_entered.connect(func() -> void:
+		b.set_meta("hov", true)
+		_tile_state(b))
+	b.mouse_exited.connect(func() -> void:
+		b.set_meta("hov", false)
+		_tile_state(b))
+	b.toggled.connect(func(_on: bool) -> void: _tile_state(b))
+	b.button_down.connect(func() -> void: UiKit.tween(top, "scale", Vector2.ONE * 0.95, 0.07))
+	b.button_up.connect(func() -> void: UiKit.tween(top, "scale", Vector2.ONE, 0.3, Tween.TRANS_BACK))
+	return top
 
 
-## A tile's button: nothing drawn at rest, a gold glow when it is the chosen deck.
+## A tile as it is now: its stack fans out and its top card lifts under the mouse; the
+## chosen deck's top card has a gold rim with a light running round it, and floats.
+func _tile_state(b: Button) -> void:
+	var on := b.button_pressed
+	var hov: bool = b.get_meta("hov")
+	var top: ColorRect = b.get_meta("top")
+	var backs: Array = b.get_meta("backs")
+	UiKit.glide(top, {
+		"rim": Color(1.0, 0.86, 0.5, 1.0) if on else Color(1, 1, 1, 0.7 if hov else 0.34),
+		"rim_w": 2.6 if on else 1.5,
+		"spin": 1.0 if on else 0.0,
+		"sheen": 0.7 if on else 0.0,
+		"glow": Color(1.0, 0.72, 0.28, 0.6) if on else Color(0, 0, 0, 0.55),
+		"lit": 1.0 if hov else 0.0,
+	}, 0.2)
+	var open := on or hov
+	UiKit.tween(top, "position:y", CARD_AT.y - UiKit.PAD - (10.0 if hov else (4.0 if on else 0.0)), 0.22, Tween.TRANS_BACK)
+	for k in 2:
+		UiKit.tween(backs[k], "rotation", deg_to_rad(FAN[k] * (2.1 if open else 1.0)), 0.26, Tween.TRANS_BACK)
+		UiKit.tween(backs[k], "position:x", CARD_AT.x - UiKit.PAD + signf(FAN[k]) * (9.0 if open else 0.0), 0.26, Tween.TRANS_BACK)
+	# The chosen deck floats.
+	var stack: Control = b.get_meta("stack")
+	var floating := stack.has_meta("float") and is_instance_valid(stack.get_meta("float"))
+	if on and not floating:
+		var tw := stack.create_tween().set_loops()
+		tw.tween_property(stack, "position:y", -5.0, 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_property(stack, "position:y", 0.0, 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		stack.set_meta("float", tw)
+	elif not on and floating:
+		(stack.get_meta("float") as Tween).kill()
+		stack.remove_meta("float")
+		UiKit.tween(stack, "position:y", 0.0, 0.2)
+
+
+## A tile's button: it draws nothing itself, its stack of cards shows what it is doing.
 func _tile_button(tip: String) -> Button:
 	var b := Button.new()
 	b.toggle_mode = true
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = TILE
 	b.tooltip_text = tip
-	b.add_theme_stylebox_override("normal", UiKit.flat(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 12, 0, 0))
-	b.add_theme_stylebox_override("hover", UiKit.flat(Color(1.0, 0.85, 0.5, 0.07), Color(1.0, 0.85, 0.5, 0.35), 12, 1, 0))
-	for st: String in ["pressed", "hover_pressed"]:
-		var sb := UiKit.flat(Color(1.0, 0.85, 0.5, 0.13), UiKit.GOLD, 12, 2, 0)
-		sb.shadow_color = Color(1.0, 0.8, 0.35, 0.35)
-		sb.shadow_size = 10
-		sb.expand_margin_left = 6
-		sb.expand_margin_right = 6
-		sb.expand_margin_top = 4
-		b.add_theme_stylebox_override(st, sb)
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	for st: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
 	return b
 
 
 func _tile_name(b: Button, text: String, col: Color) -> void:
-	var nm := UiKit.label(b, text, 16, col)
+	var nm := UiKit.label(b.get_meta("body"), text, 16, col)
 	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	nm.max_lines_visible = 2
 	nm.add_theme_constant_override("line_spacing", -2)
+	nm.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	nm.add_theme_constant_override("shadow_offset_y", 1)
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nm.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	nm.custom_minimum_size = Vector2(TILE.x + 8, TILE.y - BOX.y - 2)
@@ -347,42 +439,48 @@ func _tile_name(b: Button, text: String, col: Color) -> void:
 func _tile(d: Dictionary) -> Button:
 	var b := _tile_button(d.about)
 	var legal := Decks.legal(d)
-	var art := UiKit.cover(UiKit.art(Decks.cover(d)), Vector2.ZERO, Vector2.ONE)
-	if not legal:
-		art.modulate = Color(0.55, 0.55, 0.62)
-	var box := _box(art)
-	b.add_child(box)
-	# The deck's elements on the box's name plate.
+	var top := _stack(b, {"tex": UiKit.art(Decks.cover(d)), "shade": Color(0.02, 0.03, 0.07, 0.92), "shade_from": 0.6, "dull": 0.0 if legal else 0.85})
+	# The deck's elements along the foot of the card.
 	var icons := HBoxContainer.new()
 	icons.alignment = BoxContainer.ALIGNMENT_CENTER
 	icons.add_theme_constant_override("separation", 3)
-	icons.position = PLATE.position * BOX
-	icons.size = PLATE.size * BOX
+	icons.position = Vector2(UiKit.PAD, UiKit.PAD + CARD.y - 34.0)
+	icons.size = Vector2(CARD.x, 28.0)
 	icons.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for e: String in Decks.elems(d).slice(0, 5):
-		icons.add_child(UiKit.icon(CardFace.energy_icon(e, 44), 21))
-	box.add_child(icons)
+		icons.add_child(UiKit.icon(CardFace.energy_icon(e, 44), 22))
+	top.add_child(icons)
 	if d.user or not legal:
-		var tag := UiKit.label(box, "Yours" if legal else "%d / %d" % [Decks.count(d), Decks.SIZE], 13, UiKit.NAVY if legal else Color.WHITE)
-		tag.add_theme_stylebox_override("normal", UiKit.flat(UiKit.GOLD if legal else Color(0.75, 0.2, 0.15), Color(0, 0, 0, 0), 6, 0, 3))
-		tag.position = WINDOW.position * BOX + Vector2(6, 6)
+		var tag := UiKit.label(top, "Yours" if legal else "%d / %d" % [Decks.count(d), Decks.SIZE], 13, UiKit.NAVY if legal else Color.WHITE)
+		var chip := UiKit.flat(UiKit.GOLD if legal else Color(0.78, 0.22, 0.17), Color(0, 0, 0, 0), 9, 0, 3)
+		chip.content_margin_left = 8
+		chip.content_margin_right = 8
+		tag.add_theme_stylebox_override("normal", chip)
+		tag.position = Vector2(UiKit.PAD + 7, UiKit.PAD + 7)
 	_tile_name(b, d.name, Color(0.98, 0.95, 0.88) if legal else UiKit.BAD)
 	var picked := d
-	# Letting go at the end of a swipe is not a click on the box under the mouse.
+	# Letting go at the end of a swipe is not a click on the tile under the mouse.
 	b.pressed.connect(func() -> void: _select(deck if _swipe.dragging else picked))
 	return b
 
 
-## The first box: start an empty deck of your own and open it in the editor.
+## The first tile: start an empty deck of your own and open it in the editor.
 func _new_tile() -> Button:
 	var b := _tile_button("Start an empty deck of your own")
 	b.toggle_mode = false
-	var mid := CenterContainer.new()
-	mid.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var plus := UiKit.icon(UiKit.tex("icon_plus"), 60)
-	plus.modulate = Color(1, 1, 1, 0.8)
-	mid.add_child(plus)
-	b.add_child(_box(mid))
+	var top := _stack(b, {"top": Color(0.13, 0.16, 0.27, 0.82), "bottom": Color(0.06, 0.08, 0.14, 0.82), "rim": Color(1.0, 0.86, 0.5, 0.55)})
+	var plus := UiKit.icon(UiKit.tex("icon_plus"), 64)
+	plus.modulate = Color(1.0, 0.86, 0.5, 0.9)
+	plus.size = Vector2(64, 64)
+	plus.position = (top.size - plus.size) * 0.5
+	plus.pivot_offset = plus.size * 0.5
+	top.add_child(plus)
+	b.mouse_entered.connect(func() -> void:
+		UiKit.tween(plus, "rotation", PI * 0.5, 0.35, Tween.TRANS_BACK)
+		UiKit.tween(plus, "scale", Vector2.ONE * 1.2, 0.25, Tween.TRANS_BACK))
+	b.mouse_exited.connect(func() -> void:
+		UiKit.tween(plus, "rotation", 0.0, 0.3)
+		UiKit.tween(plus, "scale", Vector2.ONE, 0.25))
 	_tile_name(b, "New deck", UiKit.GOLD)
 	b.pressed.connect(func() -> void:
 		if not _swipe.dragging:
@@ -398,37 +496,33 @@ func _select(d: Dictionary) -> void:
 	deck = d
 	for id: String in tiles:
 		tiles[id].button_pressed = id == d.id
+	# What follows moves only when another deck is chosen, not when this one is redrawn.
+	var fresh: bool = d.id != _shown_id
+	_shown_id = d.id
 	# The banner: the key card's picture with the deck's name over its darkened foot.
-	for c: Node in banner.get_children():
-		banner.remove_child(c)
-		c.queue_free()
-	var art := UiKit.cover(UiKit.art(Decks.cover(d)), Vector2.ZERO, Vector2.ONE)
-	art.set_anchors_preset(Control.PRESET_FULL_RECT)
-	banner.add_child(art)
-	var shade := UiKit.fade(Color(0.03, 0.04, 0.08, 0.15), Color(0.03, 0.04, 0.08, 0.95), true)
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	banner.add_child(shade)
-	name_lbl = UiKit.label(banner, d.name, 30, UiKit.GOLD)
-	name_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
-	name_lbl.offset_left = 12
-	name_lbl.offset_right = -12
-	name_lbl.offset_bottom = -6
-	name_lbl.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	name_lbl.clip_text = true
+	UiKit.paint(_banner_box, {"tex": UiKit.art(Decks.cover(d))})
+	name_lbl.text = d.name
 	UiKit.fit(name_lbl, 30, 18, 384)
 	kind_lbl.text = "%s  ·  %s" % [Decks.elem_text(d), "your deck" if d.user else "ready-made"]
 	about_lbl.text = d.about
 	about_lbl.visible = d.about != ""
+	if fresh:
+		# The picture settles from a little closer, the words fade in after it.
+		UiKit.paint(_banner_box, {"tex_zoom": 1.14})
+		UiKit.glide(_banner_box, {"tex_zoom": 1.0}, 0.7)
+		UiKit.appear(_banner_box, 0.0, 0.22)
+		name_lbl.position = Vector2(14, 84)
+		UiKit.rise(name_lbl, 0.05, 12.0, 0.3)
+		UiKit.appear(kind_lbl, 0.1)
+		UiKit.appear(about_lbl, 0.14)
+		UiKit.appear(stats_lbl, 0.3)
 	for c: Node in cards_row.get_children():
 		cards_row.remove_child(c)
 		c.queue_free()
+	var n := 0
 	for k: String in Decks.key_cards(d, 3):
-		var tr := UiKit.icon(faces.get(k), 0)
-		tr.custom_minimum_size = Vector2(126, 176)
-		tr.mouse_filter = Control.MOUSE_FILTER_STOP
-		tr.mouse_entered.connect(func() -> void: UiKit.show_preview(preview, faces.get(k), tr))
-		tr.mouse_exited.connect(func() -> void: preview.visible = false)
-		cards_row.add_child(tr)
+		cards_row.add_child(_key_card(k, n, fresh))
+		n += 1
 	var s := Decks.stats(d)
 	var parts: Array = []
 	for t: String in Decks.TYPE_ORDER:
@@ -438,14 +532,42 @@ func _select(d: Dictionary) -> void:
 	var probs := Decks.problems(d)
 	problems_lbl.text = "This deck cannot be played yet. " + " ".join(probs.slice(0, 2)) if not probs.is_empty() else ""
 	problems_lbl.visible = not probs.is_empty()
-	battle_btn.disabled = not probs.is_empty()
-	host_btn.disabled = battle_btn.disabled
-	join_btn.disabled = battle_btn.disabled
+	for b: Button in [battle_btn, host_btn, join_btn]:
+		UiKit.enable(b, probs.is_empty())
 	edit_btn.text = "Edit deck" if d.user else "View deck"
 	edit_btn.tooltip_text = "Change this deck's cards" if d.user else "Look through this deck card by card"
-	del_btn.disabled = not d.user
+	UiKit.enable(del_btn, d.user)
 	del_btn.text = "Really?" if _del_armed else "Delete"
+	if _del_armed:
+		UiKit.shake(del_btn)
 	del_btn.tooltip_text = "Delete this deck" if d.user else "Ready-made decks cannot be deleted"
+
+
+## One of the deck's key cards in the panel: dealt in, it tips and grows under the mouse
+## and the large card appears beside it.
+func _key_card(card: String, i: int, fresh: bool) -> Control:
+	var hold := Control.new()
+	hold.custom_minimum_size = Vector2(126, 176)
+	hold.mouse_filter = Control.MOUSE_FILTER_STOP
+	var tr := UiKit.icon(faces.get(card), 0)
+	tr.size = hold.custom_minimum_size
+	tr.pivot_offset = tr.size * 0.5
+	hold.add_child(tr)
+	if fresh:
+		tr.rotation = deg_to_rad(-8.0 + 8.0 * i)
+		UiKit.tween(tr, "rotation", 0.0, 0.4, Tween.TRANS_BACK, Tween.EASE_OUT, 0.12 + 0.07 * i)
+		UiKit.rise(tr, 0.12 + 0.07 * i, 26.0)
+	hold.mouse_entered.connect(func() -> void:
+		hold.z_index = 2
+		UiKit.tween(tr, "scale", Vector2.ONE * 1.1, 0.16, Tween.TRANS_BACK)
+		UiKit.tween(tr, "rotation", deg_to_rad(-3.0 + 3.0 * i), 0.16)
+		UiKit.show_preview(preview, faces.get(card), hold))
+	hold.mouse_exited.connect(func() -> void:
+		hold.z_index = 0
+		UiKit.tween(tr, "scale", Vector2.ONE, 0.2)
+		UiKit.tween(tr, "rotation", 0.0, 0.2)
+		preview.visible = false)
+	return hold
 
 
 ## A name no deck has yet.
@@ -503,7 +625,15 @@ func _go(action: String) -> void:
 	var gf := FileAccess.open(LAST_GROUND, FileAccess.WRITE)
 	if gf != null:
 		gf.store_string(ground_id)
-	chosen.emit(action, deck.id, foe_id if action == "battle" else addr)
+	# The screen fades away and the table shows through it.
+	if _leaving:
+		return
+	_leaving = true
+	var id: String = deck.id
+	var other := foe_id if action == "battle" else addr
+	var tw := create_tween()
+	tw.tween_property(_root, "modulate:a", 0.0, 0.3).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(func() -> void: chosen.emit(action, id, other))
 
 
 ## `--test`: the first visit looks at a deck and copies it into the editor; the second
