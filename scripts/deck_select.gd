@@ -338,7 +338,11 @@ func _stack(b: Button, look: Dictionary) -> ColorRect:
 	var stack := Control.new()
 	stack.size = BOX
 	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	body.add_child(stack)
+	# The stack hangs from a plain 2D node, which is what floats: a Control is put on
+	# whole pixels, so one that drifts slowly moves in jumps.
+	var lift := Node2D.new()
+	body.add_child(lift)
+	lift.add_child(stack)
 	var at := CARD_AT - Vector2.ONE * UiKit.PAD
 	var full := CARD + Vector2.ONE * UiKit.PAD * 2.0
 	var backs: Array = []
@@ -359,7 +363,7 @@ func _stack(b: Button, look: Dictionary) -> ColorRect:
 	top.pivot_offset = full * 0.5
 	stack.add_child(top)
 	b.set_meta("body", body)
-	b.set_meta("stack", stack)
+	b.set_meta("lift", lift)
 	b.set_meta("top", top)
 	b.set_meta("backs", backs)
 	b.set_meta("hov", false)
@@ -396,17 +400,17 @@ func _tile_state(b: Button) -> void:
 		UiKit.tween(backs[k], "rotation", deg_to_rad(FAN[k] * (2.1 if open else 1.0)), 0.26, Tween.TRANS_BACK)
 		UiKit.tween(backs[k], "position:x", CARD_AT.x - UiKit.PAD + signf(FAN[k]) * (9.0 if open else 0.0), 0.26, Tween.TRANS_BACK)
 	# The chosen deck floats.
-	var stack: Control = b.get_meta("stack")
-	var floating := stack.has_meta("float") and is_instance_valid(stack.get_meta("float"))
+	var lift: Node2D = b.get_meta("lift")
+	var floating := lift.has_meta("float") and is_instance_valid(lift.get_meta("float"))
 	if on and not floating:
-		var tw := stack.create_tween().set_loops()
-		tw.tween_property(stack, "position:y", -5.0, 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		tw.tween_property(stack, "position:y", 0.0, 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		stack.set_meta("float", tw)
+		var tw := lift.create_tween().set_loops()
+		tw.tween_property(lift, "position:y", -5.0, 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_property(lift, "position:y", 0.0, 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		lift.set_meta("float", tw)
 	elif not on and floating:
-		(stack.get_meta("float") as Tween).kill()
-		stack.remove_meta("float")
-		UiKit.tween(stack, "position:y", 0.0, 0.2)
+		(lift.get_meta("float") as Tween).kill()
+		lift.remove_meta("float")
+		UiKit.tween(lift, "position:y", 0.0, 0.2)
 
 
 ## A tile's button: it draws nothing itself, its stack of cards shows what it is doing.
