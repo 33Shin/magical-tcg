@@ -1,0 +1,144 @@
+"""Draw the menu screens' icons into art/ui: plain white shapes, which the screens tint.
+
+    python tools/make_ui.py
+
+Each icon_<name>.png is 96x96, drawn four times larger and scaled down so its edges
+are smooth. Everything else on those screens is drawn by scripts/ui_kit.gd and
+shaders/ui_box.gdshader, not painted.
+"""
+import math, os
+from PIL import Image, ImageDraw
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "art", "ui")
+S = 4
+N = 96 * S
+ON = 255
+
+
+def canvas():
+    im = Image.new("L", (N, N), 0)
+    return im, ImageDraw.Draw(im)
+
+
+def P(*pts):
+    return [(x * S, y * S) for x, y in pts]
+
+
+def line(d, pts, w, fill=ON):
+    """A stroke with round ends and round corners."""
+    pts = P(*pts)
+    d.line(pts, fill=fill, width=int(w * S), joint="curve")
+    r = w * S / 2
+    for x, y in pts:
+        d.ellipse([x - r, y - r, x + r, y + r], fill=fill)
+
+
+def rrect(d, box, r, fill=ON, outline=None, w=0):
+    x0, y0, x1, y1 = [v * S for v in box]
+    d.rounded_rectangle([x0, y0, x1, y1], radius=r * S, fill=fill, outline=outline, width=int(w * S))
+
+
+def save(im, name):
+    a = im.resize((96, 96), Image.LANCZOS)
+    out = Image.new("RGBA", (96, 96), (255, 255, 255, 0))
+    out.putalpha(a)
+    out.save(os.path.join(OUT, "icon_%s.png" % name))
+
+
+def plus():
+    im, d = canvas()
+    line(d, [(48, 20), (48, 76)], 12)
+    line(d, [(20, 48), (76, 48)], 12)
+    save(im, "plus")
+
+
+def search():
+    im, d = canvas()
+    d.ellipse(P((14, 14), (62, 62)), outline=ON, width=9 * S)
+    line(d, [(60, 60), (80, 80)], 11)
+    save(im, "search")
+
+
+def trash():
+    im, d = canvas()
+    line(d, [(18, 28), (78, 28)], 8)
+    line(d, [(38, 28), (40, 17), (56, 17), (58, 28)], 7)
+    d.polygon(P((25, 36), (71, 36), (67, 80), (29, 80)), fill=ON)
+    rrect(d, (27, 70, 69, 84), 6)
+    for x in (39, 48, 57):
+        line(d, [(x, 46), (x, 72)], 5, fill=0)
+    save(im, "trash")
+
+
+def copy():
+    im, d = canvas()
+    rrect(d, (16, 14, 60, 66), 8, fill=0, outline=ON, w=7)
+    rrect(d, (30, 26, 80, 84), 9, fill=0, outline=0, w=0)
+    rrect(d, (33, 29, 77, 81), 8, fill=ON)
+    save(im, "copy")
+
+
+def edit():
+    im, d = canvas()
+    # A pencil from the lower left up to the right.
+    d.polygon(P((60, 14), (82, 36), (38, 80), (16, 58)), fill=ON)
+    d.polygon(P((16, 58), (38, 80), (12, 84)), fill=ON)
+    line(d, [(52, 26), (70, 44)], 5, fill=0)
+    d.polygon(P((10, 86), (14, 70), (26, 82)), fill=ON)
+    save(im, "edit")
+
+
+def creature():
+    im, d = canvas()
+    for cx, cy, rx, ry in ((21, 44, 8.5, 11), (38, 27, 9, 12), (58, 27, 9, 12), (75, 44, 8.5, 11)):
+        d.ellipse(P((cx - rx, cy - ry), (cx + rx, cy + ry)), fill=ON)
+    d.ellipse(P((28, 46), (68, 82)), fill=ON)
+    d.ellipse(P((22, 58), (48, 84)), fill=ON)
+    d.ellipse(P((48, 58), (74, 84)), fill=ON)
+    save(im, "creature")
+
+
+def star(d, cx, cy, r, waist=0.3):
+    pts = []
+    for i in range(8):
+        a = math.pi / 4 * i - math.pi / 2
+        k = r if i % 2 == 0 else r * waist
+        pts.append((cx + math.cos(a) * k, cy + math.sin(a) * k))
+    d.polygon(P(*pts), fill=ON)
+
+
+def tactic():
+    im, d = canvas()
+    star(d, 42, 52, 36)
+    star(d, 76, 22, 16)
+    save(im, "tactic")
+
+
+def gear():
+    im, d = canvas()
+    # A shield.
+    d.polygon(P((48, 10), (80, 21), (80, 46), (72, 66), (48, 86), (24, 66), (16, 46), (16, 21)), fill=ON)
+    d.polygon(P((48, 22), (48, 72), (32, 59), (27, 45), (27, 29)), fill=0)
+    save(im, "gear")
+
+
+def field():
+    im, d = canvas()
+    d.polygon(P((6, 80), (36, 26), (52, 54), (62, 40), (90, 80)), fill=ON)
+    d.polygon(P((36, 26), (45, 43), (38, 39), (33, 46), (27, 41)), fill=0)
+    d.ellipse(P((62, 12), (82, 32)), fill=ON)
+    save(im, "field")
+
+
+def energy():
+    im, d = canvas()
+    d.polygon(P((48, 6), (76, 40), (48, 90), (20, 40)), fill=ON)
+    line(d, [(20, 40), (48, 48), (76, 40)], 4, fill=0)
+    line(d, [(48, 6), (48, 90)], 4, fill=0)
+    save(im, "energy")
+
+
+for f in (plus, search, trash, copy, edit, creature, tactic, gear, field, energy):
+    f()
+print("icons written to", OUT)

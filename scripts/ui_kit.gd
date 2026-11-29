@@ -1,8 +1,11 @@
 class_name UiKit
 extends RefCounted
-## The look the menu screens share (deck selection and the deck editor): the painted
-## background, gold-trimmed panels and buttons, icons, and the large card that follows
-## the mouse. The pictures are in art/ui and are read as plain files, like all art.
+## The look the menu screens share (deck selection and the deck editor), and how it
+## moves: glass panels, buttons and boxes drawn by shaders/ui_box.gdshader, the drifting
+## background, the large card that follows the mouse, and the small animations (things
+## that pop, rise, fade and shake). Only the background and the icons are pictures: they
+## are in art/ui and are read as plain files, like all art. The icons are white shapes
+## (tools/make_ui.py draws them) and take whatever colour they are given.
 
 const DIR := "res://art/ui"
 const GOLD := Color(1.0, 0.85, 0.5)
@@ -10,13 +13,16 @@ const INK := Color(0.88, 0.9, 0.96)
 const DIM := Color(0.62, 0.66, 0.76)
 const BAD := Color(1.0, 0.5, 0.42)
 const GOOD := Color(0.6, 0.95, 0.65)
-## The dark blue the panels are painted in, for things drawn to sit on them.
+## The dark blue of the panels, for things drawn to sit on them.
 const NAVY := Color(0.045, 0.06, 0.11)
 ## Size of the large card shown beside the one under the mouse.
 const PREVIEW := Vector2(330, 462)
+## Room kept around a box for its glow, in pixels.
+const PAD := 12.0
 
 static var _tex := {}
 static var _art := {}
+static var _shader: Shader
 
 
 ## A picture from art/ui, scaled to `width` pixels wide (0 = as painted). Null without one.
@@ -52,31 +58,150 @@ static func flat(bg: Color, border := Color(0, 0, 0, 0), radius := 8, width := 0
 	sb.set_border_width_all(width)
 	sb.border_color = border
 	sb.set_content_margin_all(margin)
+	sb.anti_aliasing_size = 0.8
 	return sb
 
 
-## A stretchable box cut from one of the painted pieces: its corners keep their size.
-static func _slice(name: String, width: int, side: int, top: int, pad_x: int, pad_y: int, mod := Color.WHITE) -> StyleBox:
-	var t := tex(name, width)
-	if t == null:
-		return flat(NAVY.lightened(0.05), GOLD.darkened(0.3), 10, 2, pad_x)
-	var sb := StyleBoxTexture.new()
-	sb.texture = t
-	sb.texture_margin_left = side
-	sb.texture_margin_right = side
-	sb.texture_margin_top = top
-	sb.texture_margin_bottom = top
-	sb.content_margin_left = pad_x
-	sb.content_margin_right = pad_x
-	sb.content_margin_top = pad_y
-	sb.content_margin_bottom = pad_y
-	sb.modulate_color = mod
-	return sb
+# ── boxes ────────────────────────────────────────────────────────────────────
+
+## A rounded box drawn by the shader, with `look` as its settings (see ui_box.gdshader).
+## It does not take the mouse. Put it in a plain Control, or lay it over one with
+## fill(); it keeps the shader told of its size.
+static func box(look := {}) -> ColorRect:
+	if _shader == null:
+		_shader = load("res://shaders/ui_box.gdshader")
+	var r := ColorRect.new()
+	r.color = Color.WHITE
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var m := ShaderMaterial.new()
+	m.shader = _shader
+	r.material = m
+	# Everything glide() may change needs a value to start from.
+	paint(r, {"top": Color(0.12, 0.15, 0.24), "bottom": Color(0.07, 0.09, 0.15), "rim": Color(1, 1, 1, 0.18), "glow": Color(0, 0, 0, 0), "shade": Color(0, 0, 0, 0),
+		"lit": 0.0, "dull": 0.0, "spin": 0.0, "sheen": 0.0, "glow_r": 8.0, "rim_w": 1.5, "tex_zoom": 1.0, "tex_shift": Vector2.ZERO})
+	paint(r, look)
+	var sync := func() -> void: m.set_shader_parameter("size", r.size)
+	r.resized.connect(sync)
+	r.ready.connect(sync)
+	sync.call()
+	return r
 
 
-## The gold-cornered panel.
+## Change a box's settings at once. A picture given as "tex" is cropped to cover the box.
+static func paint(r: ColorRect, look: Dictionary) -> void:
+	var m: ShaderMaterial = r.material
+	for k: String in look:
+		m.set_shader_parameter(k, look[k])
+		if k == "tex" and look[k] != null:
+			var t: Texture2D = look[k]
+			m.set_shader_parameter("use_tex", true)
+			m.set_shader_parameter("tex_aspect", float(t.get_width()) / maxf(t.get_height(), 1.0))
+
+
+## Change a box's settings over `dur` seconds. A change still under way to the same
+## setting is dropped.
+static func glide(r: ColorRect, look: Dictionary, dur := 0.16) -> void:
+	if not r.is_inside_tree():
+		paint(r, look)
+		return
+	for k: String in look:
+		var key := "tw_" + k
+		if r.has_meta(key) and is_instance_valid(r.get_meta(key)):
+			(r.get_meta(key) as Tween).kill()
+		var tw := r.create_tween()
+		tw.tween_property(r.material, "shader_parameter/" + k, look[k], dur).set_trans(Tween.TRANS_SINE)
+		r.set_meta(key, tw)
+
+
+## Lay `c` over the whole of `parent`, `grow` pixels larger on every side.
+static func fill(parent: Control, c: Control, grow := 0.0, behind := false) -> void:
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.offset_left = -grow
+	c.offset_top = -grow
+	c.offset_right = grow
+	c.offset_bottom = grow
+	c.show_behind_parent = behind
+	parent.add_child(c)
+
+
+# ── motion ───────────────────────────────────────────────────────────────────
+
+## Keep `c` turning and growing about its middle.
+static func centre(c: Control) -> void:
+	c.pivot_offset = c.size * 0.5
+	if not c.has_meta("centred"):
+		c.set_meta("centred", true)
+		c.resized.connect(func() -> void: c.pivot_offset = c.size * 0.5)
+
+
+## One change of `prop` at a time: a new one takes over from the one under way.
+static func tween(c: Node, prop: String, to: Variant, dur := 0.16, trans := Tween.TRANS_SINE, easing := Tween.EASE_OUT, delay := 0.0) -> Tween:
+	var key := "tw_" + prop.replace(":", "_")
+	if c.has_meta(key) and is_instance_valid(c.get_meta(key)):
+		(c.get_meta(key) as Tween).kill()
+	var tw := c.create_tween()
+	tw.tween_property(c, prop, to, dur).set_trans(trans).set_ease(easing).set_delay(delay)
+	c.set_meta(key, tw)
+	return tw
+
+
+## Do `what` now if `c` is on screen, or as soon as it is.
+static func _when_in(c: Node, what: Callable) -> void:
+	if c.is_inside_tree():
+		what.call()
+	else:
+		c.ready.connect(what, CONNECT_ONE_SHOT)
+
+
+## Swell to `from` times its size and spring back: something just changed here.
+static func pop(c: Control, from := 1.25, dur := 0.3) -> void:
+	_when_in(c, func() -> void:
+		centre(c)
+		c.scale = Vector2.ONE * from
+		tween(c, "scale", Vector2.ONE, dur, Tween.TRANS_BACK))
+
+
+## Fade in after `delay` seconds.
+static func appear(c: CanvasItem, delay := 0.0, dur := 0.25) -> void:
+	c.modulate.a = 0.0
+	_when_in(c, func() -> void: tween(c, "modulate:a", 1.0, dur, Tween.TRANS_SINE, Tween.EASE_OUT, delay))
+
+
+## Fade in while rising `dy` pixels into place, after `delay` seconds. Only for
+## something a container does not place: a container would put it straight back.
+static func rise(c: Control, delay := 0.0, dy := 22.0, dur := 0.34) -> void:
+	c.modulate.a = 0.0
+	_when_in(c, func() -> void:
+		var home := c.position
+		c.position = home + Vector2(0, dy)
+		centre(c)
+		c.scale = Vector2.ONE * 0.92
+		var tw := c.create_tween().set_parallel()
+		tw.tween_property(c, "position", home, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT).set_delay(delay)
+		tw.tween_property(c, "modulate:a", 1.0, dur * 0.8).set_delay(delay)
+		tw.tween_property(c, "scale", Vector2.ONE, dur).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(delay))
+
+
+## A quick shake from side to side: that cannot be done.
+static func shake(c: Control) -> void:
+	if not c.is_inside_tree() or (c.has_meta("tw_shake") and is_instance_valid(c.get_meta("tw_shake")) and (c.get_meta("tw_shake") as Tween).is_running()):
+		return
+	var home := c.position.x
+	var tw := c.create_tween()
+	for dx: float in [8.0, -7.0, 5.0, -3.0, 0.0]:
+		tw.tween_property(c, "position:x", home + dx, 0.05)
+	c.set_meta("tw_shake", tw)
+
+
+# ── pieces ───────────────────────────────────────────────────────────────────
+
+## The glass panel: dark, see-through, with a thin light edge and a soft shadow.
 static func panel_style(pad := 20) -> StyleBox:
-	return _slice("panel", 566, 36, 36, pad, pad)
+	var sb := flat(Color(0.04, 0.055, 0.105, 0.86), Color(0.72, 0.82, 1.0, 0.17), 18, 1, pad)
+	sb.shadow_color = Color(0, 0, 0, 0.45)
+	sb.shadow_size = 22
+	sb.shadow_offset = Vector2(0, 6)
+	return sb
 
 
 static func panel(parent: Node, width := 0.0, grow := false, pad := 20) -> VBoxContainer:
@@ -112,47 +237,86 @@ static func fit(l: Label, fsize: int, least: int, width: float) -> void:
 	l.add_theme_font_size_override("font_size", fsize)
 
 
-## A button. `gold` is the one main action of a screen; the rest are dark with a gold
-## rim. A `toggle` button turns gold while it is held down.
+## How a button is drawn: the screen's one main action in gold, a toggle that is on in
+## dim gold, anything else in dark glass.
+const LOOK_GOLD := {"top": Color(1.0, 0.83, 0.42), "bottom": Color(0.93, 0.56, 0.17), "rim": Color(1.0, 0.97, 0.85, 0.75), "glow": Color(1.0, 0.68, 0.22, 0.42), "sheen": 1.0}
+const LOOK_ON := {"top": Color(0.50, 0.38, 0.15, 0.96), "bottom": Color(0.30, 0.21, 0.07, 0.96), "rim": Color(1.0, 0.85, 0.5, 0.95), "glow": Color(1.0, 0.75, 0.3, 0.3), "sheen": 0.0}
+const LOOK_DARK := {"top": Color(0.14, 0.17, 0.28, 0.9), "bottom": Color(0.075, 0.095, 0.165, 0.9), "rim": Color(0.72, 0.82, 1.0, 0.24), "glow": Color(0.0, 0.0, 0.0, 0.3), "sheen": 0.0}
+
+
+## A button. `gold` is the one main action of a screen; the rest are dark glass. A
+## `toggle` button turns gold while it is on. It brightens and grows a little under the
+## mouse and gives when pressed. Use enable() rather than `disabled`, so it looks it.
 static func button(text: String, fsize := 19, gold := false, toggle := false) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.toggle_mode = toggle
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size.y = 46
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_font_override("font", CardFace.title_font())
 	b.add_theme_font_size_override("font_size", fsize)
-	b.add_theme_constant_override("icon_max_width", 24)
+	b.add_theme_constant_override("icon_max_width", 22)
 	b.add_theme_constant_override("h_separation", 8)
-	var dark_ink := Color(0.22, 0.11, 0.02)
-	var lit := "button_gold" if gold else "button_dark"
-	var held := "button_gold" if gold or toggle else "button_dark"
-	b.add_theme_stylebox_override("normal", _slice(lit, 316, 24, 22, 16, 8))
-	b.add_theme_stylebox_override("hover", _slice(lit, 316, 24, 22, 16, 8, Color(1.25, 1.25, 1.25)))
-	b.add_theme_stylebox_override("pressed", _slice(held, 316, 24, 22, 16, 8, Color(0.85, 0.85, 0.85) if not toggle else Color.WHITE))
-	b.add_theme_stylebox_override("hover_pressed", _slice(held, 316, 24, 22, 16, 8, Color(1.15, 1.15, 1.15)))
-	b.add_theme_stylebox_override("disabled", _slice("button_dark", 316, 24, 22, 16, 8, Color(0.55, 0.55, 0.6, 0.75)))
-	b.add_theme_color_override("font_color", dark_ink if gold else GOLD)
-	b.add_theme_color_override("font_hover_color", dark_ink if gold else Color(1.0, 0.95, 0.78))
-	b.add_theme_color_override("font_pressed_color", dark_ink if gold or toggle else GOLD)
-	b.add_theme_color_override("font_hover_pressed_color", dark_ink if gold or toggle else GOLD)
-	b.add_theme_color_override("font_disabled_color", Color(0.42, 0.44, 0.5))
+	var space := StyleBoxEmpty.new()
+	space.content_margin_left = 18
+	space.content_margin_right = 18
+	space.content_margin_top = 8
+	space.content_margin_bottom = 8
+	for st: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		b.add_theme_stylebox_override(st, space)
+	var dark_ink := Color(0.24, 0.12, 0.02)
+	var on_ink := Color(1.0, 0.93, 0.72)
+	b.add_theme_color_override("font_color", dark_ink if gold else INK)
+	b.add_theme_color_override("font_hover_color", dark_ink if gold else Color.WHITE)
+	b.add_theme_color_override("font_pressed_color", dark_ink if gold else (on_ink if toggle else INK))
+	b.add_theme_color_override("font_hover_pressed_color", dark_ink if gold else (on_ink if toggle else Color.WHITE))
+	b.add_theme_color_override("font_disabled_color", Color(0.45, 0.48, 0.56))
+	b.add_theme_color_override("icon_disabled_color", Color(0.45, 0.48, 0.56))
+	var look: Dictionary = (LOOK_GOLD if gold else LOOK_DARK).duplicate()
+	look.merge({"pad": PAD, "radius": 12.0, "glow_r": 9.0, "sheen_at": randf()})
+	var bg := box(look)
+	fill(b, bg, PAD, true)
+	b.set_meta("bg", bg)
+	centre(b)
+	b.mouse_entered.connect(func() -> void:
+		if not b.disabled:
+			glide(bg, {"lit": 1.0})
+			tween(b, "scale", Vector2.ONE * 1.035, 0.14, Tween.TRANS_BACK))
+	b.mouse_exited.connect(func() -> void:
+		glide(bg, {"lit": 0.0}, 0.22)
+		tween(b, "scale", Vector2.ONE, 0.2))
+	b.button_down.connect(func() -> void: tween(b, "scale", Vector2.ONE * 0.95, 0.07))
+	b.button_up.connect(func() -> void: tween(b, "scale", Vector2.ONE * (1.035 if b.is_hovered() else 1.0), 0.22, Tween.TRANS_BACK))
+	if toggle:
+		b.toggled.connect(func(on: bool) -> void: glide(bg, LOOK_ON if on else LOOK_DARK, 0.18))
 	return b
 
 
+## Let a button be pressed or not, and show which.
+static func enable(b: Button, on: bool) -> void:
+	b.disabled = not on
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if on else Control.CURSOR_ARROW
+	var bg: ColorRect = b.get_meta("bg")
+	glide(bg, {"dull": 0.0 if on else 1.0}, 0.2)
+	if bg.is_inside_tree():
+		tween(bg, "modulate:a", 1.0 if on else 0.5, 0.2)
+	else:
+		bg.modulate.a = 1.0 if on else 0.5
+
+
 ## A small square toggle that shows only a picture, for the filter rows.
-static func icon_toggle(icon: Texture2D, tip: String, px := 30) -> Button:
+static func icon_toggle(icon_tex: Texture2D, tip: String, px := 28) -> Button:
 	var b := button("", 16, false, true)
-	b.icon = icon
+	b.icon = icon_tex
 	b.tooltip_text = tip
 	b.custom_minimum_size = Vector2(46, 46)
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.add_theme_constant_override("icon_max_width", px)
+	var space := StyleBoxEmpty.new()
+	space.set_content_margin_all(6)
 	for st: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
-		var sb: StyleBox = b.get_theme_stylebox(st).duplicate()
-		sb.content_margin_left = 6
-		sb.content_margin_right = 6
-		b.add_theme_stylebox_override(st, sb)
+		b.add_theme_stylebox_override(st, space)
 	return b
 
 
@@ -164,9 +328,9 @@ static func edit(placeholder: String, fsize: int, title := true) -> LineEdit:
 	e.add_theme_color_override("font_color", INK)
 	e.add_theme_color_override("font_uneditable_color", GOLD)
 	e.add_theme_color_override("font_placeholder_color", DIM.darkened(0.25))
-	e.add_theme_stylebox_override("normal", flat(Color(0.02, 0.03, 0.06, 0.85), GOLD.darkened(0.55), 8, 1, 8))
-	e.add_theme_stylebox_override("focus", flat(Color(0.02, 0.03, 0.06, 0.92), GOLD, 8, 1, 8))
-	e.add_theme_stylebox_override("read_only", flat(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 8, 0, 8))
+	e.add_theme_stylebox_override("normal", flat(Color(0.02, 0.03, 0.06, 0.7), Color(0.72, 0.82, 1.0, 0.2), 10, 1, 10))
+	e.add_theme_stylebox_override("focus", flat(Color(0.02, 0.03, 0.06, 0.9), GOLD, 10, 1, 10))
+	e.add_theme_stylebox_override("read_only", flat(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 10, 0, 10))
 	return e
 
 
@@ -175,18 +339,20 @@ static func picker(fsize := 19) -> OptionButton:
 	var p := OptionButton.new()
 	p.focus_mode = Control.FOCUS_NONE
 	p.custom_minimum_size.y = 42
+	p.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	p.add_theme_font_override("font", CardFace.title_font())
 	p.add_theme_font_size_override("font_size", fsize)
 	p.add_theme_color_override("font_color", INK)
-	p.add_theme_color_override("font_hover_color", GOLD)
-	p.add_theme_stylebox_override("normal", flat(Color(0.02, 0.03, 0.06, 0.85), GOLD.darkened(0.55), 8, 1, 10))
-	p.add_theme_stylebox_override("hover", flat(Color(0.05, 0.07, 0.12, 0.9), GOLD.darkened(0.2), 8, 1, 10))
-	p.add_theme_stylebox_override("pressed", flat(Color(0.05, 0.07, 0.12, 0.9), GOLD, 8, 1, 10))
-	var pop := p.get_popup()
-	pop.add_theme_font_override("font", CardFace.title_font())
-	pop.add_theme_font_size_override("font_size", fsize)
-	pop.add_theme_stylebox_override("panel", flat(Color(0.03, 0.04, 0.08, 0.98), GOLD.darkened(0.4), 8, 1, 6))
-	pop.add_theme_stylebox_override("hover", flat(GOLD.darkened(0.55), Color(0, 0, 0, 0), 6, 0, 4))
+	p.add_theme_color_override("font_hover_color", Color.WHITE)
+	p.add_theme_stylebox_override("normal", flat(Color(0.02, 0.03, 0.06, 0.7), Color(0.72, 0.82, 1.0, 0.2), 10, 1, 12))
+	p.add_theme_stylebox_override("hover", flat(Color(0.07, 0.09, 0.16, 0.9), Color(0.8, 0.88, 1.0, 0.5), 10, 1, 12))
+	p.add_theme_stylebox_override("pressed", flat(Color(0.07, 0.09, 0.16, 0.9), GOLD, 10, 1, 12))
+	var pop_up := p.get_popup()
+	pop_up.transparent_bg = true
+	pop_up.add_theme_font_override("font", CardFace.title_font())
+	pop_up.add_theme_font_size_override("font_size", fsize)
+	pop_up.add_theme_stylebox_override("panel", flat(Color(0.035, 0.045, 0.09, 0.98), Color(0.72, 0.82, 1.0, 0.3), 10, 1, 6))
+	pop_up.add_theme_stylebox_override("hover", flat(Color(1.0, 0.85, 0.5, 0.2), Color(0, 0, 0, 0), 6, 0, 4))
 	return p
 
 
@@ -236,37 +402,125 @@ static func fade(a: Color, b: Color, down := false) -> TextureRect:
 	return tr
 
 
-## The ornamental line under a heading.
+## The thin line of light under a heading, fading out at both ends.
 static func divider(parent: Node, width := 0.0) -> TextureRect:
+	var g := Gradient.new()
+	g.set_color(0, Color(1.0, 0.85, 0.5, 0.0))
+	g.set_color(1, Color(1.0, 0.85, 0.5, 0.0))
+	g.add_point(0.5, Color(1.0, 0.88, 0.6, 0.6))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.width = 256
+	gt.height = 4
 	var tr := TextureRect.new()
-	tr.texture = tex("divider", 534)
+	tr.texture = gt
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tr.stretch_mode = TextureRect.STRETCH_SCALE if width == 0.0 else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tr.custom_minimum_size = Vector2(width, 18)
+	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	tr.custom_minimum_size = Vector2(width, 2)
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(tr)
 	return tr
 
 
-## The painted hall behind a screen, dimmed by `shade` so panels and cards stand out.
+static func _soft_dot() -> Texture2D:
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1))
+	g.set_color(1, Color(1, 1, 1, 0))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 32
+	gt.height = 32
+	return gt
+
+
+## The painted hall behind a screen, dimmed by `shade` so panels and cards stand out. It
+## drifts slowly, motes of light float up through it, and its edges are darkened.
 static func background(root: Control, shade := 0.3) -> void:
 	var under := ColorRect.new()
 	under.color = Color(0.02, 0.025, 0.05)
 	under.set_anchors_preset(Control.PRESET_FULL_RECT)
 	under.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(under)
-	var tr := TextureRect.new()
-	tr.texture = tex("decks_bg")
-	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	tr.set_anchors_preset(Control.PRESET_FULL_RECT)
-	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(tr)
+	var clip := Control.new()
+	clip.set_anchors_preset(Control.PRESET_FULL_RECT)
+	clip.clip_contents = true
+	clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(clip)
+	var hall := TextureRect.new()
+	hall.texture = tex("decks_bg")
+	hall.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	hall.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	hall.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hall.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clip.add_child(hall)
+	# The drift goes by the clock, so both screens are at the same point of it at the
+	# same moment and going from one to the other does not make the hall jump.
+	centre(hall)
+	var drift := Drift.new()
+	drift.hall = hall
+	hall.add_child(drift)
 	var dim := ColorRect.new()
 	dim.color = Color(0.01, 0.015, 0.035, shade)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(dim)
+	var motes := CPUParticles2D.new()
+	motes.texture = _soft_dot()
+	motes.amount = 46
+	motes.lifetime = 11.0
+	motes.preprocess = 11.0
+	motes.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	motes.direction = Vector2(0.25, -1)
+	motes.spread = 35.0
+	motes.gravity = Vector2.ZERO
+	motes.initial_velocity_min = 8.0
+	motes.initial_velocity_max = 26.0
+	motes.scale_amount_min = 0.12
+	motes.scale_amount_max = 0.5
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1.0, 0.86, 0.55, 0.0))
+	ramp.set_color(1, Color(0.6, 0.75, 1.0, 0.0))
+	ramp.add_point(0.25, Color(1.0, 0.88, 0.6, 0.55))
+	ramp.add_point(0.7, Color(0.75, 0.85, 1.0, 0.4))
+	motes.color_ramp = ramp
+	var add := CanvasItemMaterial.new()
+	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	motes.material = add
+	root.add_child(motes)
+	var place := func() -> void:
+		motes.position = root.size * 0.5
+		motes.emission_rect_extents = root.size * 0.5
+	root.resized.connect(place)
+	place.call()
+	# Darker towards the edges.
+	var vg := Gradient.new()
+	vg.set_color(0, Color(0, 0, 0, 0))
+	vg.set_color(1, Color(0.0, 0.005, 0.02, 0.7))
+	var vt := GradientTexture2D.new()
+	vt.gradient = vg
+	vt.fill = GradientTexture2D.FILL_RADIAL
+	vt.fill_from = Vector2(0.5, 0.5)
+	vt.fill_to = Vector2(1.1, 1.0)
+	var edge := TextureRect.new()
+	edge.texture = vt
+	edge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	edge.stretch_mode = TextureRect.STRETCH_SCALE
+	edge.set_anchors_preset(Control.PRESET_FULL_RECT)
+	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(edge)
+
+
+## Moves the background picture a little, all the time.
+class Drift extends Node:
+	var hall: TextureRect
+
+	func _process(_dt: float) -> void:
+		var t := Time.get_ticks_msec() / 1000.0
+		hall.scale = Vector2.ONE * (1.07 + 0.03 * sin(t * 0.11))
+		hall.position = Vector2(sin(t * 0.07) * 18.0, cos(t * 0.09) * 10.0)
 
 
 ## The large card that appears beside whatever the mouse is over. Add it last, so it is
@@ -276,6 +530,7 @@ static func make_preview(root: Control) -> TextureRect:
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	tr.size = PREVIEW
+	tr.pivot_offset = PREVIEW * 0.5
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tr.visible = false
 	tr.z_index = 20
@@ -284,6 +539,7 @@ static func make_preview(root: Control) -> TextureRect:
 
 
 ## Show `face` beside `near`: on its right where there is room, otherwise on its left.
+## It fades and swells in when it appears or changes card.
 static func show_preview(pv: TextureRect, face: Texture2D, near: Control) -> void:
 	if face == null:
 		pv.visible = false
@@ -293,6 +549,12 @@ static func show_preview(pv: TextureRect, face: Texture2D, near: Control) -> voi
 	var x := r.end.x + 14.0
 	if x + PREVIEW.x > view.x - 8.0:
 		x = r.position.x - PREVIEW.x - 14.0
+	var fresh := not pv.visible or pv.texture != face
 	pv.texture = face
 	pv.position = Vector2(clampf(x, 8.0, view.x - PREVIEW.x - 8.0), clampf(r.get_center().y - PREVIEW.y * 0.5, 8.0, view.y - PREVIEW.y - 8.0))
 	pv.visible = true
+	if fresh:
+		pv.modulate.a = 0.0
+		pv.scale = Vector2.ONE * 0.93
+		tween(pv, "modulate:a", 1.0, 0.12)
+		tween(pv, "scale", Vector2.ONE, 0.2, Tween.TRANS_BACK)
