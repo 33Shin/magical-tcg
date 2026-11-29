@@ -31,3 +31,7 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 func ai_score(g: Game, x: Dictionary, op: Dictionary) -> float:
 	var n: int = g.P[1 - int(x.p)].bench.size()
 	return 0.5 * float(n) * (0.5 * float(op.n) - 0.5 * float(op.get("recoil", 0)))
+
+
+func flips_after(_op: Dictionary) -> bool:
+	return true

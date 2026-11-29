@@ -12,3 +12,7 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 
 func ai_score(_g: Game, _x: Dictionary, op: Dictionary) -> float:
 	return -0.25 * float(op.n)
+
+
+func flips_after(_op: Dictionary) -> bool:
+	return true

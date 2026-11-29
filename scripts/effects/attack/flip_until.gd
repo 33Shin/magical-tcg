@@ -11,3 +11,10 @@ func power(g: Game, x: Dictionary, op: Dictionary) -> void:
 
 func ai_power(_g: Game, x: Dictionary, op: Dictionary) -> void:
 	x.base += float(op.each)
+
+
+func preview(_g: Game, x: Dictionary, _op: Dictionary) -> void:
+	x.coin = true
+	# Heads after heads: there is no most it can do.
+	if x.best:
+		x.open = true

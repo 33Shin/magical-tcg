@@ -16,3 +16,9 @@ func power(g: Game, x: Dictionary, op: Dictionary) -> void:
 
 func ai_power(_g: Game, x: Dictionary, op: Dictionary) -> void:
 	x.base += float(_coins(x, op)) * float(op.each) * 0.5
+
+
+func preview(_g: Game, x: Dictionary, op: Dictionary) -> void:
+	x.coin = true
+	if x.best:
+		x.base += _coins(x, op) * int(op.each)

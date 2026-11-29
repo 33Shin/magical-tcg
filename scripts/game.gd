@@ -3868,7 +3868,137 @@ func _on_main_pressed() -> void:
 	turn_done.emit()
 
 
-## Pop up the action menu for one of the human's creatures.
+## What attack `atk` of `a` would do to `d` right now, for the window it is chosen from:
+## the damage after everything that changes it (what the attack counts, marks, Gear,
+## Fields, Weakness, Resistance, whatever protects the Defender), and where coins come
+## into it. `lo` and `hi` are the damage with every coin against the attacker and with
+## every coin for it; `open` means heads can keep adding to `hi`. Nothing is changed.
+func attack_preview(a: Card, d: Card, atk: Dictionary) -> Dictionary:
+	var out := {"printed": int(atk.dmg), "lo": 0, "hi": 0, "open": false, "vary": false, "may_fail": false, "fails": false,
+		"coin_before": false, "coin_after": false, "weak": false, "resist": false, "blocked": false}
+	if d == null:
+		out.lo = int(atk.dmg)
+		out.hi = int(atk.dmg)
+		return out
+	var sides: Array = []
+	for best: bool in [false, true]:
+		var x := {"p": a.owner_id, "a": a, "d": d, "atk": atk, "base": int(atk.dmg), "hit": true, "dmg": 0, "pierce": false, "ops": [],
+			"best": best, "coin": false, "coin_after": false, "open": false, "vary": false}
+		if a.marks.has("focus") and a.marks.focus.name == atk.name:
+			x.base = int(x.base) * int(a.marks.focus.n)
+		for op: Dictionary in atk.get("fx", []):
+			var e := Effects.of("attack", op.op)
+			e.preview(self, x, op)
+			if e.flips_after(op):
+				x.coin_after = true
+		var r := calc_damage(a, d, int(x.base), x.pierce) if x.hit else [0, false, false]
+		x["r"] = r
+		sides.append(x)
+	var worst: Dictionary = sides[0]
+	var best_x: Dictionary = sides[1]
+	out.lo = int(worst.r[0])
+	out.hi = int(best_x.r[0])
+	out.open = best_x.open
+	out.vary = best_x.vary
+	out.coin_before = best_x.coin or worst.coin
+	out.coin_after = best_x.coin_after or worst.coin_after
+	out.fails = not best_x.hit
+	out.may_fail = not worst.hit and best_x.hit
+	out.weak = best_x.r[1] and out.hi > 0
+	out.resist = best_x.r[2]
+	out.blocked = best_x.hit and int(best_x.base) > 0 and out.hi == 0
+	# A Confused or blinded attacker flips before it may attack at all.
+	if a.cond == "confused" or a.marks.has("blind"):
+		out.coin_before = true
+		out.may_fail = not out.fails
+		out.lo = 0
+	return out
+
+
+## Why player `p` cannot use attack `i` of their Active now, in words; "" if they can.
+func attack_why(p: int, i: int) -> String:
+	if can_use_attack(p, i):
+		return ""
+	var a: Card = P[p].active
+	if a == null:
+		return ""
+	if setup:
+		return "Not during set-up"
+	if P[1 - p].active == null:
+		return "There is nothing to attack"
+	if a.cond == "asleep" or a.cond == "paralyzed":
+		return "%s cannot attack" % DB.STATUS_NAME[a.cond]
+	if p == first_p and P[p].turns <= 1:
+		return "No attack on the first turn of the game"
+	if a.marks.has("disarm"):
+		return "Its attacks are disarmed this turn"
+	if a.locked.has(i):
+		return "This attack is spent for the rest of the game"
+	for m: String in ["seal", "spent"]:
+		if a.marks.has(m) and int(a.marks[m].n) == i:
+			return "This attack cannot be used this turn"
+	var atk: Dictionary = attacks_of(a)[i]
+	var lack := missing_for(a, atk.cost)
+	if not lack.is_empty():
+		var parts: Array = []
+		for k: String in lack:
+			var t := "%d %s" % [lack.count(k), "of any kind" if k == "any" else DB.elem_name(k)]
+			if not parts.has(t):
+				parts.append(t)
+		return "Needs more Energy: %s" % ", ".join(parts)
+	if not can_pay_extra(a, atk):
+		return "Not enough Energy to discard for it"
+	return "Cannot be used now"
+
+
+## One attack as the action window shows it: its cost, what it says, the damage it
+## would do now and where its coins fall.
+func _attack_entry(c: Card, i: int, live: bool) -> Dictionary:
+	var atk: Dictionary = attacks_of(c)[i]
+	var foe: Card = P[1 - c.owner_id].active
+	var pv := attack_preview(c, foe, atk)
+	var chips: Array = []
+	if pv.coin_before:
+		chips.append({"text": "Coin before the attack", "coin": true, "col": Color(1.0, 0.86, 0.5)})
+	if pv.coin_after:
+		chips.append({"text": "Coin after the attack", "coin": true, "col": Color(0.75, 0.88, 1.0)})
+	var ec: Dictionary = atk.get("extra_cost", {})
+	if not ec.is_empty():
+		var n_txt := "all" if str(ec.energy) == "all" else str(int(ec.energy))
+		chips.append({"text": "Discard %s %sEnergy" % [n_txt, (DB.elem_name(ec.elem) + " ") if ec.get("elem", "") != "" else ""], "col": Color(1.0, 0.62, 0.5)})
+	if pv.weak:
+		chips.append({"text": "Weakness ×2", "col": Color(1.0, 0.55, 0.45)})
+	if pv.resist:
+		chips.append({"text": "Resistance −20", "col": Color(0.7, 0.82, 1.0)})
+	if pv.blocked:
+		chips.append({"text": "Reduced to 0 by the Defender", "col": Color(0.7, 0.82, 1.0)})
+	if pv.may_fail:
+		chips.append({"text": "May fail", "col": Color(1.0, 0.62, 0.5)})
+	if pv.vary:
+		chips.append({"text": "Damage is rolled", "col": Color(0.85, 0.8, 1.0)})
+	var dmg := ""
+	if pv.fails:
+		dmg = "—"
+	elif pv.open:
+		dmg = "%d+" % pv.lo
+	elif pv.lo != pv.hi:
+		dmg = "%d – %d" % [pv.lo, pv.hi]
+	elif pv.hi > 0 or pv.printed > 0:
+		dmg = str(pv.hi)
+	# What is printed on the card, where the damage now differs from it.
+	var printed := ""
+	if pv.printed > 0 and (pv.lo != pv.printed or pv.hi != pv.printed):
+		printed = "printed %d" % pv.printed
+	# Only the Active's attacks can be used; on the Bench they are there to be read.
+	var why := attack_why(c.owner_id, i) if live else ""
+	return {"id": "atk:%d" % i, "kind": "attack", "name": atk.name, "cost": atk.cost, "text": atk.get("text", ""), "dmg": dmg, "printed": printed,
+		"chips": chips, "on": live and why == "", "why": why, "read_only": not live,
+		"hot": pv.weak, "cold": pv.resist or pv.blocked}
+
+
+## Pop up the action window for one of the human's creatures: every attack and ability
+## in full, with what it costs, what it does and the damage it would do now, then the
+## things that can be done with the creature itself.
 func open_menu(c: Card) -> void:
 	sel = c
 	c.armed = true
@@ -3876,24 +4006,28 @@ func open_menu(c: Card) -> void:
 	sfx("hover", -8.0, 0.8)
 	var items: Array = []
 	var is_active: bool = c == P[0].active
-	if is_active:
-		var atks := attacks_of(c)
-		for i in atks.size():
-			var atk: Dictionary = atks[i]
-			var show: String = atk.get("show", str(atk.dmg) if int(atk.dmg) > 0 else "")
-			items.append({"id": "atk:%d" % i, "text": ("Attack  ·  %s    %s" % [atk.name, show]).strip_edges(), "on": can_use_attack(0, i)})
+	for i in attacks_of(c).size():
+		items.append(_attack_entry(c, i, is_active))
 	var ab: Dictionary = c.data.get("ability", {})
-	if ab.get("kind", "") == "active":
-		items.append({"id": "abil", "text": "Ability  ·  %s" % ab.name, "on": can_use_ability(c)})
+	if not ab.is_empty():
+		var active_ab: bool = ab.get("kind", "") == "active"
+		var why := ""
+		if active_ab and not can_use_ability(c):
+			why = "Already used this turn" if c.ability_used else "Cannot be used now"
+		items.append({"id": "abil", "kind": "ability", "name": ab.get("name", "Ability"), "cost": [], "text": ab.get("text", ""), "dmg": "", "printed": "",
+			"chips": [{"text": "Once a turn" if active_ab else "Always on", "col": Color(0.8, 0.9, 1.0)}],
+			"on": active_ab and can_use_ability(c), "why": why, "read_only": not active_ab, "hot": false, "cold": false})
+	var cost := retreat_cost(0)
+	var pay := "free" if cost == 0 else "discard %d Energy" % cost
 	if is_active:
-		items.append({"id": "retreat", "text": "Retreat  ·  discard %d Energy" % retreat_cost(0), "on": can_retreat(0)})
+		items.append({"id": "retreat", "kind": "action", "name": "Retreat", "text": pay, "on": can_retreat(0)})
 	else:
-		items.append({"id": "swap", "text": "Make Active  ·  retreat, discard %d Energy" % retreat_cost(0), "on": can_retreat(0)})
+		items.append({"id": "swap", "kind": "action", "name": "Make Active", "text": "retreat, " + pay, "on": can_retreat(0)})
 	if c.data.get("token", false):
-		items.append({"id": "discard", "text": "Discard from play", "on": can_act() and creatures(0).size() > 1})
-	items.append({"id": "view", "text": "View attached cards", "on": true})
-	var at: Vector2 = cam.unproject_position(c.home[0]) + Vector2(90, -170)
-	hud.show_menu(c.data.name, items, at)
+		items.append({"id": "discard", "kind": "action", "name": "Discard from play", "text": "", "on": can_act() and creatures(0).size() > 1})
+	items.append({"id": "view", "kind": "action", "name": "Attached cards", "text": "", "on": true})
+	var at: Vector2 = cam.unproject_position(c.home[0]) + Vector2(110, -240)
+	hud.show_actions(c.data.name, "%d / %d HP" % [c.hp, c.max_hp], items, at, DB.ELEM[c.data.elem])
 	refresh()
 
 

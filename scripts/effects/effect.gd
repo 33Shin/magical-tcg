@@ -38,6 +38,21 @@ func after(_g: Game, _x: Dictionary, _op: Dictionary) -> void:
 	pass
 
 
+## For the window an attack is chosen from: what this step makes of x.base before the
+## blow. It must not wait and must change nothing but `x`. x.best says which way its
+## coins fall: true is the best for the attacker, false the worst. Set x.coin if it
+## flips coins before the blow, x.open if there is no most it can do, x.vary if chance
+## other than a coin decides, and clear x.hit where the attack fails.
+func preview(_g: Game, _x: Dictionary, _op: Dictionary) -> void:
+	pass
+
+
+## Whether this step flips a coin after the blow: one marked "flip" does, and so does a
+## step that flips its own.
+func flips_after(op: Dictionary) -> bool:
+	return op.has("flip")
+
+
 ## AI: adjust the expected damage in x.base, or its chance to happen in x.mult.
 func ai_power(_g: Game, _x: Dictionary, _op: Dictionary) -> void:
 	pass

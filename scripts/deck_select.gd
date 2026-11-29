@@ -437,7 +437,7 @@ func _tile_name(b: Button, text: String, col: Color) -> void:
 
 
 func _tile(d: Dictionary) -> Button:
-	var b := _tile_button(d.about)
+	var b := _tile_button(d.about + ("\n" if d.about != "" else "") + "Double click to %s it" % ("edit" if d.user else "view"))
 	var legal := Decks.legal(d)
 	var top := _stack(b, {"tex": UiKit.art(Decks.cover(d)), "shade": Color(0.02, 0.03, 0.07, 0.92), "shade_from": 0.6, "dull": 0.0 if legal else 0.85})
 	# The deck's elements along the foot of the card.
@@ -461,6 +461,11 @@ func _tile(d: Dictionary) -> Button:
 	var picked := d
 	# Letting go at the end of a swipe is not a click on the tile under the mouse.
 	b.pressed.connect(func() -> void: _select(deck if _swipe.dragging else picked))
+	# A double click opens the deck: to change it if it is yours, to look through it if not.
+	b.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed and e.double_click and not _swipe.dragging:
+			_select(picked)
+			chosen.emit("edit", picked.id, foe_id))
 	return b
 
 
