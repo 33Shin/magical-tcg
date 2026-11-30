@@ -8,6 +8,47 @@ static var _body_font: Font
 static var _text_font: Font
 
 
+## The card faces' own fonts (tools/card_font.py; SIL OFL): a fantasy face for the titles
+## and the frame, and a plain serif that reads easily at card size for the rules. The
+## interface keeps title_font() / text_font() / body_font() below.
+const CARD_TITLE := "res://art/fonts/Almendra-Bold.ttf"
+const CARD_TEXT := "res://art/fonts/NotoSerif-Card-Regular.ttf"
+const CARD_STRONG := "res://art/fonts/NotoSerif-Card-SemiBold.ttf"
+const CARD_FLAVOR := "res://art/fonts/NotoSerif-Card-Italic.ttf"
+static var _card_fonts: Dictionary = {}
+
+
+## Card name, stage, HP, type line and footer.
+static func card_title_font() -> Font:
+	return _card_font(CARD_TITLE, true)
+
+
+## Rules text: abilities, attacks and support cards.
+static func card_text_font() -> Font:
+	return _card_font(CARD_TEXT, false)
+
+
+## Attack and ability names and attack damage.
+static func card_strong_font() -> Font:
+	return _card_font(CARD_STRONG, true)
+
+
+## A creature's flavour line.
+static func card_flavor_font() -> Font:
+	return _card_font(CARD_FLAVOR, false)
+
+
+static func _card_font(path: String, bold: bool) -> Font:
+	if not _card_fonts.has(path):
+		var f: Font = load(path) if ResourceLoader.exists(path) else (title_font() if bold else text_font())
+		if f is FontFile:
+			# Our own copy, so the fallbacks given here stay with the card faces.
+			f = f.duplicate()
+			_with_fallbacks(f, bold)
+		_card_fonts[path] = f
+	return _card_fonts[path]
+
+
 static func title_font() -> Font:
 	if _title_font == null:
 		var f := SystemFont.new()
@@ -117,8 +158,7 @@ static func _with_fallbacks(f: Font, bold: bool) -> void:
 	I18n.with_fallbacks(f, bold)
 
 
-## Word-wrapped rules text. Returns the height it is given, from an estimate of how
-## many lines the text needs at `per_line` characters each.
+## Word-wrapped rules text. Returns the height it is given: what its lines need.
 static func _para(parent: Node, x: float, y: float, w: float, text: String, font: Font, fsize: int, col: Color, per_line: int) -> float:
 	var h := _measure(text, font, w, fsize)
 	var l := _label(parent, Rect2(x, y, w, h), text, font, fsize, col)
@@ -268,12 +308,15 @@ static func build(d: Dictionary) -> SubViewport:
 	# at the top and bottom where it is wider (see _art).
 	var art_r := Rect2(24, 74, 464, 410)
 	# A support card's text takes the largest size (25 down to 18) at which it fits under
-	# the full art window; text too long even then makes the art window shorter instead.
+	# the full art window; text too long even then makes the art window shorter instead,
+	# and text that does not fit under the shortest window steps down further (to 14).
 	var text_fs := 25
 	if d.type == "tactic" or d.type == "gear" or d.type == "field":
 		while text_fs > 18 and _text_h(d.text, text_fs) > 136.0:
 			text_fs -= 1
 		art_r.size.y = clampf(410.0 - maxf(_text_h(d.text, text_fs) - 136.0, 0.0), 230.0, 410.0)
+		while text_fs > 14 and _text_h(d.text, text_fs) > 136.0 + 410.0 - art_r.size.y:
+			text_fs -= 1
 	if is_shard:
 		art_r = Rect2(24, 74, 464, 550)
 	elif is_unit:
@@ -306,18 +349,18 @@ static func build(d: Dictionary) -> SubViewport:
 	_panel(root, Rect2(name_x, 18, name_w, 48), _box(plate, 12, 2, trim))
 	# Long names step down in size until they fit the plate.
 	var name_fs := 26
-	while name_fs > 14 and title_font().get_string_size(d.name, HORIZONTAL_ALIGNMENT_LEFT, -1, name_fs).x > name_w - 24.0:
+	while name_fs > 14 and card_title_font().get_string_size(d.name, HORIZONTAL_ALIGNMENT_LEFT, -1, name_fs).x > name_w - 24.0:
 		name_fs -= 1
-	_label(root, Rect2(name_x + 12.0, 18, name_w - 20.0, 48), d.name, title_font(), name_fs, TACTIC_INK if is_tactic else Color(0.97, 0.93, 0.84))
+	_label(root, Rect2(name_x + 12.0, 18, name_w - 20.0, 48), d.name, card_title_font(), name_fs, TACTIC_INK if is_tactic else Color(0.97, 0.93, 0.84))
 	if is_unit:
 		# The HP plate matches the name plate beside it: same height, corners and line.
 		_panel(root, Rect2(394, 18, 98, 48), _box(HP_PLATE, 12, 2, trim))
-		_label(root, Rect2(394, 18, 98, 48), str(int(d.get("hp", 0))), title_font(), 30, Color.WHITE, true)
+		_label(root, Rect2(394, 18, 98, 48), str(int(d.get("hp", 0))), card_title_font(), 30, Color.WHITE, true)
 		_stage(root, d, col, trim)
 	elif is_tactic:
 		# The badge a creature has for its stage, in the Tactic's own pale plate.
 		_panel(root, Rect2(20, 18, STAGE_W, 48), _box(plate, 12, 2, trim))
-		_label(root, Rect2(20, 18, STAGE_W, 48), "TACTIC", title_font(), 17, TACTIC_INK, true)
+		_label(root, Rect2(20, 18, STAGE_W, 48), "TACTIC", card_title_font(), 17, TACTIC_INK, true)
 
 	# Type line
 	var type_y := art_r.end.y + 6.0 if not is_shard else 634.0
@@ -328,13 +371,13 @@ static func build(d: Dictionary) -> SubViewport:
 	if is_unit or (is_shard and not d.has("provides")):
 		_pip(root, Vector2(27, type_y + 6.0), d.elem, 24.0)
 		type_x = 62.0
-	_label(root, Rect2(type_x, type_y, 480.0 - type_x, 36), type_line(d), title_font(), 23 if is_tactic else 19, TACTIC_INK if is_tactic else trim.lightened(0.4))
+	_label(root, Rect2(type_x, type_y, 480.0 - type_x, 36), type_line(d), card_title_font(), 23 if is_tactic else 19, TACTIC_INK if is_tactic else trim.lightened(0.4))
 
 	var ink := Color(0.1, 0.09, 0.08)
 	if d.type == "tactic" or d.type == "gear" or d.type == "field":
 		var text_top := type_y + 44.0
 		_panel(root, Rect2(24, text_top, 464, 690.0 - text_top), _box(Color(0.9, 0.87, 0.78), 8, 2, trim.darkened(0.3)))
-		var tl := _label(root, Rect2(40, text_top + 6.0, 432, 678.0 - text_top), d.text, title_font(), text_fs, ink)
+		var tl := _label(root, Rect2(40, text_top + 6.0, 432, 678.0 - text_top), d.text, card_text_font(), text_fs, ink)
 		tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		tl.clip_text = false
 		tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -347,7 +390,7 @@ static func build(d: Dictionary) -> SubViewport:
 		var y := box_top + by
 		if y + 46.0 <= 632.0:
 			_panel(root, Rect2(38, y, 436, 2), _box(trim.darkened(0.45), 0))
-			var fl := _label(root, Rect2(38, y + 4.0, 436, 630.0 - y - 4.0), d.text, body_font(), 17, Color(0.3, 0.27, 0.24))
+			var fl := _label(root, Rect2(38, y + 4.0, 436, 630.0 - y - 4.0), d.text, card_flavor_font(), 17, Color(0.3, 0.27, 0.24))
 			fl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			fl.clip_text = true
 			fl.vertical_alignment = VERTICAL_ALIGNMENT_TOP
@@ -355,24 +398,24 @@ static func build(d: Dictionary) -> SubViewport:
 		# Footer: weakness, resistance and retreat cost.
 		_panel(root, Rect2(20, 642, 472, 58), _box(Color(0.07, 0.075, 0.1), 12, 2, trim))
 		var pale := Color(0.86, 0.87, 0.92)
-		_label(root, Rect2(32, 642, 56, 58), "Weak", title_font(), 18, pale)
+		_label(root, Rect2(32, 642, 56, 58), "Weak", card_title_font(), 18, pale)
 		var weak := DB.weak_of(d)
 		if weak != "":
 			_pip(root, Vector2(84, 659), weak, 24.0)
-			_label(root, Rect2(112, 642, 40, 58), "×2", title_font(), 19, pale)
+			_label(root, Rect2(112, 642, 40, 58), "×2", card_title_font(), 19, pale)
 		else:
-			_label(root, Rect2(84, 642, 40, 58), "—", title_font(), 19, pale)
-		_label(root, Rect2(160, 642, 66, 58), "Resist", title_font(), 18, pale)
+			_label(root, Rect2(84, 642, 40, 58), "—", card_title_font(), 19, pale)
+		_label(root, Rect2(160, 642, 66, 58), "Resist", card_title_font(), 18, pale)
 		var res := DB.resist_of(d)
 		if res != "":
 			_pip(root, Vector2(222, 659), res, 24.0)
-			_label(root, Rect2(250, 642, 50, 58), "−20", title_font(), 19, pale)
+			_label(root, Rect2(250, 642, 50, 58), "−20", card_title_font(), 19, pale)
 		else:
-			_label(root, Rect2(222, 642, 40, 58), "—", title_font(), 19, pale)
+			_label(root, Rect2(222, 642, 40, 58), "—", card_title_font(), 19, pale)
 		var rc: int = d.retreat
-		_label(root, Rect2(310, 642, 76, 58), "Retreat", title_font(), 18, pale)
+		_label(root, Rect2(310, 642, 76, 58), "Retreat", card_title_font(), 18, pale)
 		if rc == 0:
-			_label(root, Rect2(384, 642, 90, 58), "free", title_font(), 19, pale)
+			_label(root, Rect2(384, 642, 90, 58), "free", card_title_font(), 19, pale)
 		for i in rc:
 			_pip(root, Vector2(384 + i * 25, 660), "any", 22.0)
 	return vp
@@ -390,7 +433,7 @@ static func _stage(root: Control, d: Dictionary, col: Color, trim: Color) -> voi
 	var bg := trim.darkened(0.1) if evo else Color(0.07, 0.075, 0.1)
 	var fg := Color(0.06, 0.06, 0.08) if evo else trim.lightened(0.4)
 	_panel(root, Rect2(20, 18, STAGE_W, 48), _box(bg, 12, 2, trim.lightened(0.25) if evo else trim))
-	_label(root, Rect2(20, 18, STAGE_W, 48), "STAGE %d" % stage if evo else "BASIC", title_font(), 17, fg, true)
+	_label(root, Rect2(20, 18, STAGE_W, 48), "STAGE %d" % stage if evo else "BASIC", card_title_font(), 17, fg, true)
 	if not evo:
 		return
 	var r := Rect2(20, 72, STAGE_W, STAGE_W)
@@ -417,9 +460,9 @@ static func _rules(root: Control, d: Dictionary, trim: Color, fs := 17) -> float
 	var y := 6.0
 	var ab: Dictionary = d.get("ability", {})
 	if not ab.is_empty():
-		_label(root, Rect2(38, y, 436, 26), "Ability  ·  %s" % ab.name, title_font(), 20, Color(0.62, 0.12, 0.08))
+		_label(root, Rect2(38, y, 436, 26), "Ability  ·  %s" % ab.name, card_strong_font(), 20, Color(0.62, 0.12, 0.08))
 		y += 27.0
-		y += _para(root, 38, y, 436, ab.text, text_font(), fs, ink, 52) + 3.0
+		y += _para(root, 38, y, 436, ab.text, card_text_font(), fs, ink, 52) + 3.0
 		_panel(root, Rect2(38, y, 436, 2), _box(trim.darkened(0.45), 0))
 		y += 5.0
 	for atk: Dictionary in d.attacks:
@@ -430,17 +473,17 @@ static func _rules(root: Control, d: Dictionary, trim: Color, fs := 17) -> float
 		var ax := 38.0 + cost.size() * 29.0 + 8.0
 		var show: String = atk.get("show", str(atk.dmg) if int(atk.dmg) > 0 else "")
 		# A long attack name steps down in size until it fits beside the damage.
-		var nw := 476.0 - ax - (title_font().get_string_size(show, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x + 10.0 if show != "" else 0.0)
+		var nw := 476.0 - ax - (card_strong_font().get_string_size(show, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x + 10.0 if show != "" else 0.0)
 		var nfs := 23
-		while nfs > 14 and title_font().get_string_size(atk.name, HORIZONTAL_ALIGNMENT_LEFT, -1, nfs).x > nw:
+		while nfs > 14 and card_strong_font().get_string_size(atk.name, HORIZONTAL_ALIGNMENT_LEFT, -1, nfs).x > nw:
 			nfs -= 1
-		_label(root, Rect2(ax, y, nw, 34), atk.name, title_font(), nfs, ink)
-		var dl := _label(root, Rect2(384, y, 92, 34), show, title_font(), 28, ink)
+		_label(root, Rect2(ax, y, nw, 34), atk.name, card_strong_font(), nfs, ink)
+		var dl := _label(root, Rect2(384, y, 92, 34), show, card_strong_font(), 28, ink)
 		dl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		y += 35.0
 		var at: String = atk.get("text", "")
 		if at != "":
-			y += _para(root, 38, y, 436, at, text_font(), fs, Color(0.16, 0.14, 0.12), 52)
+			y += _para(root, 38, y, 436, at, card_text_font(), fs, Color(0.16, 0.14, 0.12), 52)
 		y += 5.0
 	return y
 
@@ -453,15 +496,20 @@ const ART_Y := 0.0
 ## The height the rules text of a support card takes at font size `fs`, wrapped to the
 ## width of its text box.
 static func _text_h(text: String, fs: int) -> float:
-	return _measure(text, title_font(), 432.0, fs)
+	return _measure(text, card_text_font(), 432.0, fs)
 
 
-## The height a Label needs to show `text` wrapped to width `w`: the lines themselves
-## plus the gap a Label leaves between lines.
+## The height a Label needs to show `text` wrapped to width `w`: its lines, broken the
+## way a Label with AUTOWRAP_WORD_SMART breaks them, plus the gap a Label leaves between
+## lines. (Font.get_multiline_string_size breaks some texts into a line fewer, which let
+## long rules run into the next attack.)
 static func _measure(text: String, font: Font, w: float, fs: int) -> float:
-	var h := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, w, fs).y
-	var lines := maxi(roundi(h / font.get_height(fs)), 1)
-	return ceilf(h + (lines - 1) * 3.0 + 2.0)
+	var para := TextParagraph.new()
+	para.width = w
+	para.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	para.add_string(text, font, fs)
+	var lines := maxi(para.get_line_count(), 1)
+	return ceilf(lines * font.get_height(fs) + (lines - 1) * 3.0 + 2.0)
 
 
 ## Fills `r` with a picture, scaled to cover it and cropped where it does not fit: evenly
