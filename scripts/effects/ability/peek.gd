@@ -6,15 +6,15 @@ extends Effect
 func _choices(g: Game, p: int) -> Array:
 	var out: Array = []
 	if not g.P[p].deck.is_empty():
-		out.append(["The top card of your deck", "deck", p])
+		out.append([I18n.t("The top card of your deck"), "deck", p])
 	if not g.P[1 - p].deck.is_empty():
-		out.append(["The top card of the opponent's deck", "deck", 1 - p])
+		out.append([I18n.t("The top card of the opponent's deck"), "deck", 1 - p])
 	if not g.P[1 - p].hand.is_empty():
-		out.append(["A random card in the opponent's hand", "hand", 1 - p])
+		out.append([I18n.t("A random card in the opponent's hand"), "hand", 1 - p])
 	if not g.P[p].prizes.is_empty():
-		out.append(["One of your Prize cards", "prize", p])
+		out.append([I18n.t("One of your Prize cards"), "prize", p])
 	if not g.P[1 - p].prizes.is_empty():
-		out.append(["One of the opponent's Prize cards", "prize", 1 - p])
+		out.append([I18n.t("One of the opponent's Prize cards"), "prize", 1 - p])
 	return out
 
 
@@ -40,11 +40,11 @@ func use(g: Game, c: Card, ab: Dictionary, _target: Card) -> void:
 		_:
 			var prizes: Array = g.P[q].prizes
 			if g.human(p) and prizes.size() > 1:
-				var at: int = await g.choose_option("Look at which Prize card?", range(prizes.size()).map(func(i: int) -> String: return "Prize card %d" % (i + 1)))
+				var at: int = await g.choose_option(I18n.t("Look at which Prize card?"), range(prizes.size()).map(func(i: int) -> String: return I18n.t("Prize card %d") % (i + 1)))
 				d = (prizes[clampi(at, 0, prizes.size() - 1)] as Card).data
 			else:
 				d = (g.any_of(prizes) as Card).data
-	g.note("P%d looks at a card: %s" % [p, String(pick[0]).to_lower()])
+	g.note(I18n.t("P%d looks at a card: %s") % [p, String(pick[0]).to_lower()])
 	if g.mine(p):
 		g.hud.show_cards(pick[0], [g._tile(d)], false)
 

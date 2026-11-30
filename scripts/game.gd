@@ -32,6 +32,8 @@ extends Node3D
 ##                                               shield and marks: shield,veil,armour,
 ##                                               power,weaken,blind,disarm,seal,spent,
 ##                                               root,bond,attune
+##                             --lang=<code>     show the interface in this language for this run
+##                                               (en, ja, fr, de, it, es), not saved
 ##                             --ground=<id>     the battleground: hall, forest, forge, reef, spire, sanctum, frost (default: random)
 ##                             --lab             add the mechanics-lab test cards (data/lab);
 ##                                               their decks are --deck=lab-a .. lab-h
@@ -242,6 +244,8 @@ func _ready() -> void:
 			fx_demo = true
 		elif a.begins_with("--status="):
 			show_status = Array(a.substr(9).split(",", false))
+		elif a.begins_with("--lang="):
+			I18n.set_lang(a.substr(7))
 		elif a.begins_with("--ground="):
 			ground_want = a.substr(9)
 		elif a.begins_with("--set="):
@@ -273,7 +277,7 @@ func _ready() -> void:
 	hud.surrender_pressed.connect(func() -> void:
 		if online:
 			net.send(["quit"])
-		end_game(1, "You surrendered.")
+		end_game(1, tr("You surrendered."))
 	)
 	hud.face_of = func(card: String) -> Texture2D:
 		if card == "#back":
@@ -284,10 +288,10 @@ func _ready() -> void:
 			return _coin_tex[0 if card == "#heads" else 1]
 		return faces.get(card)
 	net.verbose = verbose
-	net.quit.connect(func() -> void: end_game(0, "The opponent surrendered."))
+	net.quit.connect(func() -> void: end_game(0, tr("The opponent surrendered.")))
 	net.lost.connect(func(why: String) -> void:
 		if online:
-			end_game(0, why, "GAME ENDED")
+			end_game(0, why, tr("GAME ENDED"))
 	)
 	if "--menu" in OS.get_cmdline_user_args():
 		hud.toggle_settings()
@@ -735,7 +739,7 @@ func shuffle_anim(p: int) -> void:
 	var n: int = P[p].deck.size()
 	if n < 2:
 		return
-	note("P%d shuffles their deck" % p)
+	note(tr("P%d shuffles their deck") % p)
 	var h := n * CARD_STEP
 	var dn: Dictionary = deck_nodes[p]
 	dn.box.visible = false
@@ -877,7 +881,7 @@ func note(msg: String, a: Variant = null, b: Variant = null) -> void:
 			mine = true
 		elif msg.begins_with("P1") or msg.ends_with("(P1)"):
 			mine = false
-		var head := "Before the first turn" if t == 0 else "Turn %d  ·  %s" % [t, "you" if turn_p == 0 else "the opponent"]
+		var head := tr("Before the first turn") if t == 0 else tr("Turn %d  ·  %s") % [t, tr("you") if turn_p == 0 else tr("the opponent")]
 		hud.log_add({"head": head, "mine": mine, "text": said, "cards": cards})
 	if verbose:
 		print("[P%d t%d] %s" % [turn_p, P[turn_p].turns, msg])
@@ -996,9 +1000,17 @@ func log_line(raw: String) -> String:
 	var s := raw
 	if s.begins_with("KO ") and s.ends_with(")") and s.rfind(" (P") > 0:
 		var at := s.rfind(" (P")
-		return "%s %s is Knocked Out" % ["Your" if s[at + 3] == "0" else "The opponent's", s.substr(3, at - 3)]
+		return (tr("Your %s is Knocked Out") if s[at + 3] == "0" else tr("The opponent's %s is Knocked Out")) % s.substr(3, at - 3)
 	if s.begins_with("GAME OVER, winner P"):
-		return "Game over: %s. %s" % ["you win" if s[19] == "0" else "the opponent wins", s.substr(s.find(": ") + 2)]
+		return (tr("Game over: you win. %s") if s[19] == "0" else tr("Game over: the opponent wins. %s")) % s.substr(s.find(": ") + 2)
+	if I18n.lang() != "en":
+		# A translated line keeps P0 / P1 for the players (the rewording below is
+		# English grammar): they are named in its place.
+		if s.begins_with("P0"):
+			s = tr("You") + s.substr(2)
+		elif s.begins_with("P1"):
+			s = tr("The opponent") + s.substr(2)
+		return s.replace("P0", tr("you")).replace("P1", tr("the opponent"))
 	if s.begins_with("P0's "):
 		s = "Your " + s.substr(5)
 	elif s.begins_with("P1's "):
@@ -1251,11 +1263,11 @@ func status_list(c: Card) -> Array:
 func status_text(c: Card) -> String:
 	var parts: Array = []
 	if c.shield:
-		parts.append("Shielded")
+		parts.append(tr("Shielded"))
 	for m: String in c.marks:
-		parts.append(MARK_NAME.get(m, m))
+		parts.append(tr(MARK_NAME.get(m, m)))
 	for s: String in status_list(c):
-		parts.append(DB.STATUS_NAME[s])
+		parts.append(tr(DB.STATUS_NAME[s]))
 	return "  ·  ".join(parts)
 
 
@@ -1372,7 +1384,27 @@ func can_use_ability(c: Card) -> bool:
 	return Effects.of("ability", ab.op).can_use(self, c, ab)
 
 
-const WHAT_NAME := {"basic": "a Basic creature", "evolve": "an Evolution card", "energy": "a basic Energy", "unit": "a creature", "anyenergy": "an Energy card", "tactic": "a tactic card", "normal": "a Tactic", "divine": "a Divine Tactic", "any": "a card"}
+## What a search asks for, as a window's title says it: shown as tr(WHAT_NAME[what]).
+const WHAT_NAME := {
+	"basic":
+		"a Basic creature", #i18n
+	"evolve":
+		"an Evolution card", #i18n
+	"energy":
+		"a basic Energy", #i18n
+	"unit":
+		"a creature", #i18n
+	"anyenergy":
+		"an Energy card", #i18n
+	"tactic":
+		"a tactic card", #i18n
+	"normal":
+		"a Tactic", #i18n
+	"divine":
+		"a Divine Tactic", #i18n
+	"any":
+		"a card", #i18n
+}
 
 
 func needs_target(c: Card) -> bool:
@@ -1641,48 +1673,48 @@ func refresh() -> void:
 				col = COL_PLAY
 			c.set_glow(col, g)
 	var a: Card = P[0].active
-	var txt := "End Turn"
+	var txt := tr("End Turn")
 	var en := act and a != null
 	if over:
-		txt = "Game Over"
+		txt = tr("Game Over")
 		en = false
 	elif phase == "promote":
-		txt = "Choose a Creature"
+		txt = tr("Choose a Creature")
 		en = false
 	elif phase == "target":
-		txt = "Choose a Target"
+		txt = tr("Choose a Target")
 		en = false
 	elif phase == "prize":
-		txt = "Take a Prize"
+		txt = tr("Take a Prize")
 		en = false
 		hud.set_prize_count(prize_sel.size(), prize_need)
 	elif phase == "choose" and hud.picking():
 		# The main button settles a card picking window, once enough cards are selected.
-		txt = "Confirm" if hud.pick_need == 1 and hud.pick_least == 1 else "Confirm  %d / %d" % [hud.pick_sel.size(), hud.pick_need]
+		txt = tr("Confirm") if hud.pick_need == 1 and hud.pick_least == 1 else tr("Confirm  %d / %d") % [hud.pick_sel.size(), hud.pick_need]
 		en = hud.pick_ready()
 	elif phase == "choose":
-		txt = "Choose an Option"
+		txt = tr("Choose an Option")
 		en = false
 	elif setup:
-		txt = "Begin"
+		txt = tr("Begin")
 	elif auto:
-		txt = "Auto-play"
+		txt = tr("Auto-play")
 	elif turn_p == 1:
-		txt = "Opponent's Turn"
+		txt = tr("Opponent's Turn")
 	hud.set_button(txt, en)
 	if setup:
-		hud.set_phase("Set up")
+		hud.set_phase(tr("Set up"))
 	elif turn_p == 0:
-		var bits: Array = ["Your turn"]
+		var bits: Array = [tr("Your turn")]
 		if not P[0].energy_played:
-			bits.append("Energy")
+			bits.append(tr("Energy"))
 		if not P[0].divine_played:
-			bits.append("Divine Tactic")
+			bits.append(tr("Divine Tactic"))
 		if not P[0].retreated:
-			bits.append("Retreat")
+			bits.append(tr("Retreat"))
 		hud.set_phase("  ·  ".join(bits))
 	else:
-		hud.set_phase("Opponent's turn")
+		hud.set_phase(tr("Opponent's turn"))
 
 
 func end_game(winner: int, why: String, title := "") -> void:
@@ -1696,7 +1728,7 @@ func end_game(winner: int, why: String, title := "") -> void:
 		if bot:
 			print("NET OVER: seat %d wins. %s" % [winner ^ seat, why])
 	if title == "":
-		title = "VICTORY" if winner == 0 else "DEFEAT"
+		title = tr("VICTORY") if winner == 0 else tr("DEFEAT")
 	hud.set_surrender_enabled(false)
 	note("GAME OVER, winner P%d: %s" % [winner, why])
 	_replay_result = {"winner": winner, "why": why}
@@ -1754,16 +1786,16 @@ func first_toss() -> void:
 	var caller: int = seats()[rng.randi() % 2]
 	var heads := true
 	if human(caller) and not test_mode:
-		heads = await choose_option("Coin toss for the first turn: call it", ["Heads", "Tails"]) == 0
+		heads = await choose_option(tr("Coin toss for the first turn: call it"), [tr("Heads"), tr("Tails")]) == 0
 	else:
 		heads = randi() % 2 == 0
-	var call_name := "Heads" if heads else "Tails"
-	note("P%d calls %s" % [caller, call_name])
-	var came: bool = (await flips(1, null, [("Your call: %s" if mine(caller) else "Opponent: %s") % call_name]))[0]
+	var call_name := tr("Heads") if heads else tr("Tails")
+	note(tr("P%d calls %s") % [caller, call_name])
+	var came: bool = (await flips(1, null, [(tr("Your call: %s") if mine(caller) else tr("Opponent: %s")) % call_name]))[0]
 	first_p = caller if came == heads else 1 - caller
-	note("P%d goes first" % first_p)
+	note(tr("P%d goes first") % first_p)
 	if not auto:
-		hud.banner("You go first" if first_p == 0 else "The opponent goes first", COL_TURN, 1.2)
+		hud.banner(tr("You go first") if first_p == 0 else tr("The opponent goes first"), COL_TURN, 1.2)
 		await wait(1.5)
 
 
@@ -1783,17 +1815,17 @@ func mulligans() -> void:
 		if not pl.deck.any(is_basic):
 			continue
 		took[p] = 1
-		note("P%d has no Basic creature in hand: mulligan" % p)
-		hud.banner("MULLIGAN", Color(1.0, 0.8, 0.5), 0.9)
+		note(tr("P%d has no Basic creature in hand: mulligan") % p)
+		hud.banner(tr("MULLIGAN"), Color(1.0, 0.8, 0.5), 0.9)
 		sfx("tap", -6.0, 0.8)
 		if p == 1 and not auto:
 			# The opponent's hand is shown, as the rule asks.
-			hud.show_cards("The opponent has no Basic creature  ·  mulligan", pl.hand.map(func(c: Card) -> Dictionary: return _tile(c.data)), false)
+			hud.show_cards(tr("The opponent has no Basic creature  ·  mulligan"), pl.hand.map(func(c: Card) -> Dictionary: return _tile(c.data)), false)
 			await wait(2.4)
 			if hud.viewing():
 				hud.hide_cards()
 		else:
-			hud.set_hint("You have no Basic creature  ·  mulligan" if p == 0 else "")
+			hud.set_hint(tr("You have no Basic creature  ·  mulligan") if p == 0 else "")
 			await wait(1.6)
 			hud.set_hint("")
 		await return_to_deck(p, pl.hand.duplicate(), true, false)
@@ -1804,8 +1836,8 @@ func mulligans() -> void:
 		while took[p] < 60 and not top.call().any(is_basic):
 			took[p] += 1
 			mix(pl.deck)
-			note("P%d has no Basic creature in hand: mulligan %d" % [p, took[p]])
-			hud.banner("MULLIGAN  x%d" % took[p], Color(1.0, 0.8, 0.5), 0.5)
+			note(tr("P%d has no Basic creature in hand: mulligan %d") % [p, took[p]])
+			hud.banner(tr("MULLIGAN  x%d") % took[p], Color(1.0, 0.8, 0.5), 0.5)
 			sfx("tap", -6.0, 0.8 + 0.05 * took[p])
 			await wait(0.75)
 		if took[p] > 1:
@@ -1825,12 +1857,17 @@ func mulligans() -> void:
 	if human(who):
 		var labels: Array = []
 		for k in range(most, -1, -1):
-			labels.append("Draw no extra card" if k == 0 else ("Draw 1 extra card" if k == 1 else "Draw %d extra cards" % k))
+			labels.append(tr("Draw no extra card") if k == 0 else (tr("Draw 1 extra card") if k == 1 else tr("Draw %d extra cards") % k))
 		var more: int = took[1 - who] - took[who]
-		var title := "%s took %d more mulligan%s than %s" % ["The opponent" if who == 0 else "You", more, "" if more == 1 else "s", "you" if who == 0 else "the opponent"]
+		var title: String
+		if who == 0:
+			title = tr("The opponent took %d more mulligan than you") if more == 1 else tr("The opponent took %d more mulligans than you")
+		else:
+			title = tr("You took %d more mulligan than the opponent") if more == 1 else tr("You took %d more mulligans than the opponent")
+		title = title % more
 		var skip: int = await choose_option(title, labels)
 		n = most - skip
-	note("P%d draws %d extra card%s for the mulligans" % [who, n, "" if n == 1 else "s"])
+	note((tr("P%d draws %d extra card for the mulligans") if n == 1 else tr("P%d draws %d extra cards for the mulligans")) % [who, n])
 	for i in n:
 		draw_card(who, false)
 		await wait(0.12 / DRAW_SPEED)
@@ -1893,7 +1930,7 @@ func deal_prize(p: int, i: int) -> void:
 func do_setup() -> void:
 	setup = true
 	turn_p = 0
-	hud.banner("SET UP", Color(0.85, 0.9, 1.0))
+	hud.banner(tr("SET UP"), Color(0.85, 0.9, 1.0))
 	await wait(0.9)
 	if not online:
 		await ai_setup(1)
@@ -1916,7 +1953,7 @@ func do_setup() -> void:
 		_me_set = true
 		refresh()
 		if not _foe_set:
-			hud.set_hint("Waiting for the opponent to set up")
+			hud.set_hint(tr("Waiting for the opponent to set up"))
 			await _foe_set_up
 	hud.set_hint("")
 	if not over:
@@ -1981,7 +2018,7 @@ func take_turn(p: int) -> void:
 		c.fresh = false
 		c.armed = false
 		c.ability_used = false
-	hud.banner("YOUR TURN" if p == 0 else "OPPONENT'S TURN", Color(0.55, 0.9, 1.0) if p == 0 else Color(1.0, 0.55, 0.45))
+	hud.banner(tr("YOUR TURN") if p == 0 else tr("OPPONENT'S TURN"), Color(0.55, 0.9, 1.0) if p == 0 else Color(1.0, 0.55, 0.45))
 	_turn_lit = p
 	_show_turn_fx()
 	layout_field(p, 0.4)
@@ -1989,7 +2026,7 @@ func take_turn(p: int) -> void:
 	sfx("turn", -4.0)
 	await wait(0.95)
 	if pl.deck.is_empty():
-		end_game(1 - p, "You have no cards left to draw." if p == 0 else "The opponent has no cards left to draw.")
+		end_game(1 - p, tr("You have no cards left to draw.") if p == 0 else tr("The opponent has no cards left to draw."))
 		return
 	await draw_card(p)
 	if over:
@@ -2020,25 +2057,25 @@ func checkup(p: int) -> void:
 		if a == null:
 			continue
 		if a.poison:
-			note("%s takes %d from poison" % [a.data.name, a.poison_n], a)
+			note(tr("%s takes %d from poison") % [a.data.name, a.poison_n], a)
 			sfx("hit", -8.0, 1.3)
 			a.flash(DB.STATUS_COL.poison, 0.5)
 			deal(a, a.poison_n)
 			await wait(0.5)
 		if a.burn and a.hp > 0:
-			note("%s takes 20 from its burn" % a.data.name, a)
+			note(tr("%s takes 20 from its burn") % a.data.name, a)
 			sfx("hit", -8.0, 0.8)
 			a.flash(DB.STATUS_COL.burn, 0.5)
 			deal(a, 20)
 			await wait(0.4)
 			if await flip(a):
 				a.burn = false
-				fx.number(a.position + Vector3(0, 0.6, 0), "Burn healed", Color(0.7, 1.0, 0.8))
+				fx.number(a.position + Vector3(0, 0.6, 0), tr("Burn healed"), Color(0.7, 1.0, 0.8))
 				await wait(0.3)
 		if a.cond == "asleep" and a.hp > 0:
 			if await flip(a):
 				a.cond = ""
-				fx.number(a.position + Vector3(0, 0.6, 0), "Woke up", Color(0.7, 1.0, 0.8))
+				fx.number(a.position + Vector3(0, 0.6, 0), tr("Woke up"), Color(0.7, 1.0, 0.8))
 				await wait(0.3)
 		update_status(a)
 	var mine: Card = P[p].active
@@ -2227,7 +2264,7 @@ func pick_target(src: Card, opts: Array, share := true) -> Card:
 		phase = "target"
 		target_src = src
 		target_opts = opts
-		hud.set_hint("Choose a creature for %s   ·   right-click to cancel" % src.data.name)
+		hud.set_hint(tr("Choose a creature for %s   ·   right-click to cancel") % src.data.name)
 		refresh()
 		t = await target_chosen
 		phase = prev
@@ -2255,7 +2292,7 @@ func place_basic(p: int, c: Card) -> void:
 		c.hidden = true
 		c.set_labels(false)
 	update_status(c)
-	note("P%d plays %s" % [p, c.data.name], c)
+	note(tr("P%d plays %s") % [p, c.data.name], c)
 	layout_field(p, 0.3, c)
 	await slam(c, false)
 	await on_enter(p, c)
@@ -2291,7 +2328,7 @@ func evolve(p: int, c: Card, t: Card) -> void:
 		u.zone = "under"
 		u.set_labels(false)
 		u.set_glow(Color.WHITE, 0.0)
-	note("P%d evolves %s into %s" % [p, t.data.name, c.data.name], c)
+	note(tr("P%d evolves %s into %s") % [p, t.data.name, c.data.name], c)
 	c.hp = c.max_hp - taken
 	c.refresh_stats()
 	# The conditions were on the card beneath, which has just been reset; clear the new
@@ -2320,7 +2357,7 @@ func on_enter(p: int, c: Card) -> void:
 	fx.number(c.position + Vector3(0, 0.9, 0), ab.name, col.lightened(0.45))
 	await wait(0.5)
 	if ab.get("flip", false) and not await flip(c):
-		fx.number(c.position + Vector3(0, 0.6, 0), "No effect", Color(0.8, 0.8, 0.85))
+		fx.number(c.position + Vector3(0, 0.6, 0), tr("No effect"), Color(0.8, 0.8, 0.85))
 		await wait(0.4)
 		return
 	await Effects.of("ability", ab.op).use(self, c, ab, null)
@@ -2333,7 +2370,7 @@ func attach_gear(p: int, c: Card, t: Card) -> void:
 	c.zone = "attached"
 	c.host = t
 	Effects.of("passive", c.data.op).equipped(self, t, int(c.data.n), true)
-	note("P%d attaches %s to %s" % [p, c.data.name, t.data.name], t, c)
+	note(tr("P%d attaches %s to %s") % [p, c.data.name, t.data.name], t, c)
 	var ts: float = t.home[2]
 	c.flying = true
 	c.move(t.position + Vector3(-0.5 * ts, 1.3, 0.2), Card.FLAT_UP, ts * 0.85, 0.3, Vector3(0, 0.8, 0), Tween.TRANS_CUBIC, Tween.EASE_OUT)
@@ -2355,7 +2392,7 @@ func play_field(p: int, c: Card) -> void:
 		to_grave(field)
 	field = c
 	c.zone = "field"
-	note("P%d plays the field %s" % [p, c.data.name], c)
+	note(tr("P%d plays the field %s") % [p, c.data.name], c)
 	sfx("cast", -5.0)
 	c.flying = true
 	c.move(FIELD_POS, Card.FLAT_UP, FIELD_S, 0.5, Vector3(0, 2.2, 0), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
@@ -2382,7 +2419,7 @@ func attach_energy(p: int, c: Card, t: Card) -> void:
 		# A dragged Energy arrives as its orb: it glides to the middle of the creature
 		# and sinks in, and waves of its colour roll out across the card. The Energy
 		# card itself then slides out from underneath into its usual place.
-		note("P%d attaches %s to %s" % [p, c.data.name, t.data.name], t, c)
+		note(tr("P%d attaches %s to %s") % [p, c.data.name, t.data.name], t, c)
 		# One unbroken dive that starts the instant the card is let go; the wave
 		# breaks out as the orb reaches the card rather than after it has gone.
 		c.move(t.position + Vector3(0, 0.06, 0), Card.FLAT_UP, 0.03, 0.2, Vector3.ZERO, Tween.TRANS_QUAD, Tween.EASE_OUT)
@@ -2417,7 +2454,7 @@ func run_tactic(p: int, c: Card, target: Card) -> void:
 	c.zone = "stack"
 	if c.data.kind == "divine" and c.data.fx != "token_summon":
 		pl.divine_played = true
-	note("P%d plays %s%s" % [p, c.data.name, (" on " + target.data.name) if target != null else ""], c, target)
+	note(tr("P%d plays %s on %s") % [p, c.data.name, target.data.name] if target != null else tr("P%d plays %s") % [p, c.data.name], c, target)
 	var st := stack_slot()
 	sfx("cast", -5.0)
 	if p == 0:
@@ -2438,7 +2475,7 @@ func run_tactic(p: int, c: Card, target: Card) -> void:
 	if ok:
 		await Effects.of("tactic", c.data.fx).run(self, p, c, target)
 	else:
-		fx.number(c.position + Vector3(0, 0.4, 0), "No effect", Color(0.8, 0.8, 0.85))
+		fx.number(c.position + Vector3(0, 0.4, 0), tr("No effect"), Color(0.8, 0.8, 0.85))
 	await wait(0.3)
 	c.set_glow(col, 0.0)
 	# A card that was played as a creature has left the stack and stays in play.
@@ -2641,7 +2678,7 @@ func search_deck(p: int, what: String, shuffle := true) -> Dictionary:
 		var items: Array = []
 		for i: int in order:
 			items.append(_tile(deck[i], DB.matches(deck[i], what)))
-		var k: int = await choose_card("Your deck  ·  choose %s" % WHAT_NAME[what], items)
+		var k: int = await choose_card(tr("Your deck  ·  choose %s") % tr(WHAT_NAME[what]), items)
 		pick = order[k]
 	else:
 		pick = ai_search(p, what)
@@ -2650,7 +2687,7 @@ func search_deck(p: int, what: String, shuffle := true) -> Dictionary:
 	var c := take_from_deck(p, pick)
 	var d: Dictionary = c.data
 	mix(deck)
-	note("P%d searches the deck for %s" % [p, d.name], d)
+	note(tr("P%d searches the deck for %s") % [p, d.name], d)
 	await reveal_to_hand(p, [c])
 	if shuffle:
 		await shuffle_anim(p)
@@ -2667,9 +2704,9 @@ func recover(p: int, what: String, n: int) -> void:
 		var all := grave_cards(p, what)
 		var take := mini(n, all.size())
 		if take > 0:
-			var title := "Your discard pile  ·  choose %s" % WHAT_NAME[what]
+			var title := tr("Your discard pile  ·  choose %s") % tr(WHAT_NAME[what])
 			if n > 1:
-				title += "  (up to %d cards)" % take
+				title += "  " + tr("(up to %d cards)") % take
 			for i: int in await choose_cards(title, all.map(func(x: Card) -> Dictionary: return _tile(x.data)), take, 0 if n > 1 else -1):
 				picked.append(all[clampi(i, 0, all.size() - 1)])
 	var got: Array = []
@@ -2686,7 +2723,7 @@ func recover(p: int, what: String, n: int) -> void:
 			for x: Card in opts:
 				if int(x.data.hp) > int(c.data.hp):
 					c = x
-		note("P%d recovers %s from the discard pile" % [p, c.data.name], c)
+		note(tr("P%d recovers %s from the discard pile") % [p, c.data.name], c)
 		P[p].grave.erase(c)
 		got.append(c)
 	restack_grave(p)
@@ -2712,7 +2749,7 @@ func attach_from_grave(e: Card, t: Card) -> void:
 	t.attached.append(e)
 	e.zone = "attached"
 	e.host = t
-	note("%s is attached to %s from the discard pile" % [e.data.name, t.data.name], t, e)
+	note(tr("%s is attached to %s from the discard pile") % [e.data.name, t.data.name], t, e)
 	var ts: float = t.home[2]
 	e.flying = true
 	e.move(t.position + Vector3(0.5 * ts, 1.3, 0.2), Card.FLAT_UP, ts * 0.85, 0.4, Vector3(0, 1.4, 0), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
@@ -2733,23 +2770,23 @@ func view_pile(p: int) -> void:
 	var g: Array = P[p].grave
 	for i in range(g.size() - 1, -1, -1):
 		items.append(_tile(g[i].data))
-	hud.show_cards("%s discard pile  ·  %d cards" % ["Your" if p == 0 else "Opponent's", g.size()], items, false)
+	hud.show_cards((tr("Your discard pile  ·  %d cards") if p == 0 else tr("Opponent's discard pile  ·  %d cards")) % g.size(), items, false)
 
 
 ## Open a window showing a creature with everything attached to it: its earlier
 ## stages, Gear and Energy.
 func view_creature(c: Card) -> void:
-	var where := "Active" if c.zone == "active" else "Bench"
+	var where := tr("Active") if c.zone == "active" else tr("Bench")
 	var st := status_text(c)
-	var items: Array = [_tile(c.data, true, "%s  ·  HP %d  ·  %d damage" % [where, c.max_hp, c.max_hp - c.hp])]
+	var items: Array = [_tile(c.data, true, tr("%s  ·  HP %d  ·  %d damage") % [where, c.max_hp, c.max_hp - c.hp])]
 	items[0].note = st
 	for i in range(c.under.size() - 1, -1, -1):
-		items.append(_tile(c.under[i].data, true, "Evolved from"))
+		items.append(_tile(c.under[i].data, true, tr("Evolved from")))
 	if c.tool != null:
-		items.append(_tile(c.tool.data, true, "Gear"))
+		items.append(_tile(c.tool.data, true, tr("Gear")))
 	for e: Card in c.attached:
-		items.append(_tile(e.data, true, "Energy"))
-	var title := "%s  ·  %d Energy" % [c.data.name, energy_pool(c).size()]
+		items.append(_tile(e.data, true, tr("Energy")))
+	var title := tr("%s  ·  %d Energy") % [c.data.name, energy_pool(c).size()]
 	if st != "":
 		title += "  ·  " + st
 	hud.show_cards(title, items, false)
@@ -2885,7 +2922,7 @@ func flips(n: int, at: Card = null, tags: Array = []) -> Array:
 	await hud.coin_toss(res, _coin_tex[0], _coin_tex[1], at.data.name if at != null else "", tags)
 	sfx("land", -6.0, 1.7 if res.has(true) else 1.2)
 	for heads: bool in res:
-		note("coin flip: %s" % ("heads" if heads else "tails"), "#heads" if heads else "#tails")
+		note(tr("coin flip: %s") % (tr("heads") if heads else tr("tails")), "#heads" if heads else "#tails")
 	# Long enough for the result to be read and the window to have gone before
 	# anything else happens.
 	await wait(1.4)
@@ -2899,7 +2936,7 @@ func afflict(c: Card, s: String, n := 10) -> void:
 	if c == null or c.hp <= 0 or c.zone != "active":
 		return
 	if c.marks.has("veil") or c.data.get("token", false) or not ask("can_afflict", {"c": c, "s": s, "ok": true}).ok:
-		fx.number(c.position + Vector3(0, 0.6, 0), "Immune", Color(0.8, 0.9, 1.0))
+		fx.number(c.position + Vector3(0, 0.6, 0), tr("Immune"), Color(0.8, 0.9, 1.0))
 		return
 	match s:
 		"poison":
@@ -2909,11 +2946,11 @@ func afflict(c: Card, s: String, n := 10) -> void:
 			c.burn = true
 		_:
 			c.cond = s
-	note("%s is now %s" % [c.data.name, DB.STATUS_NAME[s]], c)
+	note(tr("%s is now %s") % [c.data.name, tr(DB.STATUS_NAME[s])], c)
 	var col: Color = DB.STATUS_COL[s]
 	c.flash(col, 0.6)
 	sfx("tap", -6.0, 0.7)
-	fx.number(c.position + Vector3(0, 0.45, 0), DB.STATUS_NAME[s], col)
+	fx.number(c.position + Vector3(0, 0.45, 0), tr(DB.STATUS_NAME[s]), col)
 	fx.burst(c.position + Vector3(0, 0.15, 0), col, 20, 3.0, true, 0.6, 0.16)
 	fx.shockwave(c.position, col, 1.2, 0.45)
 	update_status(c)
@@ -2951,7 +2988,7 @@ func guarded(p: int) -> bool:
 ## Damage to a Benched creature: no Weakness or Resistance applies.
 func bench_hit(u: Card, n: int) -> void:
 	if guarded(u.owner_id):
-		fx.number(u.position + Vector3(0, 0.6, 0), "Guarded", Color(0.8, 0.9, 1.0))
+		fx.number(u.position + Vector3(0, 0.6, 0), tr("Guarded"), Color(0.8, 0.9, 1.0))
 		return
 	fx.impact(u.position, Color(1.0, 0.6, 0.4), 0.7)
 	deal(u, n)
@@ -2977,7 +3014,7 @@ func discard_energy(c: Card, n: int, elem: String, by: int) -> void:
 			var items: Array = []
 			for x: Card in pool:
 				items.append(_tile(x.data))
-			var title := "%s  ·  choose %s to discard" % [c.data.name, "an Energy" if left == 1 else "%d Energy" % left]
+			var title := tr("%s  ·  choose an Energy to discard") % c.data.name if left == 1 else tr("%s  ·  choose %d Energy to discard") % [c.data.name, left]
 			var ks := await choose_cards(title, items, left)
 			if not ks.is_empty():
 				gone = []
@@ -2987,7 +3024,7 @@ func discard_energy(c: Card, n: int, elem: String, by: int) -> void:
 			if not c.attached.has(e):
 				continue
 			c.attached.erase(e)
-			note("%s is discarded from %s" % [e.data.name, c.data.name], c, e)
+			note(tr("%s is discarded from %s") % [e.data.name, c.data.name], c, e)
 			to_grave(e)
 			sfx("tap", -8.0, 0.9)
 		done += gone.size()
@@ -2996,11 +3033,39 @@ func discard_energy(c: Card, n: int, elem: String, by: int) -> void:
 
 # ─────────────────────────────────────────────── shared effect machinery ──
 
-## What a creature's short-lived marks are called on the table.
+## What a creature's short-lived marks are called on the table: shown as
+## tr(MARK_NAME[m]).
 const MARK_NAME := {
-	"brace": "Braced", "harden": "Hardened", "veil": "Untouchable", "weaken": "Weakened",
-	"blind": "Blinded", "disarm": "Cannot attack", "seal": "Attack sealed", "root": "Cannot retreat",
-	"bond": "Bond", "charge": "Charged", "spent": "Recovering", "halve": "Half damage", "attune": "Attuned", "focus": "Focused", "spur": "Spurred",
+	"brace":
+		"Braced", #i18n
+	"harden":
+		"Hardened", #i18n
+	"veil":
+		"Untouchable", #i18n
+	"weaken":
+		"Weakened", #i18n
+	"blind":
+		"Blinded", #i18n
+	"disarm":
+		"Cannot attack", #i18n
+	"seal":
+		"Attack sealed", #i18n
+	"root":
+		"Cannot retreat", #i18n
+	"bond":
+		"Bond", #i18n
+	"charge":
+		"Charged", #i18n
+	"spent":
+		"Recovering", #i18n
+	"halve":
+		"Half damage", #i18n
+	"attune":
+		"Attuned", #i18n
+	"focus":
+		"Focused", #i18n
+	"spur":
+		"Spurred", #i18n
 }
 
 
@@ -3109,7 +3174,7 @@ func pick_hand(p: int, n: int, title: String, what := "any") -> Array:
 		var all: Array = P[p].hand.filter(func(h: Card) -> bool: return DB.matches(h.data, what))
 		var take := mini(n, all.size())
 		if take > 0:
-			var label := title if take == 1 else "%s  (%d cards)" % [title, take]
+			var label := title if take == 1 else tr("%s  (%d cards)") % [title, take]
 			for i: int in await choose_cards(label, all.map(func(h: Card) -> Dictionary: return _tile(h.data)), take):
 				if i >= 0 and i < all.size() and not out.has(all[i]):
 					out.append(all[i])
@@ -3125,7 +3190,7 @@ func pick_hand(p: int, n: int, title: String, what := "any") -> Array:
 func discard_from_hand(p: int, cards: Array) -> void:
 	for c: Card in cards:
 		P[p].hand.erase(c)
-		note("P%d discards %s" % [p, c.data.name], c)
+		note(tr("P%d discards %s") % [p, c.data.name], c)
 		to_grave(c)
 		sfx("tap", -8.0, 0.9)
 		await wait(0.12)
@@ -3187,10 +3252,10 @@ func pay_cost(p: int, c: Card, target: Card) -> void:
 	var cost: Dictionary = c.data.get("cost", {})
 	var n := int(cost.get("discard", 0))
 	if n > 0:
-		await discard_from_hand(p, await pick_hand(p, n, "Choose a card to discard"))
+		await discard_from_hand(p, await pick_hand(p, n, tr("Choose a card to discard")))
 	n = int(cost.get("return", 0))
 	if n > 0:
-		await return_to_deck(p, await pick_hand(p, n, "Choose a card to shuffle into your deck", cost.get("what", "any")))
+		await return_to_deck(p, await pick_hand(p, n, tr("Choose a card to shuffle into your deck"), cost.get("what", "any")))
 	n = int(cost.get("energy", 0))
 	if n > 0:
 		var from: Card = null
@@ -3220,7 +3285,7 @@ func mill(p: int, n: int) -> void:
 		var c := make_card(d, p)
 		c.snap(deck_top(p), Card.FLAT_DOWN, PILE_S)
 		update_deck(p)
-		note("P%d's %s is discarded from the deck" % [p, d.name], d)
+		note(tr("P%d's %s is discarded from the deck") % [p, d.name], d)
 		sfx("draw", -8.0, 0.8)
 		to_grave(c)
 		await wait(0.3)
@@ -3238,7 +3303,7 @@ func devolve(c: Card, to := "hand") -> Card:
 	var pl: Dictionary = P[p]
 	var t: Card = c.under[-1]
 	var taken: int = c.max_hp - c.hp
-	note("%s is devolved to %s" % [c.data.name, t.data.name], c)
+	note(tr("%s is devolved to %s") % [c.data.name, t.data.name], c)
 	t.under = c.under.slice(0, c.under.size() - 1)
 	t.attached = c.attached
 	var gear: Card = c.tool
@@ -3297,7 +3362,7 @@ func scoop(c: Card, to := "hand") -> void:
 		pl.bench.erase(c)
 	c.attached = []
 	c.under = []
-	note("%s leaves play" % c.data.name, c)
+	note(tr("%s leaves play") % c.data.name, c)
 	sfx("swing", -6.0, 0.8)
 	for e: Card in loose + [basic]:
 		e.host = null
@@ -3335,7 +3400,7 @@ func discard_token(c: Card) -> void:
 	else:
 		pl.bench.erase(c)
 	c.attached = []
-	note("P%d discards %s from play" % [p, c.data.name], c)
+	note(tr("P%d discards %s from play") % [p, c.data.name], c)
 	sfx("tap", -6.0, 0.9)
 	for e: Card in loose:
 		to_grave(e)
@@ -3368,7 +3433,7 @@ func revive(c: Card, half := false) -> void:
 	if half:
 		c.hp = maxi(ceili(c.max_hp / 20.0) * 10, 10)
 	c.refresh_stats()
-	note("%s returns to play" % c.data.name, c)
+	note(tr("%s returns to play") % c.data.name, c)
 	layout_field(p, 0.3, c)
 	await slam(c, false)
 
@@ -3387,7 +3452,7 @@ func scry(p: int, q: int, n: int) -> void:
 	var order: Array = []
 	if human(p):
 		# All of them are picked in one window, the card to go on top first.
-		var ks := await choose_cards("%s deck  ·  choose the cards in order, the top card first" % ("Your" if q == 0 else "The opponent's"), top.map(func(d: Dictionary) -> Dictionary: return _tile(d)), top.size())
+		var ks := await choose_cards(tr("Your deck  ·  choose the cards in order, the top card first") if q == 0 else tr("The opponent's deck  ·  choose the cards in order, the top card first"), top.map(func(d: Dictionary) -> Dictionary: return _tile(d)), top.size())
 		var used := {}
 		for k: int in ks:
 			if k >= 0 and k < top.size() and not used.has(k):
@@ -3403,7 +3468,7 @@ func scry(p: int, q: int, n: int) -> void:
 		if q != p:
 			top.reverse()
 		order = top
-	note("P%d rearranges the top %d cards of P%d's deck" % [p, n, q])
+	note(tr("P%d rearranges the top %d cards of P%d's deck") % [p, n, q])
 	# `order` runs from the new top card downwards; the deck's top is its last element.
 	for i in range(order.size() - 1, -1, -1):
 		deck.append(order[i])
@@ -3461,7 +3526,7 @@ func swap_active(p: int, b: Card) -> void:
 	var a: Card = pl.active
 	if a == null or not pl.bench.has(b):
 		return
-	note("P%d switches %s for %s" % [p, a.data.name, b.data.name], a, b)
+	note(tr("P%d switches %s for %s") % [p, a.data.name, b.data.name], a, b)
 	pl.bench[pl.bench.find(b)] = a
 	pl.active = b
 	a.zone = "bench"
@@ -3481,7 +3546,7 @@ func swap_active(p: int, b: Card) -> void:
 func force_switch(p: int) -> void:
 	if P[p].active == null or P[p].bench.is_empty():
 		return
-	var b := await pick_bench(p, "Choose a Benched creature to switch in")
+	var b := await pick_bench(p, tr("Choose a Benched creature to switch in"))
 	if b != null:
 		await swap_active(p, b)
 
@@ -3531,7 +3596,7 @@ func retreat(p: int, b: Card) -> void:
 			names[k.data.name] = true
 			total += DB.provides(k.data).size()
 		if names.size() > 1 and total > left and human(p):
-			var title := "%s  ·  choose an Energy to discard for the retreat%s" % [a.data.name, "" if left == 1 else "  (%d more to pay)" % left]
+			var title := tr("%s  ·  choose an Energy to discard for the retreat%s") % [a.data.name, "" if left == 1 else "  " + tr("(%d more to pay)") % left]
 			var i: int = await choose_card(title, a.attached.map(func(k: Card) -> Dictionary: return _tile(k.data)))
 			if i >= 0 and i < a.attached.size():
 				e = a.attached[i]
@@ -3541,7 +3606,7 @@ func retreat(p: int, b: Card) -> void:
 		sfx("tap", -8.0, 0.9)
 		layout_field(p, 0.2)
 		await wait(0.12)
-	note("P%d retreats %s" % [p, a.data.name], a)
+	note(tr("P%d retreats %s") % [p, a.data.name], a)
 	await swap_active(p, b)
 	busy -= 1
 	refresh()
@@ -3568,7 +3633,7 @@ func use_ability(c: Card) -> void:
 			return
 	busy += 1
 	c.ability_used = not ab.get("repeat", false)
-	note("%s uses its ability %s" % [c.data.name, ab.name], c)
+	note(tr("%s uses its ability %s") % [c.data.name, ab.name], c)
 	sfx("cast", -6.0, 1.2)
 	c.flash(col.lerp(Color.WHITE, 0.4), 0.5)
 	c.punch(0.14)
@@ -3577,7 +3642,7 @@ func use_ability(c: Card) -> void:
 	refresh()
 	await wait(0.45)
 	if ab.get("flip", false) and not await flip(c):
-		fx.number(c.position + Vector3(0, 0.6, 0), "No effect", Color(0.8, 0.8, 0.85))
+		fx.number(c.position + Vector3(0, 0.6, 0), tr("No effect"), Color(0.8, 0.8, 0.85))
 	else:
 		await eff.use(self, c, ab, target)
 	await wait(0.3)
@@ -3613,7 +3678,7 @@ func attack(p: int, idx: int) -> void:
 	if a.cond == "confused":
 		var clear := await flip(a)
 		if not clear:
-			note("%s is confused and hurts itself" % a.data.name, a)
+			note(tr("%s is confused and hurts itself") % a.data.name, a)
 			sfx("hit", -3.0)
 			deal(a, 30)
 			await wait(0.6)
@@ -3621,8 +3686,8 @@ func attack(p: int, idx: int) -> void:
 			phase = prev
 			return
 	if a.marks.has("blind") and not await flip(a):
-		note("%s is blinded and its attack fails" % a.data.name, a)
-		fx.number(a.position + Vector3(0, 0.6, 0), "Blinded", Color(0.8, 0.8, 0.85))
+		note(tr("%s is blinded and its attack fails") % a.data.name, a)
+		fx.number(a.position + Vector3(0, 0.6, 0), tr("Blinded"), Color(0.8, 0.8, 0.85))
 		await wait(0.6)
 		phase = prev
 		return
@@ -3642,28 +3707,28 @@ func attack(p: int, idx: int) -> void:
 	var base: int = x.base
 	var hit: bool = x.hit
 	if not hit:
-		note("%s uses %s, but it fails" % [a.data.name, atk.name], a)
-		fx.number(a.position + Vector3(0, 0.6, 0), "Missed", Color(0.8, 0.8, 0.85))
+		note(tr("%s uses %s, but it fails") % [a.data.name, atk.name], a)
+		fx.number(a.position + Vector3(0, 0.6, 0), tr("Missed"), Color(0.8, 0.8, 0.85))
 		await wait(0.6)
 		phase = prev
 		return
 	var r := calc_damage(a, d, base, x.pierce)
 	var dmg: int = r[0]
 	var weak: bool = r[1]
-	note("%s uses %s on %s for %d%s%s (%d hp left)" % [a.data.name, atk.name, d.data.name, dmg, " WEAK" if weak else "", " RESIST" if r[2] else "", d.hp - dmg], a, d)
+	note(tr("%s uses %s on %s for %d%s%s (%d hp left)") % [a.data.name, atk.name, d.data.name, dmg, " " + tr("WEAK") if weak else "", " " + tr("RESIST") if r[2] else "", d.hp - dmg], a, d)
 	await strike(a, d, dmg, weak and dmg > 0)
 	if base > 0 and dmg == 0 and not x.pierce and (d.shield or d.marks.has("veil") or d.marks.has("harden")):
-		fx.number(d.position + Vector3(0, 0.6, 0), "Blocked", Color(0.7, 0.9, 1.0))
+		fx.number(d.position + Vector3(0, 0.6, 0), tr("Blocked"), Color(0.7, 0.9, 1.0))
 	elif r[2]:
-		fx.number(d.position + Vector3(0, 0.35, 0), "Resisted", Color(0.8, 0.85, 0.95))
+		fx.number(d.position + Vector3(0, 0.35, 0), tr("Resisted"), Color(0.8, 0.85, 0.95))
 	x.dmg = dmg
 	d.last_hit = dmg
 	var had := status_list(d)
 	if dmg > 0:
 		await tell("after_hit", x)
 	if dmg > 0 and d.hp <= 0 and d.marks.has("bond") and a.hp > 0:
-		note("%s is dragged down with %s" % [a.data.name, d.data.name], a)
-		fx.number(a.position + Vector3(0, 0.6, 0), "Bond", DB.ELEM[d.data.elem])
+		note(tr("%s is dragged down with %s") % [a.data.name, d.data.name], a)
+		fx.number(a.position + Vector3(0, 0.6, 0), tr("Bond"), DB.ELEM[d.data.elem])
 		deal(a, a.hp, true)
 		await wait(0.4)
 	# Everything the attack does besides damage.
@@ -3745,11 +3810,11 @@ func check_ko() -> void:
 		await take_prizes(p, owed[p])
 	for p: int in seats():
 		if P[p].prizes.is_empty():
-			end_game(p, "You took your last Prize card." if p == 0 else "The opponent took their last Prize card.")
+			end_game(p, tr("You took your last Prize card.") if p == 0 else tr("The opponent took their last Prize card."))
 			return
 	for p: int in seats():
 		if creatures(p).is_empty():
-			end_game(1 - p, "You have no creatures left in play." if p == 0 else "The opponent has no creatures left in play.")
+			end_game(1 - p, tr("You have no creatures left in play.") if p == 0 else tr("The opponent has no creatures left in play."))
 			return
 	for p: int in seats():
 		if P[p].active == null:
@@ -3839,7 +3904,7 @@ func take_prizes(p: int, n: int) -> void:
 		c.set_glow(Color.WHITE, 0.0)
 		refresh()
 		# The player sees which card it was; the opponent's stays face down.
-		note("P%d takes a prize, %d left" % [p, pl.prizes.size()], c if p == 0 else "#back")
+		note(tr("P%d takes a prize, %d left") % [p, pl.prizes.size()], c if p == 0 else "#back")
 		sfx("draw", -4.0, 0.85)
 		c.flash(gold, 0.5)
 		if c.position.y < 1.0:
@@ -3942,8 +4007,8 @@ func promote(p: int) -> void:
 	# games of an online match skip the choice alike, so no message is sent for it.
 	var c: Card = pl.bench[0]
 	if pl.bench.size() > 1:
-		c = await pick_bench(p, "Your Active was knocked out: click a Benched creature to take its place")
-	note("P%d promotes %s" % [p, c.data.name], c)
+		c = await pick_bench(p, tr("Your Active was knocked out: click a Benched creature to take its place"))
+	note(tr("P%d promotes %s") % [p, c.data.name], c)
 	pl.bench.erase(c)
 	pl.active = c
 	c.zone = "active"
@@ -4246,32 +4311,32 @@ func attack_why(p: int, i: int) -> String:
 	if a == null:
 		return ""
 	if setup:
-		return "Not during set-up"
+		return tr("Not during set-up")
 	if P[1 - p].active == null:
-		return "There is nothing to attack"
+		return tr("There is nothing to attack")
 	if a.cond == "asleep" or a.cond == "paralyzed":
-		return "%s cannot attack" % DB.STATUS_NAME[a.cond]
+		return tr("%s cannot attack") % tr(DB.STATUS_NAME[a.cond])
 	if p == first_p and P[p].turns <= 1:
-		return "No attack on the first turn of the game"
+		return tr("No attack on the first turn of the game")
 	if a.marks.has("disarm"):
-		return "Its attacks are disarmed this turn"
+		return tr("Its attacks are disarmed this turn")
 	if a.locked.has(i):
-		return "This attack is spent for the rest of the game"
+		return tr("This attack is spent for the rest of the game")
 	for m: String in ["seal", "spent"]:
 		if a.marks.has(m) and int(a.marks[m].n) == i:
-			return "This attack cannot be used this turn"
+			return tr("This attack cannot be used this turn")
 	var atk: Dictionary = attacks_of(a)[i]
 	var lack := missing_for(a, atk.cost)
 	if not lack.is_empty():
 		var parts: Array = []
 		for k: String in lack:
-			var t := "%d %s" % [lack.count(k), "of any kind" if k == "any" else DB.elem_name(k)]
+			var t := "%d %s" % [lack.count(k), tr("of any kind") if k == "any" else tr(DB.elem_name(k))]
 			if not parts.has(t):
 				parts.append(t)
-		return "Needs more Energy: %s" % ", ".join(parts)
+		return tr("Needs more Energy: %s") % ", ".join(parts)
 	if not can_pay_extra(a, atk):
-		return "Not enough Energy to discard for it"
-	return "Cannot be used now"
+		return tr("Not enough Energy to discard for it")
+	return tr("Cannot be used now")
 
 
 ## One attack as the action window shows it: its cost, what it says, the damage it
@@ -4282,23 +4347,23 @@ func _attack_entry(c: Card, i: int, live: bool) -> Dictionary:
 	var pv := attack_preview(c, foe, atk)
 	var chips: Array = []
 	if pv.coin_before:
-		chips.append({"text": "Coin before the attack", "coin": true, "col": Color(1.0, 0.86, 0.5)})
+		chips.append({"text": tr("Coin before the attack"), "coin": true, "col": Color(1.0, 0.86, 0.5)})
 	if pv.coin_after:
-		chips.append({"text": "Coin after the attack", "coin": true, "col": Color(0.75, 0.88, 1.0)})
+		chips.append({"text": tr("Coin after the attack"), "coin": true, "col": Color(0.75, 0.88, 1.0)})
 	var ec: Dictionary = atk.get("extra_cost", {})
 	if not ec.is_empty():
-		var n_txt := "all" if str(ec.energy) == "all" else str(int(ec.energy))
-		chips.append({"text": "Discard %s %sEnergy" % [n_txt, (DB.elem_name(ec.elem) + " ") if ec.get("elem", "") != "" else ""], "col": Color(1.0, 0.62, 0.5)})
+		var n_txt := tr("all") if str(ec.energy) == "all" else str(int(ec.energy))
+		chips.append({"text": tr("Discard %s %sEnergy") % [n_txt, (tr(DB.elem_name(ec.elem)) + " ") if ec.get("elem", "") != "" else ""], "col": Color(1.0, 0.62, 0.5)})
 	if pv.weak:
-		chips.append({"text": "Weakness ×2", "col": Color(1.0, 0.55, 0.45)})
+		chips.append({"text": tr("Weakness ×2"), "col": Color(1.0, 0.55, 0.45)})
 	if pv.resist:
-		chips.append({"text": "Resistance −20", "col": Color(0.7, 0.82, 1.0)})
+		chips.append({"text": tr("Resistance −20"), "col": Color(0.7, 0.82, 1.0)})
 	if pv.blocked:
-		chips.append({"text": "Reduced to 0 by the Defender", "col": Color(0.7, 0.82, 1.0)})
+		chips.append({"text": tr("Reduced to 0 by the Defender"), "col": Color(0.7, 0.82, 1.0)})
 	if pv.may_fail:
-		chips.append({"text": "May fail", "col": Color(1.0, 0.62, 0.5)})
+		chips.append({"text": tr("May fail"), "col": Color(1.0, 0.62, 0.5)})
 	if pv.vary:
-		chips.append({"text": "Damage is rolled", "col": Color(0.85, 0.8, 1.0)})
+		chips.append({"text": tr("Damage is rolled"), "col": Color(0.85, 0.8, 1.0)})
 	var dmg := ""
 	if pv.fails:
 		dmg = "—"
@@ -4311,7 +4376,7 @@ func _attack_entry(c: Card, i: int, live: bool) -> Dictionary:
 	# What is printed on the card, where the damage now differs from it.
 	var printed := ""
 	if pv.printed > 0 and (pv.lo != pv.printed or pv.hi != pv.printed):
-		printed = "printed %d" % pv.printed
+		printed = tr("printed %d") % pv.printed
 	# Only the Active's attacks can be used; on the Bench they are there to be read.
 	var why := attack_why(c.owner_id, i) if live else ""
 	return {"id": "atk:%d" % i, "kind": "attack", "name": atk.name, "cost": atk.cost, "text": atk.get("text", ""), "dmg": dmg, "printed": printed,
@@ -4334,24 +4399,24 @@ func open_menu(c: Card) -> void:
 		var active_ab: bool = ab.get("kind", "") == "active"
 		var why := ""
 		if active_ab and not can_use_ability(c):
-			why = "Already used this turn" if c.ability_used else "Cannot be used now"
-		items.append({"id": "abil", "kind": "ability", "name": ab.get("name", "Ability"), "cost": [], "text": ab.get("text", ""), "dmg": "", "printed": "",
-			"chips": [{"text": "Once a turn" if active_ab else "Always on", "col": Color(0.8, 0.9, 1.0)}],
+			why = tr("Already used this turn") if c.ability_used else tr("Cannot be used now")
+		items.append({"id": "abil", "kind": "ability", "name": ab.get("name", tr("Ability")), "cost": [], "text": ab.get("text", ""), "dmg": "", "printed": "",
+			"chips": [{"text": tr("Once a turn") if active_ab else tr("Always on"), "col": Color(0.8, 0.9, 1.0)}],
 			"on": active_ab and can_use_ability(c), "why": why, "read_only": not active_ab, "hot": false, "cold": false})
 	# The ability first, then the attacks: the order they are printed on the card.
 	for i in attacks_of(c).size():
 		items.append(_attack_entry(c, i, is_active))
 	var cost := retreat_cost(0)
-	var pay := "free" if cost == 0 else "discard %d Energy" % cost
+	var pay := tr("free") if cost == 0 else tr("discard %d Energy") % cost
 	if is_active:
-		items.append({"id": "retreat", "kind": "action", "name": "Retreat", "text": pay, "on": can_retreat(0)})
+		items.append({"id": "retreat", "kind": "action", "name": tr("Retreat"), "text": pay, "on": can_retreat(0)})
 	else:
-		items.append({"id": "swap", "kind": "action", "name": "Make Active", "text": "retreat, " + pay, "on": can_retreat(0)})
+		items.append({"id": "swap", "kind": "action", "name": tr("Make Active"), "text": tr("retreat, %s") % pay, "on": can_retreat(0)})
 	if c.data.get("token", false):
-		items.append({"id": "discard", "kind": "action", "name": "Discard from play", "text": "", "on": can_act() and creatures(0).size() > 1})
-	items.append({"id": "view", "kind": "action", "name": "Attached cards", "text": "", "on": true})
+		items.append({"id": "discard", "kind": "action", "name": tr("Discard from play"), "text": "", "on": can_act() and creatures(0).size() > 1})
+	items.append({"id": "view", "kind": "action", "name": tr("Attached cards"), "text": "", "on": true})
 	var at: Vector2 = cam.unproject_position(c.home[0]) + Vector2(110, -240)
-	hud.show_actions(c.data.name, "%d / %d HP" % [c.hp, c.max_hp], items, at, DB.ELEM[c.data.elem])
+	hud.show_actions(c.data.name, tr("%d / %d HP") % [c.hp, c.max_hp], items, at, DB.ELEM[c.data.elem])
 	refresh()
 
 
@@ -4546,7 +4611,7 @@ func _update_hover() -> void:
 			if not c.flying and _ray_hit(o, d, c.global_transform) >= 0.0:
 				on_foe = true
 				break
-	hud.set_tip("Opponent's hand: %d card%s" % [foe_n, "" if foe_n == 1 else "s"] if on_foe else "", m)
+	hud.set_tip((tr("Opponent's hand: %d card") if foe_n == 1 else tr("Opponent's hand: %d cards")) % foe_n if on_foe else "", m)
 	# While a card window is open it drives the preview itself.
 	if not free or phase == "prize":
 		return
@@ -4754,28 +4819,28 @@ func _net_open(mode: String, addr: String, deck_id: String) -> bool:
 		lobby.say(title, text, button)
 		if bot:
 			print("NET LOBBY: %s %s" % [title, text.replace("\n", " ")])
-			if button == "Back":
+			if button == tr("Back"):
 				get_tree().quit()
 	var err := net.host(port) if mode == "host" else net.join(host_addr, port)
 	if err != OK:
 		if mode == "host":
-			say.call("Cannot host", "Port %d could not be opened. Another game may already be hosting on it." % port, "Back")
+			say.call(tr("Cannot host"), tr("Port %d could not be opened. Another game may already be hosting on it.") % port, tr("Back"))
 		else:
-			say.call("Cannot join", "%s is not an address this game can connect to." % host_addr, "Back")
+			say.call(tr("Cannot join"), tr("%s is not an address this game can connect to.") % host_addr, tr("Back"))
 	elif mode == "host":
 		var where: Array = Net.local_addresses().map(func(a: String) -> String: return a if port == Net.PORT else "%s:%d" % [a, port])
-		var text := "Waiting for your opponent to join.\n\n"
+		var text := tr("Waiting for your opponent to join.") + "\n\n"
 		if where.is_empty():
-			text += "This computer has no network address yet."
+			text += tr("This computer has no network address yet.")
 		else:
-			text += "On the same network they join at\n%s" % "   or   ".join(where)
-		text += "\n\nOver the internet they need your public address, and your router must forward UDP port %d to this computer." % port
-		say.call("Hosting  ·  %s" % d.name, text, "Cancel")
+			text += tr("On the same network they join at\n%s") % ("   " + tr("or") + "   ").join(where)
+		text += "\n\n" + tr("Over the internet they need your public address, and your router must forward UDP port %d to this computer.") % port
+		say.call(tr("Hosting  ·  %s") % d.name, text, tr("Cancel"))
 	else:
-		say.call("Joining  ·  %s" % d.name, "Connecting to %s ..." % (host_addr if port == Net.PORT else "%s:%d" % [host_addr, port]), "Cancel")
+		say.call(tr("Joining  ·  %s") % d.name, tr("Connecting to %s ...") % (host_addr if port == Net.PORT else "%s:%d" % [host_addr, port]), tr("Cancel"))
 	var fail := func(why: String) -> void:
 		if not online:
-			say.call("No game", why, "Back")
+			say.call(tr("No game"), why, tr("Back"))
 	net.lost.connect(fail)
 	lobby.cancelled.connect(func() -> void: _lobby_done.emit(false))
 	if err == OK:
@@ -4807,14 +4872,15 @@ func _net_shake(mode: String, deck: Dictionary, say: Callable) -> void:
 		var m: Array = await net.take()
 		var why := ""
 		if m.size() != 4 or m[0] != "hello":
-			why = "The other game did not introduce itself properly."
+			why = "The other game did not introduce itself properly." #i18n
 		elif not m[1] is int or m[1] != Net.PROTO or not m[2] is String or m[2] != id:
-			why = "The two games are not the same version, or do not have the same cards."
+			why = "The two games are not the same version, or do not have the same cards." #i18n
 		elif not _net_deck_ok(m[3]):
-			why = "The opponent's deck cannot be played in this game."
+			why = "The opponent's deck cannot be played in this game." #i18n
 		if why != "":
+			# Sent in English: each game shows it in its own language.
 			net.send(["no", why])
-			say.call("No game", why, "Back")
+			say.call(tr("No game"), tr(why), tr("Back"))
 			return
 		var sd := randi()
 		net.send(["start", sd, deck, ground_id])
@@ -4823,14 +4889,14 @@ func _net_shake(mode: String, deck: Dictionary, say: Callable) -> void:
 		await net.linked
 		if g != net.gen:
 			return
-		say.call("Joining  ·  %s" % deck.name, "Connected. Waiting for the host to start the game ...", "Cancel")
+		say.call(tr("Joining  ·  %s") % deck.name, tr("Connected. Waiting for the host to start the game ..."), tr("Cancel"))
 		net.send(["hello", Net.PROTO, id, deck])
 		var m: Array = await net.take()
 		if m.size() == 4 and m[0] == "start" and m[1] is int and m[3] is String and _net_deck_ok(m[2]):
 			set_ground(m[3])
 			_net_begin(1, m[1], [m[2], deck])
 		else:
-			say.call("No game", String(m[1]) if m.size() == 2 and m[0] == "no" and m[1] is String else "The host did not start the game properly.", "Back")
+			say.call(tr("No game"), tr(String(m[1])) if m.size() == 2 and m[0] == "no" and m[1] is String else tr("The host did not start the game properly."), tr("Back"))
 			return
 	_lobby_done.emit(true)
 
@@ -4857,7 +4923,7 @@ func net_card(id: Variant) -> Card:
 ## The next thing the opponent decided, which must be of `kind`.
 func _net_take(kind: String) -> Array:
 	if not over:
-		hud.set_hint("Waiting for the opponent")
+		hud.set_hint(tr("Waiting for the opponent"))
 	var m: Array = await net.take()
 	if not over:
 		hud.set_hint("")
@@ -4872,7 +4938,7 @@ func _net_broken(what: String) -> void:
 	push_warning("Online game out of step: %s" % what)
 	if bot:
 		print("NET BROKEN: %s" % what)
-	end_game(0, "The two games fell out of step with each other.", "GAME ENDED")
+	end_game(0, tr("The two games fell out of step with each other."), tr("GAME ENDED"))
 
 
 ## Play out the opponent's turn (or their setup) as their game reports it.

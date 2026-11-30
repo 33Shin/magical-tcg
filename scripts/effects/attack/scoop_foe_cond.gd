@@ -11,7 +11,7 @@ func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 	g.fx.shockwave(d.position, Color(0.85, 0.9, 1.0), 2.0, 0.5)
 	await g.scoop(d, "hand_all")
 	if g.creatures(q).is_empty() and not g.over:
-		g.end_game(1 - q, "The opponent has no creatures left in play." if q == 1 else "You have no creatures left in play.")
+		g.end_game(1 - q, I18n.t("The opponent has no creatures left in play.") if q == 1 else I18n.t("You have no creatures left in play."))
 
 
 func ai_score(g: Game, x: Dictionary, _op: Dictionary) -> float:

@@ -17,21 +17,21 @@ extends CanvasLayer
 
 signal closed
 
-const PAGES := ["Display", "Graphics", "Audio", "Gameplay", "Controls"]
+const PAGES := ["Display", "Graphics", "Audio", "Gameplay", "Controls"] #i18n
 const ABOUT := {
-	"Display": "The window and how the picture is shown.",
-	"Graphics": "How the table and the cards are drawn.",
-	"Audio": "How loud the game is.",
-	"Gameplay": "How a battle plays and what your cards look like.",
-	"Controls": "The keys and the mouse.",
+	"Display": "The window and how the picture is shown.", #i18n
+	"Graphics": "How the table and the cards are drawn.", #i18n
+	"Audio": "How loud the game is.", #i18n
+	"Gameplay": "How a battle plays and what your cards look like.", #i18n
+	"Controls": "The keys and the mouse.", #i18n
 }
 ## What the mouse does: it cannot be changed.
 const MOUSE := [
-	["Left click", "Choose a card, a creature or a button"],
-	["Drag", "Play a card from your hand; swipe through a list"],
-	["Right click", "Look closely at a creature; cancel a choice"],
-	["Double click", "Open a deck"],
-	["Alt + Enter", "Fullscreen on and off"],
+	["Left click", "Choose a card, a creature or a button"], #i18n
+	["Drag", "Play a card from your hand; swipe through a list"], #i18n
+	["Right click", "Look closely at a creature; cancel a choice"], #i18n
+	["Double click", "Open a deck"], #i18n
+	["Alt + Enter", "Fullscreen on and off"], #i18n
 ]
 const ART := "settings/"
 ## The page is laid out on a stage of this size, in the middle of the screen.
@@ -126,7 +126,7 @@ func _build_card() -> void:
 		UiKit.scene(_root, TitleScreen.pic, 0.6)
 	var st := _stage()
 	_back_button(st, Vector2(50, 24))
-	var title := UiKit.label(st, "Settings", 50, UiKit.GOLD)
+	var title := UiKit.label(st, tr("Settings"), 50, UiKit.GOLD)
 	title.position = Vector2(214, 22)
 	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
 	title.add_theme_constant_override("shadow_offset_y", 3)
@@ -140,7 +140,7 @@ func _build_card() -> void:
 	_pic(col, "column", Vector2.ZERO, col.size)
 	var y := 30.0
 	for p: String in PAGES:
-		var b := _plate_button(p, "tab", "tab_on", Vector2(254, 47), 23, CREAM, INK)
+		var b := _plate_button(tr(p), "tab", "tab_on", Vector2(254, 47), 23, CREAM, INK)
 		b.position = Vector2(23, y)
 		b.pressed.connect(func() -> void: _show(p))
 		col.add_child(b)
@@ -182,7 +182,7 @@ func _build_book() -> void:
 	left.size = Vector2(408, 632)
 	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	st.add_child(left)
-	var title := UiKit.label(left, "Settings", 46, INK)
+	var title := UiKit.label(left, tr("Settings"), 46, INK)
 	title.position = Vector2(0, 26)
 	title.size = Vector2(left.size.x, 60)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -192,7 +192,7 @@ func _build_book() -> void:
 	# The bookmarks: ribbons laid across the left page, out past the edge of the book.
 	var y := 132.0
 	for p: String in PAGES:
-		var b := _plate_button(p, "ribbon", "ribbon_on", Vector2(330, 65), 23, CREAM, CREAM)
+		var b := _plate_button(tr(p), "ribbon", "ribbon_on", Vector2(330, 65), 23, CREAM, CREAM)
 		b.position = Vector2(-62, y)
 		b.pressed.connect(func() -> void: _show(p))
 		left.add_child(b)
@@ -244,15 +244,15 @@ func _back_button(parent: Control, at: Vector2) -> void:
 func _foot_buttons(parent: Control, at: Vector2, w: float) -> void:
 	var h := w / 5.7
 	var other := "Book" if _style() == "card" else "Card"
-	var look := _plate_button("Style: %s" % other, "button", "", Vector2(w, h), 18, CREAM, CREAM)
-	look.tooltip_text = "Show the settings as %s" % ("an open book" if other == "Book" else "a card-framed panel")
+	var look := _plate_button(tr("Style: %s") % (tr("Book") if other == "Book" else tr("Card")), "button", "", Vector2(w, h), 18, CREAM, CREAM)
+	look.tooltip_text = tr("Show the settings as an open book") if other == "Book" else tr("Show the settings as a card-framed panel")
 	look.position = at
 	look.pressed.connect(func() -> void:
 		Settings.set_v("ui/settings_style", other.to_lower())
 		_build())
 	parent.add_child(look)
-	_reset_btn = _plate_button("Restore defaults", "button", "", Vector2(w, h), 18, CREAM, CREAM)
-	_reset_btn.tooltip_text = "Put every setting back as it was when the game was new"
+	_reset_btn = _plate_button(tr("Restore defaults"), "button", "", Vector2(w, h), 18, CREAM, CREAM)
+	_reset_btn.tooltip_text = tr("Put every setting back as it was when the game was new")
 	_reset_btn.position = at + Vector2(0, h + 12)
 	_reset_btn.pressed.connect(_on_reset)
 	parent.add_child(_reset_btn)
@@ -272,7 +272,7 @@ func _close() -> void:
 func _on_reset() -> void:
 	if not _reset_armed:
 		_reset_armed = true
-		_reset_btn.text = "Really? Press again"
+		_reset_btn.text = tr("Really? Press again")
 		return
 	Settings.restore_defaults()
 	_build()
@@ -283,15 +283,15 @@ func _show(page: String, keep_scroll := false) -> void:
 	_page = page
 	_listening = ""
 	_reset_armed = false
-	_reset_btn.text = "Restore defaults"
+	_reset_btn.text = tr("Restore defaults")
 	for p: String in _tabs:
 		_tabs[p].button_pressed = p == page
 	var at := _scroll.scroll_vertical
 	for c: Node in _rows.get_children():
 		_rows.remove_child(c)
 		c.queue_free()
-	_heading.text = page
-	_about.text = ABOUT[page]
+	_heading.text = tr(page)
+	_about.text = tr(ABOUT[page])
 	match page:
 		"Display":
 			_page_display()
@@ -316,50 +316,58 @@ func _show(page: String, keep_scroll := false) -> void:
 # ── the groups ───────────────────────────────────────────────────────────────
 
 func _page_display() -> void:
+	var langs: Array = [[tr("System language"), ""]]
+	for l: Array in I18n.LANGS:
+		langs.append([l[1], l[0]])
+	var lang_pick := _choice("ui/language", langs)
+	# Words composed here do not follow a change of language by themselves: the whole
+	# page is laid out again, in the new language, on the same group.
+	lang_pick.item_selected.connect(func(_i: int) -> void: _build.call_deferred())
+	_row(tr("Language"), tr("The language of menus, buttons and messages. Card names and card text stay in English for now."), lang_pick)
 	var windowed := int(Settings.get_v("display/mode")) == 0
-	_row("Window mode", "Borderless fullscreen switches to other programs quickly; exclusive fullscreen takes the whole screen for the game.",
-		_choice("display/mode", [["Windowed", 0], ["Borderless fullscreen", 1], ["Exclusive fullscreen", 2]], true))
+	_row(tr("Window mode"), tr("Borderless fullscreen switches to other programs quickly; exclusive fullscreen takes the whole screen for the game."),
+		_choice("display/mode", [[tr("Windowed"), 0], [tr("Borderless fullscreen"), 1], [tr("Exclusive fullscreen"), 2]], true))
 	var res: Array = []
 	for r: String in Settings.resolutions():
 		res.append([r.replace("x", " × "), r])
 	var res_pick := _choice("display/resolution", res)
 	_enable(res_pick, windowed)
-	_row("Resolution", "The size of the window." if windowed else "The size of the window. Fullscreen uses the whole screen.", res_pick)
+	_row(tr("Resolution"), tr("The size of the window.") if windowed else tr("The size of the window. Fullscreen uses the whole screen."), res_pick)
 	var screens: Array = []
 	for i in DisplayServer.get_screen_count():
 		var sz := DisplayServer.screen_get_size(i)
-		screens.append(["Monitor %d  ·  %d × %d" % [i + 1, sz.x, sz.y], i])
+		screens.append([tr("Monitor %d  ·  %d × %d") % [i + 1, sz.x, sz.y], i])
 	var scr_pick := _choice("display/screen", screens)
 	_enable(scr_pick, screens.size() >= 2)
-	_row("Monitor", "The screen the game is shown on.", scr_pick)
-	_row("Vertical sync", "Matches the picture to the screen so it does not tear. Adaptive lets go of the screen's pace when the game falls behind it.",
-		_choice("display/vsync", [["Off", 0], ["On", 1], ["Adaptive", 2]]))
+	_row(tr("Monitor"), tr("The screen the game is shown on."), scr_pick)
+	_row(tr("Vertical sync"), tr("Matches the picture to the screen so it does not tear. Adaptive lets go of the screen's pace when the game falls behind it."),
+		_choice("display/vsync", [[tr("Off"), 0], [tr("On"), 1], [tr("Adaptive"), 2]]))
 	var caps: Array = []
 	for f: int in Settings.FPS_LIMITS:
-		caps.append(["No limit" if f == 0 else "%d FPS" % f, f])
-	_row("Frame rate limit", "The most pictures drawn each second. A lower limit keeps the computer cooler and quieter.", _choice("display/max_fps", caps))
-	_row("Show frame rate", "A small counter in the corner of the screen.", _toggle("display/show_fps"))
+		caps.append([tr("No limit") if f == 0 else tr("%d FPS") % f, f])
+	_row(tr("Frame rate limit"), tr("The most pictures drawn each second. A lower limit keeps the computer cooler and quieter."), _choice("display/max_fps", caps))
+	_row(tr("Show frame rate"), tr("A small counter in the corner of the screen."), _toggle("display/show_fps"))
 
 
 func _page_graphics() -> void:
-	_row("Anti-aliasing", "Smooths the edges of the cards and the table. Higher is smoother and asks more of the computer.",
-		_choice("graphics/msaa", [["Off", 0], ["2×", 1], ["4×", 2], ["8×", 3]]))
-	_row("Render scale", "How finely the table is drawn. Lower it if the game runs slowly; words and menus stay sharp.", _slide("graphics/render_scale", 50, 100, 5, "%"))
-	_row("Battlefield light on cards", "Off, cards show their printed colours. On, they take the colour of the battleground's light.", _toggle("display/cards_lit"))
-	_row("Screen shake", "The table jolts when a heavy blow lands.", _toggle("graphics/shake"))
+	_row(tr("Anti-aliasing"), tr("Smooths the edges of the cards and the table. Higher is smoother and asks more of the computer."),
+		_choice("graphics/msaa", [[tr("Off"), 0], ["2×", 1], ["4×", 2], ["8×", 3]]))
+	_row(tr("Render scale"), tr("How finely the table is drawn. Lower it if the game runs slowly; words and menus stay sharp."), _slide("graphics/render_scale", 50, 100, 5, "%"))
+	_row(tr("Battlefield light on cards"), tr("Off, cards show their printed colours. On, they take the colour of the battleground's light."), _toggle("display/cards_lit"))
+	_row(tr("Screen shake"), tr("The table jolts when a heavy blow lands."), _toggle("graphics/shake"))
 
 
 func _page_audio() -> void:
-	_row("Sound", "Turns every sound on or off.", _toggle("audio/sound"))
-	_row("Master volume", "How loud everything is.", _slide("audio/master", 0, 100, 5, "%", true))
-	_row("Sound effects", "Cards, attacks and the table.", _slide("audio/sfx", 0, 100, 5, "%", true))
-	_row("Music", "The game has no music yet: this is kept for when it does.", _slide("audio/music", 0, 100, 5, "%"))
-	_row("Mute in the background", "Silent while another window is in front.", _toggle("audio/mute_unfocused"))
+	_row(tr("Sound"), tr("Turns every sound on or off."), _toggle("audio/sound"))
+	_row(tr("Master volume"), tr("How loud everything is."), _slide("audio/master", 0, 100, 5, "%", true))
+	_row(tr("Sound effects"), tr("Cards, attacks and the table."), _slide("audio/sfx", 0, 100, 5, "%", true))
+	_row(tr("Music"), tr("The game has no music yet: this is kept for when it does."), _slide("audio/music", 0, 100, 5, "%"))
+	_row(tr("Mute in the background"), tr("Silent while another window is in front."), _toggle("audio/mute_unfocused"))
 
 
 func _page_gameplay() -> void:
-	_row("Game speed", "How fast a battle against the computer plays out. Online games always run at normal speed.",
-		_choice("game/speed", [["Normal", 0], ["Fast  ·  1.5×", 1], ["Very fast  ·  2×", 2]]))
+	_row(tr("Game speed"), tr("How fast a battle against the computer plays out. Online games always run at normal speed."),
+		_choice("game/speed", [[tr("Normal"), 0], [tr("Fast  ·  1.5×"), 1], [tr("Very fast  ·  2×"), 2]]))
 	# The card back, with a small picture of the one chosen.
 	var hold := HBoxContainer.new()
 	hold.add_theme_constant_override("separation", 12)
@@ -375,27 +383,27 @@ func _page_gameplay() -> void:
 		view.texture = Card.load_back(pick.get_item_metadata(i))
 		UiKit.pop(view, 1.2))
 	hold.add_child(pick)
-	_row("Card back", "The back of every card on the table.", hold)
+	_row(tr("Card back"), tr("The back of every card on the table."), hold)
 
 
 func _page_controls() -> void:
 	for k: Array in Settings.KEYS:
 		var key: String = k[0]
 		var b := _plate_button(Settings.key_name(int(Settings.get_v(key))), "button", "", Vector2(240, 42), 18, CREAM, CREAM)
-		b.tooltip_text = "Press, then press the key to use"
+		b.tooltip_text = tr("Press, then press the key to use")
 		b.pressed.connect(func() -> void:
 			if _listening != "":
 				_show(_page, true)
 				return
 			_listening = key
 			_listen_btn = b
-			b.text = "Press a key ...")
-		_row(k[1], "", b)
+			b.text = tr("Press a key ..."))
+		_row(tr(k[1]), "", b)
 	for m: Array in MOUSE:
-		var l := UiKit.label(null, m[0], 19, BRONZE)
+		var l := UiKit.label(null, tr(m[0]), 19, BRONZE)
 		l.custom_minimum_size.x = 240
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_row(m[1], "", l)
+		_row(tr(m[1]), "", l)
 
 
 # ── the pieces ───────────────────────────────────────────────────────────────
@@ -466,7 +474,7 @@ func _toggle(key: String) -> Button:
 	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.custom_minimum_size = size
-	b.tooltip_text = "On or off"
+	b.tooltip_text = tr("On or off")
 	var empty := StyleBoxEmpty.new()
 	for st: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		b.add_theme_stylebox_override(st, empty)

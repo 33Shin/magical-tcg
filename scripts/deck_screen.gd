@@ -21,7 +21,23 @@ extends CanvasLayer
 ## Done was pressed. `id` is the deck that was being shown.
 signal done(id: String)
 
-const TYPE_TABS := [["unit", "Creatures", "icon_creature"], ["tactic", "Tactics", "icon_tactic"], ["gear", "Gear", "icon_gear"], ["field", "Fields", "icon_field"], ["energy", "Energy", "icon_energy"]]
+const TYPE_TABS := [
+	["unit",
+		"Creatures", #i18n
+		"icon_creature"],
+	["tactic",
+		"Tactics", #i18n
+		"icon_tactic"],
+	["gear",
+		"Gear", #i18n
+		"icon_gear"],
+	["field",
+		"Fields", #i18n
+		"icon_field"],
+	["energy",
+		"Energy", #i18n
+		"icon_energy"],
+]
 ## A card in the grid, and a strip in the deck list.
 const CELL := Vector2(164, 229)
 const PILL_H := 36.0
@@ -108,7 +124,7 @@ func _ready() -> void:
 	var glass := UiKit.icon(UiKit.tex("icon_search"), 26)
 	glass.modulate = UiKit.DIM
 	bar.add_child(glass)
-	search = UiKit.edit("Search name or rules text", 18, false)
+	search = UiKit.edit(tr("Search name or rules text"), 18, false)
 	search.custom_minimum_size = Vector2(300, 46)
 	search.clear_button_enabled = true
 	search.text_changed.connect(func(t: String) -> void:
@@ -118,14 +134,14 @@ func _ready() -> void:
 	var gap1 := Control.new()
 	gap1.custom_minimum_size.x = 10
 	bar.add_child(gap1)
-	all_btn = UiKit.button("All", 17, false, true)
-	all_btn.tooltip_text = "Every kind of card"
+	all_btn = UiKit.button(tr("All"), 17, false, true)
+	all_btn.tooltip_text = tr("Every kind of card")
 	all_btn.pressed.connect(func() -> void:
 		f_type = ""
 		_fill_grid(true))
 	bar.add_child(all_btn)
 	for t: Array in TYPE_TABS:
-		var b := UiKit.icon_toggle(UiKit.tex(t[2]), t[1])
+		var b := UiKit.icon_toggle(UiKit.tex(t[2]), tr(t[1]))
 		var id: String = t[0]
 		b.pressed.connect(func() -> void:
 			f_type = "" if f_type == id else id
@@ -136,7 +152,7 @@ func _ready() -> void:
 	gap2.custom_minimum_size.x = 10
 	bar.add_child(gap2)
 	for e: String in Decks.ELEM_ORDER:
-		var b := UiKit.icon_toggle(CardFace.energy_icon(e, 64), DB.elem_name(e))
+		var b := UiKit.icon_toggle(CardFace.energy_icon(e, 64), tr(DB.elem_name(e)))
 		b.pressed.connect(func() -> void:
 			f_elem = "" if f_elem == e else e
 			_fill_grid(true))
@@ -145,8 +161,8 @@ func _ready() -> void:
 	var gap3 := Control.new()
 	gap3.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(gap3)
-	only_btn = UiKit.button("In this deck", 17, false, true)
-	only_btn.tooltip_text = "Show only the cards this deck has"
+	only_btn = UiKit.button(tr("In this deck"), 17, false, true)
+	only_btn.tooltip_text = tr("Show only the cards this deck has")
 	only_btn.pressed.connect(func() -> void: _set_only(not only_deck))
 	bar.add_child(only_btn)
 	UiKit.divider(left)
@@ -170,7 +186,7 @@ func _ready() -> void:
 	banner.custom_minimum_size = Vector2(0, 104)
 	banner.clip_contents = true
 	right.add_child(banner)
-	about_edit = UiKit.edit("What is this deck about?", 15, false)
+	about_edit = UiKit.edit(tr("What is this deck about?"), 15, false)
 	about_edit.max_length = 160
 	about_edit.text_changed.connect(func(_t: String) -> void: _on_renamed())
 	right.add_child(about_edit)
@@ -214,14 +230,14 @@ func _ready() -> void:
 	var ends := HBoxContainer.new()
 	ends.add_theme_constant_override("separation", 8)
 	right.add_child(ends)
-	copy_btn = UiKit.button("Copy", 19)
+	copy_btn = UiKit.button(tr("Copy"), 19)
 	copy_btn.icon = UiKit.tex("icon_copy")
 	copy_btn.custom_minimum_size = Vector2(124, 60)
-	copy_btn.tooltip_text = "Make your own copy of this deck, which you can change"
+	copy_btn.tooltip_text = tr("Make your own copy of this deck, which you can change")
 	copy_btn.pressed.connect(_on_copy)
 	ends.add_child(copy_btn)
-	play_btn = UiKit.button("Done", 28, true)
-	play_btn.tooltip_text = "Back to the decks"
+	play_btn = UiKit.button(tr("Done"), 28, true)
+	play_btn.tooltip_text = tr("Back to the decks")
 	play_btn.custom_minimum_size.y = 60
 	play_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	play_btn.pressed.connect(_on_play)
@@ -265,7 +281,7 @@ func _fill_banner() -> void:
 	UiKit.fill(banner, art)
 	UiKit.glide(art, {"tex_zoom": 1.0}, 0.7)
 	UiKit.appear(art, 0.0, 0.25)
-	name_edit = UiKit.edit("Deck name", 26)
+	name_edit = UiKit.edit(tr("Deck name"), 26)
 	name_edit.max_length = 40
 	name_edit.text = deck.name
 	name_edit.editable = deck.user
@@ -308,7 +324,7 @@ func _fill_deck(changed := "", added := true) -> void:
 		if DB.by_name(k).is_empty():
 			rows_box.add_child(_pill({"name": k, "elem": "neutral", "type": "?"}, deck.cards[k]))
 	if deck.cards.is_empty():
-		var l := UiKit.label(rows_box, "This deck is empty. Click cards on the left to put them in.", 16, UiKit.DIM, false)
+		var l := UiKit.label(rows_box, tr("This deck is empty. Click cards on the left to put them in."), 16, UiKit.DIM, false)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rows_scroll.set_deferred("scroll_vertical", keep)
 
@@ -327,7 +343,7 @@ func _fill_deck(changed := "", added := true) -> void:
 	if changed != "" and _pills.has(changed):
 		_flash(_pills[changed], added)
 	count_bar.add_theme_stylebox_override("fill", UiKit.flat(col.darkened(0.15), Color(0, 0, 0, 0), 6, 0, 0))
-	problems_lbl.text = "\n".join(probs.slice(0, 2)) + ("\n… and %d more" % (probs.size() - 2) if probs.size() > 2 else "")
+	problems_lbl.text = "\n".join(probs.slice(0, 2)) + ("\n" + tr("… and %d more") % (probs.size() - 2) if probs.size() > 2 else "")
 	problems_lbl.tooltip_text = "\n".join(probs)
 	problems_lbl.visible = not probs.is_empty()
 
@@ -336,7 +352,7 @@ func _fill_deck(changed := "", added := true) -> void:
 	for t: Array in TYPE_TABS:
 		if s.types.has(t[0]):
 			var ic := UiKit.icon(UiKit.tex(t[2]), 22)
-			ic.tooltip_text = t[1]
+			ic.tooltip_text = tr(t[1])
 			types_row.add_child(ic)
 			ic.modulate = UiKit.GOLD
 			var c := UiKit.label(types_row, "%d" % s.types[t[0]], 17, UiKit.INK)
@@ -347,8 +363,8 @@ func _fill_deck(changed := "", added := true) -> void:
 		var need := int(s.costs.get(e, 0))
 		var have := int(s.energy.get(e, 0))
 		if need > 0 or have > 0:
-			parts.append("%s %d of %d%s" % [DB.elem_name(e), have, need, " (none!)" if need > 0 and have == 0 and s.special == 0 else ""])
-	stats_lbl.text = "Basic creatures %d.  Energy cards against costs: %s." % [s.basics, ", ".join(parts)] if not parts.is_empty() else ""
+			parts.append(tr("%s %d of %d%s") % [tr(DB.elem_name(e)), have, need, " " + tr("(none!)") if need > 0 and have == 0 and s.special == 0 else ""])
+	stats_lbl.text = tr("Basic creatures %d.  Energy cards against costs: %s.") % [s.basics, ", ".join(parts)] if not parts.is_empty() else ""
 	stats_lbl.visible = stats_lbl.text != ""
 	copy_btn.visible = not deck.user
 
@@ -401,9 +417,9 @@ func _pill(d: Dictionary, n: int) -> Control:
 	nm.add_theme_constant_override("shadow_offset_y", 1)
 	var info := ""
 	if d.type == "unit":
-		info = "Prime" if int(d.get("prize", 1)) > 1 else ("Basic" if d.stage == 0 else "Stage %d" % d.stage)
+		info = tr("Prime") if int(d.get("prize", 1)) > 1 else (tr("Basic") if d.stage == 0 else tr("Stage %d") % d.stage)
 	elif d.type == "tactic":
-		info = "Divine" if d.kind == "divine" else ""
+		info = tr("Divine") if d.kind == "divine" else ""
 	if info != "":
 		var tag := UiKit.label(line, info, 13, Color.WHITE)
 		tag.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 1))
@@ -472,11 +488,11 @@ func _fill_grid(deal := false) -> void:
 	grid_scroll.set_deferred("scroll_vertical", 0 if deal else keep)
 	hint_lbl.add_theme_color_override("font_color", UiKit.DIM)
 	if cards.is_empty():
-		hint_lbl.text = "No cards match." if not only_deck or not deck.cards.is_empty() else "Nothing in this deck yet. Turn off \"In this deck\" to see every card."
+		hint_lbl.text = tr("No cards match.") if not only_deck or not deck.cards.is_empty() else tr("Nothing in this deck yet. Turn off \"In this deck\" to see every card.")
 	elif deck.user:
-		hint_lbl.text = "Left click a card to put a copy in the deck, right click to take one out. Changes are saved as you go."
+		hint_lbl.text = tr("Left click a card to put a copy in the deck, right click to take one out. Changes are saved as you go.")
 	else:
-		hint_lbl.text = "Ready-made decks cannot be changed. Press Copy to make one of your own from this deck."
+		hint_lbl.text = tr("Ready-made decks cannot be changed. Press Copy to make one of your own from this deck.")
 
 
 ## A card in the grid: its face, and under it one pip for each copy the deck may hold,
@@ -679,7 +695,7 @@ func _free_name(base: String) -> String:
 
 ## Carry on with your own copy of the deck on screen.
 func _on_copy() -> void:
-	var d := Decks.copy_of(deck, _free_name(deck.name + " (copy)"))
+	var d := Decks.copy_of(deck, _free_name(tr("%s (copy)") % deck.name))
 	Decks.save(d)
 	_select(d)
 

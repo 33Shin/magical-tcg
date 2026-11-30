@@ -101,13 +101,13 @@ func _ready() -> void:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 8)
 	left.add_child(top)
-	top.add_child(UiKit.back_button(_back, "Back to the Online screen" if for_online else "Back to the title screen"))
+	top.add_child(UiKit.back_button(_back, tr("Back to the Online screen") if for_online else tr("Back to the title screen")))
 	var title_gap := Control.new()
 	title_gap.custom_minimum_size.x = 10
 	top.add_child(title_gap)
-	var title := UiKit.label(top, "Decks", 44, UiKit.GOLD)
+	var title := UiKit.label(top, tr("Decks"), 44, UiKit.GOLD)
 	title.custom_minimum_size.x = 130
-	for k: Array in [["", "All"], ["mine", "Yours"], ["made", "Ready-made"]]:
+	for k: Array in [["", tr("All")], ["mine", tr("Yours")], ["made", tr("Ready-made")]]:
 		var b := UiKit.button(k[1], 18, false, true)
 		var id: String = k[0]
 		b.pressed.connect(func() -> void:
@@ -119,7 +119,7 @@ func _ready() -> void:
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(gap)
 	for e: String in Decks.ELEM_ORDER:
-		var b := UiKit.icon_toggle(CardFace.energy_icon(e, 64), "Only decks with %s creatures" % DB.elem_name(e))
+		var b := UiKit.icon_toggle(CardFace.energy_icon(e, 64), tr("Only decks with %s creatures") % tr(DB.elem_name(e)))
 		b.pressed.connect(func() -> void:
 			f_elem = "" if f_elem == e else e
 			_fill_tiles())
@@ -139,23 +139,23 @@ func _ready() -> void:
 	var acts := HBoxContainer.new()
 	acts.add_theme_constant_override("separation", 10)
 	left.add_child(acts)
-	edit_btn = UiKit.button("Edit deck", 20)
+	edit_btn = UiKit.button(tr("Edit deck"), 20)
 	edit_btn.icon = UiKit.tex("icon_edit")
 	edit_btn.custom_minimum_size.x = 190
 	edit_btn.pressed.connect(func() -> void: chosen.emit("edit", deck.id, foe_id))
 	acts.add_child(edit_btn)
-	copy_btn = UiKit.button("Copy", 20)
+	copy_btn = UiKit.button(tr("Copy"), 20)
 	copy_btn.icon = UiKit.tex("icon_copy")
 	copy_btn.custom_minimum_size.x = 140
-	copy_btn.tooltip_text = "Make your own copy of this deck, which you can change"
+	copy_btn.tooltip_text = tr("Make your own copy of this deck, which you can change")
 	copy_btn.pressed.connect(_on_copy)
 	acts.add_child(copy_btn)
-	del_btn = UiKit.button("Delete", 20)
+	del_btn = UiKit.button(tr("Delete"), 20)
 	del_btn.icon = UiKit.tex("icon_trash")
 	del_btn.custom_minimum_size.x = 150
 	del_btn.pressed.connect(_on_delete)
 	acts.add_child(del_btn)
-	active_btn = UiKit.button("Set active", 20)
+	active_btn = UiKit.button(tr("Set active"), 20)
 	active_btn.custom_minimum_size.x = 170
 	active_btn.pressed.connect(func() -> void: _make_active(deck))
 	active_btn.visible = not for_online
@@ -200,12 +200,12 @@ func _ready() -> void:
 	opts.add_theme_constant_override("v_separation", 8)
 	right.add_child(opts)
 	# An online game's opponent and battleground are not chosen here.
-	var foe_lbl := UiKit.label(opts, "Opponent", 17, UiKit.DIM)
+	var foe_lbl := UiKit.label(opts, tr("Opponent"), 17, UiKit.DIM)
 	foe_pick = UiKit.picker()
 	foe_pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foe_pick.item_selected.connect(func(i: int) -> void: foe_id = foe_pick.get_item_metadata(i))
 	opts.add_child(foe_pick)
-	var ground_lbl := UiKit.label(opts, "Battleground", 17, UiKit.DIM)
+	var ground_lbl := UiKit.label(opts, tr("Battleground"), 17, UiKit.DIM)
 	ground_pick = UiKit.picker()
 	ground_pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ground_pick.item_selected.connect(func(i: int) -> void: ground_id = ground_pick.get_item_metadata(i))
@@ -213,7 +213,7 @@ func _ready() -> void:
 	for c: Control in [foe_lbl, foe_pick, ground_lbl, ground_pick]:
 		c.visible = not for_online
 	# The back of every card on the table, with a small picture of the one chosen.
-	UiKit.label(opts, "Card back", 17, UiKit.DIM)
+	UiKit.label(opts, tr("Card back"), 17, UiKit.DIM)
 	var back_row := HBoxContainer.new()
 	back_row.add_theme_constant_override("separation", 10)
 	back_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -240,7 +240,7 @@ func _ready() -> void:
 		# Every stack on screen shows the new back.
 		for bx: ColorRect in _backs:
 			UiKit.paint(bx, {"tex": _back_tex}))
-	battle_btn = UiKit.button("Use this deck" if for_online else "Battle", 32 if for_online else 36, true)
+	battle_btn = UiKit.button(tr("Use this deck") if for_online else tr("Battle"), 32 if for_online else 36, true)
 	battle_btn.custom_minimum_size.y = 76
 	battle_btn.pressed.connect(func() -> void:
 		if for_online:
@@ -258,7 +258,7 @@ func _ready() -> void:
 	preview = UiKit.make_preview(root)
 
 	var all := Decks.all()
-	foe_pick.add_item("A random deck")
+	foe_pick.add_item(tr("A random deck"))
 	foe_pick.set_item_metadata(0, "")
 	for d: Dictionary in all:
 		if Decks.legal(d):
@@ -270,7 +270,7 @@ func _ready() -> void:
 		foe_id = ""
 	if ground_id == "?":
 		ground_id = FileAccess.get_file_as_string(LAST_GROUND).strip_edges() if FileAccess.file_exists(LAST_GROUND) else ""
-	ground_pick.add_item("Random")
+	ground_pick.add_item(tr("Random"))
 	ground_pick.set_item_metadata(0, "")
 	for g: String in Ground.ids():
 		ground_pick.add_item(Ground.title(g))
@@ -443,7 +443,7 @@ func _tile_name(b: Button, text: String, col: Color) -> void:
 
 
 func _tile(d: Dictionary) -> Button:
-	var b := _tile_button(d.about + ("\n" if d.about != "" else "") + "Double click to %s it" % ("edit" if d.user else "view"))
+	var b := _tile_button(d.about + ("\n" if d.about != "" else "") + (tr("Double click to edit it") if d.user else tr("Double click to view it")))
 	var legal := Decks.legal(d)
 	var top := _stack(b, {"tex": UiKit.art(Decks.cover(d)), "shade": Color(0.02, 0.03, 0.07, 0.92), "shade_from": 0.6, "dull": 0.0 if legal else 0.85})
 	# The deck's elements along the foot of the card.
@@ -457,14 +457,14 @@ func _tile(d: Dictionary) -> Button:
 		icons.add_child(UiKit.icon(CardFace.energy_icon(e, 44), 22))
 	top.add_child(icons)
 	if d.user or not legal:
-		var tag := UiKit.label(top, "Yours" if legal else "%d / %d" % [Decks.count(d), Decks.SIZE], 13, UiKit.NAVY if legal else Color.WHITE)
+		var tag := UiKit.label(top, tr("Yours") if legal else "%d / %d" % [Decks.count(d), Decks.SIZE], 13, UiKit.NAVY if legal else Color.WHITE)
 		var chip := UiKit.flat(UiKit.GOLD if legal else Color(0.78, 0.22, 0.17), Color(0, 0, 0, 0), 9, 0, 3)
 		chip.content_margin_left = 8
 		chip.content_margin_right = 8
 		tag.add_theme_stylebox_override("normal", chip)
 		tag.position = Vector2(UiKit.PAD + 7, UiKit.PAD + 7)
 	_tile_name(b, d.name, Color(0.98, 0.95, 0.88) if legal else UiKit.BAD)
-	var on := UiKit.label(top, "Active", 13, UiKit.NAVY)
+	var on := UiKit.label(top, tr("Active"), 13, UiKit.NAVY)
 	var on_chip := UiKit.flat(Color(0.55, 0.9, 0.6), Color(0, 0, 0, 0), 9, 0, 3)
 	on_chip.content_margin_left = 8
 	on_chip.content_margin_right = 8
@@ -485,7 +485,7 @@ func _tile(d: Dictionary) -> Button:
 
 ## The first tile: start an empty deck of your own and open it in the editor.
 func _new_tile() -> Button:
-	var b := _tile_button("Start an empty deck of your own")
+	var b := _tile_button(tr("Start an empty deck of your own"))
 	b.toggle_mode = false
 	var top := _stack(b, {"top": Color(0.13, 0.16, 0.27, 0.82), "bottom": Color(0.06, 0.08, 0.14, 0.82), "rim": Color(1.0, 0.86, 0.5, 0.55)})
 	var plus := UiKit.icon(UiKit.tex("icon_plus"), 64)
@@ -500,7 +500,7 @@ func _new_tile() -> Button:
 	b.mouse_exited.connect(func() -> void:
 		UiKit.tween(plus, "rotation", 0.0, 0.3)
 		UiKit.tween(plus, "scale", Vector2.ONE, 0.25))
-	_tile_name(b, "New deck", UiKit.GOLD)
+	_tile_name(b, tr("New deck"), UiKit.GOLD)
 	b.pressed.connect(func() -> void:
 		if not _swipe.dragging:
 			_on_new())
@@ -522,7 +522,7 @@ func _select(d: Dictionary) -> void:
 	UiKit.paint(_banner_box, {"tex": UiKit.art(Decks.cover(d))})
 	name_lbl.text = d.name
 	UiKit.fit(name_lbl, 30, 18, 384)
-	kind_lbl.text = "%s  ·  %s" % [Decks.elem_text(d), "your deck" if d.user else "ready-made"]
+	kind_lbl.text = "%s  ·  %s" % [Decks.elem_text(d), tr("your deck") if d.user else tr("ready-made")]
 	about_lbl.text = d.about
 	about_lbl.visible = d.about != ""
 	if fresh:
@@ -546,23 +546,23 @@ func _select(d: Dictionary) -> void:
 	var parts: Array = []
 	for t: String in Decks.TYPE_ORDER:
 		if s.types.has(t):
-			parts.append("%s %d" % [Decks.TYPE_TITLE[t], s.types[t]])
+			parts.append("%s %d" % [tr(Decks.TYPE_TITLE[t]), s.types[t]])
 	stats_lbl.text = "  ·  ".join(parts)
 	var probs := Decks.problems(d)
-	problems_lbl.text = "This deck cannot be played yet. " + " ".join(probs.slice(0, 2)) if not probs.is_empty() else ""
+	problems_lbl.text = tr("This deck cannot be played yet.") + " " + " ".join(probs.slice(0, 2)) if not probs.is_empty() else ""
 	problems_lbl.visible = not probs.is_empty()
 	UiKit.enable(battle_btn, probs.is_empty())
-	edit_btn.text = "Edit deck" if d.user else "View deck"
-	edit_btn.tooltip_text = "Change this deck's cards" if d.user else "Look through this deck card by card"
+	edit_btn.text = tr("Edit deck") if d.user else tr("View deck")
+	edit_btn.tooltip_text = tr("Change this deck's cards") if d.user else tr("Look through this deck card by card")
 	UiKit.enable(del_btn, d.user)
 	var is_active: bool = d.id == _active_id
-	active_btn.text = "Active deck" if is_active else "Set active"
+	active_btn.text = tr("Active deck") if is_active else tr("Set active")
 	UiKit.enable(active_btn, not is_active and probs.is_empty())
-	active_btn.tooltip_text = "The deck you bring to an online game" if is_active else ("Bring this deck to online games" if probs.is_empty() else "This deck cannot be played yet")
-	del_btn.text = "Really?" if _del_armed else "Delete"
+	active_btn.tooltip_text = tr("The deck you bring to an online game") if is_active else (tr("Bring this deck to online games") if probs.is_empty() else tr("This deck cannot be played yet"))
+	del_btn.text = tr("Really?") if _del_armed else tr("Delete")
 	if _del_armed:
 		UiKit.shake(del_btn)
-	del_btn.tooltip_text = "Delete this deck" if d.user else "Ready-made decks cannot be deleted"
+	del_btn.tooltip_text = tr("Delete this deck") if d.user else tr("Ready-made decks cannot be deleted")
 
 
 ## One of the deck's key cards in the panel: dealt in, it tips and grows under the mouse
@@ -571,23 +571,23 @@ func _key_card(card: String, i: int, fresh: bool) -> Control:
 	var hold := Control.new()
 	hold.custom_minimum_size = Vector2(126, 176)
 	hold.mouse_filter = Control.MOUSE_FILTER_STOP
-	var tr := UiKit.icon(faces.get(card), 0)
-	tr.size = hold.custom_minimum_size
-	tr.pivot_offset = tr.size * 0.5
-	hold.add_child(tr)
+	var face := UiKit.icon(faces.get(card), 0)
+	face.size = hold.custom_minimum_size
+	face.pivot_offset = face.size * 0.5
+	hold.add_child(face)
 	if fresh:
-		tr.rotation = deg_to_rad(-8.0 + 8.0 * i)
-		UiKit.tween(tr, "rotation", 0.0, 0.4, Tween.TRANS_BACK, Tween.EASE_OUT, 0.12 + 0.07 * i)
-		UiKit.rise(tr, 0.12 + 0.07 * i, 26.0)
+		face.rotation = deg_to_rad(-8.0 + 8.0 * i)
+		UiKit.tween(face, "rotation", 0.0, 0.4, Tween.TRANS_BACK, Tween.EASE_OUT, 0.12 + 0.07 * i)
+		UiKit.rise(face, 0.12 + 0.07 * i, 26.0)
 	hold.mouse_entered.connect(func() -> void:
 		hold.z_index = 2
-		UiKit.tween(tr, "scale", Vector2.ONE * 1.1, 0.16, Tween.TRANS_BACK)
-		UiKit.tween(tr, "rotation", deg_to_rad(-3.0 + 3.0 * i), 0.16)
+		UiKit.tween(face, "scale", Vector2.ONE * 1.1, 0.16, Tween.TRANS_BACK)
+		UiKit.tween(face, "rotation", deg_to_rad(-3.0 + 3.0 * i), 0.16)
 		UiKit.show_preview(preview, faces.get(card), hold))
 	hold.mouse_exited.connect(func() -> void:
 		hold.z_index = 0
-		UiKit.tween(tr, "scale", Vector2.ONE, 0.2)
-		UiKit.tween(tr, "rotation", 0.0, 0.2)
+		UiKit.tween(face, "scale", Vector2.ONE, 0.2)
+		UiKit.tween(face, "rotation", 0.0, 0.2)
 		preview.visible = false)
 	return hold
 
@@ -629,13 +629,13 @@ func _free_name(base: String) -> String:
 
 
 func _on_new() -> void:
-	var d := Decks.blank(_free_name("New Deck"))
+	var d := Decks.blank(_free_name(tr("New Deck")))
 	Decks.save(d)
 	chosen.emit("edit", d.id, foe_id)
 
 
 func _on_copy() -> void:
-	var d := Decks.copy_of(deck, _free_name(deck.name + " (copy)"))
+	var d := Decks.copy_of(deck, _free_name(tr("%s (copy)") % deck.name))
 	Decks.save(d)
 	chosen.emit("edit", d.id, foe_id)
 

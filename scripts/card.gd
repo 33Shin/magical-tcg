@@ -183,7 +183,7 @@ static func back_ids() -> Array:
 
 ## What a card back is called on screen (its file name: azure_vortex -> Azure Vortex).
 static func back_title(id: String) -> String:
-	return "Classic" if id == "back" else id.capitalize()
+	return I18n.t("Classic") if id == "back" else id.capitalize()
 
 
 static func load_back(id: String) -> Texture2D:

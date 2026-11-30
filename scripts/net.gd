@@ -39,10 +39,10 @@ signal never
 
 func _ready() -> void:
 	multiplayer.peer_connected.connect(_on_peer)
-	multiplayer.peer_disconnected.connect(func(_id: int) -> void: _drop("The opponent left the game."))
+	multiplayer.peer_disconnected.connect(func(_id: int) -> void: _drop(tr("The opponent left the game.")))
 	multiplayer.connected_to_server.connect(func() -> void: linked.emit())
-	multiplayer.connection_failed.connect(func() -> void: _drop("Could not reach the host."))
-	multiplayer.server_disconnected.connect(func() -> void: _drop("The host left the game."))
+	multiplayer.connection_failed.connect(func() -> void: _drop(tr("Could not reach the host.")))
+	multiplayer.server_disconnected.connect(func() -> void: _drop(tr("The host left the game.")))
 
 
 func _exit_tree() -> void:

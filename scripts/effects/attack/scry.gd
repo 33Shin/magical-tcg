@@ -8,7 +8,7 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var who: String = op.get("who", "own")
 	var q: int = 1 - p if who == "foe" else p
 	if who == "choose" and g.human(p):
-		var k: int = await g.choose_option("Look at which deck?", ["Your deck", "The opponent's deck"])
+		var k: int = await g.choose_option(I18n.t("Look at which deck?"), [I18n.t("Your deck"), I18n.t("The opponent's deck")])
 		q = 1 - p if k == 1 else p
 	await g.scry(p, q, int(op.n))
 

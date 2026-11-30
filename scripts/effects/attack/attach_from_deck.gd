@@ -16,7 +16,7 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var onto: Card = us[0]
 	if g.human(p):
 		idx.sort_custom(func(a: int, b: int) -> bool: return deck[a].name < deck[b].name)
-		var k: int = await g.choose_card("Your deck  ·  choose %s to attach" % Game.WHAT_NAME[what], idx.map(func(i: int) -> Dictionary: return g._tile(deck[i])))
+		var k: int = await g.choose_card(I18n.t("Your deck  ·  choose %s to attach") % I18n.t(Game.WHAT_NAME[what]), idx.map(func(i: int) -> Dictionary: return g._tile(deck[i])))
 		at = idx[clampi(k, 0, idx.size() - 1)]
 		if us.size() > 1:
 			var t := await g.pick_target(x.a, us)
@@ -39,14 +39,14 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var d: Dictionary = deck[at]
 	deck.remove_at(at)
 	g.mix(deck)
-	g.note("P%d searches the deck for %s" % [p, d.name])
+	g.note(I18n.t("P%d searches the deck for %s") % [p, d.name])
 	var e := g.make_card(d, p)
 	e.snap(g.deck_top(p), Card.FLAT_DOWN, Game.PILE_S)
 	g.update_deck(p)
 	g.sfx("draw", -4.0, 0.7)
 	# Not the Energy played from the hand this turn.
 	var played: bool = pl.energy_played
-	g.note("P%d attaches %s to %s" % [p, d.name, onto.data.name])
+	g.note(I18n.t("P%d attaches %s to %s") % [p, d.name, onto.data.name])
 	await g.attach_energy(p, e, onto)
 	pl.energy_played = played
 	await g.shuffle_anim(p)

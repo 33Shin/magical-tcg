@@ -36,3 +36,6 @@ art/preview/
 
 # Standalone build made by build.bat
 build/
+
+# Full-size source fonts for tools/i18n_font.py (downloaded on first run)
+art/fonts/src/

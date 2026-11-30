@@ -13,6 +13,7 @@ static func title_font() -> Font:
 		var f := SystemFont.new()
 		f.font_names = PackedStringArray(["Palatino Linotype", "Book Antiqua", "Georgia", "serif"])
 		f.font_weight = 700
+		_with_jp(f, true)
 		_title_font = f
 	return _title_font
 
@@ -22,6 +23,7 @@ static func body_font() -> Font:
 		var f := SystemFont.new()
 		f.font_names = PackedStringArray(["Palatino Linotype", "Book Antiqua", "Georgia", "serif"])
 		f.font_italic = true
+		_with_jp(f, false)
 		_body_font = f
 	return _body_font
 
@@ -47,6 +49,8 @@ static func _panel(parent: Node, r: Rect2, style: StyleBox) -> Panel:
 
 static func _label(parent: Node, r: Rect2, text: String, font: Font, fsize: int, col: Color, center := false) -> Label:
 	var l := Label.new()
+	# Card faces stay English (see build()), even before the label reaches the face's tree.
+	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	# A line is centred by its whole box, which keeps room under the letters for tails
 	# like g and y; nudged down, the capitals and digits sit in the middle of the plate.
 	l.position = r.position + Vector2(0, roundf(fsize * 0.16))
@@ -102,8 +106,16 @@ static func text_font() -> Font:
 	if _text_font == null:
 		var f := SystemFont.new()
 		f.font_names = PackedStringArray(["Palatino Linotype", "Book Antiqua", "Georgia", "serif"])
+		_with_jp(f, false)
 		_text_font = f
 	return _text_font
+
+
+## Give font `f` the Japanese serif to fall back on, for the glyphs it lacks.
+static func _with_jp(f: Font, bold: bool) -> void:
+	var jp := I18n.font(bold)
+	if jp != null:
+		f.fallbacks = [jp]
 
 
 ## Word-wrapped rules text. Returns the height it is given, from an estimate of how
@@ -198,6 +210,9 @@ static func build(d: Dictionary) -> SubViewport:
 	vp.size = SZ
 	vp.disable_3d = true
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	# The card faces stay in English (the cards are their own words): nothing on one is
+	# ever looked up as a translation key.
+	vp.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	var col: Color = DB.ELEM[d.elem]
 	var epic: bool = d.get("epic", false)
 	var trim: Color = Color(1.0, 0.82, 0.4) if epic else col.lerp(Color(0.75, 0.75, 0.8), 0.35)
@@ -207,6 +222,7 @@ static func build(d: Dictionary) -> SubViewport:
 	var is_tactic: bool = d.type == "tactic"
 	var plate := TACTIC_PLATE if is_tactic else PLATE
 	var root := _panel(vp, Rect2(0, 0, SZ.x, SZ.y), _box(Color(0.035, 0.04, 0.06), 0))
+	root.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	# A creature's whole card body is its element's material (art/frame/<element>.png; its
 	# plain colour where there is no picture), with pale lines round its parts (gold on an
 	# epic). Other cards have a near-black body and coloured lines.
