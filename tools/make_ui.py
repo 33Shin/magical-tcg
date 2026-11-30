@@ -139,6 +139,14 @@ def energy():
     save(im, "energy")
 
 
-for f in (plus, search, trash, copy, edit, creature, tactic, gear, field, energy):
+def back():
+    """An arrow pointing left: the Back button in the top left corner of a screen."""
+    im, d = canvas()
+    line(d, [(78, 48), (22, 48)], 11)
+    line(d, [(44, 24), (20, 48), (44, 72)], 11)
+    save(im, "back")
+
+
+for f in (plus, search, trash, copy, edit, creature, tactic, gear, field, energy, back):
     f()
 print("icons written to", OUT)

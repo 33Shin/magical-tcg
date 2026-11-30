@@ -21,12 +21,20 @@ const SETTINGS_FILE := "user://settings.cfg"
 
 var settings_btn: Button
 var settings: PanelContainer
-var _sound_btn: Button
-var _fullscreen_btn: Button
-var _lit_btn: Button
 var _surrender_btn: Button
 var _surrender_armed := false
 var _settings_shade: ColorRect
+var _settings_page: SettingsScreen
+var log_btn: Button
+var log_panel: PanelContainer
+var _log_scroll: ScrollContainer
+var _log_rows: VBoxContainer
+var _log_head := ""
+## For each line of the log, the label of each of its cards' HP (null for a card that
+## is not a creature).
+var _log_states: Array = []
+## Gives the picture of a card's face by its name; the game sets it.
+var face_of: Callable
 
 var badge: Array[Panel] = []
 var life_lbl: Array[Label] = []
@@ -126,6 +134,7 @@ func _ready() -> void:
 	btn.pressed.connect(func() -> void: main_pressed.emit())
 	root.add_child(btn)
 	_build_settings()
+	_build_log()
 
 	phase_lbl = _mk_label(root, 22, Color(0.85, 0.88, 0.95))
 	phase_lbl.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -495,78 +504,46 @@ func show_preview(tex: Texture2D, hp := -1, dmg := 0, note := "") -> void:
 		_preview_tw.tween_property(preview, "modulate:a", 1.0, 0.12)
 
 
-## Whether sound is on (the saved setting; on when nothing is saved).
+## The settings the table and the deck screens ask for. They are kept by Settings.
 static func sound_on() -> bool:
-	var cf := ConfigFile.new()
-	if cf.load(SETTINGS_FILE) != OK:
-		return true
-	return bool(cf.get_value("audio", "sound", true))
+	return bool(Settings.get_v("audio/sound"))
 
 
 static func set_sound(on: bool) -> void:
-	AudioServer.set_bus_mute(0, not on)
-	var cf := ConfigFile.new()
-	cf.load(SETTINGS_FILE)
-	cf.set_value("audio", "sound", on)
-	cf.save(SETTINGS_FILE)
+	Settings.set_v("audio/sound", on)
 
 
-## Whether the game fills the screen (the saved setting; windowed when nothing is saved).
 static func fullscreen_on() -> bool:
-	var cf := ConfigFile.new()
-	if cf.load(SETTINGS_FILE) != OK:
-		return false
-	return bool(cf.get_value("display", "fullscreen", false))
+	return Settings.fullscreen()
 
 
 static func set_fullscreen(on: bool) -> void:
-	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)
-	var cf := ConfigFile.new()
-	cf.load(SETTINGS_FILE)
-	cf.set_value("display", "fullscreen", on)
-	cf.save(SETTINGS_FILE)
+	Settings.set_fullscreen(on)
 
 
-## Whether cards are lit by the battleground's light (the saved setting; off when nothing
-## is saved: cards are self-lit and show their printed colours).
+## Whether cards are lit by the battleground's light (off when nothing is saved: cards
+## are self-lit and show their printed colours).
 static func cards_lit() -> bool:
-	var cf := ConfigFile.new()
-	if cf.load(SETTINGS_FILE) != OK:
-		return false
-	return bool(cf.get_value("display", "cards_lit", false))
+	return bool(Settings.get_v("display/cards_lit"))
 
 
 static func set_cards_lit(on: bool) -> void:
-	Card.set_lit(on)
-	var cf := ConfigFile.new()
-	cf.load(SETTINGS_FILE)
-	cf.set_value("display", "cards_lit", on)
-	cf.save(SETTINGS_FILE)
+	Settings.set_v("display/cards_lit", on)
 
 
-## The card back the player chose (the saved setting; the first back when nothing is saved).
+## The card back the player chose (the first back when nothing is saved).
 static func card_back() -> String:
-	var cf := ConfigFile.new()
-	if cf.load(SETTINGS_FILE) != OK:
-		return Card.BACK_DEFAULT
-	return String(cf.get_value("cards", "back", Card.BACK_DEFAULT))
+	return String(Settings.get_v("cards/back"))
 
 
 static func set_card_back(id: String) -> void:
-	Card.set_back(Card.load_back(id))
-	var cf := ConfigFile.new()
-	cf.load(SETTINGS_FILE)
-	cf.set_value("cards", "back", id)
-	cf.save(SETTINGS_FILE)
+	Settings.set_v("cards/back", id)
 
 
-## The Menu button in the top right corner and the window it opens: sound on or off,
-## fullscreen on or off (also F11 and Alt+Enter), battlefield light on cards on or off, and
-## Surrender, which asks once more before it gives the game away. Esc opens and closes it.
+## The Menu button in the top right corner and the window it opens: Settings (the same
+## page the title screen has, laid over the battle), and Surrender, which asks once more
+## before it gives the game away. The menu key (Esc) opens and closes it.
 func _build_settings() -> void:
-	AudioServer.set_bus_mute(0, not sound_on())
-	if fullscreen_on():
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	settings_btn = _mk_button("Menu")
 	settings_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	settings_btn.position = Vector2(-112, 12)
@@ -601,21 +578,9 @@ func _build_settings() -> void:
 	var title := _mk_label(box, 28, Color(1.0, 0.85, 0.5))
 	title.text = "Menu"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_sound_btn = _mk_button("")
-	_sound_btn.pressed.connect(func() -> void:
-		set_sound(not sound_on())
-		_refresh_settings())
-	box.add_child(_sound_btn)
-	_fullscreen_btn = _mk_button("")
-	_fullscreen_btn.pressed.connect(func() -> void:
-		set_fullscreen(not fullscreen_on())
-		_refresh_settings())
-	box.add_child(_fullscreen_btn)
-	_lit_btn = _mk_button("")
-	_lit_btn.pressed.connect(func() -> void:
-		set_cards_lit(not cards_lit())
-		_refresh_settings())
-	box.add_child(_lit_btn)
+	var page_btn := _mk_button("Settings")
+	page_btn.pressed.connect(_open_settings_page)
+	box.add_child(page_btn)
 	_surrender_btn = _mk_button("")
 	_surrender_btn.pressed.connect(func() -> void:
 		if not _surrender_armed:
@@ -632,9 +597,6 @@ func _build_settings() -> void:
 
 
 func _refresh_settings() -> void:
-	_sound_btn.text = "Sound: On" if sound_on() else "Sound: Off"
-	_fullscreen_btn.text = "Fullscreen: On" if fullscreen_on() else "Fullscreen: Off"
-	_lit_btn.text = "Battlefield light on cards: On" if cards_lit() else "Battlefield light on cards: Off"
 	_surrender_btn.text = "Really surrender? Click again" if _surrender_armed else "Surrender"
 
 
@@ -645,20 +607,241 @@ func toggle_settings() -> void:
 	_refresh_settings()
 
 
+## The settings page, over the battle. Going back from it returns to the menu.
+func _open_settings_page() -> void:
+	if _settings_page != null:
+		return
+	_settings_page = SettingsScreen.new()
+	_settings_page.in_game = true
+	add_child(_settings_page)
+	await _settings_page.closed
+	_settings_page.queue_free()
+	_settings_page = null
+
+
 ## Surrender is only offered while a game is being played.
 func set_surrender_enabled(on: bool) -> void:
 	UiKit.enable(_surrender_btn, on)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo 			and (event.keycode == KEY_F11 or (event.keycode == KEY_ENTER and event.alt_pressed)):
+	if _settings_page != null:
+		return
+	if Settings.pressed(event, "fullscreen") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ENTER and event.alt_pressed):
 		set_fullscreen(not fullscreen_on())
-		_refresh_settings()
 		get_viewport().set_input_as_handled()
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+	if Settings.pressed(event, "menu"):
 		toggle_settings()
 		get_viewport().set_input_as_handled()
+
+
+# ── the game log ─────────────────────────────────────────────────────────────
+# A panel down the left side, put away until "Log" is pressed. Each thing that
+# happened is a row: the card it is about with the Energy attached to it underneath,
+# and beside it what happened, the creature's HP and what it is under.
+
+const LOG_W := 430.0
+const LOG_CARD := Vector2(92, 129)
+
+
+func _build_log() -> void:
+	log_btn = _mk_button("Log")
+	log_btn.tooltip_text = "Everything that has happened in this game"
+	log_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	log_btn.position = Vector2(-222, 12)
+	log_btn.size = Vector2(100, 40)
+	log_btn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	log_btn.pressed.connect(toggle_log)
+	root.add_child(log_btn)
+	log_panel = PanelContainer.new()
+	log_panel.add_theme_stylebox_override("panel", _panel_style(Color(1.0, 0.85, 0.5)))
+	log_panel.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	log_panel.offset_left = 10
+	log_panel.offset_top = 56
+	log_panel.offset_right = 10 + LOG_W
+	log_panel.offset_bottom = -150
+	log_panel.visible = false
+	root.add_child(log_panel)
+	root.move_child(log_panel, settings_btn.get_index())
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	log_panel.add_child(box)
+	var title := _mk_label(box, 24, Color(1.0, 0.85, 0.5))
+	title.text = "Game log"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_log_scroll = ScrollContainer.new()
+	_log_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_log_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(_log_scroll)
+	_log_rows = VBoxContainer.new()
+	_log_rows.add_theme_constant_override("separation", 6)
+	_log_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_log_scroll.add_child(_log_rows)
+
+
+func toggle_log() -> void:
+	log_panel.visible = not log_panel.visible
+	# The large card moves out from under the panel.
+	preview.position.x = LOG_W + 30.0 if log_panel.visible else 150.0
+	if log_panel.visible:
+		log_panel.modulate.a = 0.0
+		UiKit.tween(log_panel, "modulate:a", 1.0, 0.15)
+		_log_to_end()
+
+
+func _log_to_end() -> void:
+	for i in 2:
+		await get_tree().process_frame
+	_log_scroll.scroll_vertical = int(_log_scroll.get_v_scroll_bar().max_value)
+
+
+## A creature's HP and the damage on it, as a log row says it.
+func _log_state_text(c: Dictionary, named: bool) -> String:
+	var hurt: int = c.max_hp - c.hp
+	# The card's HP stays as printed; what changes is the damage on it.
+	var s := "HP %d" % c.max_hp
+	if hurt > 0:
+		s += "  ·  %d damage" % hurt
+	if c.hp <= 0:
+		s += "  ·  Knocked Out"
+	return "%s:  %s" % [String(c.name).get_slice(" • ", 0), s] if named else s
+
+
+## The creature that is card `k` of log line `i` has changed (it took the damage the
+## line tells of): show it as it is now.
+func log_state(i: int, k: int, c: Dictionary) -> void:
+	if i < _log_states.size() and k < _log_states[i].size() and _log_states[i][k] != null:
+		var st: Label = _log_states[i][k]
+		st.text = _log_state_text(c, st.get_meta("many"))
+
+
+## The colours of the block a name stands on in the log, [block, words], by what is
+## named.
+const LOG_BLOCK := {
+	"card": [Color(0.03, 0.03, 0.04), Color.WHITE],
+	"attack": [Color(0.8, 0.12, 0.14), Color.WHITE],
+	"ability": [Color(0.97, 0.97, 0.95), Color(0.8, 0.1, 0.12)],
+}
+
+
+## A line of the log laid out word by word, so it wraps: plain words, and names on a
+## round-cornered block. A long name wraps too: each of its words is a piece of the
+## block, rounded only at the name's two ends.
+func _log_words(pieces: Array) -> Control:
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 0)
+	flow.add_theme_constant_override("v_separation", 3)
+	flow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for piece: Array in pieces:
+		var kind: String = piece[1]
+		var parts: PackedStringArray = String(piece[0]).split(" ", false)
+		for i in parts.size():
+			var l := Label.new()
+			l.text = parts[i]
+			l.add_theme_font_override("font", CardFace.text_font())
+			l.add_theme_font_size_override("font_size", 16)
+			l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			if kind == "":
+				var gap := StyleBoxEmpty.new()
+				gap.content_margin_right = 5
+				gap.content_margin_top = 2
+				gap.content_margin_bottom = 2
+				l.add_theme_stylebox_override("normal", gap)
+				l.add_theme_color_override("font_color", PAPER_INK)
+			else:
+				var first := i == 0
+				var last := i == parts.size() - 1
+				var look: Array = LOG_BLOCK[kind]
+				var block := StyleBoxFlat.new()
+				block.bg_color = look[0]
+				block.corner_radius_top_left = 7 if first else 0
+				block.corner_radius_bottom_left = 7 if first else 0
+				block.corner_radius_top_right = 7 if last else 0
+				block.corner_radius_bottom_right = 7 if last else 0
+				block.content_margin_left = 7 if first else 0
+				block.content_margin_right = 7 if last else 5
+				block.content_margin_top = 2
+				block.content_margin_bottom = 2
+				l.add_theme_stylebox_override("normal", block)
+				l.add_theme_color_override("font_color", look[1])
+			flow.add_child(l)
+			if kind != "" and i == parts.size() - 1:
+				var space := Control.new()
+				space.custom_minimum_size.x = 5
+				space.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				flow.add_child(space)
+	return flow
+
+
+## Add a line to the log: {head, mine, text, cards}. `text` is the line in pieces,
+## [words, kind]: see _log_words(). `head` names the turn (a heading
+## is put in when it changes), `mine` says whose doing it was, and each of `cards` is
+## {name, unit, energy, status, hp, max_hp} as the card was at that moment.
+func log_add(e: Dictionary) -> void:
+	if e.head != _log_head:
+		_log_head = e.head
+		var h := UiKit.label(_log_rows, e.head, 17, Color(1.0, 0.85, 0.5))
+		h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# The paper of a card's rules box, edged light blue for the player's doing and
+	# light red for the opponent's.
+	var tint := Color(0.45, 0.72, 1.0) if e.mine else Color(1.0, 0.5, 0.46)
+	var row := PanelContainer.new()
+	row.add_theme_stylebox_override("panel", UiKit.flat(PAPER, tint, 10, 3, 9))
+	row.mouse_filter = Control.MOUSE_FILTER_PASS
+	_log_rows.add_child(row)
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 10)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(line)
+	for c: Dictionary in e.cards:
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 3)
+		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		line.add_child(col)
+		var pic := TextureRect.new()
+		pic.texture = face_of.call(c.name) if face_of.is_valid() else null
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		# A coin is round: it gets a square.
+		pic.custom_minimum_size = Vector2(LOG_CARD.x, LOG_CARD.x) if String(c.name).begins_with("#") and c.name != "#back" else LOG_CARD
+		pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.add_child(pic)
+		if not c.energy.is_empty():
+			var flow := HFlowContainer.new()
+			flow.alignment = FlowContainer.ALIGNMENT_CENTER
+			flow.add_theme_constant_override("h_separation", 1)
+			flow.add_theme_constant_override("v_separation", 1)
+			flow.custom_minimum_size.x = LOG_CARD.x
+			flow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			for el: String in c.energy:
+				flow.add_child(UiKit.icon(CardFace.energy_icon(el, 64), 17))
+			col.add_child(flow)
+	var words := VBoxContainer.new()
+	words.add_theme_constant_override("separation", 5)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_child(words)
+	words.add_child(_log_words(e.text))
+	var states: Array = []
+	_log_states.append(states)
+	for c: Dictionary in e.cards:
+		states.append(null)
+		if not c.unit:
+			continue
+		var st := UiKit.label(words, _log_state_text(c, e.cards.size() > 1), 14, Color(PAPER_INK, 0.75), false)
+		st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		st.custom_minimum_size.x = 60
+		st.set_meta("many", e.cards.size() > 1)
+		states[-1] = st
+		if c.status != "":
+			var under := UiKit.label(words, c.status, 14, Color(0.62, 0.3, 0.0), false)
+			under.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			under.custom_minimum_size.x = 60
+	if log_panel.visible:
+		_log_to_end()
 
 
 ## A window: the menus' dark glass, with `border` as its thin edge.
@@ -982,8 +1165,15 @@ func _show_pick() -> void:
 	pick_changed.emit()
 
 
-## A right-click anywhere while the card picking window is up cancels its selection.
+## A click outside the game log puts it away (the click still does whatever it landed
+## on; the Log button closes it itself). A right-click anywhere while the card picking
+## window is up cancels its selection.
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT \
+			and log_panel.visible and _settings_page == null \
+			and not log_panel.get_global_rect().has_point(event.position) \
+			and not log_btn.get_global_rect().has_point(event.position):
+		toggle_log()
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT \
 			and browser != null and browser_pick and not tucked and not settings.visible:
 		clear_pick()

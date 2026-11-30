@@ -5,12 +5,14 @@ extends CanvasLayer
 ## deletes and opens one. The panel on the right describes the deck chosen and holds
 ## what a battle needs: the opponent's deck, the battleground, the card back, and Battle.
 ## Changing a deck's cards happens in the deck editor (DeckScreen), reached from here.
+## One deck is the active one, marked on its tile: the deck brought to an online game.
+## Opened from the Online screen (`for_online`), the panel only chooses that deck.
 
-## A button was pressed: `action` is "battle", "edit", or "host" / "join" for a game
-## against another person. `mine` is the chosen deck's id; `foe` the opponent's, "" for
-## a random one. For "host" and "join" it is the address typed in instead.
+## A button was pressed: `action` is "battle", "edit", or "back" for the title screen.
+## `mine` is the chosen deck's id; `foe` the opponent's, "" for a random one.
 signal chosen(action: String, mine: String, foe: String)
 
+## The active deck's id.
 const LAST_FILE := "user://last_deck.txt"
 const LAST_GROUND := "user://last_ground.txt"
 const LAST_HOST := "user://last_host.txt"
@@ -31,6 +33,9 @@ var foe_id := ""
 ## The battleground to play on ("" = a random one). The game reads it back when a
 ## button is pressed. Asked for with "?", it starts on the one chosen last time.
 var ground_id := "?"
+## Opened from the Online screen: no battle here, the main button makes the chosen deck
+## the active one and goes back.
+var for_online := false
 
 var deck := {}
 var f_kind := ""
@@ -52,12 +57,11 @@ var ground_pick: OptionButton
 var back_pick: OptionButton
 var back_view: TextureRect
 var battle_btn: Button
-var addr_edit: LineEdit
-var host_btn: Button
-var join_btn: Button
 var edit_btn: Button
 var copy_btn: Button
 var del_btn: Button
+var active_btn: Button
+var _active_id := ""
 var preview: TextureRect
 var _del_armed := false
 var _root: Control
@@ -97,8 +101,12 @@ func _ready() -> void:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 8)
 	left.add_child(top)
+	top.add_child(UiKit.back_button(_back, "Back to the Online screen" if for_online else "Back to the title screen"))
+	var title_gap := Control.new()
+	title_gap.custom_minimum_size.x = 10
+	top.add_child(title_gap)
 	var title := UiKit.label(top, "Decks", 44, UiKit.GOLD)
-	title.custom_minimum_size.x = 170
+	title.custom_minimum_size.x = 130
 	for k: Array in [["", "All"], ["mine", "Yours"], ["made", "Ready-made"]]:
 		var b := UiKit.button(k[1], 18, false, true)
 		var id: String = k[0]
@@ -147,6 +155,11 @@ func _ready() -> void:
 	del_btn.custom_minimum_size.x = 150
 	del_btn.pressed.connect(_on_delete)
 	acts.add_child(del_btn)
+	active_btn = UiKit.button("Set active", 20)
+	active_btn.custom_minimum_size.x = 170
+	active_btn.pressed.connect(func() -> void: _make_active(deck))
+	active_btn.visible = not for_online
+	acts.add_child(active_btn)
 
 	# The chosen deck, and the battle.
 	var right := UiKit.panel(cols, 456, false, 26)
@@ -186,16 +199,19 @@ func _ready() -> void:
 	opts.add_theme_constant_override("h_separation", 12)
 	opts.add_theme_constant_override("v_separation", 8)
 	right.add_child(opts)
-	UiKit.label(opts, "Opponent", 17, UiKit.DIM)
+	# An online game's opponent and battleground are not chosen here.
+	var foe_lbl := UiKit.label(opts, "Opponent", 17, UiKit.DIM)
 	foe_pick = UiKit.picker()
 	foe_pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foe_pick.item_selected.connect(func(i: int) -> void: foe_id = foe_pick.get_item_metadata(i))
 	opts.add_child(foe_pick)
-	UiKit.label(opts, "Battleground", 17, UiKit.DIM)
+	var ground_lbl := UiKit.label(opts, "Battleground", 17, UiKit.DIM)
 	ground_pick = UiKit.picker()
 	ground_pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ground_pick.item_selected.connect(func(i: int) -> void: ground_id = ground_pick.get_item_metadata(i))
 	opts.add_child(ground_pick)
+	for c: Control in [foe_lbl, foe_pick, ground_lbl, ground_pick]:
+		c.visible = not for_online
 	# The back of every card on the table, with a small picture of the one chosen.
 	UiKit.label(opts, "Card back", 17, UiKit.DIM)
 	var back_row := HBoxContainer.new()
@@ -224,36 +240,21 @@ func _ready() -> void:
 		# Every stack on screen shows the new back.
 		for bx: ColorRect in _backs:
 			UiKit.paint(bx, {"tex": _back_tex}))
-	battle_btn = UiKit.button("Battle", 36, true)
+	battle_btn = UiKit.button("Use this deck" if for_online else "Battle", 32 if for_online else 36, true)
 	battle_btn.custom_minimum_size.y = 76
-	battle_btn.pressed.connect(func() -> void: _go("battle"))
+	battle_btn.pressed.connect(func() -> void:
+		if for_online:
+			if Decks.legal(deck):
+				_make_active(deck)
+				_back()
+		else:
+			_go("battle"))
 	right.add_child(battle_btn)
 	# Battle breathes: its glow swells and fades.
 	var breath := battle_btn.create_tween().set_loops()
 	var bbg: ColorRect = battle_btn.get_meta("bg")
 	breath.tween_property(bbg.material, "shader_parameter/glow", Color(1.0, 0.7, 0.25, 0.75), 1.2).set_trans(Tween.TRANS_SINE)
 	breath.tween_property(bbg.material, "shader_parameter/glow", Color(1.0, 0.68, 0.22, 0.3), 1.2).set_trans(Tween.TRANS_SINE)
-	# A game against another person: one hosts, the other joins at the host's address.
-	var online := HBoxContainer.new()
-	online.add_theme_constant_override("separation", 8)
-	right.add_child(online)
-	host_btn = UiKit.button("Host", 19)
-	host_btn.custom_minimum_size.x = 92
-	host_btn.tooltip_text = "Play a friend online: open a game on this computer and wait for them to join it"
-	host_btn.pressed.connect(func() -> void: _go("host"))
-	online.add_child(host_btn)
-	addr_edit = UiKit.edit("Friend's address", 17, false)
-	addr_edit.tooltip_text = "The address the host's game shows, such as 192.168.1.20"
-	addr_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if FileAccess.file_exists(LAST_HOST):
-		addr_edit.text = FileAccess.get_file_as_string(LAST_HOST).strip_edges()
-	addr_edit.text_submitted.connect(func(_t: String) -> void: _go("join"))
-	online.add_child(addr_edit)
-	join_btn = UiKit.button("Join", 19)
-	join_btn.custom_minimum_size.x = 92
-	join_btn.tooltip_text = "Play a friend online: join the game hosted at this address"
-	join_btn.pressed.connect(func() -> void: _go("join"))
-	online.add_child(join_btn)
 	preview = UiKit.make_preview(root)
 
 	var all := Decks.all()
@@ -278,8 +279,9 @@ func _ready() -> void:
 			ground_pick.select(ground_pick.item_count - 1)
 	if ground_pick.selected <= 0:
 		ground_id = ""
-	if start_id == "" and FileAccess.file_exists(LAST_FILE):
-		start_id = FileAccess.get_file_as_string(LAST_FILE).strip_edges()
+	_active_id = active_id()
+	if start_id == "" or for_online:
+		start_id = _active_id
 	var start := Decks.find(start_id)
 	deck = start if not start.is_empty() else all[0]
 	_fill_tiles()
@@ -462,6 +464,14 @@ func _tile(d: Dictionary) -> Button:
 		tag.add_theme_stylebox_override("normal", chip)
 		tag.position = Vector2(UiKit.PAD + 7, UiKit.PAD + 7)
 	_tile_name(b, d.name, Color(0.98, 0.95, 0.88) if legal else UiKit.BAD)
+	var on := UiKit.label(top, "Active", 13, UiKit.NAVY)
+	var on_chip := UiKit.flat(Color(0.55, 0.9, 0.6), Color(0, 0, 0, 0), 9, 0, 3)
+	on_chip.content_margin_left = 8
+	on_chip.content_margin_right = 8
+	on.add_theme_stylebox_override("normal", on_chip)
+	on.position = Vector2(UiKit.PAD + CARD.x - 64, UiKit.PAD + 7)
+	on.visible = d.id == _active_id
+	b.set_meta("active", on)
 	var picked := d
 	# Letting go at the end of a swipe is not a click on the tile under the mouse.
 	b.pressed.connect(func() -> void: _select(deck if _swipe.dragging else picked))
@@ -541,11 +551,14 @@ func _select(d: Dictionary) -> void:
 	var probs := Decks.problems(d)
 	problems_lbl.text = "This deck cannot be played yet. " + " ".join(probs.slice(0, 2)) if not probs.is_empty() else ""
 	problems_lbl.visible = not probs.is_empty()
-	for b: Button in [battle_btn, host_btn, join_btn]:
-		UiKit.enable(b, probs.is_empty())
+	UiKit.enable(battle_btn, probs.is_empty())
 	edit_btn.text = "Edit deck" if d.user else "View deck"
 	edit_btn.tooltip_text = "Change this deck's cards" if d.user else "Look through this deck card by card"
 	UiKit.enable(del_btn, d.user)
+	var is_active: bool = d.id == _active_id
+	active_btn.text = "Active deck" if is_active else "Set active"
+	UiKit.enable(active_btn, not is_active and probs.is_empty())
+	active_btn.tooltip_text = "The deck you bring to an online game" if is_active else ("Bring this deck to online games" if probs.is_empty() else "This deck cannot be played yet")
 	del_btn.text = "Really?" if _del_armed else "Delete"
 	if _del_armed:
 		UiKit.shake(del_btn)
@@ -577,6 +590,31 @@ func _key_card(card: String, i: int, fresh: bool) -> Control:
 		UiKit.tween(tr, "rotation", 0.0, 0.2)
 		preview.visible = false)
 	return hold
+
+
+## The active deck's id, "" if none was set.
+static func active_id() -> String:
+	return FileAccess.get_file_as_string(LAST_FILE).strip_edges() if FileAccess.file_exists(LAST_FILE) else ""
+
+
+static func set_active(id: String) -> void:
+	var f := FileAccess.open(LAST_FILE, FileAccess.WRITE)
+	if f != null:
+		f.store_string(id)
+
+
+## Make `d` the active deck and move the mark to its tile.
+func _make_active(d: Dictionary) -> void:
+	if not Decks.legal(d):
+		return
+	_active_id = d.id
+	set_active(d.id)
+	for id: String in tiles:
+		var chip: Label = tiles[id].get_meta("active")
+		chip.visible = id == d.id
+		if chip.visible:
+			UiKit.pop(chip, 1.4)
+	_select(deck)
 
 
 ## A name no deck has yet.
@@ -616,21 +654,10 @@ func _on_delete() -> void:
 	_fill_tiles()
 
 
-## Leave with the chosen deck: "battle" against the AI, or "host" / "join" online.
+## Leave for a battle against the computer with the chosen deck.
 func _go(action: String) -> void:
 	if not Decks.legal(deck):
 		return
-	var addr := addr_edit.text.strip_edges()
-	if action == "join":
-		if addr == "":
-			addr_edit.grab_focus()
-			return
-		var hf := FileAccess.open(LAST_HOST, FileAccess.WRITE)
-		if hf != null:
-			hf.store_string(addr)
-	var f := FileAccess.open(LAST_FILE, FileAccess.WRITE)
-	if f != null:
-		f.store_string(deck.id)
 	var gf := FileAccess.open(LAST_GROUND, FileAccess.WRITE)
 	if gf != null:
 		gf.store_string(ground_id)
@@ -639,10 +666,21 @@ func _go(action: String) -> void:
 		return
 	_leaving = true
 	var id: String = deck.id
-	var other := foe_id if action == "battle" else addr
 	var tw := create_tween()
 	tw.tween_property(_root, "modulate:a", 0.0, 0.3).set_trans(Tween.TRANS_SINE)
-	tw.tween_callback(func() -> void: chosen.emit(action, id, other))
+	tw.tween_callback(func() -> void: chosen.emit(action, id, foe_id))
+
+
+## Back to the title screen.
+func _back() -> void:
+	if not _leaving:
+		chosen.emit("back", deck.get("id", ""), foe_id)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if Settings.pressed(event, "menu"):
+		get_viewport().set_input_as_handled()
+		_back()
 
 
 ## `--test`: the first visit looks at a deck and copies it into the editor; the second

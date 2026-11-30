@@ -167,7 +167,7 @@ static func card_shader() -> Shader:
 
 ## The folder of card backs (one picture each) and the one a new player starts with.
 const BACK_DIR := "res://art/back"
-const BACK_DEFAULT := "back"
+const BACK_DEFAULT := "golden_star"
 
 
 ## Every card back there is a picture for: the first one, then the rest by name.
@@ -183,7 +183,7 @@ static func back_ids() -> Array:
 
 ## What a card back is called on screen (its file name: azure_vortex -> Azure Vortex).
 static func back_title(id: String) -> String:
-	return "Classic" if id == BACK_DEFAULT else id.capitalize()
+	return "Classic" if id == "back" else id.capitalize()
 
 
 static func load_back(id: String) -> Texture2D:

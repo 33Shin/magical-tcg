@@ -113,6 +113,12 @@ var phase := "anim"
 var busy := 0
 var turn_p := 0
 var first_p := 0
+## Every line note() was given: {turn, player, text, cards}. See "the game log" below.
+var game_log: Array = []
+var _replay_decks: Array = []
+var _replay_seed := 0
+var _replay_stamp := ""
+var _replay_result := {}
 var setup := false
 var over := false
 var auto := false
@@ -134,6 +140,9 @@ var _net_n := [0, 0]
 var _net_cards := {}
 var _net_decks: Array = []
 signal _lobby_done(ok: bool)
+## The menu screen to open on when the scene is loaded again after a game: "decks" or
+## "online", the one that game was started from ("" = the title screen).
+static var _resume := ""
 ## Online set-up: the opponent's is played out here while this player does their own.
 ## `_foe_set` is whether the opponent has finished, `_me_set` whether this player has.
 var _foe_set := false
@@ -168,7 +177,6 @@ var _hand_open := false
 var test_mode := false
 var verbose := false
 ## Normal game speed (the --time-scale engine option), restored after each hit-stop.
-var _time_scale := 1.0
 var _sfx_cache := {}
 
 ## The battleground this game is played on (see scripts/ground.gd); "" picks one at
@@ -203,7 +211,8 @@ func _ready() -> void:
 	net.name = "Net"
 	add_child(net)
 	Effects.check()
-	_time_scale = Engine.time_scale
+	Settings.start()
+	Settings.in_battle = false
 	var want := ["", ""]
 	var net_mode := ""
 	var net_addr := ""
@@ -266,6 +275,14 @@ func _ready() -> void:
 			net.send(["quit"])
 		end_game(1, "You surrendered.")
 	)
+	hud.face_of = func(card: String) -> Texture2D:
+		if card == "#back":
+			return back_tex
+		if card == "#heads" or card == "#tails":
+			if _coin_tex.is_empty():
+				_coin_tex = [_load_image_tex("res://art/coin/heads"), _load_image_tex("res://art/coin/tails")]
+			return _coin_tex[0 if card == "#heads" else 1]
+		return faces.get(card)
 	net.verbose = verbose
 	net.quit.connect(func() -> void: end_game(0, "The opponent surrendered."))
 	net.lost.connect(func(why: String) -> void:
@@ -291,13 +308,58 @@ func _ready() -> void:
 	var visit := 0
 	# No battleground named on the command line: the screen starts on the last one played.
 	var ground_sel := ground_want if ground_want != "" else "?"
+	# The screen shown first: the title, or the one the last game was started from. The
+	# test run goes straight to the decks.
+	var screen := "decks" if test_mode else ("title" if _resume == "" else _resume)
+	_resume = ""
+	# The deck viewer is opened from the title or from the Online screen, to choose the
+	# active deck; Go Back returns there.
+	var decks_from := "title"
+	# The battleground chosen on the Online screen, kept while the deck viewer is open.
+	var online_ground: Variant = null
+	# `--show=<screen>` opens on that screen: online, decks, or one the title screen
+	# lays over itself (single, settings, exit), for looking at them.
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--show=online" or arg == "--show=decks":
+			screen = arg.substr(7)
 	while true:
 		while pick_ui:
+			if screen == "title":
+				var title := TitleScreen.new()
+				add_child(title)
+				screen = await title.chosen
+				title.queue_free()
+				continue
+			if screen == "online":
+				# A game against a person: "host" on the battleground chosen there, or "join"
+				# at the address typed in, where the host's battleground is played on.
+				var lobby := OnlineScreen.new()
+				lobby.faces = faces
+				lobby.ground_id = online_ground if online_ground != null else ground_sel
+				add_child(lobby)
+				var went: Array = await lobby.chosen
+				lobby.queue_free()
+				online_ground = lobby.ground_id
+				if went[0] == "back":
+					screen = "title"
+					continue
+				if went[0] == "decks":
+					screen = "decks"
+					decks_from = "online"
+					continue
+				want[0] = went[1]
+				net_mode = went[0]
+				net_addr = went[2]
+				if net_mode == "host":
+					ground_sel = lobby.ground_id
+					set_ground(ground_sel)
+				break
 			var sel := DeckSelect.new()
 			sel.faces = faces
 			sel.start_id = want[0]
 			sel.foe_id = want[1]
 			sel.ground_id = ground_sel
+			sel.for_online = decks_from == "online"
 			add_child(sel)
 			if test_mode:
 				sel.demo(visit)
@@ -306,8 +368,12 @@ func _ready() -> void:
 			ground_sel = sel.ground_id
 			sel.queue_free()
 			want[0] = picked[1]
+			want[1] = picked[2]
+			if picked[0] == "back":
+				screen = decks_from
+				decks_from = "title"
+				continue
 			if picked[0] == "edit":
-				want[1] = picked[2]
 				var editor := DeckScreen.new()
 				editor.faces = faces
 				editor.start_id = want[0]
@@ -317,23 +383,26 @@ func _ready() -> void:
 				want[0] = await editor.done
 				editor.queue_free()
 				continue
-			# "battle" against the AI, or "host" / "join" for a game against a person: then
-			# the third value is the address typed in. The host's battleground is played on.
-			net_mode = "" if picked[0] == "battle" else String(picked[0])
-			if net_mode == "":
-				want[1] = picked[2]
-			else:
-				net_addr = picked[2]
-			if net_mode != "join":
-				set_ground(ground_sel)
+			# A battle against the computer.
+			net_mode = ""
+			set_ground(ground_sel)
 			break
 		if net_mode == "" or await _net_open(net_mode, net_addr, want[0]):
 			break
 		# Backed out of the online game: choose again.
 		net_mode = ""
 		pick_ui = true
+		screen = "online"
+	if pick_ui:
+		# When this game ends, the player comes back to where it was started.
+		_resume = screen
+	Settings.in_battle = not online and not auto and not test_mode
+	Engine.time_scale = Settings.time_scale()
+	_replay_seed = rng.seed
+	_replay_stamp = Time.get_datetime_string_from_system().replace(":", "-").replace("T", "_")
 	for p in 2:
 		var deck: Dictionary = _net_decks[p ^ seat] if online else _pick_deck(want[p])
+		_replay_decks.append(_replay_deck(deck))
 		print("P%d plays the deck %s" % [p, deck.name])
 		P.append({
 			"deck": deck.cards, "deck_name": deck.name, "hand": [], "active": null, "bench": [],
@@ -744,12 +813,19 @@ func update_deck(p: int) -> void:
 
 # ──────────────────────────────────────────────────────────── helpers ──
 
+## Wait `t` seconds. Once the game has left the tree (a battle left part-way, the
+## scene reloading) it never returns, so the play that awaited it stops there.
 func wait(t: float) -> void:
+	if not is_inside_tree():
+		await tree_entered
+		return
 	await get_tree().create_timer(t).timeout
 
 
 ## Play a one-shot sound from res://sfx (silently ignored if the file is missing).
 func sfx(sname: String, vol_db := 0.0, pitch := 1.0) -> void:
+	if not is_inside_tree():
+		return
 	if not _sfx_cache.has(sname):
 		var path := "res://sfx/%s.wav" % sname
 		_sfx_cache[sname] = load(path) if ResourceLoader.exists(path) else null
@@ -758,6 +834,7 @@ func sfx(sname: String, vol_db := 0.0, pitch := 1.0) -> void:
 		return
 	var pl := AudioStreamPlayer.new()
 	pl.stream = stream
+	pl.bus = Settings.BUS_SFX
 	pl.volume_db = vol_db
 	pl.pitch_scale = pitch * randf_range(0.96, 1.04)
 	add_child(pl)
@@ -765,20 +842,221 @@ func sfx(sname: String, vol_db := 0.0, pitch := 1.0) -> void:
 	pl.play()
 
 
-func note(msg: String) -> void:
+## Keep a line of what happened. `a` and `b` are the cards it is about (a Card, or a
+## card's data for one that is not on the table): the log shows them beside the line.
+func note(msg: String, a: Variant = null, b: Variant = null) -> void:
+	var t := 0
+	if P.size() == 2 and not setup:
+		t = P[0].turns + P[1].turns
+	var said := _log_marked(log_line(msg))
+	var about: Array = [a, b].filter(func(x: Variant) -> bool: return x != null)
+	if about.is_empty():
+		# No card was given: the ones the line names are shown.
+		for piece: Array in said:
+			if piece[1] == "card" and about.size() < 2:
+				var live := _card_named(piece[0])
+				var d := DB.by_name(piece[0])
+				if live != null:
+					about.append(live)
+				elif not d.is_empty():
+					about.append(d)
+	var cards: Array = []
+	var refs: Array = []
+	for x: Variant in about:
+		cards.append(_log_card(x))
+		refs.append(x if x is Card else null)
+	var e := {"turn": t, "player": turn_p, "text": msg, "cards": cards}
+	game_log.append(e)
+	_log_refs.append(refs)
+	if hud != null:
+		var mine: bool = turn_p == 0
+		if msg.begins_with("P0") or msg.ends_with("(P0)"):
+			mine = true
+		elif msg.begins_with("P1") or msg.ends_with("(P1)"):
+			mine = false
+		var head := "Before the first turn" if t == 0 else "Turn %d  ·  %s" % [t, "you" if turn_p == 0 else "the opponent"]
+		hud.log_add({"head": head, "mine": mine, "text": said, "cards": cards})
 	if verbose:
 		print("[P%d t%d] %s" % [turn_p, P[turn_p].turns, msg])
 
 
+## Every name the log may meet, longest first: [name, kind].
+var _log_names: Array = []
+## For each line of game_log, the Card behind each of its `cards` (null if none).
+var _log_refs: Array = []
+
+
+## A line of the log cut into pieces, [words, kind]: kind is "card", "attack" or
+## "ability" for a name (the log panel puts it on a block of that kind's colour) and
+## "" for the words between.
+func _log_marked(text: String) -> Array:
+	if _log_names.is_empty():
+		var seen := {}
+		for d: Dictionary in DB.CARDS:
+			for n: String in [String(d.name), DB.species(d.name)]:
+				if not seen.has(n):
+					seen[n] = "card"
+			for atk: Dictionary in d.get("attacks", []):
+				if not seen.has(atk.name):
+					seen[atk.name] = "attack"
+			var ab: Dictionary = d.get("ability", {})
+			if ab.has("name") and not seen.has(ab.name):
+				seen[ab.name] = "ability"
+		for n: String in seen:
+			if n.length() >= 3:
+				_log_names.append([n, seen[n]])
+		_log_names.sort_custom(func(x: Array, y: Array) -> bool: return String(x[0]).length() > String(y[0]).length())
+	# Whole names only, the longest first, none inside another.
+	var spans: Array = []
+	for pair: Array in _log_names:
+		var n: String = pair[0]
+		var at := text.find(n)
+		while at >= 0:
+			var end := at + n.length()
+			var whole := (at == 0 or not _is_letter(text[at - 1])) and (end == text.length() or not _is_letter(text[end]))
+			var free := whole
+			for sp: Array in spans:
+				if at < sp[1] and end > sp[0]:
+					free = false
+			if free:
+				spans.append([at, end, pair[1]])
+			at = text.find(n, end)
+	spans.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
+	var out: Array = []
+	var from := 0
+	for sp: Array in spans:
+		if sp[0] > from:
+			out.append([text.substr(from, sp[0] - from), ""])
+		out.append([text.substr(sp[0], sp[1] - sp[0]), sp[2]])
+		from = sp[1]
+	if from < text.length():
+		out.append([text.substr(from), ""])
+	return out
+
+
+func _is_letter(ch: String) -> bool:
+	return ch.to_lower() != ch.to_upper() or ch.is_valid_int()
+
+
+## The creature in play with this name (null if there is none).
+func _card_named(n: String) -> Card:
+	for p in P.size():
+		for c: Card in creatures(p):
+			if c.data.name == n:
+				return c
+	return null
+
+
+## A creature's HP has changed: the line of the log that told of it (the latest one
+## about this creature, a few lines back at most) shows the new HP.
+func _log_hurt(c: Card) -> void:
+	for i in range(game_log.size() - 1, maxi(game_log.size() - 6, -1), -1):
+		var k: int = _log_refs[i].find(c)
+		if k >= 0:
+			game_log[i].cards[k].hp = maxi(c.hp, 0)
+			if hud != null:
+				hud.log_state(i, k, game_log[i].cards[k])
+			return
+
+
+## A card as the log keeps it, as it is at this moment: its name and, for a creature
+## on the table, its HP, the Energy attached to it and what it is under. A name that
+## begins with "#" is a picture that is not a card's face: "#back", "#heads", "#tails".
+func _log_card(x: Variant) -> Dictionary:
+	if x is String:
+		return {"name": x, "unit": false, "energy": [], "status": "", "hp": 0, "max_hp": 0}
+	if x is Dictionary:
+		return {"name": String(x.name), "unit": false, "energy": [], "status": "", "hp": 0, "max_hp": 0}
+	var c: Card = x
+	var unit: bool = c.data.type == "unit" and c.max_hp > 0
+	return {
+		"name": String(c.data.name), "unit": unit,
+		"energy": energy_pool(c) if unit and not c.attached.is_empty() else [],
+		"status": status_text(c) if unit else "",
+		"hp": maxi(c.hp, 0), "max_hp": c.max_hp,
+	}
+
+
+# ── the game log and the replay ──────────────────────────────────────────────
+# note() keeps every line of what happened. The log panel shows them in the
+# player's words; the replay file written when the game ends holds them as they
+# are, with the decks, the seed and the result. Nothing plays a replay back yet.
+
+## Where replays are kept.
+const REPLAY_DIR := "user://replays"
+## Verbs in the log that do not just drop an "s" after "You".
+const LOG_VERBS := {"has": "have", "goes": "go", "searches": "search", "switches": "switch", "attaches": "attach"}
+
+
+## One line of the log as the player reads it: "P0 plays X" is "You play X".
+func log_line(raw: String) -> String:
+	var s := raw
+	if s.begins_with("KO ") and s.ends_with(")") and s.rfind(" (P") > 0:
+		var at := s.rfind(" (P")
+		return "%s %s is Knocked Out" % ["Your" if s[at + 3] == "0" else "The opponent's", s.substr(3, at - 3)]
+	if s.begins_with("GAME OVER, winner P"):
+		return "Game over: %s. %s" % ["you win" if s[19] == "0" else "the opponent wins", s.substr(s.find(": ") + 2)]
+	if s.begins_with("P0's "):
+		s = "Your " + s.substr(5)
+	elif s.begins_with("P1's "):
+		s = "The opponent's " + s.substr(5)
+	elif s.begins_with("P0 "):
+		var rest := s.substr(3)
+		var verb := rest.get_slice(" ", 0)
+		var plain: String = LOG_VERBS.get(verb, verb.trim_suffix("s"))
+		s = "You " + plain + rest.substr(verb.length()).replace(" their ", " your ")
+	elif s.begins_with("P1 "):
+		s = "The opponent " + s.substr(3)
+	s = s.replace("P0's", "your").replace("P1's", "the opponent's")
+	return s[0].to_upper() + s.substr(1)
+
+
+## Write the game to a replay file and return where it went ("" if it could not be
+## written). end_game() does this once the game is over.
+func save_replay() -> String:
+	if _replay_decks.size() < 2:
+		return ""
+	DirAccess.make_dir_recursive_absolute(REPLAY_DIR)
+	var names: Array = []
+	for d: Dictionary in _replay_decks:
+		names.append(String(d.name).validate_filename().replace(" ", "_").substr(0, 28))
+	var path := "%s/%s_%s_vs_%s.json" % [REPLAY_DIR, _replay_stamp, names[0], names[1]]
+	var data := {
+		"game": "Aetherfall", "format": 1, "started": _replay_stamp, "seed": str(_replay_seed),
+		"online": online, "battleground": ground_id, "first_player": first_p,
+		"players": [{"who": "you", "deck": _replay_decks[0]}, {"who": "opponent", "deck": _replay_decks[1]}],
+		"turns": P[0].turns + P[1].turns if P.size() == 2 else 0,
+		"result": _replay_result,
+		"log": game_log,
+	}
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		push_error("Could not write the replay %s" % path)
+		return ""
+	f.store_string(JSON.stringify(data, " ") + "\n")
+	f.close()
+	return ProjectSettings.globalize_path(path)
+
+
+## A deck as a replay keeps it: its name, and how many of each card.
+func _replay_deck(deck: Dictionary) -> Dictionary:
+	var counts := {}
+	for c: Dictionary in deck.cards:
+		counts[c.name] = int(counts.get(c.name, 0)) + 1
+	return {"name": String(deck.name), "cards": counts}
+
+
 func shake(amount: float) -> void:
+	if not bool(Settings.get_v("graphics/shake")):
+		return
 	trauma = minf(trauma + amount, 1.0)
 
 
 ## Hold everything almost still for a few frames so an impact has weight.
 func hitstop(sec: float) -> void:
-	Engine.time_scale = 0.05 * _time_scale
+	Engine.time_scale = 0.05 * Settings.time_scale()
 	await get_tree().create_timer(sec, true, false, true).timeout
-	Engine.time_scale = _time_scale
+	Engine.time_scale = Settings.time_scale()
 
 
 ## A card hit the table at `pos`: everything lying nearby hops and rocks away from it.
@@ -1418,6 +1696,10 @@ func end_game(winner: int, why: String, title := "") -> void:
 		title = "VICTORY" if winner == 0 else "DEFEAT"
 	hud.set_surrender_enabled(false)
 	note("GAME OVER, winner P%d: %s" % [winner, why])
+	_replay_result = {"winner": winner, "why": why}
+	var kept := save_replay()
+	if kept != "":
+		print("Replay saved: %s" % kept)
 	phase = "anim"
 	fx.arrow_hide()
 	hud.set_hint(why)
@@ -1434,7 +1716,8 @@ func end_game(winner: int, why: String, title := "") -> void:
 		if bot:
 			get_tree().quit()
 			return
-	Engine.time_scale = _time_scale
+	Settings.in_battle = false
+	Engine.time_scale = Settings.time_scale()
 	get_tree().reload_current_scene()
 
 
@@ -1734,13 +2017,13 @@ func checkup(p: int) -> void:
 		if a == null:
 			continue
 		if a.poison:
-			note("%s takes %d from poison" % [a.data.name, a.poison_n])
+			note("%s takes %d from poison" % [a.data.name, a.poison_n], a)
 			sfx("hit", -8.0, 1.3)
 			a.flash(DB.STATUS_COL.poison, 0.5)
 			deal(a, a.poison_n)
 			await wait(0.5)
 		if a.burn and a.hp > 0:
-			note("%s takes 20 from its burn" % a.data.name)
+			note("%s takes 20 from its burn" % a.data.name, a)
 			sfx("hit", -8.0, 0.8)
 			a.flash(DB.STATUS_COL.burn, 0.5)
 			deal(a, 20)
@@ -1969,7 +2252,7 @@ func place_basic(p: int, c: Card) -> void:
 		c.hidden = true
 		c.set_labels(false)
 	update_status(c)
-	note("P%d plays %s" % [p, c.data.name])
+	note("P%d plays %s" % [p, c.data.name], c)
 	layout_field(p, 0.3, c)
 	await slam(c, false)
 	await on_enter(p, c)
@@ -2005,7 +2288,7 @@ func evolve(p: int, c: Card, t: Card) -> void:
 		u.zone = "under"
 		u.set_labels(false)
 		u.set_glow(Color.WHITE, 0.0)
-	note("P%d evolves %s into %s" % [p, t.data.name, c.data.name])
+	note("P%d evolves %s into %s" % [p, t.data.name, c.data.name], c)
 	c.hp = c.max_hp - taken
 	c.refresh_stats()
 	# The conditions were on the card beneath, which has just been reset; clear the new
@@ -2030,7 +2313,7 @@ func on_enter(p: int, c: Card) -> void:
 	if ab.is_empty() or setup or over:
 		return
 	var col: Color = DB.ELEM[c.data.elem]
-	note("%s: %s" % [c.data.name, ab.name])
+	note("%s: %s" % [c.data.name, ab.name], c)
 	fx.number(c.position + Vector3(0, 0.9, 0), ab.name, col.lightened(0.45))
 	await wait(0.5)
 	if ab.get("flip", false) and not await flip(c):
@@ -2047,7 +2330,7 @@ func attach_gear(p: int, c: Card, t: Card) -> void:
 	c.zone = "attached"
 	c.host = t
 	Effects.of("passive", c.data.op).equipped(self, t, int(c.data.n), true)
-	note("P%d attaches %s to %s" % [p, c.data.name, t.data.name])
+	note("P%d attaches %s to %s" % [p, c.data.name, t.data.name], t, c)
 	var ts: float = t.home[2]
 	c.flying = true
 	c.move(t.position + Vector3(-0.5 * ts, 1.3, 0.2), Card.FLAT_UP, ts * 0.85, 0.3, Vector3(0, 0.8, 0), Tween.TRANS_CUBIC, Tween.EASE_OUT)
@@ -2069,7 +2352,7 @@ func play_field(p: int, c: Card) -> void:
 		to_grave(field)
 	field = c
 	c.zone = "field"
-	note("P%d plays the field %s" % [p, c.data.name])
+	note("P%d plays the field %s" % [p, c.data.name], c)
 	sfx("cast", -5.0)
 	c.flying = true
 	c.move(FIELD_POS, Card.FLAT_UP, FIELD_S, 0.5, Vector3(0, 2.2, 0), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
@@ -2096,7 +2379,7 @@ func attach_energy(p: int, c: Card, t: Card) -> void:
 		# A dragged Energy arrives as its orb: it glides to the middle of the creature
 		# and sinks in, and waves of its colour roll out across the card. The Energy
 		# card itself then slides out from underneath into its usual place.
-		note("P%d attaches %s to %s" % [p, c.data.name, t.data.name])
+		note("P%d attaches %s to %s" % [p, c.data.name, t.data.name], t, c)
 		# One unbroken dive that starts the instant the card is let go; the wave
 		# breaks out as the orb reaches the card rather than after it has gone.
 		c.move(t.position + Vector3(0, 0.06, 0), Card.FLAT_UP, 0.03, 0.2, Vector3.ZERO, Tween.TRANS_QUAD, Tween.EASE_OUT)
@@ -2131,7 +2414,7 @@ func run_tactic(p: int, c: Card, target: Card) -> void:
 	c.zone = "stack"
 	if c.data.kind == "divine" and c.data.fx != "token_summon":
 		pl.divine_played = true
-	note("P%d plays %s%s" % [p, c.data.name, (" on " + target.data.name) if target != null else ""])
+	note("P%d plays %s%s" % [p, c.data.name, (" on " + target.data.name) if target != null else ""], c, target)
 	var st := stack_slot()
 	sfx("cast", -5.0)
 	if p == 0:
@@ -2326,7 +2609,7 @@ func search_deck(p: int, what: String, show := false, shuffle := true) -> Dictio
 	var d: Dictionary = deck[pick]
 	deck.remove_at(pick)
 	mix(deck)
-	note("P%d searches the deck for %s" % [p, d.name])
+	note("P%d searches the deck for %s" % [p, d.name], d)
 	var c := make_card(d, p)
 	c.snap(deck_top(p), Card.FLAT_DOWN, PILE_S)
 	update_deck(p)
@@ -2375,7 +2658,7 @@ func recover(p: int, what: String, n: int) -> void:
 			for x: Card in opts:
 				if int(x.data.hp) > int(c.data.hp):
 					c = x
-		note("P%d recovers %s from the discard pile" % [p, c.data.name])
+		note("P%d recovers %s from the discard pile" % [p, c.data.name], c)
 		P[p].grave.erase(c)
 		restack_grave(p)
 		await _into_hand(p, c, true, -1.0)
@@ -2399,7 +2682,7 @@ func attach_from_grave(e: Card, t: Card) -> void:
 	t.attached.append(e)
 	e.zone = "attached"
 	e.host = t
-	note("%s is attached to %s from the discard pile" % [e.data.name, t.data.name])
+	note("%s is attached to %s from the discard pile" % [e.data.name, t.data.name], t, e)
 	var ts: float = t.home[2]
 	e.flying = true
 	e.move(t.position + Vector3(0.5 * ts, 1.3, 0.2), Card.FLAT_UP, ts * 0.85, 0.4, Vector3(0, 1.4, 0), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
@@ -2546,6 +2829,7 @@ func deal(c: Card, n: int, big := false) -> void:
 	if n <= 0:
 		return
 	c.hp -= n
+	_log_hurt(c)
 	c.refresh_stats()
 	c.flash(COL_HURT, 0.45)
 	c.hit_shake(0.13 if big else 0.09)
@@ -2571,7 +2855,7 @@ func flips(n: int, at: Card = null, tags: Array = []) -> Array:
 	await hud.coin_toss(res, _coin_tex[0], _coin_tex[1], at.data.name if at != null else "", tags)
 	sfx("land", -6.0, 1.7 if res.has(true) else 1.2)
 	for heads: bool in res:
-		note("coin flip: %s" % ("heads" if heads else "tails"))
+		note("coin flip: %s" % ("heads" if heads else "tails"), "#heads" if heads else "#tails")
 	# Long enough for the result to be read and the window to have gone before
 	# anything else happens.
 	await wait(1.4)
@@ -2595,7 +2879,7 @@ func afflict(c: Card, s: String, n := 10) -> void:
 			c.burn = true
 		_:
 			c.cond = s
-	note("%s is now %s" % [c.data.name, DB.STATUS_NAME[s]])
+	note("%s is now %s" % [c.data.name, DB.STATUS_NAME[s]], c)
 	var col: Color = DB.STATUS_COL[s]
 	c.flash(col, 0.6)
 	sfx("tap", -6.0, 0.7)
@@ -2673,7 +2957,7 @@ func discard_energy(c: Card, n: int, elem: String, by: int) -> void:
 			if not c.attached.has(e):
 				continue
 			c.attached.erase(e)
-			note("%s is discarded from %s" % [e.data.name, c.data.name])
+			note("%s is discarded from %s" % [e.data.name, c.data.name], c, e)
 			to_grave(e)
 			sfx("tap", -8.0, 0.9)
 		done += gone.size()
@@ -2811,7 +3095,7 @@ func pick_hand(p: int, n: int, title: String, what := "any") -> Array:
 func discard_from_hand(p: int, cards: Array) -> void:
 	for c: Card in cards:
 		P[p].hand.erase(c)
-		note("P%d discards %s" % [p, c.data.name])
+		note("P%d discards %s" % [p, c.data.name], c)
 		to_grave(c)
 		sfx("tap", -8.0, 0.9)
 		await wait(0.12)
@@ -2898,7 +3182,7 @@ func mill(p: int, n: int) -> void:
 		var c := make_card(d, p)
 		c.snap(deck_top(p), Card.FLAT_DOWN, PILE_S)
 		update_deck(p)
-		note("P%d's %s is discarded from the deck" % [p, d.name])
+		note("P%d's %s is discarded from the deck" % [p, d.name], d)
 		sfx("draw", -8.0, 0.8)
 		to_grave(c)
 		await wait(0.3)
@@ -2916,7 +3200,7 @@ func devolve(c: Card, to := "hand") -> Card:
 	var pl: Dictionary = P[p]
 	var t: Card = c.under[-1]
 	var taken: int = c.max_hp - c.hp
-	note("%s is devolved to %s" % [c.data.name, t.data.name])
+	note("%s is devolved to %s" % [c.data.name, t.data.name], c)
 	t.under = c.under.slice(0, c.under.size() - 1)
 	t.attached = c.attached
 	var gear: Card = c.tool
@@ -2975,7 +3259,7 @@ func scoop(c: Card, to := "hand") -> void:
 		pl.bench.erase(c)
 	c.attached = []
 	c.under = []
-	note("%s leaves play" % c.data.name)
+	note("%s leaves play" % c.data.name, c)
 	sfx("swing", -6.0, 0.8)
 	for e: Card in loose + [basic]:
 		e.host = null
@@ -3013,7 +3297,7 @@ func discard_token(c: Card) -> void:
 	else:
 		pl.bench.erase(c)
 	c.attached = []
-	note("P%d discards %s from play" % [p, c.data.name])
+	note("P%d discards %s from play" % [p, c.data.name], c)
 	sfx("tap", -6.0, 0.9)
 	for e: Card in loose:
 		to_grave(e)
@@ -3046,7 +3330,7 @@ func revive(c: Card, half := false) -> void:
 	if half:
 		c.hp = maxi(ceili(c.max_hp / 20.0) * 10, 10)
 	c.refresh_stats()
-	note("%s returns to play" % c.data.name)
+	note("%s returns to play" % c.data.name, c)
 	layout_field(p, 0.3, c)
 	await slam(c, false)
 
@@ -3139,7 +3423,7 @@ func swap_active(p: int, b: Card) -> void:
 	var a: Card = pl.active
 	if a == null or not pl.bench.has(b):
 		return
-	note("P%d switches %s for %s" % [p, a.data.name, b.data.name])
+	note("P%d switches %s for %s" % [p, a.data.name, b.data.name], a, b)
 	pl.bench[pl.bench.find(b)] = a
 	pl.active = b
 	a.zone = "bench"
@@ -3219,7 +3503,7 @@ func retreat(p: int, b: Card) -> void:
 		sfx("tap", -8.0, 0.9)
 		layout_field(p, 0.2)
 		await wait(0.12)
-	note("P%d retreats %s" % [p, a.data.name])
+	note("P%d retreats %s" % [p, a.data.name], a)
 	await swap_active(p, b)
 	busy -= 1
 	refresh()
@@ -3246,7 +3530,7 @@ func use_ability(c: Card) -> void:
 			return
 	busy += 1
 	c.ability_used = not ab.get("repeat", false)
-	note("%s uses its ability %s" % [c.data.name, ab.name])
+	note("%s uses its ability %s" % [c.data.name, ab.name], c)
 	sfx("cast", -6.0, 1.2)
 	c.flash(col.lerp(Color.WHITE, 0.4), 0.5)
 	c.punch(0.14)
@@ -3291,7 +3575,7 @@ func attack(p: int, idx: int) -> void:
 	if a.cond == "confused":
 		var clear := await flip(a)
 		if not clear:
-			note("%s is confused and hurts itself" % a.data.name)
+			note("%s is confused and hurts itself" % a.data.name, a)
 			sfx("hit", -3.0)
 			deal(a, 30)
 			await wait(0.6)
@@ -3299,7 +3583,7 @@ func attack(p: int, idx: int) -> void:
 			phase = prev
 			return
 	if a.marks.has("blind") and not await flip(a):
-		note("%s is blinded and its attack fails" % a.data.name)
+		note("%s is blinded and its attack fails" % a.data.name, a)
 		fx.number(a.position + Vector3(0, 0.6, 0), "Blinded", Color(0.8, 0.8, 0.85))
 		await wait(0.6)
 		phase = prev
@@ -3320,7 +3604,7 @@ func attack(p: int, idx: int) -> void:
 	var base: int = x.base
 	var hit: bool = x.hit
 	if not hit:
-		note("%s uses %s, but it fails" % [a.data.name, atk.name])
+		note("%s uses %s, but it fails" % [a.data.name, atk.name], a)
 		fx.number(a.position + Vector3(0, 0.6, 0), "Missed", Color(0.8, 0.8, 0.85))
 		await wait(0.6)
 		phase = prev
@@ -3328,7 +3612,7 @@ func attack(p: int, idx: int) -> void:
 	var r := calc_damage(a, d, base, x.pierce)
 	var dmg: int = r[0]
 	var weak: bool = r[1]
-	note("%s uses %s on %s for %d%s%s (%d hp left)" % [a.data.name, atk.name, d.data.name, dmg, " WEAK" if weak else "", " RESIST" if r[2] else "", d.hp - dmg])
+	note("%s uses %s on %s for %d%s%s (%d hp left)" % [a.data.name, atk.name, d.data.name, dmg, " WEAK" if weak else "", " RESIST" if r[2] else "", d.hp - dmg], a, d)
 	await strike(a, d, dmg, weak and dmg > 0)
 	if base > 0 and dmg == 0 and not x.pierce and (d.shield or d.marks.has("veil") or d.marks.has("harden")):
 		fx.number(d.position + Vector3(0, 0.6, 0), "Blocked", Color(0.7, 0.9, 1.0))
@@ -3340,7 +3624,7 @@ func attack(p: int, idx: int) -> void:
 	if dmg > 0:
 		await tell("after_hit", x)
 	if dmg > 0 and d.hp <= 0 and d.marks.has("bond") and a.hp > 0:
-		note("%s is dragged down with %s" % [a.data.name, d.data.name])
+		note("%s is dragged down with %s" % [a.data.name, d.data.name], a)
 		fx.number(a.position + Vector3(0, 0.6, 0), "Bond", DB.ELEM[d.data.elem])
 		deal(a, a.hp, true)
 		await wait(0.4)
@@ -3438,7 +3722,7 @@ func knock_out(c: Card) -> void:
 	var p := c.owner_id
 	var col: Color = DB.ELEM[c.data.elem]
 	c.zone = "grave"
-	note("KO %s (P%d)" % [c.data.name, p])
+	note("KO %s (P%d)" % [c.data.name, p], c)
 	var loose: Array = c.attached + c.under
 	if c.tool != null:
 		loose.append(c.tool)
@@ -3516,7 +3800,8 @@ func take_prizes(p: int, n: int) -> void:
 		pl.prizes.erase(c)
 		c.set_glow(Color.WHITE, 0.0)
 		refresh()
-		note("P%d takes a prize, %d left" % [p, pl.prizes.size()])
+		# The player sees which card it was; the opponent's stays face down.
+		note("P%d takes a prize, %d left" % [p, pl.prizes.size()], c if p == 0 else "#back")
 		sfx("draw", -4.0, 0.85)
 		c.flash(gold, 0.5)
 		if c.position.y < 1.0:
@@ -3620,7 +3905,7 @@ func promote(p: int) -> void:
 	var c: Card = pl.bench[0]
 	if pl.bench.size() > 1:
 		c = await pick_bench(p, "Your Active was knocked out: click a Benched creature to take its place")
-	note("P%d promotes %s" % [p, c.data.name])
+	note("P%d promotes %s" % [p, c.data.name], c)
 	pl.bench.erase(c)
 	pl.active = c
 	c.zone = "active"
@@ -4110,7 +4395,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			var c := creature_of(_field_at_mouse())
 			if c != null:
 				view_creature(c)
-	elif e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F1 and not online:
+	elif Settings.pressed(e, "auto") and not online:
 		auto = not auto
 		close_menu()
 		refresh()

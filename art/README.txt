@@ -1,8 +1,19 @@
 art/
   cards/            one picture per card (file names: see docs/making_cards.md)
-  back/             the card backs, one picture each, 5:7 (512x716 or larger); back.png is the
-                    first; the player picks one on the deck screen, named after its file
-  ui/               the menu screens' pictures (see scripts/ui_kit.gd): decks_bg.png behind them and
+  back/             the card backs, one picture each, 5:7 (512x716 or larger); golden_star.png is the
+                    first (Card.BACK_DEFAULT); the player picks one on the deck screen, named after its file
+  ui/               the menu screens' pictures (see scripts/ui_kit.gd): title/ (the title screens: scene_NN.jpg, a
+                    painting with no words on it; logo_NN.png, the game's name on nothing;
+                    piece_*.png, what a menu option is written on (piece_*_on.png: the same, chosen);
+                    fx_*.png, what drifts through the scenes; ptr_NN.png, the pointers
+                    that glide to the chosen option; scripts/title_screen.gd lays
+                    them out, and the settings and online screens stand on the same painting),
+                    settings/ (the settings page's painted pieces: the book and the card-framed
+                    panel, the tabs and ribbons, buttons, drop-down, switches, slider) and
+                    online/ (the Online screen: the guild quest board and its three guild cards,
+                    the address field and frames); both were made in ChatGPT and cut from the
+                    sheets in art/sheets/ui_settings and art/sheets/ui_online with tools/slice_ui.py,
+                    decks_bg.png behind the deck screens, and
                     the icon_<name>.png shapes, white so the screens can tint them (drawn by
                     tools/make_ui.py). Buttons, panels and deck tiles are drawn by a shader
   grounds/
