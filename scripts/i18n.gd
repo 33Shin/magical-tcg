@@ -18,21 +18,42 @@ extends RefCounted
 ## used.
 
 ## [code, the language's own name for itself]. The first is the language of the keys.
+## A code is a Godot locale; the file of its translations is data/locale/<code>.json.
 const LANGS := [
 	["en", "English"],
 	["ja", "日本語"],
 	["fr", "Français"],
 	["de", "Deutsch"],
 	["it", "Italiano"],
-	["es", "Español"],
+	["es", "Español (España)"],
+	["es_419", "Español (Latinoamérica)"],
+	["pt_BR", "Português (Brasil)"],
+	["ko", "한국어"],
+	["zh_CN", "简体中文"],
+	["zh_TW", "繁體中文"],
+	["th", "ไทย"],
+	["id", "Bahasa Indonesia"],
 ]
 const DIR := "res://data/locale/"
-## Glyphs the game's own fonts lack (Japanese), drawn in a matching serif: a subset of
-## Noto Serif JP holding just the characters the translations use (tools/i18n_font.py).
-const JP_FONT := "res://art/fonts/NotoSerifJP-Sub-Regular.otf"
-const JP_FONT_BOLD := "res://art/fonts/NotoSerifJP-Sub-Bold.otf"
+## Glyphs the game's own fonts lack, drawn in a matching serif: for each script, a subset
+## of a Noto Serif font holding just the characters its translation uses
+## (tools/i18n_font.py). Han characters are drawn differently in Japanese and in
+## Simplified and Traditional Chinese, so the language in use puts its own font first.
+const FALLBACK := {
+	"ja": "res://art/fonts/NotoSerifJP-Sub-%s.otf",
+	"ko": "res://art/fonts/NotoSerifKR-Sub-%s.otf",
+	"zh_CN": "res://art/fonts/NotoSerifSC-Sub-%s.otf",
+	"zh_TW": "res://art/fonts/NotoSerifTC-Sub-%s.otf",
+	"th": "res://art/fonts/NotoSerifThai-Sub-%s.ttf",
+}
 
 static var _started := false
+static var _lang := "en"
+## code -> Translation, for every language that has a file.
+static var _tr: Dictionary = {}
+## The fonts given fallbacks by with_fallbacks(): [WeakRef to the font, bold, the
+## fallbacks it had of its own].
+static var _fonts: Array = []
 
 
 ## Load every language and switch to the one in the settings. Called once, by
@@ -57,31 +78,47 @@ static func start() -> void:
 			var v := String(d[k])
 			if v != "":
 				tr_.add_message(k, v)
-		TranslationServer.add_translation(tr_)
+		_tr[l[0]] = tr_
 	# Text drawn in Godot's own default font (anything not given one of the game's).
-	var jp := font(false)
-	if jp != null:
-		var fb := ThemeDB.fallback_font
-		if fb != null:
-			var list := fb.fallbacks.duplicate()
-			list.append(jp)
-			fb.fallbacks = list
+	if ThemeDB.fallback_font != null:
+		with_fallbacks(ThemeDB.fallback_font, false)
 	set_lang(String(Settings.get_v("ui/language")))
 
 
 ## The code of the language in use.
 static func lang() -> String:
-	return TranslationServer.get_locale().substr(0, 2)
+	return _lang
 
 
 ## Switch to language `code`; "" picks the system's language if it is one of ours, or
 ## else English.
 static func set_lang(code: String) -> void:
 	if not codes().has(code):
-		code = OS.get_locale_language()
-		if not codes().has(code):
-			code = "en"
+		code = system_lang()
+	# Only the chosen language is loaded, so Godot never falls back on a neighbour
+	# (es_419 for es, zh_TW for zh_CN) for a key it lacks: that shows the English.
+	for c: String in _tr:
+		TranslationServer.remove_translation(_tr[c])
+	if _tr.has(code):
+		TranslationServer.add_translation(_tr[code])
+	_lang = code
 	TranslationServer.set_locale(code)
+	_refresh_fonts()
+
+
+## The system's language if it is one of ours, or else "en".
+static func system_lang() -> String:
+	var loc := OS.get_locale()
+	var lang_ := OS.get_locale_language()
+	var country := loc.get_slice("_", loc.get_slice_count("_") - 1) if loc.contains("_") else ""
+	match lang_:
+		"zh":
+			return "zh_TW" if loc.contains("Hant") or country in ["TW", "HK", "MO"] else "zh_CN"
+		"es":
+			return "es" if country in ["", "ES"] else "es_419"
+		"pt":
+			return "pt_BR"
+	return lang_ if codes().has(lang_) else "en"
 
 
 static func codes() -> Array:
@@ -93,9 +130,34 @@ static func t(s: String) -> String:
 	return TranslationServer.translate(s)
 
 
-## The fallback font for the glyphs the game's fonts lack, or null if it is missing.
-static func font(bold: bool) -> Font:
-	var path := JP_FONT_BOLD if bold else JP_FONT
-	if not ResourceLoader.exists(path):
-		return null
-	return load(path)
+## Give font `f` the fallback fonts for the scripts it lacks, the language in use first,
+## and keep them in that order when the language changes.
+static func with_fallbacks(f: Font, bold: bool) -> void:
+	_fonts.append([weakref(f), bold, f.fallbacks.duplicate()])
+	f.fallbacks = _fallbacks(bold, f.fallbacks)
+
+
+static func _refresh_fonts() -> void:
+	var alive: Array = []
+	for e: Array in _fonts:
+		var f: Font = e[0].get_ref()
+		if f == null:
+			continue
+		f.fallbacks = _fallbacks(e[1], e[2])
+		alive.append(e)
+	_fonts = alive
+
+
+static func _fallbacks(bold: bool, own: Array) -> Array[Font]:
+	var out: Array[Font] = []
+	for f: Variant in own:
+		out.append(f)
+	var order: Array = FALLBACK.keys()
+	if order.has(_lang):
+		order.erase(_lang)
+		order.push_front(_lang)
+	for c: String in order:
+		var path := String(FALLBACK[c]) % ("Bold" if bold else "Regular")
+		if ResourceLoader.exists(path):
+			out.append(load(path))
+	return out

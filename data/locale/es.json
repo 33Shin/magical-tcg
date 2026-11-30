@@ -219,7 +219,7 @@
  "%s returns to play": "%s vuelve al juego",
  "Your deck  ·  choose the cards in order, the top card first": "Tu mazo  ·  elige las cartas en orden, primero la de arriba",
  "The opponent's deck  ·  choose the cards in order, the top card first": "Mazo del rival  ·  elige las cartas en orden, primero la de arriba",
- "P%d rearranges the top %d cards of P%d's deck": "P%d: reordenadas las %d cartas superiores del mazo (P%d)",
+ "P%d rearranges the top %d cards of P%d's deck": "P%d: reordenadas las %d cartas superiores de un mazo (dueño: P%d)",
  "P%d switches %s for %s": "P%d: %s se cambia por %s",
  "Choose a Benched creature to switch in": "Elige una criatura de la Banca para cambiarla",
  "%s  ·  choose an Energy to discard for the retreat%s": "%s  ·  elige una Energía para descartar por la retirada%s",

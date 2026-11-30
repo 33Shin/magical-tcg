@@ -22,7 +22,7 @@ import io, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOCALE = os.path.join(ROOT, "data", "locale")
-LANGS = ["ja", "fr", "de", "it", "es"]
+LANGS = ["ja", "fr", "de", "it", "es", "es_419", "pt_BR", "ko", "zh_CN", "zh_TW", "th", "id"]
 
 # A GDScript string literal, double or single quoted, with its escapes.
 LIT = r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\''
