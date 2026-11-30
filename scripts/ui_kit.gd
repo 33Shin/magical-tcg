@@ -25,12 +25,15 @@ static var _art := {}
 static var _shader: Shader
 
 
-## A picture from art/ui, scaled to `width` pixels wide (0 = as painted). Null without one.
+## A picture from art/ui (name.png, or name.jpg for a painting with no see-through parts),
+## scaled to `width` pixels wide (0 = as painted). Null without one.
 static func tex(name: String, width := 0) -> Texture2D:
 	var key := "%s %d" % [name, width]
 	if not _tex.has(key):
 		var t: Texture2D = null
 		var gp := DB.disk_path("%s/%s.png" % [DIR, name])
+		if not FileAccess.file_exists(gp):
+			gp = DB.disk_path("%s/%s.jpg" % [DIR, name])
 		if FileAccess.file_exists(gp):
 			var img := Image.load_from_file(gp)
 			if img != null:
@@ -293,6 +296,131 @@ static func button(text: String, fsize := 19, gold := false, toggle := false) ->
 	return b
 
 
+## The Back button every screen that can be left has, in its top left corner: an arrow
+## and "Back". Put it first in the screen's top row.
+static func back_button(on_press: Callable, tip := "Go back") -> Button:
+	var b := button("Back", 21)
+	b.icon = tex("icon_back")
+	b.tooltip_text = tip
+	b.custom_minimum_size = Vector2(138, 50)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.add_theme_color_override("icon_normal_color", INK)
+	b.add_theme_color_override("icon_hover_color", Color.WHITE)
+	b.add_theme_color_override("icon_pressed_color", Color.WHITE)
+	b.pressed.connect(on_press)
+	return b
+
+
+## A painted picture from art/ui (`path` without its extension), placed at `at` in
+## `parent` and stretched to `size`.
+static func picture(parent: Control, path: String, at: Vector2, size: Vector2) -> TextureRect:
+	var tr := TextureRect.new()
+	tr.texture = tex(path)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	tr.position = at
+	tr.size = size
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if parent != null:
+		parent.add_child(tr)
+	return tr
+
+
+## A button drawn as a painted plate from art/ui (`plate`, and `plate_on` while it is
+## chosen, if given: then it is a toggle), `size` big, its words in `ink` (`ink_on`
+## while chosen). It brightens under the mouse.
+static func plate_button(text: String, plate: String, plate_on: String, size: Vector2, fsize: int, ink: Color, ink_on: Color) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.toggle_mode = plate_on != ""
+	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.size = size
+	b.custom_minimum_size = size
+	b.add_theme_font_override("font", CardFace.title_font())
+	b.add_theme_font_size_override("font_size", fsize)
+	for k: String in ["font_color", "font_hover_color", "font_disabled_color"]:
+		b.add_theme_color_override(k, ink)
+	for k: String in ["font_pressed_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(k, ink_on)
+	var empty := StyleBoxEmpty.new()
+	for st: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		b.add_theme_stylebox_override(st, empty)
+	# The plates are drawn behind the button's words.
+	var bg := picture(b, plate, Vector2.ZERO, size)
+	bg.show_behind_parent = true
+	b.resized.connect(func() -> void: bg.size = b.size)
+	if plate_on != "":
+		var on := picture(b, plate_on, Vector2.ZERO, size)
+		on.show_behind_parent = true
+		on.visible = false
+		b.resized.connect(func() -> void: on.size = b.size)
+		b.toggled.connect(func(now: bool) -> void:
+			on.visible = now
+			bg.visible = not now)
+	b.mouse_entered.connect(func() -> void:
+		if not b.disabled:
+			tween(b, "modulate", Color(1.12, 1.1, 1.04), 0.12))
+	b.mouse_exited.connect(func() -> void: tween(b, "modulate", Color.WHITE, 0.2))
+	return b
+
+
+## A drop-down drawn on the parchment field (settings/drop.png, about 8 : 1, which
+## draws its own arrow), `w` wide, with a cream list.
+static func painted_picker(w: float, fsize := 18) -> OptionButton:
+	var ink := Color(0.12, 0.14, 0.27)
+	var p := OptionButton.new()
+	p.focus_mode = Control.FOCUS_NONE
+	p.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	p.custom_minimum_size = Vector2(w, roundf(w / 8.05))
+	p.add_theme_font_override("font", CardFace.title_font())
+	p.add_theme_font_size_override("font_size", fsize)
+	for k: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_disabled_color"]:
+		p.add_theme_color_override(k, ink)
+	p.add_theme_icon_override("arrow", ImageTexture.new())
+	var field := StyleBoxTexture.new()
+	field.texture = tex("settings/drop", 700)
+	field.content_margin_left = 18
+	field.content_margin_right = 40
+	for st: String in ["normal", "hover", "pressed", "disabled", "focus"]:
+		p.add_theme_stylebox_override(st, field)
+	var pop_up := p.get_popup()
+	pop_up.transparent_bg = true
+	pop_up.add_theme_font_override("font", CardFace.title_font())
+	pop_up.add_theme_font_size_override("font_size", fsize)
+	pop_up.add_theme_color_override("font_color", ink)
+	pop_up.add_theme_color_override("font_hover_color", Color(0.3, 0.16, 0.02))
+	pop_up.add_theme_stylebox_override("panel", flat(Color(0.97, 0.93, 0.83, 0.99), Color(0.78, 0.58, 0.2), 10, 2, 6))
+	pop_up.add_theme_stylebox_override("hover", flat(Color(0.93, 0.76, 0.38, 0.45), Color(0, 0, 0, 0), 6, 0, 4))
+	p.mouse_entered.connect(func() -> void:
+		if not p.disabled:
+			tween(p, "modulate", Color(1.06, 1.05, 1.0), 0.12))
+	p.mouse_exited.connect(func() -> void:
+		if not p.disabled:
+			tween(p, "modulate", Color.WHITE, 0.2))
+	return p
+
+
+## The painted Back button (the navy plate with an arrow) for the screens built from
+## painted pieces; the top left corner of the screen is where it goes.
+static func painted_back(on_press: Callable, tip := "Go back") -> Button:
+	var cream := Color(0.98, 0.94, 0.84)
+	var b := plate_button("Back", "settings/button", "", Vector2(150, 48), 21, cream, cream)
+	b.icon = tex("icon_back")
+	b.add_theme_constant_override("icon_max_width", 22)
+	b.add_theme_constant_override("h_separation", 8)
+	for k: String in ["icon_normal_color", "icon_hover_color", "icon_pressed_color"]:
+		b.add_theme_color_override(k, cream)
+	var room := StyleBoxEmpty.new()
+	room.content_margin_left = 18
+	room.content_margin_right = 18
+	for st: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		b.add_theme_stylebox_override(st, room)
+	b.tooltip_text = tip
+	b.pressed.connect(on_press)
+	return b
+
+
 ## Let a button be pressed or not, and show which.
 static func enable(b: Button, on: bool) -> void:
 	b.disabled = not on
@@ -511,6 +639,113 @@ static func background(root: Control, shade := 0.3) -> void:
 	edge.set_anchors_preset(Control.PRESET_FULL_RECT)
 	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(edge)
+
+
+## A painted picture from art/ui behind a screen, still, darkened by `shade`. `side`
+## darkens its left edge further, fading out towards the middle, for a menu to stand on.
+static func scene(root: Control, pic: String, shade := 0.0, side := 0.0) -> void:
+	var under := ColorRect.new()
+	under.color = Color(0.02, 0.03, 0.08)
+	under.set_anchors_preset(Control.PRESET_FULL_RECT)
+	under.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(under)
+	var view := TextureRect.new()
+	view.texture = tex(pic)
+	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	view.set_anchors_preset(Control.PRESET_FULL_RECT)
+	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(view)
+	if shade > 0.0:
+		var dim := ColorRect.new()
+		dim.color = Color(0.015, 0.025, 0.07, shade)
+		dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+		dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(dim)
+	if side > 0.0:
+		var edge := fade(Color(0.01, 0.02, 0.07, side), Color(0.01, 0.02, 0.07, 0.0))
+		edge.set_anchors_preset(Control.PRESET_FULL_RECT)
+		edge.anchor_right = 0.55
+		root.add_child(edge)
+
+
+## A dim sheet over a screen with a window in the middle of it: returns the sheet and
+## the column the window's contents go in. A click on the sheet calls `on_miss`.
+static func window(root: Control, width: float, on_miss := Callable()) -> Array:
+	var sheet := Control.new()
+	sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sheet.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.add_child(sheet)
+	var dim := ColorRect.new()
+	dim.color = Color(0.0, 0.01, 0.04, 0.62)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sheet.add_child(dim)
+	if on_miss.is_valid():
+		sheet.gui_input.connect(func(e: InputEvent) -> void:
+			if e is InputEventMouseButton and e.pressed:
+				on_miss.call())
+	var mid := CenterContainer.new()
+	mid.set_anchors_preset(Control.PRESET_FULL_RECT)
+	mid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sheet.add_child(mid)
+	var vb := panel(mid, width, false, 30)
+	vb.add_theme_constant_override("separation", 14)
+	(vb.get_parent() as Control).mouse_filter = Control.MOUSE_FILTER_STOP
+	appear(dim, 0.0, 0.15)
+	appear(vb.get_parent(), 0.0, 0.15)
+	pop(vb.get_parent(), 0.94, 0.22)
+	return [sheet, vb]
+
+
+## A switch: a button that reads On or Off, gold while it is on.
+static func switch(on: bool) -> Button:
+	var b := button("On" if on else "Off", 18, false, true)
+	b.custom_minimum_size = Vector2(120, 42)
+	b.set_pressed_no_signal(on)
+	if on:
+		paint(b.get_meta("bg"), LOOK_ON)
+	b.toggled.connect(func(now: bool) -> void: b.text = "On" if now else "Off")
+	return b
+
+
+static func _disc(px: int, col: Color) -> ImageTexture:
+	var img := Image.create(px, px, false, Image.FORMAT_RGBA8)
+	var mid := (px - 1) * 0.5
+	for y in px:
+		for x in px:
+			var d := Vector2(x - mid, y - mid).length()
+			var c := col
+			c.a *= clampf(mid - d, 0.0, 1.0)
+			img.set_pixel(x, y, c)
+	return ImageTexture.create_from_image(img)
+
+
+## A slider in the screens' colours: a dark groove, gold up to the knob.
+static func slider(from: float, to: float, step: float) -> HSlider:
+	var s := HSlider.new()
+	s.min_value = from
+	s.max_value = to
+	s.step = step
+	s.focus_mode = Control.FOCUS_NONE
+	s.custom_minimum_size = Vector2(200, 30)
+	s.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var groove := flat(Color(0.02, 0.03, 0.06, 0.8), Color(0.72, 0.82, 1.0, 0.2), 4, 1, 0)
+	groove.content_margin_top = 4
+	groove.content_margin_bottom = 4
+	var filled := flat(Color(0.96, 0.7, 0.28), Color(1.0, 0.9, 0.6, 0.6), 4, 1, 0)
+	filled.content_margin_top = 4
+	filled.content_margin_bottom = 4
+	s.add_theme_stylebox_override("slider", groove)
+	s.add_theme_stylebox_override("grabber_area", filled)
+	s.add_theme_stylebox_override("grabber_area_highlight", filled)
+	if not _tex.has("knob"):
+		_tex["knob"] = _disc(22, Color(1.0, 0.93, 0.74))
+		_tex["knob_lit"] = _disc(26, Color.WHITE)
+	s.add_theme_icon_override("grabber", _tex["knob"])
+	s.add_theme_icon_override("grabber_highlight", _tex["knob_lit"])
+	s.add_theme_icon_override("grabber_disabled", _tex["knob"])
+	return s
 
 
 ## Moves the background picture a little, all the time.
