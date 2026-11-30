@@ -46,6 +46,8 @@ func _ready() -> void:
 	_arrow_im = ImmediateMesh.new()
 	_arrow_mat = ShaderMaterial.new()
 	_arrow_mat.shader = load("res://shaders/arrow.gdshader")
+	# Over the creatures' HP and damage numbers (Card.hp_label), which it crosses.
+	_arrow_mat.render_priority = Card.OVER_LABELS
 	_arrow = MeshInstance3D.new()
 	_arrow.mesh = _arrow_im
 	_arrow.material_override = _arrow_mat
@@ -188,6 +190,8 @@ func number(pos: Vector3, text: String, col: Color, big := false, rise := 0.9) -
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true
 	l.render_priority = 10
+	# A Label3D draws its outline at priority -1 unless told: under everything else.
+	l.outline_render_priority = 9
 	# The priority alone does not keep it over particle bursts and the overlays of Special
 	# Conditions and marks: transparent things are also sorted by distance, and this
 	# counts as nearer than anything on the table, so it is always drawn last.

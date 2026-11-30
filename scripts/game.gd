@@ -689,6 +689,8 @@ func _build_deck_node(p: int) -> void:
 	lbl.no_depth_test = true
 	# Over the deck's own flashes and sparks, like any floating text.
 	lbl.render_priority = 10
+	# A Label3D draws its outline at priority -1 unless told: under everything else.
+	lbl.outline_render_priority = 9
 	lbl.sorting_offset = Fx.TEXT_SORT
 	lbl.position = Vector3(0, 0.6, 0.0)
 	root.add_child(lbl)
@@ -3928,6 +3930,12 @@ func _prize_window(on: bool) -> void:
 		prize_dim.mesh = dm
 		prize_dim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		prize_dim.position = Vector3(0, 0, -6.6)
+		# See-through things are drawn farthest first, by the distance to their centre.
+		# The cards at the ends of the row are farther from the camera than the centre of
+		# the window behind them, so the window was drawn over their glow. Counted 1.5
+		# farther, the dimming and the frame are drawn after everything on the table (13
+		# and more away) and before the whole row (6.7 at most).
+		prize_dim.sorting_offset = -1.5
 		cam.add_child(prize_dim)
 		prize_frame = MeshInstance3D.new()
 		var fm := QuadMesh.new()
@@ -3940,6 +3948,7 @@ func _prize_window(on: bool) -> void:
 		prize_frame.material_override = fmat
 		prize_frame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		prize_frame.position = Vector3(0, PRIZE_Y, -6.35)
+		prize_frame.sorting_offset = -1.5
 		cam.add_child(prize_frame)
 	prize_frame.visible = true
 	prize_dim.visible = true
