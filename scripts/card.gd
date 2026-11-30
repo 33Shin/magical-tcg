@@ -314,7 +314,7 @@ func _make_labels() -> void:
 	hp_cover.position = Vector3(0.460, 0.777, CardMesh.T * 0.5 + 0.002)
 	pivot.add_child(hp_cover)
 	hp_label = Label3D.new()
-	hp_label.font = CardFace.title_font()
+	hp_label.font = CardFace.card_title_font()
 	hp_label.font_size = 42
 	hp_label.pixel_size = 0.0023
 	hp_label.outline_size = 8
@@ -345,7 +345,7 @@ func _make_labels() -> void:
 		disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		dmg_disc.add_child(disc)
 	dmg_label = Label3D.new()
-	dmg_label.font = CardFace.title_font()
+	dmg_label.font = CardFace.card_title_font()
 	dmg_label.font_size = 62
 	dmg_label.pixel_size = 0.0023
 	dmg_label.outline_size = 16
