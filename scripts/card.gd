@@ -10,6 +10,9 @@ const SHADOW_Y := 1.0
 
 static var _shader: Shader
 static var _glow_mat: ShaderMaterial
+## The draw priority of see-through things that pass in front of the HP and damage
+## numbers (whose own priorities are 1 to 4), so that the numbers do not show through.
+const OVER_LABELS := 6
 static var _glow_mesh: QuadMesh
 static var _noise: NoiseTexture2D
 static var _back_mat: ShaderMaterial
@@ -321,7 +324,12 @@ func _make_labels() -> void:
 	hp_label.outline_modulate = Color(0, 0, 0, 0.95)
 	hp_label.double_sided = false
 	hp_label.shaded = false
-	hp_label.render_priority = 1
+	# The numbers are drawn after the card's own overlays (its Special Conditions and
+	# marks lie over its face, nearer the camera than them): see-through things of a
+	# higher priority are drawn later whatever their distance. A Label3D's outline has a
+	# priority of its own, -1 unless set, which put it under those overlays.
+	hp_label.render_priority = 2
+	hp_label.outline_render_priority = 1
 	hp_label.position = Vector3(0.460, 0.763, CardMesh.T * 0.5 + 0.004)
 	pivot.add_child(hp_label)
 	# The damage counter, in the top right of the art.
@@ -352,7 +360,8 @@ func _make_labels() -> void:
 	dmg_label.outline_modulate = Color(0.2, 0.0, 0.0, 0.95)
 	dmg_label.double_sided = false
 	dmg_label.shaded = false
-	dmg_label.render_priority = 2
+	dmg_label.render_priority = 4
+	dmg_label.outline_render_priority = 3
 	dmg_label.position.z = 0.004
 	dmg_disc.add_child(dmg_label)
 	refresh_stats()
@@ -651,6 +660,8 @@ func set_orb(on: bool, instant := false) -> void:
 			_orb_mesh.size = Vector2(1.5, 1.5)
 			_orb_mat = ShaderMaterial.new()
 			_orb_mat.shader = load("res://shaders/orb.gdshader")
+			# An orb carried over a creature passes in front of its numbers.
+			_orb_mat.render_priority = OVER_LABELS
 			_orb_mat.set_shader_parameter("noise_tex", noise())
 		orb = MeshInstance3D.new()
 		orb.mesh = _orb_mesh
