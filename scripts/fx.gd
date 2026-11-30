@@ -171,6 +171,10 @@ func impact(pos: Vector3, col: Color, power := 1.0) -> void:
 	shockwave(pos, col, 1.3 * power, 0.4)
 
 
+## How much nearer than it is floating text counts when transparent things are sorted.
+const TEXT_SORT := 100.0
+
+
 ## Floating combat text.
 func number(pos: Vector3, text: String, col: Color, big := false, rise := 0.9) -> void:
 	var l := Label3D.new()
@@ -184,6 +188,10 @@ func number(pos: Vector3, text: String, col: Color, big := false, rise := 0.9) -
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true
 	l.render_priority = 10
+	# The priority alone does not keep it over particle bursts and the overlays of Special
+	# Conditions and marks: transparent things are also sorted by distance, and this
+	# counts as nearer than anything on the table, so it is always drawn last.
+	l.sorting_offset = TEXT_SORT
 	add_child(l)
 	l.position = pos
 	l.scale = Vector3.ONE * 0.4

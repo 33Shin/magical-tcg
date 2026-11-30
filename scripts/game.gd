@@ -683,6 +683,9 @@ func _build_deck_node(p: int) -> void:
 	lbl.modulate = Color(0.9, 0.92, 1.0, 0.9)
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	lbl.no_depth_test = true
+	# Over the deck's own flashes and sparks, like any floating text.
+	lbl.render_priority = 10
+	lbl.sorting_offset = Fx.TEXT_SORT
 	lbl.position = Vector3(0, 0.6, 0.0)
 	root.add_child(lbl)
 	deck_nodes.append({"box": box, "top": top, "label": lbl})
