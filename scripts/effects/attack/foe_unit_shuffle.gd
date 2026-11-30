@@ -13,18 +13,13 @@ func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 	g.note("P%d shuffles %d creature cards from the hand into the deck" % [q, n])
 	await g.return_to_deck(q, units)
 	var deck: Array = pl.deck
+	var got: Array = []
 	for i in n:
 		var idx: Array = range(deck.size()).filter(func(k: int) -> bool: return deck[k].type == "unit")
 		if idx.is_empty():
 			break
-		var at: int = g.any_of(idx)
-		var d: Dictionary = deck[at]
-		deck.remove_at(at)
-		var c := g.make_card(d, q)
-		c.snap(g.deck_top(q), Card.FLAT_DOWN, Game.PILE_S)
-		g.update_deck(q)
-		g.sfx("draw", -5.0, 0.8)
-		await g._into_hand(q, c, false, -1.0)
+		got.append(g.take_from_deck(q, g.any_of(idx)))
+	await g.reveal_to_hand(q, got)
 	g.mix(deck)
 	await g.shuffle_anim(q)
 
