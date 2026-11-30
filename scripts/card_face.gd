@@ -13,7 +13,7 @@ static func title_font() -> Font:
 		var f := SystemFont.new()
 		f.font_names = PackedStringArray(["Palatino Linotype", "Book Antiqua", "Georgia", "serif"])
 		f.font_weight = 700
-		_with_jp(f, true)
+		_with_fallbacks(f, true)
 		_title_font = f
 	return _title_font
 
@@ -23,7 +23,7 @@ static func body_font() -> Font:
 		var f := SystemFont.new()
 		f.font_names = PackedStringArray(["Palatino Linotype", "Book Antiqua", "Georgia", "serif"])
 		f.font_italic = true
-		_with_jp(f, false)
+		_with_fallbacks(f, false)
 		_body_font = f
 	return _body_font
 
@@ -106,16 +106,15 @@ static func text_font() -> Font:
 	if _text_font == null:
 		var f := SystemFont.new()
 		f.font_names = PackedStringArray(["Palatino Linotype", "Book Antiqua", "Georgia", "serif"])
-		_with_jp(f, false)
+		_with_fallbacks(f, false)
 		_text_font = f
 	return _text_font
 
 
-## Give font `f` the Japanese serif to fall back on, for the glyphs it lacks.
-static func _with_jp(f: Font, bold: bool) -> void:
-	var jp := I18n.font(bold)
-	if jp != null:
-		f.fallbacks = [jp]
+## Give font `f` the serifs to fall back on for the scripts it lacks (Japanese, Korean,
+## Chinese, Thai), the language in use first.
+static func _with_fallbacks(f: Font, bold: bool) -> void:
+	I18n.with_fallbacks(f, bold)
 
 
 ## Word-wrapped rules text. Returns the height it is given, from an estimate of how
