@@ -19,14 +19,11 @@ func run(g: Game, p: int, _c: Card, _target: Card) -> void:
 	var out: Card = give[0]
 	g.note("P%d trades %s into the deck" % [p, out.data.name])
 	# Held up in the middle of the screen for both players, then into the deck.
-	g.P[p].hand.erase(out)
-	g.layout_hand(p, 0.25)
-	await g.show_card(out)
 	await g.return_to_deck(p, give, false)
 	# Only the look of a shuffle: the deck is mixed once, after the search.
 	await g.shuffle_anim(p)
 	if g.deck_has(p, "unit"):
-		await g.search_deck(p, "unit", true, false)
+		await g.search_deck(p, "unit", false)
 
 
 ## When the hand holds an Evolution with nothing in play to put it on.

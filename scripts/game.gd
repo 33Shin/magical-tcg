@@ -683,6 +683,9 @@ func _build_deck_node(p: int) -> void:
 	lbl.modulate = Color(0.9, 0.92, 1.0, 0.9)
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	lbl.no_depth_test = true
+	# Over the deck's own flashes and sparks, like any floating text.
+	lbl.render_priority = 10
+	lbl.sorting_offset = Fx.TEXT_SORT
 	lbl.position = Vector3(0, 0.6, 0.0)
 	root.add_child(lbl)
 	deck_nodes.append({"box": box, "top": top, "label": lbl})
@@ -1793,7 +1796,7 @@ func mulligans() -> void:
 			hud.set_hint("You have no Basic creature  ·  mulligan" if p == 0 else "")
 			await wait(1.6)
 			hud.set_hint("")
-		await return_to_deck(p, pl.hand.duplicate())
+		await return_to_deck(p, pl.hand.duplicate(), true, false)
 		# Only that first one is played out. If the next seven cards would again hold no
 		# Basic, those mulligans happen unseen - the deck is just shuffled again and the
 		# count goes up on screen - so the hand that is drawn can always be played.
@@ -2574,21 +2577,59 @@ func reveal(title: String, datas: Array) -> void:
 		hud.hide_cards()
 
 
-## Fly card `c` to the middle of the screen and hold it there face up, where both
-## players see it. The card is left hanging: the caller sends it on.
-func show_card(c: Card, hold := 1.2) -> void:
-	printed(c)
-	c.flying = true
-	c.set_glow(Color.WHITE, 0.0)
+## Fly `cards` to the middle of the screen and hold them up face up side by side, where
+## both players see them. The cards are left hanging: the caller sends them on.
+func show_cards(cards: Array, hold := 1.2) -> void:
+	var n := cards.size()
+	if n == 0:
+		return
+	# A long row is spaced tighter and its cards shrink so that it stays on screen.
+	var sp := minf(1.1, 5.6 / float(n))
+	var s := 0.8 * minf(1.0, sp / 1.1)
 	sfx("draw", -4.0, 0.85)
-	c.move(cam_xf * Vector3(0.0, 0.25, -5.0), cam_q, 0.8, 0.45, cam_xf.basis * Vector3(0, 0.5, 0.8), Tween.TRANS_CUBIC, Tween.EASE_OUT)
-	await wait(0.45 + hold)
+	for i in n:
+		var c: Card = cards[i]
+		printed(c)
+		c.flying = true
+		c.set_glow(Color.WHITE, 0.0)
+		var x := (float(i) - float(n - 1) * 0.5) * sp
+		c.move(cam_xf * Vector3(x, 0.25, -5.0 + 0.01 * i), cam_q, s, 0.45, cam_xf.basis * Vector3(0, 0.5, 0.8), Tween.TRANS_CUBIC, Tween.EASE_OUT)
+		if i < n - 1:
+			await wait(0.07)
+	await wait(0.45 + hold + minf(0.15 * (n - 1), 1.2))
+
+
+## Hold `cards` up for both players, then let them drop into player `p`'s hand. Each
+## card must already be out of its old zone, lying where it starts from.
+func reveal_to_hand(p: int, cards: Array) -> void:
+	if cards.is_empty():
+		return
+	await show_cards(cards)
+	for c: Card in cards:
+		c.zone = "hand"
+		P[p].hand.append(c)
+		c.flying = false
+	sfx("draw", -6.0, 1.0)
+	layout_hand(p, 0.32)
+	await wait(0.45)
+	refresh()
+
+
+## Take the card at `at` out of player `p`'s deck, lying face down on top of the pile.
+func take_from_deck(p: int, at: int) -> Card:
+	var deck: Array = P[p].deck
+	var d: Dictionary = deck[at]
+	deck.remove_at(at)
+	var c := make_card(d, p)
+	c.snap(deck_top(p), Card.FLAT_DOWN, PILE_S)
+	update_deck(p)
+	return c
 
 
 ## Look through the whole deck, take one card of kind `what` into the hand, shuffle.
-## With `show` the card is held up for both players on its way to the hand. `shuffle`
-## false leaves out the shuffle animation, for a deck that was just seen shuffling.
-func search_deck(p: int, what: String, show := false, shuffle := true) -> Dictionary:
+## The card is held up for both players on its way to the hand. `shuffle` false leaves
+## out the shuffle animation, for a deck that was just seen shuffling.
+func search_deck(p: int, what: String, shuffle := true) -> Dictionary:
 	var pl: Dictionary = P[p]
 	var deck: Array = pl.deck
 	var pick := -1
@@ -2606,25 +2647,11 @@ func search_deck(p: int, what: String, show := false, shuffle := true) -> Dictio
 		pick = ai_search(p, what)
 	if pick < 0:
 		return {}
-	var d: Dictionary = deck[pick]
-	deck.remove_at(pick)
+	var c := take_from_deck(p, pick)
+	var d: Dictionary = c.data
 	mix(deck)
 	note("P%d searches the deck for %s" % [p, d.name], d)
-	var c := make_card(d, p)
-	c.snap(deck_top(p), Card.FLAT_DOWN, PILE_S)
-	update_deck(p)
-	if show:
-		await show_card(c)
-		c.zone = "hand"
-		pl.hand.append(c)
-		c.flying = false
-		sfx("draw", -6.0, 1.0)
-		layout_hand(p, 0.32)
-		await wait(0.45)
-		refresh()
-	else:
-		sfx("draw", -4.0, 0.7)
-		await _into_hand(p, c, true, -1.0)
+	await reveal_to_hand(p, [c])
 	if shuffle:
 		await shuffle_anim(p)
 	return d
@@ -2645,6 +2672,7 @@ func recover(p: int, what: String, n: int) -> void:
 				title += "  (up to %d cards)" % take
 			for i: int in await choose_cards(title, all.map(func(x: Card) -> Dictionary: return _tile(x.data)), take, 0 if n > 1 else -1):
 				picked.append(all[clampi(i, 0, all.size() - 1)])
+	var got: Array = []
 	for k in n:
 		var opts := grave_cards(p, what)
 		if opts.is_empty():
@@ -2660,8 +2688,10 @@ func recover(p: int, what: String, n: int) -> void:
 					c = x
 		note("P%d recovers %s from the discard pile" % [p, c.data.name], c)
 		P[p].grave.erase(c)
-		restack_grave(p)
-		await _into_hand(p, c, true, -1.0)
+		got.append(c)
+	restack_grave(p)
+	# Held up for both players together, then into the hand.
+	await reveal_to_hand(p, got)
 
 
 ## Close up the gaps in a discard pile after a card left it.
@@ -3103,9 +3133,17 @@ func discard_from_hand(p: int, cards: Array) -> void:
 	await wait(0.3)
 
 
-## Shuffle cards (from the hand or anywhere else) into their owner's deck.
-func return_to_deck(p: int, cards: Array, shuffle := true) -> void:
+## Shuffle cards (from the hand or anywhere else) into their owner's deck. With `show`
+## they are first held up in the middle of the screen for both players.
+func return_to_deck(p: int, cards: Array, shuffle := true, show := true) -> void:
 	var pl: Dictionary = P[p]
+	if show and not cards.is_empty():
+		for c: Card in cards:
+			pl.hand.erase(c)
+			pl.grave.erase(c)
+		layout_hand(p, 0.25)
+		restack_grave(p)
+		await show_cards(cards)
 	for c: Card in cards:
 		pl.hand.erase(c)
 		pl.grave.erase(c)
