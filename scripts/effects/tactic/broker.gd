@@ -13,11 +13,11 @@ func can_play(g: Game, p: int, c: Card) -> bool:
 
 
 func run(g: Game, p: int, _c: Card, _target: Card) -> void:
-	var give := await g.pick_hand(p, 1, "Choose a creature card to trade away", "unit")
+	var give := await g.pick_hand(p, 1, I18n.t("Choose a creature card to trade away"), "unit")
 	if give.is_empty():
 		return
 	var out: Card = give[0]
-	g.note("P%d trades %s into the deck" % [p, out.data.name])
+	g.note(I18n.t("P%d trades %s into the deck") % [p, out.data.name])
 	# Held up in the middle of the screen for both players, then into the deck.
 	await g.return_to_deck(p, give, false)
 	# Only the look of a shuffle: the deck is mixed once, after the search.

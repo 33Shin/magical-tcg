@@ -27,9 +27,9 @@ func power(g: Game, x: Dictionary, op: Dictionary) -> void:
 		return
 	var list := _list(g, x)
 	if op.get("choose", false) and g.human(x.p) and list.size() > 1:
-		atk = list[await g.choose_option("Copy which attack?", list.map(func(k: Dictionary) -> String: return "%s    %d" % [k.name, int(k.dmg)]))]
+		atk = list[await g.choose_option(I18n.t("Copy which attack?"), list.map(func(k: Dictionary) -> String: return "%s    %d" % [k.name, int(k.dmg)]))]
 	var a: Card = x.a
-	g.note("%s copies %s" % [a.data.name, atk.name])
+	g.note(I18n.t("%s copies %s") % [a.data.name, atk.name])
 	g.fx.number(a.position + Vector3(0, 0.6, 0), atk.name, Color(0.9, 0.9, 1.0))
 	await g.wait(0.4)
 	x.base = int(atk.dmg)

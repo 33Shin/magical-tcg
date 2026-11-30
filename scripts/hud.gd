@@ -86,6 +86,10 @@ func _ready() -> void:
 	root = Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Every word the HUD shows is translated where it is written (tr()), and much of it is
+	# the cards' own words (names, attacks, the log): no Control here looks its text up
+	# again as a translation key.
+	root.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	add_child(root)
 
 	vignette = ColorRect.new()
@@ -124,7 +128,7 @@ func _ready() -> void:
 	energy_lbl = _mk_label(root, 26, Color(0.6, 0.9, 1.0))
 	energy_lbl.size = Vector2(220, 40)
 
-	btn = UiKit.button("End Turn", 26, true)
+	btn = UiKit.button(tr("End Turn"), 26, true)
 	btn.custom_minimum_size = Vector2(230, 66)
 	btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	btn.position = Vector2(-270, -128)
@@ -207,7 +211,7 @@ func set_life(i: int, v: int, hit := false) -> void:
 
 
 func set_energy(avail: int, total: int) -> void:
-	energy_lbl.text = "Lanterns  %d / %d" % [avail, total]
+	energy_lbl.text = tr("Lanterns  %d / %d") % [avail, total]
 
 
 func set_button(text: String, enabled: bool) -> void:
@@ -302,7 +306,7 @@ func coin_toss(results: Array, heads_tex: Texture2D, tails_tex: Texture2D, who :
 	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(vb)
 	var title := _mk_label(vb, 26, Color(1.0, 0.9, 0.7))
-	title.text = ("Coin Toss" if n == 1 else "Coin Toss  ·  %d coins" % n) + ("" if who == "" else "  ·  " + who)
+	title.text = (tr("Coin Toss") if n == 1 else tr("Coin Toss  ·  %d coins") % n) + ("" if who == "" else "  ·  " + who)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var grid := GridContainer.new()
 	grid.columns = cols
@@ -433,12 +437,12 @@ func coin_toss(results: Array, heads_tex: Texture2D, tails_tex: Texture2D, who :
 		, 0.0, all, all)
 		# Lying still: it says what it shows.
 		tw.tween_callback(func() -> void:
-			word.text = "HEADS" if heads else "TAILS"
+			word.text = tr("HEADS") if heads else tr("TAILS")
 			word.add_theme_color_override("font_color", gold if heads else silver)
 			coin.modulate = Color.WHITE if heads else Color(0.82, 0.84, 0.9)
 		).set_delay(all)
 	var h := results.count(true)
-	tw.tween_callback(func() -> void: total.text = "%d Heads  ·  %d Tails" % [h, n - h]).set_delay(settled)
+	tw.tween_callback(func() -> void: total.text = tr("%d Heads  ·  %d Tails") % [h, n - h]).set_delay(settled)
 	tw.chain().tween_interval(0.75)
 	tw.chain().tween_property(ui, "modulate:a", 0.0, 0.15)
 	tw.chain().tween_callback(ui.queue_free)
@@ -544,7 +548,7 @@ static func set_card_back(id: String) -> void:
 ## page the title screen has, laid over the battle), and Surrender, which asks once more
 ## before it gives the game away. The menu key (Esc) opens and closes it.
 func _build_settings() -> void:
-	settings_btn = _mk_button("Menu")
+	settings_btn = _mk_button(tr("Menu"))
 	settings_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	settings_btn.position = Vector2(-112, 12)
 	settings_btn.size = Vector2(100, 40)
@@ -576,9 +580,9 @@ func _build_settings() -> void:
 	box.custom_minimum_size = Vector2(300, 0)
 	settings.add_child(box)
 	var title := _mk_label(box, 28, Color(1.0, 0.85, 0.5))
-	title.text = "Menu"
+	title.text = tr("Menu")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var page_btn := _mk_button("Settings")
+	var page_btn := _mk_button(tr("Settings"))
 	page_btn.pressed.connect(_open_settings_page)
 	box.add_child(page_btn)
 	_surrender_btn = _mk_button("")
@@ -590,14 +594,14 @@ func _build_settings() -> void:
 		toggle_settings()
 		surrender_pressed.emit())
 	box.add_child(_surrender_btn)
-	var close := _mk_button("Back to the game")
+	var close := _mk_button(tr("Back to the game"))
 	close.pressed.connect(toggle_settings)
 	box.add_child(close)
 	_refresh_settings()
 
 
 func _refresh_settings() -> void:
-	_surrender_btn.text = "Really surrender? Click again" if _surrender_armed else "Surrender"
+	_surrender_btn.text = tr("Really surrender? Click again") if _surrender_armed else tr("Surrender")
 
 
 func toggle_settings() -> void:
@@ -646,8 +650,8 @@ const LOG_CARD := Vector2(92, 129)
 
 
 func _build_log() -> void:
-	log_btn = _mk_button("Log")
-	log_btn.tooltip_text = "Everything that has happened in this game"
+	log_btn = _mk_button(tr("Log"))
+	log_btn.tooltip_text = tr("Everything that has happened in this game")
 	log_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	log_btn.position = Vector2(-222, 12)
 	log_btn.size = Vector2(100, 40)
@@ -668,7 +672,7 @@ func _build_log() -> void:
 	box.add_theme_constant_override("separation", 8)
 	log_panel.add_child(box)
 	var title := _mk_label(box, 24, Color(1.0, 0.85, 0.5))
-	title.text = "Game log"
+	title.text = tr("Game log")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_log_scroll = ScrollContainer.new()
 	_log_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -700,11 +704,11 @@ func _log_to_end() -> void:
 func _log_state_text(c: Dictionary, named: bool) -> String:
 	var hurt: int = c.max_hp - c.hp
 	# The card's HP stays as printed; what changes is the damage on it.
-	var s := "HP %d" % c.max_hp
+	var s := tr("HP %d") % c.max_hp
 	if hurt > 0:
-		s += "  ·  %d damage" % hurt
+		s += "  ·  " + tr("%d damage") % hurt
 	if c.hp <= 0:
-		s += "  ·  Knocked Out"
+		s += "  ·  " + tr("Knocked Out")
 	return "%s:  %s" % [String(c.name).get_slice(" • ", 0), s] if named else s
 
 
@@ -886,7 +890,7 @@ func set_tucked(on: bool) -> void:
 		show_preview(null)
 	if _tuck_tab == null:
 		_tuck_tab = _mk_button("«")
-		_tuck_tab.tooltip_text = "Back to the choice"
+		_tuck_tab.tooltip_text = tr("Back to the choice")
 		_tuck_tab.add_theme_font_size_override("font_size", 34)
 		_tuck_tab.custom_minimum_size = Vector2(52, 130)
 		_tuck_tab.pressed.connect(set_tucked.bind(false))
@@ -906,8 +910,8 @@ func _tuck_reset() -> void:
 
 ## The button in a choice window's title bar that puts the window away.
 func _mk_tuck_button() -> Button:
-	var b := _mk_button("Hide »")
-	b.tooltip_text = "Put this window aside to look at the table"
+	var b := _mk_button(tr("Hide »"))
+	b.tooltip_text = tr("Put this window aside to look at the table")
 	b.pressed.connect(set_tucked.bind(true))
 	return b
 
@@ -1027,7 +1031,7 @@ func _action_row(it: Dictionary) -> Control:
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(top)
 	if it.kind == "ability":
-		var tag := UiKit.label(top, "Ability", 13, PAPER)
+		var tag := UiKit.label(top, tr("Ability"), 13, PAPER)
 		var chip := UiKit.flat(Color(0.62, 0.12, 0.08), Color(0, 0, 0, 0), 8, 0, 2)
 		chip.content_margin_left = 7
 		chip.content_margin_right = 7
@@ -1222,7 +1226,7 @@ func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1)
 		_pick_frames = {}
 		head.add_child(_mk_tuck_button())
 	else:
-		var cb := _mk_button("Close")
+		var cb := _mk_button(tr("Close"))
 		cb.pressed.connect(hide_cards)
 		head.add_child(cb)
 	var sc := ScrollContainer.new()
@@ -1316,7 +1320,7 @@ func show_prize_ui(need: int, top: float, head: float, foot: float, bottom: floa
 	var gold := Color(1.0, 0.86, 0.5)
 	var h := head - top
 	var title := _mk_label(prize_ui, int(h * 0.36), gold)
-	title.text = "Select your Prize" if need == 1 else "Select your Prizes"
+	title.text = tr("Select your Prize") if need == 1 else tr("Select your Prizes")
 	title.position = Vector2(0, top + h * 0.14)
 	title.size = Vector2(vs.x, h * 0.5)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1327,7 +1331,7 @@ func show_prize_ui(need: int, top: float, head: float, foot: float, bottom: floa
 	prize_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prize_sub.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var bh := (bottom - foot) * 0.56
-	prize_btn = UiKit.button("Confirm", int(bh * 0.46), true)
+	prize_btn = UiKit.button(tr("Confirm"), int(bh * 0.46), true)
 	prize_btn.custom_minimum_size = Vector2.ZERO
 	prize_btn.size = Vector2(bh * 4.6, bh)
 	prize_btn.position = Vector2((vs.x - bh * 4.6) * 0.5, (foot + bottom) * 0.5 - bh * 0.5)
@@ -1342,7 +1346,7 @@ func show_prize_ui(need: int, top: float, head: float, foot: float, bottom: floa
 func set_prize_count(chosen: int, need: int) -> void:
 	if prize_ui == null:
 		return
-	prize_sub.text = "%d of %d chosen" % [chosen, need]
+	prize_sub.text = tr("%d of %d chosen") % [chosen, need]
 	UiKit.enable(prize_btn, chosen == need)
 
 

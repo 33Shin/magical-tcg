@@ -21,9 +21,9 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 			return
 		var all: Array = DB.ENERGY.keys().filter(func(k: String) -> bool: return k != "neutral")
 		if g.human(x.p):
-			var labels: Array = all.map(func(k: String) -> String: return k.capitalize())
-			labels.append("Leave its Weakness")
-			var k: int = await g.choose_option("%s becomes weak to" % d.data.name, labels)
+			var labels: Array = all.map(func(k: String) -> String: return I18n.t(DB.elem_name(k)))
+			labels.append(I18n.t("Leave its Weakness"))
+			var k: int = await g.choose_option(I18n.t("%s becomes weak to") % d.data.name, labels)
 			if k >= all.size():
 				return
 			el = all[k]
@@ -31,8 +31,8 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 			return
 	d.weak_as = el
 	g.reface(d)
-	g.note("%s is now weak to %s" % [d.data.name, d.weak_as])
-	g.fx.number(d.position + Vector3(0, 0.6, 0), "Weak to %s" % String(d.weak_as).capitalize(), DB.ELEM[d.weak_as])
+	g.note(I18n.t("%s is now weak to %s") % [d.data.name, I18n.t(DB.elem_name(d.weak_as))])
+	g.fx.number(d.position + Vector3(0, 0.6, 0), I18n.t("Weak to %s") % I18n.t(DB.elem_name(d.weak_as)), DB.ELEM[d.weak_as])
 	await g.wait(0.4)
 
 

@@ -74,10 +74,10 @@ func _ready() -> void:
 	_root.add_child(st)
 
 	# Back in the top left corner, the screen's name beside it.
-	var back := UiKit.painted_back(func() -> void: chosen.emit("back", "", ""), "Back to the title screen")
+	var back := UiKit.painted_back(func() -> void: chosen.emit("back", "", ""), tr("Back to the title screen"))
 	back.position = Vector2(30, 24)
 	st.add_child(back)
-	var title := UiKit.label(st, "Online Multiplayer", 44, UiKit.GOLD)
+	var title := UiKit.label(st, tr("Online Multiplayer"), 44, UiKit.GOLD)
 	title.position = Vector2(200, 18)
 	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.75))
 	title.add_theme_constant_override("shadow_offset_y", 3)
@@ -85,16 +85,16 @@ func _ready() -> void:
 	# The deck to bring: the active one is shown, and a click on it opens the deck viewer
 	# to choose another.
 	_legal = Decks.all().filter(func(d: Dictionary) -> bool: return Decks.legal(d))
-	var mine := _card(st, 0, "card_deck", "Your deck")
+	var mine := _card(st, 0, "card_deck", tr("Your deck"))
 	_deck_btn = UiKit.plate_button("", "settings/button", "", Vector2(300, 52), 22, CREAM, CREAM)
-	_deck_btn.tooltip_text = "Choose another deck"
+	_deck_btn.tooltip_text = tr("Choose another deck")
 	_deck_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_deck_btn.pressed.connect(_open_decks)
 	mine.add_child(_deck_btn)
 	var art_btn := Button.new()
 	art_btn.focus_mode = Control.FOCUS_NONE
 	art_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	art_btn.tooltip_text = "Choose another deck"
+	art_btn.tooltip_text = tr("Choose another deck")
 	art_btn.custom_minimum_size = Vector2(BODY.size.x, 100)
 	for s: String in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
 		art_btn.add_theme_stylebox_override(s, StyleBoxEmpty.new())
@@ -124,18 +124,18 @@ func _ready() -> void:
 	mine.add_child(_cards_row)
 
 	# Host.
-	var host := _card(st, 1, "card_host", "Host a game")
-	_words(host, "Open a game on this computer and wait for your friend to join it.", 15, INK_SOFT)
+	var host := _card(st, 1, "card_host", tr("Host a game"))
+	_words(host, tr("Open a game on this computer and wait for your friend to join it."), 15, INK_SOFT)
 	var where: Array = Net.local_addresses()
-	var told := "This computer has no network address yet." if where.is_empty() else "On your network, your friend joins at %s" % "  or  ".join(where)
+	var told := tr("This computer has no network address yet.") if where.is_empty() else tr("On your network, your friend joins at %s") % tr("  or  ").join(where)
 	_words(host, told, 16, INK, true)
-	_words(host, "Over the internet they need your public address, and your router must send UDP port %d to this computer." % Net.PORT, 13, INK_SOFT)
+	_words(host, tr("Over the internet they need your public address, and your router must send UDP port %d to this computer.") % Net.PORT, 13, INK_SOFT)
 	_spring(host)
-	_words(host, "Battleground", 16, BRONZE, true)
+	_words(host, tr("Battleground"), 16, BRONZE, true)
 	if ground_id == "?":
 		ground_id = FileAccess.get_file_as_string(DeckSelect.LAST_GROUND).strip_edges() if FileAccess.file_exists(DeckSelect.LAST_GROUND) else ""
 	var ground_pick := UiKit.painted_picker(BODY.size.x)
-	ground_pick.add_item("Random")
+	ground_pick.add_item(tr("Random"))
 	ground_pick.set_item_metadata(0, "")
 	for g: String in Ground.ids():
 		ground_pick.add_item(Ground.title(g))
@@ -146,16 +146,16 @@ func _ready() -> void:
 		ground_id = ""
 	ground_pick.item_selected.connect(func(i: int) -> void: ground_id = ground_pick.get_item_metadata(i))
 	host.add_child(ground_pick)
-	var host_btn := _main_button("Host")
+	var host_btn := _main_button(tr("Host"))
 	host_btn.pressed.connect(func() -> void: _go("host"))
 	host.add_child(host_btn)
 
 	# Join.
-	var join := _card(st, 2, "card_join", "Join a game")
-	_words(join, "Join the game your friend is hosting. The host chooses the battleground.", 15, INK_SOFT)
-	_words(join, "Ask the host for the address their game shows, such as 192.168.1.20, and type it below.", 16, INK, true)
+	var join := _card(st, 2, "card_join", tr("Join a game"))
+	_words(join, tr("Join the game your friend is hosting. The host chooses the battleground."), 15, INK_SOFT)
+	_words(join, tr("Ask the host for the address their game shows, such as 192.168.1.20, and type it below."), 16, INK, true)
 	_spring(join)
-	_words(join, "Host's address", 16, BRONZE, true)
+	_words(join, tr("Host's address"), 16, BRONZE, true)
 	_addr = LineEdit.new()
 	_addr.placeholder_text = "192.168.1.20"
 	_addr.custom_minimum_size = Vector2(BODY.size.x, 46)
@@ -177,7 +177,7 @@ func _ready() -> void:
 		_addr.text = FileAccess.get_file_as_string(DeckSelect.LAST_HOST).strip_edges()
 	_addr.text_submitted.connect(func(_t: String) -> void: _go("join"))
 	join.add_child(_addr)
-	var join_btn := _main_button("Join")
+	var join_btn := _main_button(tr("Join"))
 	join_btn.pressed.connect(func() -> void: _go("join"))
 	join.add_child(join_btn)
 
@@ -188,8 +188,8 @@ func _ready() -> void:
 			b.disabled = true
 			b.modulate = Color(1, 1, 1, 0.5)
 			b.mouse_default_cursor_shape = Control.CURSOR_ARROW
-		_deck_btn.text = "Choose a deck"
-		_kind_lbl.text = "You have no deck that can be played yet."
+		_deck_btn.text = tr("Choose a deck")
+		_kind_lbl.text = tr("You have no deck that can be played yet.")
 	else:
 		# The active deck, set in the deck viewer; with none that can be played, the first
 		# deck becomes the active one.
@@ -213,17 +213,17 @@ func _card(parent: Control, i: int, pic: String, title: String) -> VBoxContainer
 	parent.add_child(c)
 	UiKit.picture(c, ART + pic, Vector2.ZERO, CARD)
 	var stamp: Array = STAMPS[i]
-	_stamp(c, "RANK", stamp[0], Vector2(26, 82))
-	_stamp(c, "GUILD No.", stamp[1], Vector2(CARD.x - 26 - 84, 82))
+	_stamp(c, tr("RANK"), stamp[0], Vector2(26, 82))
+	_stamp(c, tr("GUILD No."), stamp[1], Vector2(CARD.x - 26 - 84, 82))
 	var t := UiKit.label(c, title, 31, INK)
 	t.position = Vector2(BODY.position.x, 182)
 	t.size = Vector2(BODY.size.x, 42)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var guild := UiKit.label(c, "AETHERFALL  ADVENTURERS'  GUILD", 12, BRONZE)
+	var guild := UiKit.label(c, tr("AETHERFALL  ADVENTURERS'  GUILD"), 12, BRONZE)
 	guild.position = Vector2(0, 552)
 	guild.size = Vector2(CARD.x, 18)
 	guild.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var issue := UiKit.label(c, "ISSUE No. %s" % stamp[2], 11, Color(BRONZE, 0.8))
+	var issue := UiKit.label(c, tr("ISSUE No. %s") % stamp[2], 11, Color(BRONZE, 0.8))
 	issue.position = Vector2(0, 572)
 	issue.size = Vector2(CARD.x, 16)
 	issue.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -286,7 +286,7 @@ func _select(d: Dictionary) -> void:
 	_art_box.texture = UiKit.art(Decks.cover(d))
 	_art_box.scale = Vector2.ONE * 1.08
 	UiKit.tween(_art_box, "scale", Vector2.ONE, 0.6)
-	_kind_lbl.text = "%s  ·  %s" % [Decks.elem_text(d), "your deck" if d.user else "ready-made"]
+	_kind_lbl.text = "%s  ·  %s" % [Decks.elem_text(d), tr("your deck") if d.user else tr("ready-made")]
 	for c: Node in _cards_row.get_children():
 		_cards_row.remove_child(c)
 		c.queue_free()
@@ -295,10 +295,10 @@ func _select(d: Dictionary) -> void:
 		var hold := Control.new()
 		hold.custom_minimum_size = size
 		hold.mouse_filter = Control.MOUSE_FILTER_STOP
-		var tr := UiKit.icon(faces.get(k), 0)
-		tr.position = Vector2(3, 3)
-		tr.size = size - Vector2(6, 6)
-		hold.add_child(tr)
+		var face := UiKit.icon(faces.get(k), 0)
+		face.position = Vector2(3, 3)
+		face.size = size - Vector2(6, 6)
+		hold.add_child(face)
 		UiKit.picture(hold, ART + "card_frame", Vector2.ZERO, size)
 		var card := k
 		hold.mouse_entered.connect(func() -> void: UiKit.show_preview(_preview, faces.get(card), hold))

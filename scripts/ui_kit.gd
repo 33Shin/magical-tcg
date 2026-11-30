@@ -298,10 +298,10 @@ static func button(text: String, fsize := 19, gold := false, toggle := false) ->
 
 ## The Back button every screen that can be left has, in its top left corner: an arrow
 ## and "Back". Put it first in the screen's top row.
-static func back_button(on_press: Callable, tip := "Go back") -> Button:
-	var b := button("Back", 21)
+static func back_button(on_press: Callable, tip := "") -> Button:
+	var b := button(I18n.t("Back"), 21)
 	b.icon = tex("icon_back")
-	b.tooltip_text = tip
+	b.tooltip_text = tip if tip != "" else I18n.t("Go back")
 	b.custom_minimum_size = Vector2(138, 50)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.add_theme_color_override("icon_normal_color", INK)
@@ -403,9 +403,9 @@ static func painted_picker(w: float, fsize := 18) -> OptionButton:
 
 ## The painted Back button (the navy plate with an arrow) for the screens built from
 ## painted pieces; the top left corner of the screen is where it goes.
-static func painted_back(on_press: Callable, tip := "Go back") -> Button:
+static func painted_back(on_press: Callable, tip := "") -> Button:
 	var cream := Color(0.98, 0.94, 0.84)
-	var b := plate_button("Back", "settings/button", "", Vector2(150, 48), 21, cream, cream)
+	var b := plate_button(I18n.t("Back"), "settings/button", "", Vector2(150, 48), 21, cream, cream)
 	b.icon = tex("icon_back")
 	b.add_theme_constant_override("icon_max_width", 22)
 	b.add_theme_constant_override("h_separation", 8)
@@ -416,7 +416,7 @@ static func painted_back(on_press: Callable, tip := "Go back") -> Button:
 	room.content_margin_right = 18
 	for st: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		b.add_theme_stylebox_override(st, room)
-	b.tooltip_text = tip
+	b.tooltip_text = tip if tip != "" else I18n.t("Go back")
 	b.pressed.connect(on_press)
 	return b
 
@@ -700,12 +700,12 @@ static func window(root: Control, width: float, on_miss := Callable()) -> Array:
 
 ## A switch: a button that reads On or Off, gold while it is on.
 static func switch(on: bool) -> Button:
-	var b := button("On" if on else "Off", 18, false, true)
+	var b := button(I18n.t("On") if on else I18n.t("Off"), 18, false, true)
 	b.custom_minimum_size = Vector2(120, 42)
 	b.set_pressed_no_signal(on)
 	if on:
 		paint(b.get_meta("bg"), LOOK_ON)
-	b.toggled.connect(func(now: bool) -> void: b.text = "On" if now else "Off")
+	b.toggled.connect(func(now: bool) -> void: b.text = I18n.t("On") if now else I18n.t("Off"))
 	return b
 
 

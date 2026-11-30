@@ -4,7 +4,7 @@ extends Effect
 
 func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var a: Card = x.a
-	g.note("%s takes %d recoil" % [a.data.name, int(op.n)])
+	g.note(I18n.t("%s takes %d recoil") % [a.data.name, int(op.n)])
 	g.deal(a, int(op.n))
 	await g.wait(0.3)
 

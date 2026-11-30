@@ -34,6 +34,8 @@ const DEFAULTS := {
 	"cards/back": "",
 	# How the settings page looks: "book" (an open grimoire) or "card" (a card-framed panel).
 	"ui/settings_style": "book",
+	# The interface's language, a code from I18n.LANGS; "" follows the system.
+	"ui/language": "",
 	"keys/menu": KEY_ESCAPE,
 	"keys/fullscreen": KEY_F11,
 	"keys/auto": KEY_F1,
@@ -44,9 +46,12 @@ const FPS_LIMITS := [0, 30, 60, 90, 120, 144, 165, 240]
 const SPEEDS := [1.0, 1.5, 2.0]
 ## The keys that can be changed: [setting, what it does].
 const KEYS := [
-	["keys/menu", "Open the menu, or go back"],
-	["keys/fullscreen", "Fullscreen on and off"],
-	["keys/auto", "Let the computer play your turn (not online)"],
+	["keys/menu",
+		"Open the menu, or go back"], #i18n
+	["keys/fullscreen",
+		"Fullscreen on and off"], #i18n
+	["keys/auto",
+		"Let the computer play your turn (not online)"], #i18n
 ]
 ## The sound buses under Master: what the game plays, and music.
 const BUS_SFX := "SFX"
@@ -99,7 +104,7 @@ static func restore_defaults() -> void:
 		_file().set_value(at[0], at[1], default_of(key))
 	_cf.set_value("display", "fullscreen", false)
 	_cf.save(FILE)
-	for key: String in ["display/mode", "display/vsync", "display/max_fps", "display/show_fps", "graphics/msaa", "graphics/render_scale", "display/cards_lit", "audio/master", "game/speed", "cards/back"]:
+	for key: String in ["display/mode", "display/vsync", "display/max_fps", "display/show_fps", "graphics/msaa", "graphics/render_scale", "display/cards_lit", "audio/master", "game/speed", "cards/back", "ui/language"]:
 		apply(key)
 
 
@@ -114,6 +119,7 @@ static func start() -> void:
 	_runtime = Runtime.new()
 	tree.root.add_child.call_deferred(_runtime)
 	_buses()
+	I18n.start()
 	# The window is left as it opened unless the player has chosen otherwise.
 	if int(get_v("display/mode")) != 0 or _file().has_section_key("display", "resolution"):
 		apply("display/mode")
@@ -147,6 +153,8 @@ static func apply(key: String) -> void:
 			Engine.time_scale = time_scale()
 		"cards/back":
 			Card.set_back(Card.load_back(String(get_v(key))))
+		"ui/language":
+			I18n.set_lang(String(get_v(key)))
 
 
 # ── the window ───────────────────────────────────────────────────────────────
@@ -240,7 +248,7 @@ static func key(action: String) -> int:
 
 
 static func key_name(code: int) -> String:
-	return OS.get_keycode_string(code) if code != KEY_NONE else "None"
+	return OS.get_keycode_string(code) if code != KEY_NONE else I18n.t("None")
 
 
 ## Whether `event` is the key for `action` going down.
@@ -277,7 +285,7 @@ class Runtime extends CanvasLayer:
 		_t -= dt / maxf(Engine.time_scale, 0.001)
 		if _t <= 0.0:
 			_t = 0.25
-			_fps.text = "%d FPS" % Engine.get_frames_per_second()
+			_fps.text = tr("%d FPS") % Engine.get_frames_per_second()
 
 	func _notification(what: int) -> void:
 		if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_FOCUS_IN:

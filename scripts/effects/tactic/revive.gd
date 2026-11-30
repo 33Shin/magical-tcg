@@ -23,7 +23,7 @@ func run(g: Game, p: int, c: Card, _target: Card) -> void:
 		if (int(u.data.hp) > int(pick.data.hp)) == (q == p):
 			pick = u
 	if g.human(p) and opts.size() > 1:
-		var i: int = await g.choose_card("%s discard pile  ·  choose a Basic creature" % ("Your" if q == 0 else "The opponent's"), opts.map(func(u: Card) -> Dictionary: return g._tile(u.data)))
+		var i: int = await g.choose_card(I18n.t("Your discard pile  ·  choose a Basic creature") if q == 0 else I18n.t("The opponent's discard pile  ·  choose a Basic creature"), opts.map(func(u: Card) -> Dictionary: return g._tile(u.data)))
 		if i >= 0 and i < opts.size():
 			pick = opts[i]
 	await g.revive(pick, c.data.get("half", false))

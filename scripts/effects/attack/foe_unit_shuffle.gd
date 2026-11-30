@@ -10,7 +10,7 @@ func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 	var n := units.size()
 	if n == 0 or g.over:
 		return
-	g.note("P%d shuffles %d creature cards from the hand into the deck" % [q, n])
+	g.note(I18n.t("P%d shuffles %d creature cards from the hand into the deck") % [q, n])
 	await g.return_to_deck(q, units)
 	var deck: Array = pl.deck
 	var got: Array = []

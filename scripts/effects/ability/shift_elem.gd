@@ -29,9 +29,9 @@ func use(g: Game, c: Card, _ab: Dictionary, target: Card) -> void:
 	c.data = d
 	g.reface(c)
 	var col: Color = DB.ELEM[d.elem]
-	g.note("%s is now %s" % [c.data.name, d.elem])
+	g.note(I18n.t("%s is now %s") % [c.data.name, I18n.t(DB.elem_name(d.elem))])
 	c.wave(col)
-	g.fx.number(c.position + Vector3(0, 0.6, 0), String(d.elem).capitalize(), col)
+	g.fx.number(c.position + Vector3(0, 0.6, 0), I18n.t(DB.elem_name(d.elem)), col)
 	await g.wait(0.4)
 
 

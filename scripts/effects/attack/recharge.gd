@@ -18,7 +18,7 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 		var all := _pool(g, x, op)
 		var take := mini(n, all.size())
 		if take > 0:
-			var title := "Your discard pile  ·  choose up to %d Energy for %s" % [take, a.data.name]
+			var title := I18n.t("Your discard pile  ·  choose up to %d Energy for %s") % [take, a.data.name]
 			for at: int in await g.choose_cards(title, all.map(func(t: Card) -> Dictionary: return g._tile(t.data)), take, 0):
 				if at >= 0 and at < all.size():
 					picked.append(all[at])

@@ -12,7 +12,7 @@ func run(g: Game, _p: int, c: Card, target: Card) -> void:
 	g.cure(target)
 	target.flash(col, 0.6)
 	g.fx.shockwave(target.position, col, 1.8, 0.6)
-	g.fx.number(target.position + Vector3(0, 0.6, 0), "Cured", col.lightened(0.3))
+	g.fx.number(target.position + Vector3(0, 0.6, 0), I18n.t("Cured"), col.lightened(0.3))
 
 
 func ai_target(g: Game, p: int, _c: Card, opts: Array) -> Card:

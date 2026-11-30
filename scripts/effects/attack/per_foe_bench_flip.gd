@@ -15,14 +15,14 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 		if g.over:
 			return
 		if res[i]:
-			g.note("%s takes %d on the Bench" % [u.data.name, int(op.n)])
+			g.note(I18n.t("%s takes %d on the Bench") % [u.data.name, int(op.n)])
 			g.bench_hit(u, int(op.n))
 			await g.wait(0.3)
 		else:
 			tails += 1
 	var back := int(op.get("recoil", 0)) * tails
 	if back > 0 and a.hp > 0:
-		g.note("%s does %d damage to itself" % [a.data.name, back])
+		g.note(I18n.t("%s does %d damage to itself") % [a.data.name, back])
 		g.sfx("hit", -6.0)
 		g.deal(a, back)
 		await g.wait(0.4)

@@ -58,7 +58,7 @@ static func ids() -> Array:
 ## What a battleground is called on screen.
 static func title(id: String) -> String:
 	if id == HALL:
-		return "Guild Hall"
+		return I18n.t("Guild Hall")
 	return String(load_def(id).get("name", id.capitalize()))
 
 

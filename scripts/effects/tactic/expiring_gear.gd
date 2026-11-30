@@ -18,7 +18,12 @@ func run(g: Game, p: int, c: Card, target: Card) -> void:
 	var n := int(c.data.n)
 	var m := "spur" if c.data.get("gear", "armor") == "dmg" else "brace"
 	g.mark(t, m, n, p if own else 1 - p)
-	g.note("%s: %s until the end of %s turn" % [t.data.name, ("+%d damage" % n) if m == "spur" else ("%d less damage taken" % n), "this" if own else "the opponent's next"])
+	var line: String
+	if m == "spur":
+		line = I18n.t("%s: +%d damage until the end of this turn") if own else I18n.t("%s: +%d damage until the end of the opponent's next turn")
+	else:
+		line = I18n.t("%s: %d less damage taken until the end of this turn") if own else I18n.t("%s: %d less damage taken until the end of the opponent's next turn")
+	g.note(line % [t.data.name, n])
 	var col: Color = DB.ELEM[c.data.elem]
 	t.flash(col, 0.5)
 	t.punch(0.12)

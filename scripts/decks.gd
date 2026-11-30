@@ -23,7 +23,19 @@ const SIZE := 60
 const COPIES := 4
 
 const TYPE_ORDER := ["unit", "tactic", "gear", "field", "energy"]
-const TYPE_TITLE := {"unit": "Creatures", "tactic": "Tactics", "gear": "Gear", "field": "Fields", "energy": "Energy"}
+## Shown translated where used: I18n.t(TYPE_TITLE[t]).
+const TYPE_TITLE := {
+	"unit":
+		"Creatures", #i18n
+	"tactic":
+		"Tactics", #i18n
+	"gear":
+		"Gear", #i18n
+	"field":
+		"Fields", #i18n
+	"energy":
+		"Energy", #i18n
+}
 const ELEM_ORDER := ["ember", "tide", "grove", "storm", "void", "neutral"]
 
 static var _premade: Array = _load_premade()
@@ -160,7 +172,7 @@ static func sections(deck: Dictionary) -> Array:
 		var n := 0
 		for r: Dictionary in part:
 			n += int(r.n)
-		out.append({"type": t, "title": TYPE_TITLE[t], "n": n, "rows": part})
+		out.append({"type": t, "title": I18n.t(TYPE_TITLE[t]), "n": n, "rows": part})
 	return out
 
 
@@ -229,8 +241,10 @@ static func cover(deck: Dictionary) -> Dictionary:
 
 ## The elements of a deck in words: "Ember and Void".
 static func elem_text(deck: Dictionary) -> String:
-	var names: Array = elems(deck).map(func(e: String) -> String: return DB.elem_name(e))
-	return " and ".join(names) if names.size() <= 2 else ", ".join(names)
+	var names: Array = elems(deck).map(func(e: String) -> String: return I18n.t(DB.elem_name(e)))
+	if names.size() == 2:
+		return I18n.t("%s and %s") % names
+	return ", ".join(names)
 
 
 ## How many cards of one name a deck may hold (see named()).
@@ -250,7 +264,7 @@ static func problems(deck: Dictionary) -> Array:
 		var d := DB.by_name(k)
 		var n := copies(deck, k)
 		if d.is_empty():
-			out.append("%s is not a card." % k)
+			out.append(I18n.t("%s is not a card.") % k)
 			continue
 		var sp := DB.species(k)
 		if not counted.has(sp):
@@ -258,18 +272,18 @@ static func problems(deck: Dictionary) -> Array:
 			var all := named(deck, k)
 			if all > limit(k):
 				if all == n:
-					out.append("%d copies of %s; the most allowed is %d." % [n, k, limit(k)])
+					out.append(I18n.t("%d copies of %s; the most allowed is %d.") % [n, k, limit(k)])
 				else:
-					out.append("%d cards named %s; the most allowed is %d, whatever their level." % [all, sp, limit(k)])
+					out.append(I18n.t("%d cards named %s; the most allowed is %d, whatever their level.") % [all, sp, limit(k)])
 		if d.type == "unit" and d.stage == 0:
 			basics += n
 		if d.has("evolves") and not names.any(func(o: String) -> bool: return DB.species(o) == DB.species(d.evolves) and copies(deck, o) > 0):
-			out.append("%s evolves from %s, which is not in the deck." % [k, DB.species(d.evolves)])
+			out.append(I18n.t("%s evolves from %s, which is not in the deck.") % [k, DB.species(d.evolves)])
 	var total := count(deck)
 	if total != SIZE:
-		out.push_front("The deck has %d cards; it needs exactly %d." % [total, SIZE])
+		out.push_front(I18n.t("The deck has %d cards; it needs exactly %d.") % [total, SIZE])
 	if basics == 0:
-		out.append("The deck has no Basic creature to start with.")
+		out.append(I18n.t("The deck has no Basic creature to start with."))
 	return out
 
 
@@ -333,13 +347,13 @@ static func _search_text(d: Dictionary) -> String:
 # These work on the Dictionary in memory. Nothing reaches the disk until save().
 
 ## A new, empty deck of the player's.
-static func blank(name := "New Deck") -> Dictionary:
-	return {"id": "", "name": name, "about": "", "cards": {}, "user": true}
+static func blank(name := "") -> Dictionary:
+	return {"id": "", "name": name if name != "" else I18n.t("New Deck"), "about": "", "cards": {}, "user": true}
 
 
 ## The player's own copy of any deck, ready to be edited and saved under a new id.
 static func copy_of(deck: Dictionary, name := "") -> Dictionary:
-	return {"id": "", "name": name if name != "" else deck.name + " (copy)", "about": deck.about, "cards": deck.cards.duplicate(), "user": true}
+	return {"id": "", "name": name if name != "" else I18n.t("%s (copy)") % deck.name, "about": deck.about, "cards": deck.cards.duplicate(), "user": true}
 
 
 static func rename(deck: Dictionary, name: String, about := "") -> void:
@@ -350,15 +364,15 @@ static func rename(deck: Dictionary, name: String, about := "") -> void:
 ## Why one more copy of `card` cannot go in, or "" if it can.
 static func why_not(deck: Dictionary, card: String) -> String:
 	if not deck.user:
-		return "Ready-made decks cannot be changed. Make a copy first."
+		return I18n.t("Ready-made decks cannot be changed. Make a copy first.")
 	if DB.by_name(card).is_empty():
-		return "%s is not a card." % card
+		return I18n.t("%s is not a card.") % card
 	if count(deck) >= SIZE:
-		return "The deck is full."
+		return I18n.t("The deck is full.")
 	if named(deck, card) >= limit(card):
 		if named(deck, card) == copies(deck, card):
-			return "A deck can hold only %d copies of %s." % [limit(card), card]
-		return "A deck can hold only %d cards named %s, whatever their level." % [limit(card), DB.species(card)]
+			return I18n.t("A deck can hold only %d copies of %s.") % [limit(card), card]
+		return I18n.t("A deck can hold only %d cards named %s, whatever their level.") % [limit(card), DB.species(card)]
 	return ""
 
 
@@ -400,15 +414,15 @@ static func set_count(deck: Dictionary, card: String, n: int) -> void:
 ## legal ones can be played. Returns "" or what went wrong.
 static func save(deck: Dictionary) -> String:
 	if not deck.user:
-		return "Ready-made decks cannot be changed. Make a copy first."
+		return I18n.t("Ready-made decks cannot be changed. Make a copy first.")
 	if String(deck.name).strip_edges() == "":
-		return "The deck needs a name."
+		return I18n.t("The deck needs a name.")
 	if deck.id == "":
 		deck.id = _free_id(deck.name)
 	DirAccess.make_dir_recursive_absolute(USER_DIR)
 	var f := FileAccess.open(_path(deck.id), FileAccess.WRITE)
 	if f == null:
-		return "Could not write the deck (error %d)." % FileAccess.get_open_error()
+		return I18n.t("Could not write the deck (error %d).") % FileAccess.get_open_error()
 	f.store_string(JSON.stringify({"id": deck.id, "name": deck.name, "about": deck.about, "cards": deck.cards}, "  ") + "\n")
 	return ""
 

@@ -20,7 +20,7 @@ func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 			var at: int = g.any_of(idx)
 			var d: Dictionary = deck[at]
 			deck.remove_at(at)
-			g.note("P%d's %s comes out of the deck" % [q, d.name])
+			g.note(I18n.t("P%d's %s comes out of the deck") % [q, d.name])
 			var c := g.make_card(d, q)
 			c.snap(g.deck_top(q), Card.FLAT_DOWN, Game.PILE_S)
 			g.update_deck(q)

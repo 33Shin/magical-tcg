@@ -18,16 +18,24 @@ signal chosen(where: String)
 ## The menus: [id, what the button says, the line shown while the mouse is on it, whether
 ## it can be pressed].
 const MAIN := [
-	["single", "Singleplayer", "Travel the six realms in the adventure.", true],
-	["online", "Multiplayer", "Play a friend online: host a game, or join one.", true],
-	["decks", "Vs. Computers", "Choose a deck and battle the computer.", true],
-	["settings", "Settings", "Display, graphics, sound, the game and its keys.", true],
-	["exit", "Exit", "Leave the game.", true],
+	["single",
+		"Singleplayer", "Travel the six realms in the adventure.", true], #i18n
+	["online",
+		"Multiplayer", "Play a friend online: host a game, or join one.", true], #i18n
+	["decks",
+		"Vs. Computers", "Choose a deck and battle the computer.", true], #i18n
+	["settings",
+		"Settings", "Display, graphics, sound, the game and its keys.", true], #i18n
+	["exit",
+		"Exit", "Leave the game.", true], #i18n
 ]
 const SINGLE := [
-	["new", "New Game", "The adventure is not ready yet.", false],
-	["continue", "Continue", "The adventure is not ready yet.", false],
-	["main", "Go Back", "Back to the main menu.", true],
+	["new",
+		"New Game", "The adventure is not ready yet.", false], #i18n
+	["continue",
+		"Continue", "The adventure is not ready yet.", false], #i18n
+	["main",
+		"Go Back", "Back to the main menu.", true], #i18n
 ]
 
 ## The size every scene is laid out for; the whole scene is scaled to cover the window.
@@ -369,9 +377,9 @@ func _dress() -> void:
 		# This scene's words are on the card's own text box: the line sits under the row.
 		_hint.position.y = 842
 	_show(_page, 1.0)
-	_note_scene.text = "Scene %d/%d  %s" % [_scene + 1, SCENES.size(), sc.name]
-	_note_logo.text = "Logo %d/%d  %s" % [_logo + 1, LOGOS.size(), LOGOS[_logo][1]]
-	_note_ptr.text = "Pointer %d/%d  %s" % [_pointer + 1, PTRS.size(), PTRS[_pointer][1]] if _ptr != null else "Pointer: not on this scene"
+	_note_scene.text = tr("Scene %d/%d  %s") % [_scene + 1, SCENES.size(), sc.name]
+	_note_logo.text = tr("Logo %d/%d  %s") % [_logo + 1, LOGOS.size(), LOGOS[_logo][1]]
+	_note_ptr.text = tr("Pointer %d/%d  %s") % [_pointer + 1, PTRS.size(), PTRS[_pointer][1]] if _ptr != null else tr("Pointer: not on this scene")
 
 
 ## Words that sit straight on the painting get a dark outline so they read anywhere.
@@ -512,7 +520,7 @@ func _show(page: String, wait := 0.0) -> void:
 		tw.tween_property(b, "position", home, 0.36).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(after)
 		tw.tween_property(b, "modulate:a", 1.0, 0.16).set_delay(after)
 	var headed: bool = sc.get("head", true)
-	_head.text = "Singleplayer" if page == "single" and headed else ""
+	_head.text = tr("Singleplayer") if page == "single" and headed else ""
 	_head.size = Vector2(size.x if flow == "v" else 600.0, 40)
 	if flow == "v":
 		_head.position = at - Vector2(0, 52)
@@ -534,7 +542,7 @@ func _option(sc: Dictionary, item: Array, index: int) -> Button:
 	var edge: bool = sc.edge
 	var size: Vector2 = sc.size
 	var b := Button.new()
-	b.text = item[1]
+	b.text = tr(item[1])
 	b.focus_mode = Control.FOCUS_NONE
 	b.size = size
 	b.pivot_offset = size / 2.0
@@ -572,7 +580,7 @@ func _option(sc: Dictionary, item: Array, index: int) -> Button:
 		b.add_child(mark)
 	_opts.append({"b": b, "rest": 0.0, "lit": lit, "mark": mark, "live": live})
 	var id: String = item[0]
-	var about: String = item[2]
+	var about: String = tr(item[2])
 	b.mouse_entered.connect(func() -> void:
 		_hint.text = about
 		if live:
@@ -694,7 +702,7 @@ func _switch_bar() -> void:
 	_note_ptr = _switch_row(vb, func(step: int) -> void:
 		_pointer = posmod(_pointer + step, PTRS.size())
 		_dress())
-	var both := UiKit.button("Random", 15)
+	var both := UiKit.button(tr("Random"), 15)
 	both.custom_minimum_size = Vector2(0, 32)
 	both.pressed.connect(func() -> void:
 		_scene = randi() % SCENES.size()
@@ -753,9 +761,9 @@ func _ask_exit() -> void:
 	var made := UiKit.window(_root, 470, _close_ask)
 	_ask = made[0]
 	var vb: VBoxContainer = made[1]
-	var title := UiKit.label(vb, "Leave Aetherfall?", 36, UiKit.GOLD)
+	var title := UiKit.label(vb, tr("Leave Aetherfall?"), 36, UiKit.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var text := UiKit.label(vb, "Your decks and settings are kept.", 19, UiKit.INK, false)
+	var text := UiKit.label(vb, tr("Your decks and settings are kept."), 19, UiKit.INK, false)
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 8
@@ -763,12 +771,12 @@ func _ask_exit() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	vb.add_child(row)
-	var stay := UiKit.button("Stay", 22)
+	var stay := UiKit.button(tr("Stay"), 22)
 	stay.custom_minimum_size = Vector2(0, 54)
 	stay.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stay.pressed.connect(_close_ask)
 	row.add_child(stay)
-	var leave := UiKit.button("Exit", 22, true)
+	var leave := UiKit.button(tr("Exit"), 22, true)
 	leave.custom_minimum_size = Vector2(0, 54)
 	leave.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	leave.pressed.connect(func() -> void: get_tree().quit())

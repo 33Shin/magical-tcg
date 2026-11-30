@@ -41,7 +41,7 @@ func _ready() -> void:
 	text_lbl = _label(vb, 20, Color(0.85, 0.88, 0.95))
 	text_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	btn = Button.new()
-	btn.text = "Cancel"
+	btn.text = tr("Cancel")
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.custom_minimum_size = Vector2(220, 52)
 	btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -61,7 +61,7 @@ func _label(parent: Node, fsize: int, col: Color) -> Label:
 	return l
 
 
-func say(title: String, text: String, button := "Cancel") -> void:
+func say(title: String, text: String, button := "") -> void:
 	title_lbl.text = title
 	text_lbl.text = text
-	btn.text = button
+	btn.text = button if button != "" else tr("Cancel")

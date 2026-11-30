@@ -16,13 +16,13 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	if op.get("elem", "") == "choose":
 		var all: Array = DB.ENERGY.keys().filter(func(k: String) -> bool: return k != "neutral")
 		if g.human(x.p):
-			el = all[await g.choose_option("%s will resist" % a.data.name, all.map(func(k: String) -> String: return k.capitalize()))]
+			el = all[await g.choose_option(I18n.t("%s will resist") % a.data.name, all.map(func(k: String) -> String: return I18n.t(DB.elem_name(k))))]
 		elif not all.has(el):
 			return
 	a.resist_as = el
 	g.reface(a)
-	g.note("%s now resists %s" % [a.data.name, a.resist_as])
-	g.fx.number(a.position + Vector3(0, 0.6, 0), "Resists %s" % String(a.resist_as).capitalize(), DB.ELEM[a.resist_as])
+	g.note(I18n.t("%s now resists %s") % [a.data.name, I18n.t(DB.elem_name(a.resist_as))])
+	g.fx.number(a.position + Vector3(0, 0.6, 0), I18n.t("Resists %s") % I18n.t(DB.elem_name(a.resist_as)), DB.ELEM[a.resist_as])
 	await g.wait(0.4)
 
 

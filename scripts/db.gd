@@ -35,10 +35,27 @@ const ELEM := {
 
 const ANY_COL := Color(0.82, 0.82, 0.86)
 
+## The elements' names, in English (each name a translation key, #i18n).
+const ELEM_NAME := {
+	"ember":
+		"Ember", #i18n
+	"tide":
+		"Tide", #i18n
+	"grove":
+		"Grove", #i18n
+	"storm":
+		"Storm", #i18n
+	"void":
+		"Void", #i18n
+	"neutral":
+		"Stone", #i18n
+}
+
 ## What the player reads for an element: its id with a capital, except "neutral", which is
-## the Stone element.
+## the Stone element. English, as the card faces print it: the interface shows
+## tr(DB.elem_name(e)).
 static func elem_name(elem: String) -> String:
-	return "Stone" if elem == "neutral" else elem.capitalize()
+	return String(ELEM_NAME.get(elem, elem.capitalize()))
 
 ## elem -> the element whose attacks deal double damage to it.
 const WEAK := {"ember": "tide", "tide": "grove", "grove": "ember", "storm": "void", "void": "storm"}
@@ -51,7 +68,19 @@ const STATUS_COL := {
 	"poison": Color(0.75, 0.4, 1.0), "burn": Color(1.0, 0.5, 0.15), "asleep": Color(0.6, 0.75, 1.0),
 	"paralyzed": Color(1.0, 0.9, 0.3), "confused": Color(1.0, 0.5, 0.8),
 }
-const STATUS_NAME := {"poison": "Poisoned", "burn": "Burned", "asleep": "Asleep", "paralyzed": "Paralyzed", "confused": "Confused"}
+## Shown translated where used: tr(DB.STATUS_NAME[s]).
+const STATUS_NAME := {
+	"poison":
+		"Poisoned", #i18n
+	"burn":
+		"Burned", #i18n
+	"asleep":
+		"Asleep", #i18n
+	"paralyzed":
+		"Paralyzed", #i18n
+	"confused":
+		"Confused", #i18n
+}
 
 ## The catalogue lives in JSON, read once when the game starts:
 ##   data/cards/*.json   every card; each file is a list (how they are split up does
