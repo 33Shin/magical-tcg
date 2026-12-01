@@ -2,9 +2,10 @@
 
 The interface (menus, buttons, hints, windows, the game log) can be shown in English,
 Japanese, French, German, Italian, Spanish (Spain and Latin America), Brazilian
-Portuguese, Korean, Simplified and Traditional Chinese, Thai and Indonesian. Card names, card text and deck names
-are not translated yet: they are the cards' own words and stay English everywhere,
-and the card faces are kept out of translation altogether.
+Portuguese, Korean, Simplified and Traditional Chinese, Thai and Indonesian, and so can
+the cards' rules and flavour text and the words on a card's frame (see "Card text"
+below). Card, attack and ability names and deck names are the cards' own names and stay
+English in every language.
 
 The player picks the language in Settings → Display → Language ("System language"
 follows the computer's language when it is one of these, or else English: Chinese
@@ -47,6 +48,43 @@ test run, `-- --lang=<code>` shows another language without saving it.
    fonts (Noto Serif JP, KR, SC, TC and Thai, SIL OFL) down to the characters used,
    into `art/fonts/`.
 
+## Card text
+
+A card's rules text (attacks, abilities, Tactics, Crystals) is built from about 190
+English sentence patterns, `tools/l10n/templates.py`: every text on a card is a run of
+them, one after another. Each language translates every pattern once, in
+`tools/l10n/<code>.json` (`"templates"`), and every flavour line (`"flavour"`);
+`tools/l10n/en.json` is the English to copy from. Placeholders: `{c}` a card, attack or
+ability name (kept in English), `{n}` a number, `{e}` an element and `{s}` an
+Affliction (both put in with the interface's own word for them, so the cards and the
+menus agree).
+
+    python tools/l10n/build.py           write data/locale/cards/<code>.json
+    python tools/l10n/build.py --check   report only; exit 1 if anything is wrong
+    python tools/l10n/build.py --table   also write docs/card_l10n_table.md for review
+
+`build.py` reports any card text no run of templates matches (add a template and
+translate it everywhere), templates no card uses, missing translations and placeholders
+that differ from the English. The game looks a text up with `I18n.card(text)` and shows
+the English where a language lacks it. The words on the frame (stage badge, type line,
+Weak / Resist / Withdraw) are ordinary interface strings. Card faces are drawn once per
+duel, so a language changed during a duel shows on the cards from the next one.
+
+Then check that every card still fits in every language:
+
+    Godot --path . --headless -s tools/card_fit_check.gd
+
+It lists text cut off or running past its box, and exits 1 when a language has a
+problem English does not. The usual fix is a shorter wording of the template involved.
+
+Thai has no spaces between words, so the card face breaks Thai lines itself
+(`CardFace._wrap`): at Godot's word ends, but never inside a word of `TH_KEEP` or an
+element or Affliction word. A new Thai game word that gets split goes in `TH_KEEP`.
+
+After changing card text in any language, run `tools/i18n_font.py` as for the
+interface. To see every card face in a language: run a duel with
+`-- --lang=<code> --faces=<dir>`.
+
 ## The game log
 
 Log lines name the players as `P%d` (P0 is the person at this screen). In English the
@@ -66,7 +104,7 @@ when the cards are translated.
 |---|---|---|---|---|---|
 | Ember / Tide / Grove | 焔 / 潮 / 森 | Braise / Marée / Bosquet | Glut / Flut / Hain | Brace / Marea / Bosco | Brasa / Marea / Arboleda |
 | Storm / Void / Stone | 嵐 / 虚 / 岩 | Tempête / Néant / Roche | Sturm / Leere / Stein | Tempesta / Vuoto / Pietra | Tormenta / Vacío / Piedra |
-| Creature | クリーチャー | Créature | Kreatur | Creatura | Criatura |
+| Creature | 霊獣 | Créature | Kreatur | Creatura | Criatura |
 | Tactic / Cantrip / Divine | 戦術 / 小術 / 神聖 | Tactique / Atout / Divine | Taktik / Kniff / Göttlich | Tattica / Asso / Divina | Táctica / Truco / Divina |
 | Relic | 秘宝 | Relique | Relikt | Reliquia | Reliquia |
 | Domain | 領域 | Domaine | Domäne | Dominio | Dominio |
@@ -90,7 +128,7 @@ when the cards are translated.
 |---|---|---|---|---|---|---|---|
 | Ember / Tide / Grove | Brasa / Marea / Arboleda | Brasa / Maré / Bosque | 불꽃 / 파도 / 숲 | 余烬 / 潮汐 / 林地 | 餘燼 / 潮汐 / 林地 | เพลิง / กระแสน้ำ / พงไพร | Bara / Ombak / Rimba |
 | Storm / Void / Stone | Tormenta / Vacío / Piedra | Tempestade / Vazio / Pedra | 폭풍 / 공허 / 바위 | 风暴 / 虚空 / 岩石 | 風暴 / 虛空 / 岩石 | พายุ / สุญญากาศ / ศิลา | Badai / Hampa / Batu |
-| Creature | Criatura | Criatura | 소환수 | 召唤兽 | 召喚獸 | ตัวเรียก | Kreatur |
+| Creature | Criatura | Criatura | 크리처 | 灵兽 | 靈獸 | สัตว์วิญญาณ | Kreatur |
 | Tactic / Cantrip / Divine | Táctica / Truco / Divina | Tática / Truque / Divina | 전술 / 캔트립 / 신성 | 战术 / 小术 / 神圣 | 戰術 / 小術 / 神聖 | กลยุทธ์ / กลเม็ด / ศักดิ์สิทธิ์ | Taktik / Trik / Ilahi |
 | Relic | Reliquia | Relíquia | 유물 | 遗宝 | 遺寶 | เครื่องราง | Relik |
 | Domain | Dominio | Domínio | 영역 | 领域 | 領域 | อาณาเขต | Ranah |
@@ -110,9 +148,13 @@ when the cards are translated.
 | Heads / Tails | Cara / Cruz | Cara / Coroa | 앞면 / 뒷면 | 正面 / 反面 | 正面 / 反面 | หัว / ก้อย | Gambar / Angka |
 | You / the opponent | tú / el oponente | você / o oponente | 당신 / 상대방 | 你 / 对手 | 你 / 對手 | คุณ / คู่แข่ง | kamu / lawan |
 
-The words for the newer languages follow their card text in `docs/attack_l10n_table.md`
-(Creature was the card text's "summon"); the element names are translated, as in the
-other languages.
+Creature is never a "summoned beast" (소환수, 召唤兽, ตัวเรียก): summon is only the verb, so the
+creature word stays clear of it. Japanese, Chinese and Thai call a creature a spirit beast (霊獣, 灵兽/靈獸 counted
+with 只/隻, สัตว์วิญญาณ): the lore's summoned creature, in few characters. Sigil is a word
+for a magic mark in every language, never "seal" or "secret": the Great Seal (the
+adventure's reward) must stay distinct from it, so in Italian it is *Gran Suggello*, not
+a Sigillo. Thai calls an element ธาตุ (ประเภท is only "kind", as in every kind of
+card). The element names are translated, as in the other languages.
 
 The player is addressed as あなた (plain form for buttons and the log, です/ます for
 descriptions), *vous*, *du*, *tu* and *tú* (Spain and Latin America), *você*, 합니다체 for Korean

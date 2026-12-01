@@ -3,6 +3,9 @@ class_name CardFace
 ## once and bakes it into a mip-mapped texture.
 
 const SZ := Vector2i(512, 716)
+## What did not fit on the faces built since it was last cleared: text cut off or
+## overrunning its box (tools/card_fit_check.gd reads it). One line per problem.
+static var fit_notes: Array = []
 static var _title_font: Font
 static var _body_font: Font
 static var _text_font: Font
@@ -167,6 +170,7 @@ static func _with_fallbacks(f: Font, bold: bool) -> void:
 
 ## Word-wrapped rules text. Returns the height it is given: what its lines need.
 static func _para(parent: Node, x: float, y: float, w: float, text: String, font: Font, fsize: int, col: Color, per_line: int) -> float:
+	text = _wrap(text, font, fsize, w)
 	var h := _measure(text, font, w, fsize)
 	var l := _label(parent, Rect2(x, y, w, h), text, font, fsize, col)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -176,26 +180,26 @@ static func _para(parent: Node, x: float, y: float, w: float, text: String, font
 
 
 static func type_line(d: Dictionary) -> String:
-	var el := DB.elem_name(d.elem)
+	var el := I18n.t(DB.elem_name(d.elem))
 	match d.type:
 		"unit":
 			# The stage itself is on the badge in the card's top left corner.
-			var t := el if int(d.stage) == 0 else ("%s  ·  ascends from %s" % [el, DB.species(d.evolves)])
+			var t := el if int(d.stage) == 0 else (I18n.t("%s  ·  ascends from %s") % [el, DB.species(d.evolves)])
 			if int(d.get("prize", 1)) > 1:
-				t += "  ·  %d Sigils" % int(d.prize)
+				t += I18n.t("  ·  %d Sigils") % int(d.prize)
 			return t
 		"energy":
-			return ("Crystal  ·  %s" % d.text) if d.has("provides") else ("Crystal  ·  %s" % el)
+			return I18n.t("Crystal  ·  %s") % (I18n.card(d.text) if d.has("provides") else el)
 		"tactic":
 			# That the card is a Tactic is on the badge in its top left corner; this line
 			# names its kind and how many of that kind a turn allows.
 			if d.get("kind", "") == "divine":
-				return "Divine  ·  Play only 1 Divine per turn"
-			return "Cantrip  ·  Play any number per turn"
+				return I18n.t("Divine  ·  Play only 1 Divine per turn")
+			return I18n.t("Cantrip  ·  Play any number per turn")
 		"gear":
-			return "Relic  ·  bind to a creature"
+			return I18n.t("Relic  ·  bind to a creature")
 		"field":
-			return "Domain  ·  stays in play"
+			return I18n.t("Domain  ·  stays in play")
 	return el
 
 
@@ -256,8 +260,9 @@ static func build(d: Dictionary) -> SubViewport:
 	vp.size = SZ
 	vp.disable_3d = true
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	# The card faces stay in English (the cards are their own words): nothing on one is
-	# ever looked up as a translation key.
+	# Nothing on a card face is looked up as a translation key by its node: what is
+	# translated is translated here, while it is built (I18n.t for the frame's words,
+	# I18n.card for the rules and flavour text). Names stay English.
 	vp.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	var col: Color = DB.ELEM[d.elem]
 	var epic: bool = d.get("epic", false)
@@ -319,10 +324,10 @@ static func build(d: Dictionary) -> SubViewport:
 	# and text that does not fit under the shortest window steps down further (to 14).
 	var text_fs := 25
 	if d.type == "tactic" or d.type == "gear" or d.type == "field":
-		while text_fs > 18 and _text_h(d.text, text_fs) > 136.0:
+		while text_fs > 18 and _text_h(I18n.card(d.text), text_fs) > 136.0:
 			text_fs -= 1
-		art_r.size.y = clampf(410.0 - maxf(_text_h(d.text, text_fs) - 136.0, 0.0), 230.0, 410.0)
-		while text_fs > 14 and _text_h(d.text, text_fs) > 136.0 + 410.0 - art_r.size.y:
+		art_r.size.y = clampf(410.0 - maxf(_text_h(I18n.card(d.text), text_fs) - 136.0, 0.0), 230.0, 410.0)
+		while text_fs > 14 and _text_h(I18n.card(d.text), text_fs) > 136.0 + 410.0 - art_r.size.y:
 			text_fs -= 1
 	if is_shard:
 		art_r = Rect2(24, 74, 464, 550)
@@ -367,7 +372,8 @@ static func build(d: Dictionary) -> SubViewport:
 	elif is_tactic:
 		# The badge a creature has for its stage, in the Tactic's own pale plate.
 		_panel(root, Rect2(20, 18, STAGE_W, 48), _box(plate, 12, 2, trim))
-		_label(root, Rect2(20, 18, STAGE_W, 48), "TACTIC", card_title_font(), 17, TACTIC_INK, true)
+		var tactic_w := I18n.t("Tactic").to_upper()
+		_label(root, Rect2(20, 18, STAGE_W, 48), tactic_w, card_title_font(), _fit(card_title_font(), tactic_w, 17, STAGE_W - 10.0), TACTIC_INK, true)
 
 	# Type line
 	var type_y := art_r.end.y + 6.0 if not is_shard else 634.0
@@ -384,7 +390,10 @@ static func build(d: Dictionary) -> SubViewport:
 	if d.type == "tactic" or d.type == "gear" or d.type == "field":
 		var text_top := type_y + 44.0
 		_panel(root, Rect2(24, text_top, 464, 690.0 - text_top), _box(Color(0.9, 0.87, 0.78), 8, 2, trim.darkened(0.3)))
-		var tl := _label(root, Rect2(40, text_top + 6.0, 432, 678.0 - text_top), d.text, card_text_font(), text_fs, ink)
+		var tl := _label(root, Rect2(40, text_top + 6.0, 432, 678.0 - text_top), _wrap(I18n.card(d.text), card_text_font(), text_fs, 432.0), card_text_font(), text_fs, ink)
+		var over := _text_h(I18n.card(d.text), text_fs) - (678.0 - text_top)
+		if over > 0.0:
+			fit_notes.append("text runs %dpx past its box (size %d)" % [ceili(over), text_fs])
 		tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		tl.clip_text = false
 		tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -395,37 +404,77 @@ static func build(d: Dictionary) -> SubViewport:
 		body.position = Vector2(0, box_top)
 		root.add_child(body)
 		var y := box_top + by
+		# The rules end with a 5px gap after the last attack; the text must end above the
+		# box's 2px edge.
+		if y - 5.0 > 634.0:
+			fit_notes.append("rules run %dpx past the box (size 12)" % ceili(y - 5.0 - 634.0))
 		if y + 46.0 <= 632.0:
 			_panel(root, Rect2(38, y, 436, 2), _box(trim.darkened(0.45), 0))
-			var fl := _label(root, Rect2(38, y + 4.0, 436, 630.0 - y - 4.0), d.text, card_flavor_font(), 17, Color(0.3, 0.27, 0.24))
+			var fl := _label(root, Rect2(38, y + 4.0, 436, 630.0 - y - 4.0), _wrap(I18n.card(d.text), card_flavor_font(), 17, 436.0), card_flavor_font(), 17, Color(0.3, 0.27, 0.24))
 			fl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			fl.clip_text = true
 			fl.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+			if _measure(I18n.card(d.text), card_flavor_font(), 436.0, 17) > fl.size.y + 2.0:
+				fit_notes.append("flavour line cut off")
 
 		# Footer: weakness, resistance and retreat cost.
 		_panel(root, Rect2(20, 642, 472, 58), _box(Color(0.07, 0.075, 0.1), 12, 2, trim))
 		var pale := Color(0.86, 0.87, 0.92)
-		_label(root, Rect2(32, 642, 56, 58), "Weak", card_title_font(), 18, pale)
-		var weak := DB.weak_of(d)
-		if weak != "":
-			_pip(root, Vector2(84, 659), weak, 24.0)
-			_label(root, Rect2(112, 642, 40, 58), "×2", card_title_font(), 19, pale)
-		else:
-			_label(root, Rect2(84, 642, 40, 58), "—", card_title_font(), 19, pale)
-		_label(root, Rect2(160, 642, 66, 58), "Resist", card_title_font(), 18, pale)
-		var res := DB.resist_of(d)
-		if res != "":
-			_pip(root, Vector2(222, 659), res, 24.0)
-			_label(root, Rect2(250, 642, 50, 58), "−20", card_title_font(), 19, pale)
-		else:
-			_label(root, Rect2(222, 642, 40, 58), "—", card_title_font(), 19, pale)
-		var rc: int = d.retreat
-		_label(root, Rect2(310, 642, 76, 58), "Withdraw", card_title_font(), _fit(card_title_font(), "Withdraw", 18, 72.0), pale)
-		if rc == 0:
-			_label(root, Rect2(384, 642, 90, 58), "free", card_title_font(), 19, pale)
-		for i in rc:
-			_pip(root, Vector2(384 + i * 25, 660), "any", 22.0)
+		_footer(root, d, pale)
 	return vp
+
+
+## A creature's footer: Weak, Resist and Withdraw, each a word and then its pips and
+## value. The three are laid out by their real widths (the words differ in length from
+## language to language): all three words step down in size together until everything
+## fits, and the room left over goes evenly between the groups.
+static func _footer(root: Control, d: Dictionary, pale: Color) -> void:
+	var f := card_title_font()
+	var weak := DB.weak_of(d)
+	var res := DB.resist_of(d)
+	var rc: int = d.retreat
+	# Each group: [word, pip element or "", value text, pip count].
+	var groups := [
+		[I18n.t("Weak"), weak, "×2" if weak != "" else "—", 1 if weak != "" else 0],
+		[I18n.t("Resist"), res, "−20" if res != "" else "—", 1 if res != "" else 0],
+		[I18n.t("Withdraw"), "any", I18n.t("free") if rc == 0 else "", rc],
+	]
+	const LEFT := 32.0
+	const RIGHT := 480.0
+	const PIP := 25.0
+	var vfs := 19
+	var wfs := 18
+	var widths: Array = []
+	while true:
+		widths.clear()
+		var total := 0.0
+		for g: Array in groups:
+			var w := f.get_string_size(g[0], HORIZONTAL_ALIGNMENT_LEFT, -1, wfs).x + 6.0
+			w += int(g[3]) * PIP
+			if g[2] != "":
+				w += 4.0 + f.get_string_size(g[2], HORIZONTAL_ALIGNMENT_LEFT, -1, vfs).x
+			widths.append(w)
+			total += w
+		if total + 2 * 10.0 <= RIGHT - LEFT or wfs <= 11:
+			break
+		wfs -= 1
+	var total_w := 0.0
+	for w: float in widths:
+		total_w += w
+	var gap := maxf((RIGHT - LEFT - total_w) / 2.0, 6.0)
+	var x := LEFT
+	for gi in groups.size():
+		var g: Array = groups[gi]
+		var ww := f.get_string_size(g[0], HORIZONTAL_ALIGNMENT_LEFT, -1, wfs).x
+		_label(root, Rect2(x, 642, ww + 4.0, 58), g[0], f, wfs, pale)
+		var px := x + ww + 6.0
+		for i in int(g[3]):
+			_pip(root, Vector2(px + i * PIP, 659 if gi < 2 else 660), g[1], 24.0 if gi < 2 else 22.0)
+		px += int(g[3]) * PIP
+		if g[2] != "":
+			var vw := f.get_string_size(g[2], HORIZONTAL_ALIGNMENT_LEFT, -1, vfs).x
+			_label(root, Rect2(px + 4.0, 642, vw + 4.0, 58), g[2], f, vfs, pale)
+		x += widths[gi] + gap
 
 
 ## Width of the stage badge in a creature's top left corner.
@@ -440,7 +489,7 @@ static func _stage(root: Control, d: Dictionary, col: Color, trim: Color) -> voi
 	var bg := trim.darkened(0.1) if evo else Color(0.07, 0.075, 0.1)
 	var fg := Color(0.06, 0.06, 0.08) if evo else trim.lightened(0.4)
 	_panel(root, Rect2(20, 18, STAGE_W, 48), _box(bg, 12, 2, trim.lightened(0.25) if evo else trim))
-	var badge: String = ["BASE", "ASCENDED", "EXALTED"][clampi(stage, 0, 2)]
+	var badge: String = I18n.t(["Base", "Ascended", "Exalted"][clampi(stage, 0, 2)]).to_upper()
 	_label(root, Rect2(20, 18, STAGE_W, 48), badge, card_title_font(), _fit(card_title_font(), badge, 17, STAGE_W - 10.0), fg, true)
 	if not evo:
 		return
@@ -468,9 +517,9 @@ static func _rules(root: Control, d: Dictionary, trim: Color, fs := 17) -> float
 	var y := 6.0
 	var ab: Dictionary = d.get("ability", {})
 	if not ab.is_empty():
-		_label(root, Rect2(38, y, 436, 26), "Ability  ·  %s" % ab.name, card_strong_font(), 20, Color(0.62, 0.12, 0.08))
+		_label(root, Rect2(38, y, 436, 26), I18n.t("Ability") + "  ·  " + ab.name, card_strong_font(), 20, Color(0.62, 0.12, 0.08))
 		y += 27.0
-		y += _para(root, 38, y, 436, ab.text, card_text_font(), fs, ink, 52) + 3.0
+		y += _para(root, 38, y, 436, I18n.card(ab.text), card_text_font(), fs, ink, 52) + 3.0
 		_panel(root, Rect2(38, y, 436, 2), _box(trim.darkened(0.45), 0))
 		y += 5.0
 	for atk: Dictionary in d.attacks:
@@ -489,7 +538,7 @@ static func _rules(root: Control, d: Dictionary, trim: Color, fs := 17) -> float
 		var dl := _label(root, Rect2(384, y, 92, 34), show, card_strong_font(), 28, ink)
 		dl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		y += 35.0
-		var at: String = atk.get("text", "")
+		var at: String = I18n.card(atk.get("text", ""))
 		if at != "":
 			y += _para(root, 38, y, 436, at, card_text_font(), fs, Color(0.16, 0.14, 0.12), 52)
 		y += 5.0
@@ -512,12 +561,84 @@ static func _text_h(text: String, fs: int) -> float:
 ## lines. (Font.get_multiline_string_size breaks some texts into a line fewer, which let
 ## long rules run into the next attack.)
 static func _measure(text: String, font: Font, w: float, fs: int) -> float:
+	text = _wrap(text, font, fs, w)
 	var para := TextParagraph.new()
 	para.width = w
 	para.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
 	para.add_string(text, font, fs)
 	var lines := maxi(para.get_line_count(), 1)
 	return ceilf(lines * font.get_height(fs) + (lines - 1) * 3.0 + 2.0)
+
+
+## Thai writes no spaces between words, and Godot's guess at where its words end splits
+## some of the game's own (อี|เธอร์, พื้น|ฐาน). So Thai card text is broken into lines here:
+## only where Godot sees a word end, never inside one of the words below or the
+## interface's element and Affliction words, and never before closing punctuation or ๆ. The
+## lines it returns each fit `w`, so a Label shows them as they are. Other text is
+## returned unchanged.
+const TH_KEEP := [
+	"อีเธอร์", "คริสตัล", "ปริซึม", "พื้นฐาน", "ยกระดับ", "สูงสุด", "สัตว์วิญญาณ",
+	"ตราอาคม", "กองเถ้าถ่าน", "แนวหน้า", "กองหนุน", "ความเสียหาย", "ความสามารถ",
+	"การโจมตี", "กลยุทธ์", "กลเม็ด", "เครื่องราง", "อาณาเขต", "ศักดิ์สิทธิ์",
+	"อาการผิดปกติ", "จุดอ่อน", "ความต้านทาน", "ถอนตัว", "ตัวนับความเสียหาย",
+	"กองการ์ด", "คู่แข่ง", "ลดระดับ", "ถูกปราบ",
+]
+const TH_WORDS_UI := ["Ember", "Tide", "Grove", "Storm", "Void", "Stone",
+	"Asleep", "Burned", "Confused", "Paralyzed", "Poisoned"]
+const NO_LINE_START := ")]}.,:;!?%ๆ"
+static var _th_keep: Array = []
+static var _th_keep_lang := ""
+
+
+static func _wrap(text: String, font: Font, fs: int, w: float) -> String:
+	var thai := false
+	for i in text.length():
+		var c := text.unicode_at(i)
+		if c >= 0x0E00 and c <= 0x0E7F:
+			thai = true
+			break
+	if not thai:
+		return text
+	if _th_keep_lang != I18n.lang():
+		_th_keep_lang = I18n.lang()
+		_th_keep = TH_KEEP.duplicate()
+		for k: String in TH_WORDS_UI:
+			_th_keep.append(I18n.t(k))
+	var n := text.length()
+	# No cut inside a kept word.
+	var inside := PackedByteArray()
+	inside.resize(n + 1)
+	for k: String in _th_keep:
+		if k == "":
+			continue
+		var at := text.find(k)
+		while at != -1:
+			for i in range(at + 1, at + k.length()):
+				inside[i] = 1
+			at = text.find(k, at + 1)
+	var cuts := {}
+	var wb := TextServerManager.get_primary_interface().string_get_word_breaks(text, "th")
+	for b in wb:
+		if b > 0 and b < n and inside[b] == 0 and not NO_LINE_START.contains(text[b]) and text[b - 1] != "(":
+			cuts[b] = true
+	var keys := cuts.keys()
+	keys.sort()
+	var lines: Array = []
+	var line := ""
+	var from := 0
+	keys.append(n)
+	for b: int in keys:
+		var tok := text.substr(from, b - from)
+		from = b
+		var cand := line + tok
+		if line.strip_edges() != "" and font.get_string_size(cand.strip_edges(), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > w - 2.0:
+			lines.append(line.strip_edges())
+			line = tok.strip_edges(true, false)
+		else:
+			line = cand
+	if line.strip_edges() != "":
+		lines.append(line.strip_edges())
+	return "\n".join(lines)
 
 
 ## Fills `r` with a picture, scaled to cover it and cropped where it does not fit: evenly
