@@ -4390,7 +4390,7 @@ func _attack_entry(c: Card, i: int, live: bool) -> Dictionary:
 		printed = tr("printed %d") % pv.printed
 	# Only the Active's attacks can be used; on the Bench they are there to be read.
 	var why := attack_why(c.owner_id, i) if live else ""
-	return {"id": "atk:%d" % i, "kind": "attack", "name": atk.name, "cost": atk.cost, "text": atk.get("text", ""), "dmg": dmg, "printed": printed,
+	return {"id": "atk:%d" % i, "kind": "attack", "name": atk.name, "cost": atk.cost, "text": I18n.card(atk.get("text", "")), "dmg": dmg, "printed": printed,
 		"chips": chips, "on": live and why == "", "why": why, "read_only": not live,
 		"hot": pv.weak, "cold": pv.resist or pv.blocked}
 
@@ -4411,7 +4411,7 @@ func open_menu(c: Card) -> void:
 		var why := ""
 		if active_ab and not can_use_ability(c):
 			why = tr("Already used this turn") if c.ability_used else tr("Cannot be used now")
-		items.append({"id": "abil", "kind": "ability", "name": ab.get("name", tr("Ability")), "cost": [], "text": ab.get("text", ""), "dmg": "", "printed": "",
+		items.append({"id": "abil", "kind": "ability", "name": ab.get("name", tr("Ability")), "cost": [], "text": I18n.card(ab.get("text", "")), "dmg": "", "printed": "",
 			"chips": [{"text": tr("Once a turn") if active_ab else (tr("On summon") if ab.get("kind", "") == "enter" else tr("Always on")), "col": Color(0.8, 0.9, 1.0)}],
 			"on": active_ab and can_use_ability(c), "why": why, "read_only": not active_ab, "hot": false, "cold": false})
 	# The ability first, then the attacks: the order they are printed on the card.

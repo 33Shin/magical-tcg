@@ -10,8 +10,9 @@ extends RefCounted
 ##     tr("%d cards left") % n          never   tr("%d cards left" % n)
 ## A key a file leaves out (or leaves "") is shown in English.
 ##
-## Card names, card text and deck names are not translated yet: they are the cards'
-## own words (data/cards), and the card faces keep them in English.
+## Card text is translated separately (card(), from data/locale/cards/<code>.json, built
+## by tools/l10n/build.py). Card, attack and ability names and deck names stay English
+## in every language: they are the cards' own names.
 ##
 ## tools/i18n_extract.py collects every key from the scripts and brings the files up
 ## to date: it adds the new keys (empty, to be translated) and drops the ones no longer
@@ -51,6 +52,8 @@ static var _started := false
 static var _lang := "en"
 ## code -> Translation, for every language that has a file.
 static var _tr: Dictionary = {}
+## code -> {English card text: its translation}, for every language that has a file.
+static var _cards: Dictionary = {}
 ## The fonts given fallbacks by with_fallbacks(): [WeakRef to the font, bold, the
 ## fallbacks it had of its own].
 static var _fonts: Array = []
@@ -79,6 +82,13 @@ static func start() -> void:
 			if v != "":
 				tr_.add_message(k, v)
 		_tr[l[0]] = tr_
+		var cf := FileAccess.open(DIR + "cards/" + String(l[0]) + ".json", FileAccess.READ)
+		if cf != null:
+			var cd: Variant = JSON.parse_string(cf.get_as_text())
+			if cd is Dictionary:
+				_cards[l[0]] = cd
+			else:
+				push_error("I18n: cards/%s.json is not a JSON object" % l[0])
 	# Text drawn in Godot's own default font (anything not given one of the game's).
 	if ThemeDB.fallback_font != null:
 		with_fallbacks(ThemeDB.fallback_font, false)
@@ -128,6 +138,15 @@ static func codes() -> Array:
 ## Translate `s` where there is no node to call tr() on.
 static func t(s: String) -> String:
 	return TranslationServer.translate(s)
+
+
+## A card's rules or flavour text in the language in use; the English where it has no
+## translation.
+static func card(s: String) -> String:
+	if s == "" or not _cards.has(_lang):
+		return s
+	var v: String = _cards[_lang].get(s, "")
+	return v if v != "" else s
 
 
 ## Give font `f` the fallback fonts for the scripts it lacks, the language in use first,

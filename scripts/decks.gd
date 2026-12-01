@@ -332,14 +332,21 @@ static func pool(filter := {}) -> Array:
 	return out
 
 
+## The words a card is found by: its names and its text, in English and in the language in
+## use (so a search works in either).
 static func _search_text(d: Dictionary) -> String:
-	var parts: Array = [d.name, d.get("text", ""), d.get("evolves", "")]
+	var texts: Array = [d.get("text", "")]
+	var parts: Array = [d.name, d.get("evolves", "")]
 	for atk: Dictionary in d.get("attacks", []):
 		parts.append(atk.name)
-		parts.append(atk.get("text", ""))
+		texts.append(atk.get("text", ""))
 	if d.has("ability"):
 		parts.append(d.ability.name)
-		parts.append(d.ability.get("text", ""))
+		texts.append(d.ability.get("text", ""))
+	for t: String in texts:
+		parts.append(t)
+		if I18n.card(t) != t:
+			parts.append(I18n.card(t))
 	return " ".join(parts).to_lower()
 
 

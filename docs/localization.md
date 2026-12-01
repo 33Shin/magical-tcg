@@ -2,9 +2,10 @@
 
 The interface (menus, buttons, hints, windows, the game log) can be shown in English,
 Japanese, French, German, Italian, Spanish (Spain and Latin America), Brazilian
-Portuguese, Korean, Simplified and Traditional Chinese, Thai and Indonesian. Card names, card text and deck names
-are not translated yet: they are the cards' own words and stay English everywhere,
-and the card faces are kept out of translation altogether.
+Portuguese, Korean, Simplified and Traditional Chinese, Thai and Indonesian, and so can
+the cards' rules and flavour text and the words on a card's frame (see "Card text"
+below). Card, attack and ability names and deck names are the cards' own names and stay
+English in every language.
 
 The player picks the language in Settings → Display → Language ("System language"
 follows the computer's language when it is one of these, or else English: Chinese
@@ -46,6 +47,32 @@ test run, `-- --lang=<code>` shows another language without saving it.
    `python tools/i18n_font.py` (needs `pip install fonttools`): it cuts the fallback
    fonts (Noto Serif JP, KR, SC, TC and Thai, SIL OFL) down to the characters used,
    into `art/fonts/`.
+
+## Card text
+
+A card's rules text (attacks, abilities, Tactics, Crystals) is built from about 190
+English sentence patterns, `tools/l10n/templates.py`: every text on a card is a run of
+them, one after another. Each language translates every pattern once, in
+`tools/l10n/<code>.json` (`"templates"`), and every flavour line (`"flavour"`);
+`tools/l10n/en.json` is the English to copy from. Placeholders: `{c}` a card, attack or
+ability name (kept in English), `{n}` a number, `{e}` an element and `{s}` an
+Affliction (both put in with the interface's own word for them, so the cards and the
+menus agree).
+
+    python tools/l10n/build.py           write data/locale/cards/<code>.json
+    python tools/l10n/build.py --check   report only; exit 1 if anything is wrong
+    python tools/l10n/build.py --table   also write docs/card_l10n_table.md for review
+
+`build.py` reports any card text no run of templates matches (add a template and
+translate it everywhere), templates no card uses, missing translations and placeholders
+that differ from the English. The game looks a text up with `I18n.card(text)` and shows
+the English where a language lacks it. The words on the frame (stage badge, type line,
+Weak / Resist / Withdraw) are ordinary interface strings. Card faces are drawn once per
+duel, so a language changed during a duel shows on the cards from the next one.
+
+After changing card text in any language, run `tools/i18n_font.py` as for the
+interface. To see every card face in a language: run a duel with
+`-- --lang=<code> --faces=<dir>`.
 
 ## The game log
 

@@ -6,9 +6,10 @@ the translations use.
 The game's own fonts (Palatino and friends, see scripts/card_face.gd) have only Latin
 glyphs, so text in these languages falls back on a Noto Serif font, one per script
 (scripts/i18n.gd puts the one for the language in use first). The full fonts are
-several MB per weight; the game needs only the characters in its translation file, so
-this keeps those (plus ASCII, the punctuation the interface uses, and every language's
-own name, which the language menu shows) and writes art/fonts/Noto*-Sub-<weight>.*
+several MB per weight; the game needs only the characters in its translation files (the
+interface's and the cards', data/locale/cards), so this keeps those (plus ASCII, the
+punctuation the interface uses, and every language's own name, which the language menu
+shows) and writes art/fonts/Noto*-Sub-<weight>.*
 
 Run it again after any of these translations change. The full fonts are downloaded
 into art/fonts/src/ the first time (ignored by git and by Godot); they are licensed
@@ -55,6 +56,11 @@ def chars(code, extra):
     tr = json.load(io.open(os.path.join(ROOT, "data", "locale", code + ".json"), encoding="utf-8"))
     for v in tr.values():
         text += v
+    # The card text (data/locale/cards, from tools/l10n/build.py).
+    cards = os.path.join(ROOT, "data", "locale", "cards", code + ".json")
+    if os.path.exists(cards):
+        for v in json.load(io.open(cards, encoding="utf-8")).values():
+            text += v
     return "".join(sorted(set(text)))
 
 

@@ -176,26 +176,26 @@ static func _para(parent: Node, x: float, y: float, w: float, text: String, font
 
 
 static func type_line(d: Dictionary) -> String:
-	var el := DB.elem_name(d.elem)
+	var el := I18n.t(DB.elem_name(d.elem))
 	match d.type:
 		"unit":
 			# The stage itself is on the badge in the card's top left corner.
-			var t := el if int(d.stage) == 0 else ("%s  ·  ascends from %s" % [el, DB.species(d.evolves)])
+			var t := el if int(d.stage) == 0 else (I18n.t("%s  ·  ascends from %s") % [el, DB.species(d.evolves)])
 			if int(d.get("prize", 1)) > 1:
-				t += "  ·  %d Sigils" % int(d.prize)
+				t += I18n.t("  ·  %d Sigils") % int(d.prize)
 			return t
 		"energy":
-			return ("Crystal  ·  %s" % d.text) if d.has("provides") else ("Crystal  ·  %s" % el)
+			return I18n.t("Crystal  ·  %s") % (I18n.card(d.text) if d.has("provides") else el)
 		"tactic":
 			# That the card is a Tactic is on the badge in its top left corner; this line
 			# names its kind and how many of that kind a turn allows.
 			if d.get("kind", "") == "divine":
-				return "Divine  ·  Play only 1 Divine per turn"
-			return "Cantrip  ·  Play any number per turn"
+				return I18n.t("Divine  ·  Play only 1 Divine per turn")
+			return I18n.t("Cantrip  ·  Play any number per turn")
 		"gear":
-			return "Relic  ·  bind to a creature"
+			return I18n.t("Relic  ·  bind to a creature")
 		"field":
-			return "Domain  ·  stays in play"
+			return I18n.t("Domain  ·  stays in play")
 	return el
 
 
@@ -256,8 +256,9 @@ static func build(d: Dictionary) -> SubViewport:
 	vp.size = SZ
 	vp.disable_3d = true
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	# The card faces stay in English (the cards are their own words): nothing on one is
-	# ever looked up as a translation key.
+	# Nothing on a card face is looked up as a translation key by its node: what is
+	# translated is translated here, while it is built (I18n.t for the frame's words,
+	# I18n.card for the rules and flavour text). Names stay English.
 	vp.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	var col: Color = DB.ELEM[d.elem]
 	var epic: bool = d.get("epic", false)
@@ -319,10 +320,10 @@ static func build(d: Dictionary) -> SubViewport:
 	# and text that does not fit under the shortest window steps down further (to 14).
 	var text_fs := 25
 	if d.type == "tactic" or d.type == "gear" or d.type == "field":
-		while text_fs > 18 and _text_h(d.text, text_fs) > 136.0:
+		while text_fs > 18 and _text_h(I18n.card(d.text), text_fs) > 136.0:
 			text_fs -= 1
-		art_r.size.y = clampf(410.0 - maxf(_text_h(d.text, text_fs) - 136.0, 0.0), 230.0, 410.0)
-		while text_fs > 14 and _text_h(d.text, text_fs) > 136.0 + 410.0 - art_r.size.y:
+		art_r.size.y = clampf(410.0 - maxf(_text_h(I18n.card(d.text), text_fs) - 136.0, 0.0), 230.0, 410.0)
+		while text_fs > 14 and _text_h(I18n.card(d.text), text_fs) > 136.0 + 410.0 - art_r.size.y:
 			text_fs -= 1
 	if is_shard:
 		art_r = Rect2(24, 74, 464, 550)
@@ -367,7 +368,8 @@ static func build(d: Dictionary) -> SubViewport:
 	elif is_tactic:
 		# The badge a creature has for its stage, in the Tactic's own pale plate.
 		_panel(root, Rect2(20, 18, STAGE_W, 48), _box(plate, 12, 2, trim))
-		_label(root, Rect2(20, 18, STAGE_W, 48), "TACTIC", card_title_font(), 17, TACTIC_INK, true)
+		var tactic_w := I18n.t("Tactic").to_upper()
+		_label(root, Rect2(20, 18, STAGE_W, 48), tactic_w, card_title_font(), _fit(card_title_font(), tactic_w, 17, STAGE_W - 10.0), TACTIC_INK, true)
 
 	# Type line
 	var type_y := art_r.end.y + 6.0 if not is_shard else 634.0
@@ -384,7 +386,7 @@ static func build(d: Dictionary) -> SubViewport:
 	if d.type == "tactic" or d.type == "gear" or d.type == "field":
 		var text_top := type_y + 44.0
 		_panel(root, Rect2(24, text_top, 464, 690.0 - text_top), _box(Color(0.9, 0.87, 0.78), 8, 2, trim.darkened(0.3)))
-		var tl := _label(root, Rect2(40, text_top + 6.0, 432, 678.0 - text_top), d.text, card_text_font(), text_fs, ink)
+		var tl := _label(root, Rect2(40, text_top + 6.0, 432, 678.0 - text_top), I18n.card(d.text), card_text_font(), text_fs, ink)
 		tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		tl.clip_text = false
 		tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -397,7 +399,7 @@ static func build(d: Dictionary) -> SubViewport:
 		var y := box_top + by
 		if y + 46.0 <= 632.0:
 			_panel(root, Rect2(38, y, 436, 2), _box(trim.darkened(0.45), 0))
-			var fl := _label(root, Rect2(38, y + 4.0, 436, 630.0 - y - 4.0), d.text, card_flavor_font(), 17, Color(0.3, 0.27, 0.24))
+			var fl := _label(root, Rect2(38, y + 4.0, 436, 630.0 - y - 4.0), I18n.card(d.text), card_flavor_font(), 17, Color(0.3, 0.27, 0.24))
 			fl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			fl.clip_text = true
 			fl.vertical_alignment = VERTICAL_ALIGNMENT_TOP
@@ -405,27 +407,61 @@ static func build(d: Dictionary) -> SubViewport:
 		# Footer: weakness, resistance and retreat cost.
 		_panel(root, Rect2(20, 642, 472, 58), _box(Color(0.07, 0.075, 0.1), 12, 2, trim))
 		var pale := Color(0.86, 0.87, 0.92)
-		_label(root, Rect2(32, 642, 56, 58), "Weak", card_title_font(), 18, pale)
-		var weak := DB.weak_of(d)
-		if weak != "":
-			_pip(root, Vector2(84, 659), weak, 24.0)
-			_label(root, Rect2(112, 642, 40, 58), "×2", card_title_font(), 19, pale)
-		else:
-			_label(root, Rect2(84, 642, 40, 58), "—", card_title_font(), 19, pale)
-		_label(root, Rect2(160, 642, 66, 58), "Resist", card_title_font(), 18, pale)
-		var res := DB.resist_of(d)
-		if res != "":
-			_pip(root, Vector2(222, 659), res, 24.0)
-			_label(root, Rect2(250, 642, 50, 58), "−20", card_title_font(), 19, pale)
-		else:
-			_label(root, Rect2(222, 642, 40, 58), "—", card_title_font(), 19, pale)
-		var rc: int = d.retreat
-		_label(root, Rect2(310, 642, 76, 58), "Withdraw", card_title_font(), _fit(card_title_font(), "Withdraw", 18, 72.0), pale)
-		if rc == 0:
-			_label(root, Rect2(384, 642, 90, 58), "free", card_title_font(), 19, pale)
-		for i in rc:
-			_pip(root, Vector2(384 + i * 25, 660), "any", 22.0)
+		_footer(root, d, pale)
 	return vp
+
+
+## A creature's footer: Weak, Resist and Withdraw, each a word and then its pips and
+## value. The three are laid out by their real widths (the words differ in length from
+## language to language): all three words step down in size together until everything
+## fits, and the room left over goes evenly between the groups.
+static func _footer(root: Control, d: Dictionary, pale: Color) -> void:
+	var f := card_title_font()
+	var weak := DB.weak_of(d)
+	var res := DB.resist_of(d)
+	var rc: int = d.retreat
+	# Each group: [word, pip element or "", value text, pip count].
+	var groups := [
+		[I18n.t("Weak"), weak, "×2" if weak != "" else "—", 1 if weak != "" else 0],
+		[I18n.t("Resist"), res, "−20" if res != "" else "—", 1 if res != "" else 0],
+		[I18n.t("Withdraw"), "any", I18n.t("free") if rc == 0 else "", rc],
+	]
+	const LEFT := 32.0
+	const RIGHT := 480.0
+	const PIP := 25.0
+	var vfs := 19
+	var wfs := 18
+	var widths: Array = []
+	while true:
+		widths.clear()
+		var total := 0.0
+		for g: Array in groups:
+			var w := f.get_string_size(g[0], HORIZONTAL_ALIGNMENT_LEFT, -1, wfs).x + 6.0
+			w += int(g[3]) * PIP
+			if g[2] != "":
+				w += 4.0 + f.get_string_size(g[2], HORIZONTAL_ALIGNMENT_LEFT, -1, vfs).x
+			widths.append(w)
+			total += w
+		if total + 2 * 10.0 <= RIGHT - LEFT or wfs <= 11:
+			break
+		wfs -= 1
+	var total_w := 0.0
+	for w: float in widths:
+		total_w += w
+	var gap := maxf((RIGHT - LEFT - total_w) / 2.0, 6.0)
+	var x := LEFT
+	for gi in groups.size():
+		var g: Array = groups[gi]
+		var ww := f.get_string_size(g[0], HORIZONTAL_ALIGNMENT_LEFT, -1, wfs).x
+		_label(root, Rect2(x, 642, ww + 4.0, 58), g[0], f, wfs, pale)
+		var px := x + ww + 6.0
+		for i in int(g[3]):
+			_pip(root, Vector2(px + i * PIP, 659 if gi < 2 else 660), g[1], 24.0 if gi < 2 else 22.0)
+		px += int(g[3]) * PIP
+		if g[2] != "":
+			var vw := f.get_string_size(g[2], HORIZONTAL_ALIGNMENT_LEFT, -1, vfs).x
+			_label(root, Rect2(px + 4.0, 642, vw + 4.0, 58), g[2], f, vfs, pale)
+		x += widths[gi] + gap
 
 
 ## Width of the stage badge in a creature's top left corner.
@@ -440,7 +476,7 @@ static func _stage(root: Control, d: Dictionary, col: Color, trim: Color) -> voi
 	var bg := trim.darkened(0.1) if evo else Color(0.07, 0.075, 0.1)
 	var fg := Color(0.06, 0.06, 0.08) if evo else trim.lightened(0.4)
 	_panel(root, Rect2(20, 18, STAGE_W, 48), _box(bg, 12, 2, trim.lightened(0.25) if evo else trim))
-	var badge: String = ["BASE", "ASCENDED", "EXALTED"][clampi(stage, 0, 2)]
+	var badge: String = I18n.t(["Base", "Ascended", "Exalted"][clampi(stage, 0, 2)]).to_upper()
 	_label(root, Rect2(20, 18, STAGE_W, 48), badge, card_title_font(), _fit(card_title_font(), badge, 17, STAGE_W - 10.0), fg, true)
 	if not evo:
 		return
@@ -468,9 +504,9 @@ static func _rules(root: Control, d: Dictionary, trim: Color, fs := 17) -> float
 	var y := 6.0
 	var ab: Dictionary = d.get("ability", {})
 	if not ab.is_empty():
-		_label(root, Rect2(38, y, 436, 26), "Ability  ·  %s" % ab.name, card_strong_font(), 20, Color(0.62, 0.12, 0.08))
+		_label(root, Rect2(38, y, 436, 26), I18n.t("Ability") + "  ·  " + ab.name, card_strong_font(), 20, Color(0.62, 0.12, 0.08))
 		y += 27.0
-		y += _para(root, 38, y, 436, ab.text, card_text_font(), fs, ink, 52) + 3.0
+		y += _para(root, 38, y, 436, I18n.card(ab.text), card_text_font(), fs, ink, 52) + 3.0
 		_panel(root, Rect2(38, y, 436, 2), _box(trim.darkened(0.45), 0))
 		y += 5.0
 	for atk: Dictionary in d.attacks:
@@ -489,7 +525,7 @@ static func _rules(root: Control, d: Dictionary, trim: Color, fs := 17) -> float
 		var dl := _label(root, Rect2(384, y, 92, 34), show, card_strong_font(), 28, ink)
 		dl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		y += 35.0
-		var at: String = atk.get("text", "")
+		var at: String = I18n.card(atk.get("text", ""))
 		if at != "":
 			y += _para(root, 38, y, 436, at, card_text_font(), fs, Color(0.16, 0.14, 0.12), 52)
 		y += 5.0
