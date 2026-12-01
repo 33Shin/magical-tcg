@@ -163,11 +163,11 @@ when the cards are translated.
 | Relic | Bảo Vật |
 | Domain | Lãnh Địa |
 | Crystal / Aether | Tinh Thể / Linh Khí |
-| Base / Ascended / Exalted | Cơ Bản / Thăng Hoa / Tối Thượng |
+| Base / Ascended / Exalted | Cơ Bản / Thăng Cấp / Tối Thượng |
 | Vanguard / Reserve | Tiên Phong / Dự Bị |
 | bind / withdraw | gắn / rút lui |
 | Weakness / Resistance | Điểm Yếu / Kháng Cự |
-| defeated / ascend / descend | bị hạ gục / thăng hoa / giáng cấp |
+| defeated / ascend / descend | bị hạ gục / thăng cấp / giáng cấp |
 | Sigil | Ấn Phù |
 | Afflictions | Dị Trạng |
 | Poisoned / Burned | Trúng Độc / Bỏng |
