@@ -330,7 +330,8 @@ func _make_labels() -> void:
 	# priority of its own, -1 unless set, which put it under those overlays.
 	hp_label.render_priority = 2
 	hp_label.outline_render_priority = 1
-	hp_label.position = Vector3(0.460, 0.763, CardMesh.T * 0.5 + 0.004)
+	# On the middle of its cover, its digits centred rather than the font's whole box.
+	hp_label.position = Vector3(0.460, 0.777 - CardFace.center_shift(hp_label.font, hp_label.font_size, "80") * hp_label.pixel_size, CardMesh.T * 0.5 + 0.004)
 	pivot.add_child(hp_label)
 	# The damage counter, in the top right of the art.
 	dmg_disc = Node3D.new()
@@ -362,7 +363,7 @@ func _make_labels() -> void:
 	dmg_label.shaded = false
 	dmg_label.render_priority = 4
 	dmg_label.outline_render_priority = 3
-	dmg_label.position.z = 0.004
+	dmg_label.position = Vector3(0, -CardFace.center_shift(dmg_label.font, dmg_label.font_size, "80") * dmg_label.pixel_size, 0.004)
 	dmg_disc.add_child(dmg_label)
 	refresh_stats()
 

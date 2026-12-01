@@ -98,13 +98,37 @@ static func _panel(parent: Node, r: Rect2, style: StyleBox) -> Panel:
 	return p
 
 
+## Heights in a font, as a share of its size: [capital, lowercase x, digit]. Almendra's
+## digits are old-style (0, 1 and 2 only as tall as an x, others dip below the line), so
+## they are centred like lowercase; Noto Serif and Palatino have capital-height digits.
+const ALMENDRA_K := [0.666, 0.505, 0.505]
+const SERIF_K := [0.714, 0.536, 0.714]
+
+
+## How far to move a vertically centred line of `text` so that the letters it is made of
+## are centred, not the font's whole box (whose room above and below differs from font
+## to font): capitals or digits when that is all there is, else midway between the
+## capitals and the lowercase, where the eye puts the middle of a line of words.
+static func center_shift(font: Font, fsize: int, text: String) -> float:
+	var k: Array = ALMENDRA_K if font is FontFile and (font as FontFile).font_name.begins_with("Almendra") else SERIF_K
+	var h: float
+	if text.to_upper() != text:
+		h = (k[0] + k[1]) * 0.5
+	elif text.strip_edges().is_valid_int():
+		h = k[2]
+	else:
+		h = k[0]
+	return (font.get_descent(fsize) - font.get_ascent(fsize) + fsize * h) * 0.5
+
+
 static func _label(parent: Node, r: Rect2, text: String, font: Font, fsize: int, col: Color, center := false) -> Label:
 	var l := Label.new()
 	# Card faces stay English (see build()), even before the label reaches the face's tree.
 	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	# A line is centred by its whole box, which keeps room under the letters for tails
-	# like g and y; nudged down, the capitals and digits sit in the middle of the plate.
-	l.position = r.position + Vector2(0, roundf(fsize * 0.16))
+	# A line is centred by its whole box (the font's ascent and descent), which differs
+	# from font to font; moved by half of (descent - ascent + capital height), the
+	# capitals and digits sit in the middle of the plate whatever the font.
+	l.position = r.position + Vector2(0, roundf(center_shift(font, fsize, text)))
 	l.size = r.size
 	l.text = text
 	l.add_theme_font_override("font", font)
