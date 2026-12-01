@@ -105,6 +105,9 @@ var hud: Hud
 var faces := {}
 ## Faces redrawn for creatures an effect has changed, by what they now show.
 var alt_faces := {}
+## Counts the times the faces are redrawn for a new language: a redraw that a later one
+## has overtaken drops its pictures.
+var _face_lang := 0
 var back_tex: Texture2D
 var deck_nodes: Array = []
 
@@ -300,6 +303,7 @@ func _ready() -> void:
 			cards_chosen.emit(picks)
 	)
 	hud.pick_changed.connect(refresh)
+	hud.language_changed.connect(refresh)
 	fx = Fx.new()
 	fx.cam = cam
 	add_child(fx)
@@ -656,6 +660,56 @@ func _bake_faces() -> void:
 	if bvp != null:
 		back_tex = _bake(bvp)
 		bvp.queue_free()
+
+
+## The card faces carry the rules and flavour text in the language in use, drawn once
+## into pictures; a change of language draws them all again.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and not faces.is_empty():
+		_relocalize_faces()
+
+
+## Draw every face again in the language now in use, into the same `faces` (the deck
+## screens share it, so they show the new pictures the next time they draw a card), and
+## put the new pictures on the cards already out.
+func _relocalize_faces() -> void:
+	_face_lang += 1
+	var mine := _face_lang
+	# Wait a frame first, so a change that comes in several steps redraws only once.
+	await get_tree().process_frame
+	if mine != _face_lang:
+		return
+	var vps := {}
+	for d: Dictionary in DB.CARDS:
+		var vp := CardFace.build(d)
+		add_child(vp)
+		vps[d.name] = vp
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	if mine == _face_lang:
+		for k: String in vps:
+			faces[k] = _bake(vps[k])
+	for k: String in vps:
+		vps[k].queue_free()
+	if mine != _face_lang:
+		return
+	alt_faces.clear()
+	for c: Card in _cards_out(self, []):
+		if c.data.type == "unit" and not c.data.get("token", false) and (c.zone == "active" or c.zone == "bench"):
+			reface(c)
+		elif faces.has(c.data.name):
+			c.set_face(faces[c.data.name])
+
+
+## Every Card under `n`.
+func _cards_out(n: Node, found: Array) -> Array:
+	for ch: Node in n.get_children():
+		if ch is Card:
+			found.append(ch)
+		else:
+			_cards_out(ch, found)
+	return found
 
 
 func _build_deck_node(p: int) -> void:
