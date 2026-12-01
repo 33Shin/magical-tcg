@@ -3,6 +3,9 @@ class_name CardFace
 ## once and bakes it into a mip-mapped texture.
 
 const SZ := Vector2i(512, 716)
+## What did not fit on the faces built since it was last cleared: text cut off or
+## overrunning its box (tools/card_fit_check.gd reads it). One line per problem.
+static var fit_notes: Array = []
 static var _title_font: Font
 static var _body_font: Font
 static var _text_font: Font
@@ -388,6 +391,9 @@ static func build(d: Dictionary) -> SubViewport:
 		var text_top := type_y + 44.0
 		_panel(root, Rect2(24, text_top, 464, 690.0 - text_top), _box(Color(0.9, 0.87, 0.78), 8, 2, trim.darkened(0.3)))
 		var tl := _label(root, Rect2(40, text_top + 6.0, 432, 678.0 - text_top), _wrap(I18n.card(d.text), card_text_font(), text_fs, 432.0), card_text_font(), text_fs, ink)
+		var over := _text_h(I18n.card(d.text), text_fs) - (678.0 - text_top)
+		if over > 0.0:
+			fit_notes.append("text runs %dpx past its box (size %d)" % [ceili(over), text_fs])
 		tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		tl.clip_text = false
 		tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -398,12 +404,18 @@ static func build(d: Dictionary) -> SubViewport:
 		body.position = Vector2(0, box_top)
 		root.add_child(body)
 		var y := box_top + by
+		# The rules end with a 5px gap after the last attack; the text must end above the
+		# box's 2px edge.
+		if y - 5.0 > 634.0:
+			fit_notes.append("rules run %dpx past the box (size 12)" % ceili(y - 5.0 - 634.0))
 		if y + 46.0 <= 632.0:
 			_panel(root, Rect2(38, y, 436, 2), _box(trim.darkened(0.45), 0))
 			var fl := _label(root, Rect2(38, y + 4.0, 436, 630.0 - y - 4.0), _wrap(I18n.card(d.text), card_flavor_font(), 17, 436.0), card_flavor_font(), 17, Color(0.3, 0.27, 0.24))
 			fl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			fl.clip_text = true
 			fl.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+			if _measure(I18n.card(d.text), card_flavor_font(), 436.0, 17) > fl.size.y + 2.0:
+				fit_notes.append("flavour line cut off")
 
 		# Footer: weakness, resistance and retreat cost.
 		_panel(root, Rect2(20, 642, 472, 58), _box(Color(0.07, 0.075, 0.1), 12, 2, trim))
@@ -575,6 +587,7 @@ const TH_WORDS_UI := ["Ember", "Tide", "Grove", "Storm", "Void", "Stone",
 	"Asleep", "Burned", "Confused", "Paralyzed", "Poisoned"]
 const NO_LINE_START := ")]}.,:;!?%ๆ"
 static var _th_keep: Array = []
+static var _th_keep_lang := ""
 
 
 static func _wrap(text: String, font: Font, fs: int, w: float) -> String:
@@ -586,7 +599,8 @@ static func _wrap(text: String, font: Font, fs: int, w: float) -> String:
 			break
 	if not thai:
 		return text
-	if _th_keep.is_empty():
+	if _th_keep_lang != I18n.lang():
+		_th_keep_lang = I18n.lang()
 		_th_keep = TH_KEEP.duplicate()
 		for k: String in TH_WORDS_UI:
 			_th_keep.append(I18n.t(k))

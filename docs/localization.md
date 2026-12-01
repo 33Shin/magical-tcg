@@ -70,6 +70,13 @@ the English where a language lacks it. The words on the frame (stage badge, type
 Weak / Resist / Withdraw) are ordinary interface strings. Card faces are drawn once per
 duel, so a language changed during a duel shows on the cards from the next one.
 
+Then check that every card still fits in every language:
+
+    Godot --path . --headless -s tools/card_fit_check.gd
+
+It lists text cut off or running past its box, and exits 1 when a language has a
+problem English does not. The usual fix is a shorter wording of the template involved.
+
 Thai has no spaces between words, so the card face breaks Thai lines itself
 (`CardFace._wrap`): at Godot's word ends, but never inside a word of `TH_KEEP` or an
 element or Affliction word. A new Thai game word that gets split goes in `TH_KEEP`.
