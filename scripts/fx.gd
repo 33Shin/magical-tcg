@@ -177,8 +177,31 @@ func impact(pos: Vector3, col: Color, power := 1.0) -> void:
 const TEXT_SORT := 100.0
 
 
-## Floating combat text.
+## How long a creature's floating text has to itself before the next one rises from
+## the same place: by then the first has climbed out of its way.
+const TEXT_GAP := 0.45
+## Where the next floating text over a spot may start, on the `_clock`, by spot (the
+## table position under it, so texts set higher or lower over one creature share it).
+var _text_free: Dictionary = {}
+## Seconds of game time (it follows the game's speed, as the tweens do).
+var _clock := 0.0
+
+
+func _process(dt: float) -> void:
+	_clock += dt
+
+
+## Floating combat text. Texts over the same creature at the same moment (the attack's
+## name, the damage, an Affliction, "Resisted" ...) rise one after another, not on top
+## of each other.
 func number(pos: Vector3, text: String, col: Color, big := false, rise := 0.9) -> void:
+	var spot := Vector2i(roundi(pos.x * 2.0), roundi(pos.z * 2.0))
+	var start := maxf(_clock, float(_text_free.get(spot, 0.0)))
+	_text_free[spot] = start + TEXT_GAP
+	if start > _clock:
+		await get_tree().create_timer(start - _clock, false).timeout
+		if not is_inside_tree():
+			return
 	var l := Label3D.new()
 	l.text = text
 	l.font = CardFace.title_font()
