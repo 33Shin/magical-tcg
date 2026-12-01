@@ -60,6 +60,9 @@ var _preview_hp_cover: ColorRect
 var _preview_dmg: Label
 var _preview_note: Label
 var root: Control
+## The canvas layer of the Menu window: over the HUD (layer 1) and the online lobby's
+## messages (6), under the full Settings page it opens (20).
+const MENU_LAYER := 15
 var menu: PanelContainer
 var browser: PanelContainer
 var browser_items: Array = []
@@ -563,6 +566,16 @@ func _build_settings() -> void:
 	settings_btn.pressed.connect(toggle_settings)
 	root.add_child(settings_btn)
 
+	# The menu has a layer of its own above the rest of the HUD, so the windows, banners
+	# and log a duel opens later never cover it.
+	var menu_layer := CanvasLayer.new()
+	menu_layer.layer = MENU_LAYER
+	add_child(menu_layer)
+	var menu_root := Control.new()
+	menu_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	menu_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu_root.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	menu_layer.add_child(menu_root)
 	# A dim sheet under the window: a click on it (anywhere outside the window) closes
 	# the menu, and nothing behind it can be clicked meanwhile.
 	_settings_shade = ColorRect.new()
@@ -573,7 +586,7 @@ func _build_settings() -> void:
 	_settings_shade.gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed:
 			toggle_settings())
-	root.add_child(_settings_shade)
+	menu_root.add_child(_settings_shade)
 
 	settings = PanelContainer.new()
 	settings.add_theme_stylebox_override("panel", _panel_style(Color(1.0, 0.85, 0.5)))
@@ -581,7 +594,7 @@ func _build_settings() -> void:
 	settings.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	settings.grow_vertical = Control.GROW_DIRECTION_BOTH
 	settings.visible = false
-	root.add_child(settings)
+	menu_root.add_child(settings)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
 	box.custom_minimum_size = Vector2(300, 0)
