@@ -11,7 +11,7 @@ func needs_target() -> bool:
 
 
 func targets(g: Game, c: Card, _ab: Dictionary) -> Array:
-	return g.creatures(c.owner_id).filter(func(u: Card) -> bool: return u.hp < u.max_hp)
+	return g.rules.creatures(c.owner_id).filter(func(u: Card) -> bool: return u.hp < u.max_hp)
 
 
 func ai_pick(_g: Game, _c: Card, _ab: Dictionary, opts: Array) -> Card:
@@ -25,4 +25,4 @@ func ai_pick(_g: Game, _c: Card, _ab: Dictionary, opts: Array) -> Card:
 func use(g: Game, c: Card, ab: Dictionary, target: Card) -> void:
 	var col: Color = DB.col(c.data.elem)
 	await g.wait(g.fx.projectile(c.position, target.position, col, 0.35, 1.6, 0.6))
-	g.heal(target, int(ab.n))
+	g.status.heal(target, int(ab.n))

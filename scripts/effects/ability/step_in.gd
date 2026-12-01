@@ -8,8 +8,8 @@ func can_use(g: Game, c: Card, _ab: Dictionary) -> bool:
 
 func ai_use(g: Game, c: Card, _ab: Dictionary) -> bool:
 	var act: Card = g.P[c.owner_id].active
-	return g.can_pay(c) and (not g.can_pay(act) or act.hp <= 20)
+	return g.rules.can_pay(c) and (not g.rules.can_pay(act) or act.hp <= 20)
 
 
 func use(g: Game, c: Card, _ab: Dictionary, _target: Card) -> void:
-	await g.swap_active(c.owner_id, c)
+	await g.combat.swap_active(c.owner_id, c)

@@ -16,4 +16,4 @@ func can_use(g: Game, c: Card, ab: Dictionary) -> bool:
 func use(g: Game, c: Card, ab: Dictionary, _target: Card) -> void:
 	var e := _find(g, c, ab)
 	if e != null:
-		await g.attach_from_grave(e, c)
+		await g.moves.attach_from_grave(e, c)

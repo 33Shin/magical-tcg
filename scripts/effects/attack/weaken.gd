@@ -5,7 +5,7 @@ extends Effect
 func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var d: Card = x.d
 	if d.hp > 0 and not d.marks.has("veil"):
-		g.mark(d, "weaken", int(op.n))
+		g.status.mark(d, "weaken", int(op.n))
 		d.flash(Color(0.6, 0.6, 0.7), 0.5)
 		await g.wait(0.3)
 

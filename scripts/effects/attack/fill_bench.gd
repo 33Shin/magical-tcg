@@ -17,19 +17,19 @@ func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 			var idx := _basics(g, q)
 			if idx.is_empty():
 				break
-			var at: int = g.any_of(idx)
+			var at: int = g.rules.any_of(idx)
 			var d: Dictionary = deck[at]
 			deck.remove_at(at)
-			g.note(I18n.t("P%d's %s comes out of the deck") % [q, d.name])
-			var c := g.make_card(d, q)
-			c.snap(g.deck_top(q), Card.FLAT_DOWN, Game.PILE_S)
-			g.update_deck(q)
+			g.journal.note(I18n.t("P%d's %s comes out of the deck") % [q, d.name])
+			var c := g.rules.make_card(d, q)
+			c.snap(g.rules.deck_top(q), Card.FLAT_DOWN, Game.PILE_S)
+			g.table.update_deck(q)
 			g.sfx("draw", -4.0, 0.7)
-			await g.place_basic(q, c)
+			await g.moves.place_basic(q, c)
 			put += 1
 		if put > 0:
-			g.mix(deck)
-			await g.shuffle_anim(q)
+			g.rules.mix(deck)
+			await g.table.shuffle_anim(q)
 
 
 ## Good when it fills our Bench more than theirs.

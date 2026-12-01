@@ -5,16 +5,16 @@ extends Effect
 
 func usable(g: Game, p: int, _a: Card, op: Dictionary) -> bool:
 	var d: Card = g.P[1 - p].active
-	return d != null and g.status_list(d).has(op.s)
+	return d != null and g.status.status_list(d).has(op.s)
 
 
 func power(g: Game, x: Dictionary, op: Dictionary) -> void:
-	if not g.status_list(x.d).has(op.s):
+	if not g.status.status_list(x.d).has(op.s):
 		x.hit = false
 
 
 func ai_power(g: Game, x: Dictionary, op: Dictionary) -> void:
-	if not g.status_list(x.d).has(op.s):
+	if not g.status.status_list(x.d).has(op.s):
 		x.base = 0.0
 
 

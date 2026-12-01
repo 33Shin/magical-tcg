@@ -21,7 +21,7 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	if el != "":
 		hitlist = hitlist.filter(func(u: Card) -> bool: return u.data.elem == el)
 	for u: Card in hitlist:
-		g.bench_hit(u, int(op.n))
+		g.status.bench_hit(u, int(op.n))
 	if not hitlist.is_empty():
 		g.sfx("hit", -5.0, 1.2)
 		await g.wait(0.4)

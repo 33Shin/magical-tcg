@@ -9,13 +9,13 @@ func can_play(g: Game, p: int, _c: Card) -> bool:
 
 func run(g: Game, p: int, c: Card, _target: Card) -> void:
 	var pl: Dictionary = g.P[p]
-	await g.return_to_deck(p, pl.hand.duplicate())
+	await g.moves.return_to_deck(p, pl.hand.duplicate())
 	await g.wait(0.2)
 	var n := int(c.data.n)
-	if c.data.has("tails") and not await g.flip(c):
+	if c.data.has("tails") and not await g.choices.flip(c):
 		n = int(c.data.tails)
 	for i in n:
-		g.draw_card(p)
+		g.moves.draw_card(p)
 		await g.wait(0.3 / Game.DRAW_SPEED)
 	await g.wait(0.75)
 

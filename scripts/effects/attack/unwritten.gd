@@ -10,7 +10,7 @@ func power(g: Game, x: Dictionary, op: Dictionary) -> void:
 func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 	var d: Card = x.d
 	if d != null and d.hp > 0 and g.rng.randf() < 0.5:
-		g.afflict(d, g.any_of(["poison", "burn", "asleep", "paralyzed", "confused"]))
+		g.status.afflict(d, g.rules.any_of(["poison", "burn", "asleep", "paralyzed", "confused"]))
 		await g.wait(0.3)
 
 

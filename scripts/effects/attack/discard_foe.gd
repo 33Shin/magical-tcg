@@ -5,7 +5,7 @@ extends Effect
 func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var d: Card = x.d
 	if d.hp > 0 and not d.marks.has("veil"):
-		await g.discard_energy(d, int(op.n), "", x.p)
+		await g.moves.discard_energy(d, int(op.n), "", x.p)
 		await g.wait(0.3)
 
 

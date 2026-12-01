@@ -1,0 +1,231 @@
+class_name GameStatus
+extends RefCounted
+## Damage, healing, Special Conditions and the marks effects leave on creatures.
+
+var g: Game
+
+const COL_HURT := Color(1.0, 0.2, 0.15)
+## What a creature's short-lived marks are called on the table: shown as
+## tr(MARK_NAME[m]).
+const MARK_NAME := {
+	"brace":
+		"Braced", #i18n
+	"harden":
+		"Hardened", #i18n
+	"veil":
+		"Untouchable", #i18n
+	"weaken":
+		"Weakened", #i18n
+	"blind":
+		"Blinded", #i18n
+	"disarm":
+		"Cannot attack", #i18n
+	"seal":
+		"Attack locked", #i18n
+	"root":
+		"Cannot withdraw", #i18n
+	"bond":
+		"Bond", #i18n
+	"charge":
+		"Empowered", #i18n
+	"spent":
+		"Recovering", #i18n
+	"halve":
+		"Half damage", #i18n
+	"attune":
+		"Attuned", #i18n
+	"focus":
+		"Focused", #i18n
+	"spur":
+		"Bonus damage", #i18n
+}
+## The look each mark has on the card (Card.AURAS, shaders/aura.gdshader). Marks that do
+## much the same share one.
+const MARK_LOOK := {
+	"brace": "armour", "harden": "armour", "halve": "armour", "veil": "veil",
+	"charge": "power", "focus": "power", "weaken": "weaken", "blind": "blind",
+	"disarm": "disarm", "seal": "seal", "spent": "spent", "root": "root",
+	"bond": "bond", "attune": "attune", "spur": "power",
+}
+
+
+func _init(game: Game) -> void:
+	g = game
+
+
+## The Special Conditions on a creature, e.g. ["poison", "asleep"].
+func status_list(c: Card) -> Array:
+	var out: Array = []
+	if c.poison:
+		out.append("poison")
+	if c.burn:
+		out.append("burn")
+	if c.cond != "":
+		out.append(c.cond)
+	return out
+
+
+func status_text(c: Card) -> String:
+	var parts: Array = []
+	if c.shield:
+		parts.append(tr("Shielded"))
+	for m: String in c.marks:
+		parts.append(tr(MARK_NAME.get(m, m)))
+	for s: String in status_list(c):
+		parts.append(tr(DB.STATUS_NAME[s]))
+	return "  ·  ".join(parts)
+
+
+## Redraw what a creature is under, as effects on the card (nothing is written out; the
+## card preview names them): its Special Conditions, its shield and its marks.
+func update_status(c: Card) -> void:
+	var list := status_list(c)
+	var looks: Array = ["shield"] if c.shield else []
+	for m: String in c.marks:
+		looks.append(MARK_LOOK.get(m, m))
+	if not g.show_status.is_empty() and c.zone == "active":
+		list = g.show_status
+		looks = g.show_status
+	c.set_ailments(list)
+	c.set_auras(looks)
+
+
+func deal(c: Card, n: int, big := false) -> void:
+	if n <= 0:
+		return
+	c.hp -= n
+	g.journal.log_hurt(c)
+	c.refresh_stats()
+	c.flash(COL_HURT, 0.45)
+	c.hit_shake(0.13 if big else 0.09)
+	g.fx.number(c.position + Vector3(0, 0.7, 0), "-%d" % n, Color(1.0, 0.35, 0.3), big)
+
+
+## Give the Active creature `c` a Special Condition. Asleep, Paralyzed and Confused
+## replace one another; Poisoned and Burned stack with everything.
+## `n` is the damage Poison does between turns.
+func afflict(c: Card, s: String, n := 10) -> void:
+	if c == null or c.hp <= 0 or c.zone != "active":
+		return
+	if c.marks.has("veil") or c.data.get("token", false) or not g.rules.ask("can_afflict", {"c": c, "s": s, "ok": true}).ok:
+		g.fx.number(c.position + Vector3(0, 0.6, 0), tr("Immune"), Color(0.8, 0.9, 1.0))
+		return
+	match s:
+		"poison":
+			c.poison = true
+			c.poison_n = maxi(n, 10)
+		"burn":
+			c.burn = true
+		_:
+			c.cond = s
+	g.journal.note(tr("%s is now %s") % [c.data.name, tr(DB.STATUS_NAME[s])], c)
+	var col: Color = DB.STATUS_COL[s]
+	c.flash(col, 0.6)
+	g.sfx("tap", -6.0, 0.7)
+	g.fx.number(c.position + Vector3(0, 0.45, 0), tr(DB.STATUS_NAME[s]), col)
+	g.fx.burst(c.position + Vector3(0, 0.15, 0), col, 20, 3.0, true, 0.6, 0.16)
+	g.fx.shockwave(c.position, col, 1.2, 0.45)
+	update_status(c)
+
+
+## Remove every Special Condition.
+func cure(c: Card) -> void:
+	c.poison = false
+	c.poison_n = 10
+	c.burn = false
+	c.cond = ""
+	update_status(c)
+
+
+## Heal up to `n` damage. Returns how much was healed.
+func heal(c: Card, n: int) -> int:
+	if c == null or c.hp <= 0:
+		return 0
+	var before := c.hp
+	c.hp = mini(c.hp + n, c.max_hp)
+	c.refresh_stats()
+	var got := c.hp - before
+	if got > 0:
+		var col := Color(0.5, 1.0, 0.6)
+		c.flash(col, 0.5)
+		g.fx.number(c.position + Vector3(0, 0.6, 0), "+%d" % got, col)
+	return got
+
+
+## Whether a passive ability protects player `p`'s Bench from damage.
+func guarded(p: int) -> bool:
+	return g.rules.ask("guards_bench", {"p": p, "ok": false}).ok
+
+
+## Damage to a Benched creature: no Weakness or Resistance applies.
+func bench_hit(u: Card, n: int) -> void:
+	if guarded(u.owner_id):
+		g.fx.number(u.position + Vector3(0, 0.6, 0), tr("Guarded"), Color(0.8, 0.9, 1.0))
+		return
+	g.fx.impact(u.position, Color(1.0, 0.6, 0.4), 0.7)
+	deal(u, n)
+
+
+## Put a short-lived mark on a creature. It lasts until the end of player `ends`'s turn
+## (by default the opponent of whoever's turn it is, i.e. through their next turn);
+## with `skip` it first survives that many of those turn ends. Marks go when the
+## creature leaves the Active spot. What each one does:
+##   brace n     attacks do n less damage to it          harden n  damage of n or less is prevented
+##   veil        no damage or effects of attacks reach it
+##   weaken n    its attacks do n less damage            charge n  its attacks do n more
+##   blind       it must flip a coin to attack           disarm    it cannot attack
+##   seal i      it cannot use attack number i           spent i   the same, put on itself
+##   root        it cannot retreat                       bond      if an attack knocks it out, the attacker goes too
+##   halve       attacks do half damage to it            attune    its Energy all counts as one element
+##   focus n     one named attack of its does n times its base damage
+##   spur n      its attacks do n more, added after Weakness and Resistance
+func mark(c: Card, mname: String, n := 1, ends := -1, skip := 0) -> void:
+	if c == null or c.hp <= 0:
+		return
+	c.marks[mname] = {"n": n, "ends": (1 - g.turn_p) if ends < 0 else ends, "skip": skip}
+	update_status(c)
+
+
+## The number a mark carries, or 0 if the creature does not have it.
+func marked(c: Card, mname: String) -> int:
+	if c == null or not c.marks.has(mname):
+		return 0
+	return int(c.marks[mname].n)
+
+
+func expire_marks(p: int) -> void:
+	for u: Card in g.rules.creatures(p):
+		u.last_hit = 0
+		u.last_fx = []
+	for q: int in g.seats():
+		for u: Card in g.rules.creatures(q):
+			var gone := false
+			for m: String in u.marks.keys():
+				var k: Dictionary = u.marks[m]
+				if int(k.ends) != p:
+					continue
+				if int(k.skip) > 0:
+					k.skip = int(k.skip) - 1
+				else:
+					u.marks.erase(m)
+					gone = true
+			if gone:
+				update_status(u)
+				g.table.reface(u)
+
+
+func weak_of(c: Card) -> String:
+	return c.weak_as if c.weak_as != "" else DB.weak_of(c.data)
+
+
+func resist_of(c: Card) -> String:
+	return c.resist_as if c.resist_as != "" else DB.resist_of(c.data)
+
+
+## Whether another creature's ability is switching this creature's ability off.
+func silenced(c: Card) -> bool:
+	for p in 2:
+		for u: Card in g.rules.creatures(p):
+			if u != c and u.cond == "" and u.data.get("ability", {}).get("op", "") == "silence":
+				return true
+	return false

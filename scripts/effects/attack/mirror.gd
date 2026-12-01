@@ -20,7 +20,7 @@ func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 	if d.hp <= 0 or d.marks.has("veil"):
 		return
 	for s: String in x.get("mirror", []):
-		g.afflict(d, s)
+		g.status.afflict(d, s)
 
 
 func ai_power(_g: Game, x: Dictionary, _op: Dictionary) -> void:

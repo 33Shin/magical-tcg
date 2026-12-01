@@ -8,7 +8,7 @@ func _n(dmg: float, op: Dictionary) -> int:
 
 
 func after(g: Game, x: Dictionary, op: Dictionary) -> void:
-	g.heal(x.a, _n(float(x.dmg), op))
+	g.status.heal(x.a, _n(float(x.dmg), op))
 	await g.wait(0.3)
 
 

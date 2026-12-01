@@ -50,7 +50,7 @@ var cond := ""
 var shield := false
 ## Its once-per-turn ability has been used this turn.
 var ability_used := false
-## Short-lived effects of attacks and tactics, by name: {n, ends, skip}. See Game.mark().
+## Short-lived effects of attacks and tactics, by name: {n, ends, skip}. See GameStatus.mark().
 var marks := {}
 ## Damage Poison does to this creature between turns.
 var poison_n := 10
@@ -110,7 +110,7 @@ var _ail: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0]
 var _ail_to: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0]
 const AILMENTS := ["poison", "burn", "asleep", "paralyzed", "confused"]
 ## The look of its shield and of the marks attacks and tactics have left on it
-## (shaders/aura.gdshader), kept the same way. Game.MARK_LOOK says which mark has which.
+## (shaders/aura.gdshader), kept the same way. GameStatus.MARK_LOOK says which mark has which.
 var aura: MeshInstance3D
 var _aura: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 var _aura_to: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
@@ -368,7 +368,7 @@ func _make_labels() -> void:
 
 
 ## Turn this card into card `d` with picture `face`: a creature copying another, or a
-## tactic card that is played as a creature. Game.printed() turns it back.
+## tactic card that is played as a creature. GameTable.printed() turns it back.
 func become(d: Dictionary, face: Texture2D) -> void:
 	data = d
 	face_tex = face

@@ -6,7 +6,7 @@ extends Effect
 
 func _opts(g: Game, x: Dictionary, op: Dictionary) -> Array:
 	var foe: int = 1 - int(x.p)
-	return g.creatures(foe) if op.get("who", "bench") == "any" else g.P[foe].bench.duplicate()
+	return g.rules.creatures(foe) if op.get("who", "bench") == "any" else g.P[foe].bench.duplicate()
 
 
 func after(g: Game, x: Dictionary, op: Dictionary) -> void:
@@ -23,7 +23,7 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 			elif u.hp < t.hp:
 				t = u
 		if g.human(x.p) and opts.size() > 1:
-			var pick := await g.pick_target(x.a, opts)
+			var pick := await g.choices.pick_target(x.a, opts)
 			if pick != null:
 				t = pick
 			elif k > 0:
@@ -33,9 +33,9 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 		await g.wait(g.fx.projectile(a.position, t.position, DB.col(a.data.elem), 0.35, 1.8, 0.6))
 		if t == g.P[t.owner_id].active:
 			g.fx.impact(t.position, DB.col(a.data.elem), 0.8)
-			g.deal(t, int(op.n))
+			g.status.deal(t, int(op.n))
 		else:
-			g.bench_hit(t, int(op.n))
+			g.status.bench_hit(t, int(op.n))
 		g.sfx("hit", -4.0)
 		await g.wait(0.3)
 

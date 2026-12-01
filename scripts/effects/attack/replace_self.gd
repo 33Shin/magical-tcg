@@ -14,17 +14,17 @@ func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 	if a.hp <= 0 or g.over:
 		return
 	var opts := _opts(g, a)
-	g.cure(a)
+	g.status.cure(a)
 	a.marks = {}
 	a.locked = []
 	if opts.is_empty():
 		a.hp = a.max_hp
 		a.refresh_stats()
-		g.update_status(a)
+		g.status.update_status(a)
 		return
-	var d: Dictionary = (g.any_of(opts) as Dictionary).duplicate()
+	var d: Dictionary = (g.rules.any_of(opts) as Dictionary).duplicate()
 	d.was = a.data.get("was", a.data.name)
-	g.note(I18n.t("%s becomes a copy of %s") % [a.data.name, d.name])
+	g.journal.note(I18n.t("%s becomes a copy of %s") % [a.data.name, d.name])
 	var col: Color = DB.col(d.elem)
 	g.sfx("cast", -4.0)
 	a.flash(Color.WHITE, 0.7)
@@ -35,8 +35,8 @@ func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 		Effects.of("passive", a.tool.data.op).equipped(g, a, int(a.tool.data.n), false)
 	a.hp = a.max_hp
 	a.refresh_stats()
-	g.update_status(a)
-	g.reface(a)
+	g.status.update_status(a)
+	g.table.reface(a)
 	await g.wait(0.5)
 
 

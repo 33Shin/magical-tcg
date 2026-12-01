@@ -5,7 +5,7 @@ extends Effect
 
 func _pool(g: Game, x: Dictionary, op: Dictionary) -> Array:
 	var el: String = op.get("elem", "")
-	return g.grave_cards(x.p, op.get("what", "energy")).filter(func(e: Card) -> bool: return el == "" or e.data.elem == el)
+	return g.rules.grave_cards(x.p, op.get("what", "energy")).filter(func(e: Card) -> bool: return el == "" or e.data.elem == el)
 
 
 func after(g: Game, x: Dictionary, op: Dictionary) -> void:
@@ -19,7 +19,7 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 		var take := mini(n, all.size())
 		if take > 0:
 			var title := I18n.t("Your Ashes  ·  choose up to %d crystals for %s") % [take, a.data.name]
-			for at: int in await g.choose_cards(title, all.map(func(t: Card) -> Dictionary: return g._tile(t.data)), take, 0):
+			for at: int in await g.choices.choose_cards(title, all.map(func(t: Card) -> Dictionary: return g.table.tile(t.data)), take, 0):
 				if at >= 0 and at < all.size():
 					picked.append(all[at])
 		n = picked.size()
@@ -33,11 +33,11 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 				continue
 			e = picked[i]
 		else:
-			var need := g.missing(a)
+			var need := g.rules.missing(a)
 			for c: Card in pool:
 				if need.has(c.data.elem):
 					e = c
-		await g.attach_from_grave(e, a)
+		await g.moves.attach_from_grave(e, a)
 
 
 func ai_score(g: Game, x: Dictionary, op: Dictionary) -> float:

@@ -5,6 +5,6 @@ extends Effect
 
 func power(g: Game, x: Dictionary, _op: Dictionary) -> void:
 	var a: Card = x.a
-	var i := g.attacks_of(a).find(x.atk)
+	var i := g.rules.attacks_of(a).find(x.atk)
 	if i >= 0 and not a.locked.has(i):
 		a.locked.append(i)

@@ -5,15 +5,15 @@ extends Effect
 
 
 func can_play(g: Game, p: int, c: Card) -> bool:
-	return g.deck_has(p, c.data.what)
+	return g.rules.deck_has(p, c.data.what)
 
 
 func run(g: Game, p: int, c: Card, _target: Card) -> void:
 	# "You may search": a person can leave the deck alone.
 	if c.data.get("may", false) and g.human(p):
-		if await g.choose_option(I18n.t("Search your deck?"), [I18n.t("Search the deck"), I18n.t("Do not search")]) != 0:
+		if await g.choices.choose_option(I18n.t("Search your deck?"), [I18n.t("Search the deck"), I18n.t("Do not search")]) != 0:
 			return
-	await g.search_deck(p, c.data.what)
+	await g.moves.search_deck(p, c.data.what)
 
 
 func ai_wants(g: Game, p: int, _c: Card) -> bool:

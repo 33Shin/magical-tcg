@@ -4,7 +4,7 @@ extends Effect
 
 
 func after(g: Game, x: Dictionary, op: Dictionary) -> void:
-	g.afflict(x.a if op.get("who", "foe") == "self" else x.d, op.s, int(op.get("n", 10)))
+	g.status.afflict(x.a if op.get("who", "foe") == "self" else x.d, op.s, int(op.get("n", 10)))
 	await g.wait(0.35)
 
 

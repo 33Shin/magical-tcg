@@ -17,13 +17,13 @@ func run(g: Game, p: int, c: Card, target: Card) -> void:
 		return
 	var n := int(c.data.n)
 	var m := "spur" if c.data.get("gear", "armor") == "dmg" else "brace"
-	g.mark(t, m, n, p if own else 1 - p)
+	g.status.mark(t, m, n, p if own else 1 - p)
 	var line: String
 	if m == "spur":
 		line = I18n.t("%s: +%d damage until the end of this turn") if own else I18n.t("%s: +%d damage until the end of the opponent's next turn")
 	else:
 		line = I18n.t("%s: %d less damage taken until the end of this turn") if own else I18n.t("%s: %d less damage taken until the end of the opponent's next turn")
-	g.note(line % [t.data.name, n])
+	g.journal.note(line % [t.data.name, n])
 	var col: Color = DB.col(c.data.elem)
 	t.flash(col, 0.5)
 	t.punch(0.12)
@@ -34,7 +34,7 @@ func run(g: Game, p: int, c: Card, target: Card) -> void:
 func ai_wants(g: Game, p: int, c: Card) -> bool:
 	if g.P[p].active == null:
 		return false
-	return g.can_attack(p) if c.data.get("expire", "end_foe") == "end_own" else true
+	return g.rules.can_attack(p) if c.data.get("expire", "end_foe") == "end_own" else true
 
 
 func ai_target(g: Game, p: int, _c: Card, opts: Array) -> Card:

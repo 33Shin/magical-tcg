@@ -9,7 +9,7 @@ func aim() -> String:
 func run(g: Game, _p: int, c: Card, target: Card) -> void:
 	var col: Color = DB.col(c.data.elem)
 	await g.wait(g.fx.projectile(c.position, target.position, col, 0.4, 2.2, 0.8))
-	g.cure(target)
+	g.status.cure(target)
 	target.flash(col, 0.6)
 	g.fx.shockwave(target.position, col, 1.8, 0.6)
 	g.fx.number(target.position + Vector3(0, 0.6, 0), I18n.t("Cured"), col.lightened(0.3))

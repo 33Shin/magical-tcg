@@ -3,7 +3,7 @@ extends Effect
 
 
 func after(g: Game, x: Dictionary, op: Dictionary) -> void:
-	await g.discard_energy(x.a, int(op.n), op.get("elem", ""), x.p)
+	await g.moves.discard_energy(x.a, int(op.n), op.get("elem", ""), x.p)
 	await g.wait(0.3)
 
 

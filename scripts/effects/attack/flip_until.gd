@@ -4,7 +4,7 @@ extends Effect
 
 func power(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var heads := 0
-	while heads < 20 and await g.flip(x.a):
+	while heads < 20 and await g.choices.flip(x.a):
 		heads += 1
 	x.base += heads * int(op.each)
 

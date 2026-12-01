@@ -3,8 +3,8 @@ extends Effect
 
 
 func after(g: Game, x: Dictionary, op: Dictionary) -> void:
-	var heads: bool = await g.flip(x.a)
-	g.afflict(x.d, op.heads if heads else op.tails)
+	var heads: bool = await g.choices.flip(x.a)
+	g.status.afflict(x.d, op.heads if heads else op.tails)
 	await g.wait(0.35)
 
 

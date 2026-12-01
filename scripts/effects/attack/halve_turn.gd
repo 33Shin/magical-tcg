@@ -5,7 +5,7 @@ extends Effect
 
 func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 	var a: Card = x.a
-	g.mark(a, "halve")
+	g.status.mark(a, "halve")
 	g.fx.shockwave(a.position, Color(0.8, 0.9, 1.0), 1.6, 0.5)
 	await g.wait(0.3)
 

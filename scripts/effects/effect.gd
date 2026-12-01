@@ -10,8 +10,9 @@ extends RefCounted
 ##   field/<op>.gd     a Field card                 "op": "boost"
 ##
 ## A script overrides only the hooks it needs; everything about the effect (rules,
-## animation, targeting, AI) lives in that one file. `g` is the running Game. To add an
-## effect, add a script; nothing else has to change. Effects.check() reports any card
+## animation, targeting, AI) lives in that one file. `g` is the running Game; the shared
+## work is in its parts (g.rules, g.moves, g.status, g.combat, g.choices, ..., see the
+## top of game.gd). To add an effect, add a script; nothing else has to change. Effects.check() reports any card
 ## that names an effect with no script.
 
 
@@ -67,7 +68,7 @@ func ai_score(_g: Game, _x: Dictionary, _op: Dictionary) -> float:
 # `c` is the tactic card, `p` the player playing it.
 
 ## Which creatures the card is dropped on, or "" if it is not aimed. One of the kinds
-## Game.aim_targets() knows: foe, hurt, sick, bench, foe_bench, own, foe_energy,
+## GameRules.aim_targets() knows: foe, hurt, sick, bench, foe_bench, own, foe_energy,
 ## evolved, foe_evolved, any_evolved.
 func aim() -> String:
 	return ""
@@ -79,7 +80,7 @@ func hostile() -> bool:
 
 
 func can_play(g: Game, p: int, c: Card) -> bool:
-	return aim() == "" or not g.targets_for(p, c).is_empty()
+	return aim() == "" or not g.rules.targets_for(p, c).is_empty()
 
 
 ## Do it. `target` is the creature chosen, or null for a tactic that is not aimed.

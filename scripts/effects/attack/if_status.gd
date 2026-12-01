@@ -3,7 +3,7 @@ extends Effect
 
 
 func power(g: Game, x: Dictionary, op: Dictionary) -> void:
-	if not g.status_list(x.d).is_empty():
+	if not g.status.status_list(x.d).is_empty():
 		x.base += int(op.n)
 
 

@@ -4,9 +4,9 @@ extends Effect
 
 func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var a: Card = x.a
-	if a.hp > 0 and not await g.flip(a):
-		g.note(I18n.t("%s hurts itself for %d") % [a.data.name, int(op.n)])
-		g.deal(a, int(op.n))
+	if a.hp > 0 and not await g.choices.flip(a):
+		g.journal.note(I18n.t("%s hurts itself for %d") % [a.data.name, int(op.n)])
+		g.status.deal(a, int(op.n))
 		await g.wait(0.3)
 
 

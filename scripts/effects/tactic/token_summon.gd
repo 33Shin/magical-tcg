@@ -25,7 +25,7 @@ func run(g: Game, p: int, c: Card, _target: Card) -> void:
 	c.cond = ""
 	c.refresh_stats()
 	c.set_glow(Color.WHITE, 0.0)
-	await g.place_basic(p, c)
+	await g.moves.place_basic(p, c)
 
 
 func ai_wants(g: Game, p: int, _c: Card) -> bool:

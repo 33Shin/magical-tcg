@@ -10,18 +10,18 @@ func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 	var n := units.size()
 	if n == 0 or g.over:
 		return
-	g.note(I18n.t("P%d shuffles %d creature cards from the hand into the deck") % [q, n])
-	await g.return_to_deck(q, units)
+	g.journal.note(I18n.t("P%d shuffles %d creature cards from the hand into the deck") % [q, n])
+	await g.moves.return_to_deck(q, units)
 	var deck: Array = pl.deck
 	var got: Array = []
 	for i in n:
 		var idx: Array = range(deck.size()).filter(func(k: int) -> bool: return deck[k].type == "unit")
 		if idx.is_empty():
 			break
-		got.append(g.take_from_deck(q, g.any_of(idx)))
-	await g.reveal_to_hand(q, got)
-	g.mix(deck)
-	await g.shuffle_anim(q)
+		got.append(g.moves.take_from_deck(q, g.rules.any_of(idx)))
+	await g.choices.reveal_to_hand(q, got)
+	g.rules.mix(deck)
+	await g.table.shuffle_anim(q)
 
 
 func ai_score(g: Game, x: Dictionary, _op: Dictionary) -> float:

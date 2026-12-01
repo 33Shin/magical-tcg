@@ -3,9 +3,9 @@ extends Effect
 
 
 func can_use(g: Game, c: Card, ab: Dictionary) -> bool:
-	return g.deck_has(c.owner_id, ab.what)
+	return g.rules.deck_has(c.owner_id, ab.what)
 
 
 func use(g: Game, c: Card, ab: Dictionary, _target: Card) -> void:
-	if g.deck_has(c.owner_id, ab.what):
-		await g.search_deck(c.owner_id, ab.what)
+	if g.rules.deck_has(c.owner_id, ab.what):
+		await g.moves.search_deck(c.owner_id, ab.what)

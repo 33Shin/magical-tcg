@@ -9,4 +9,4 @@ func can_use(g: Game, c: Card, ab: Dictionary) -> bool:
 
 
 func use(g: Game, c: Card, ab: Dictionary, _target: Card) -> void:
-	await g.scry(c.owner_id, 1 - c.owner_id if ab.get("who", "own") == "foe" else c.owner_id, int(ab.n))
+	await g.moves.scry(c.owner_id, 1 - c.owner_id if ab.get("who", "own") == "foe" else c.owner_id, int(ab.n))

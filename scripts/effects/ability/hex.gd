@@ -17,7 +17,7 @@ func _side(c: Card) -> int:
 
 ## The creature the damage is taken from.
 func targets(g: Game, c: Card, ab: Dictionary) -> Array:
-	var all := g.creatures(_side(c))
+	var all := g.rules.creatures(_side(c))
 	if all.size() < 2:
 		return []
 	return all.filter(func(u: Card) -> bool: return u.max_hp - u.hp >= int(ab.get("n", 10)))
@@ -26,7 +26,7 @@ func targets(g: Game, c: Card, ab: Dictionary) -> Array:
 func _to(g: Game, c: Card, ab: Dictionary, from: Card) -> Card:
 	var n := int(ab.get("n", 10))
 	var best: Card = null
-	for u: Card in g.creatures(_side(c)):
+	for u: Card in g.rules.creatures(_side(c)):
 		if u == from or (false and u.hp <= n):
 			continue
 		if best == null or u.hp < best.hp:
@@ -55,20 +55,20 @@ func use(g: Game, c: Card, ab: Dictionary, target: Card) -> void:
 	var n := int(ab.get("n", 10))
 	var to := _to(g, c, ab, target)
 	if g.human(c.owner_id):
-		var others: Array = g.creatures(_side(c)).filter(func(u: Card) -> bool: return u != target and (not false or u.hp > n))
+		var others: Array = g.rules.creatures(_side(c)).filter(func(u: Card) -> bool: return u != target and (not false or u.hp > n))
 		if others.is_empty():
 			return
 		to = others[0]
 		if others.size() > 1:
-			var pick := await g.pick_target(target, others)
+			var pick := await g.choices.pick_target(target, others)
 			if pick == null:
 				return
 			to = pick
 	if to == null:
 		return
-	g.note(I18n.t("%s moves %d damage from %s to %s") % [c.data.name, n, target.data.name, to.data.name])
-	g.heal(target, n)
+	g.journal.note(I18n.t("%s moves %d damage from %s to %s") % [c.data.name, n, target.data.name, to.data.name])
+	g.status.heal(target, n)
 	await g.wait(g.fx.projectile(target.position, to.position, DB.col(c.data.elem), 0.3, 1.4, 0.5))
-	g.deal(to, n)
+	g.status.deal(to, n)
 	g.sfx("tap", -5.0)
 	await g.wait(0.3)

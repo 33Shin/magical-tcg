@@ -8,6 +8,6 @@ func after_hit(g: Game, src: Dictionary, x: Dictionary) -> void:
 	if src.host != d or d.hp > 0 or a.hp <= 0:
 		return
 	await g.wait(0.2)
-	g.note(I18n.t("%s takes %d as %s falls") % [a.data.name, int(src.def.n), d.data.name])
+	g.journal.note(I18n.t("%s takes %d as %s falls") % [a.data.name, int(src.def.n), d.data.name])
 	g.fx.impact(a.position, DB.col(d.data.elem), 0.9)
-	g.deal(a, int(src.def.n))
+	g.status.deal(a, int(src.def.n))

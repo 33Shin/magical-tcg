@@ -9,6 +9,6 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	if d.hp <= 0 or d.marks.has("veil"):
 		return
 	if not op.get("random", false):
-		await g.force_switch(foe)
+		await g.combat.force_switch(foe)
 	elif g.P[foe].active != null and not g.P[foe].bench.is_empty():
-		await g.swap_active(foe, g.any_of(g.P[foe].bench))
+		await g.combat.swap_active(foe, g.rules.any_of(g.P[foe].bench))

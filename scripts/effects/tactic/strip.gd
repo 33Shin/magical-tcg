@@ -20,18 +20,18 @@ func run(g: Game, p: int, c: Card, target: Card) -> void:
 		var all: Array = target.attached.duplicate()
 		var take := mini(n, all.size())
 		var title := I18n.t("%s  ·  choose up to %d crystals to discard") % [target.data.name, take]
-		var ks: Array = await g.choose_cards(title, all.map(func(e: Card) -> Dictionary: return g._tile(e.data)), take, 0)
+		var ks: Array = await g.choices.choose_cards(title, all.map(func(e: Card) -> Dictionary: return g.table.tile(e.data)), take, 0)
 		for k: int in ks:
 			var e: Card = all[clampi(k, 0, all.size() - 1)]
 			if not target.attached.has(e):
 				continue
 			target.attached.erase(e)
-			g.note(I18n.t("%s is discarded from %s") % [e.data.name, target.data.name])
-			g.to_grave(e)
+			g.journal.note(I18n.t("%s is discarded from %s") % [e.data.name, target.data.name])
+			g.moves.to_grave(e)
 			g.sfx("tap", -8.0, 0.9)
-		g.layout_field(target.owner_id, 0.25)
+		g.table.layout_field(target.owner_id, 0.25)
 		return
-	await g.discard_energy(target, n, "", p)
+	await g.moves.discard_energy(target, n, "", p)
 
 
 func ai_target(g: Game, p: int, _c: Card, opts: Array) -> Card:

@@ -5,6 +5,6 @@ extends Effect
 
 func before_hit(g: Game, src: Dictionary, x: Dictionary) -> void:
 	var host: Card = src.host
-	if host == x.d and x.hit and await g.flip(host):
+	if host == x.d and x.hit and await g.choices.flip(host):
 		x.hit = false
-		g.note(I18n.t("%s turns to glass and the attack passes through") % host.data.name)
+		g.journal.note(I18n.t("%s turns to glass and the attack passes through") % host.data.name)

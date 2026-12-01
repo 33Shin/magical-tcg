@@ -9,15 +9,15 @@ func aim() -> String:
 
 
 func can_play(g: Game, p: int, c: Card) -> bool:
-	return g.creatures(p).size() > 1 and not g.targets_for(p, c).is_empty()
+	return g.rules.creatures(p).size() > 1 and not g.rules.targets_for(p, c).is_empty()
 
 
 func run(g: Game, _p: int, c: Card, target: Card) -> void:
-	await g.scoop(target, c.data.get("to", "hand"))
+	await g.moves.scoop(target, c.data.get("to", "hand"))
 
 
 func ai_wants(g: Game, p: int, _c: Card) -> bool:
-	return g.creatures(p).any(func(u: Card) -> bool: return u.hp <= 20 and u.hp < u.max_hp)
+	return g.rules.creatures(p).any(func(u: Card) -> bool: return u.hp <= 20 and u.hp < u.max_hp)
 
 
 func ai_target(_g: Game, _p: int, _c: Card, opts: Array) -> Card:

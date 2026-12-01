@@ -3,7 +3,7 @@ extends Effect
 
 
 func power(g: Game, x: Dictionary, _op: Dictionary) -> void:
-	x.hit = await g.flip(x.a)
+	x.hit = await g.choices.flip(x.a)
 
 
 func ai_power(_g: Game, x: Dictionary, _op: Dictionary) -> void:

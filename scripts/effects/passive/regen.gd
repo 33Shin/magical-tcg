@@ -4,5 +4,5 @@ extends Effect
 
 func turn_end(g: Game, src: Dictionary, x: Dictionary) -> void:
 	var host: Card = src.host
-	if host.owner_id == x.p and g.heal(host, int(src.def.n)) > 0:
+	if host.owner_id == x.p and g.status.heal(host, int(src.def.n)) > 0:
 		await g.wait(0.25)

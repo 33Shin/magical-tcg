@@ -17,24 +17,24 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 		return
 	var el := _elem(x, op)
 	if op.get("elem", "") == "choose":
-		if g.weak_of(d) == "":
+		if g.status.weak_of(d) == "":
 			return
 		var all: Array = DB.ENERGY.keys().filter(func(k: String) -> bool: return k != "neutral")
 		if g.human(x.p):
 			var labels: Array = all.map(func(k: String) -> String: return I18n.t(DB.elem_name(k)))
 			labels.append(I18n.t("Leave its Weakness"))
-			var k: int = await g.choose_option(I18n.t("%s becomes weak to") % d.data.name, labels)
+			var k: int = await g.choices.choose_option(I18n.t("%s becomes weak to") % d.data.name, labels)
 			if k >= all.size():
 				return
 			el = all[k]
 		elif not all.has(el):
 			return
 	d.weak_as = el
-	g.reface(d)
-	g.note(I18n.t("%s is now weak to %s") % [d.data.name, I18n.t(DB.elem_name(d.weak_as))])
+	g.table.reface(d)
+	g.journal.note(I18n.t("%s is now weak to %s") % [d.data.name, I18n.t(DB.elem_name(d.weak_as))])
 	g.fx.number(d.position + Vector3(0, 0.6, 0), I18n.t("Weak to %s") % I18n.t(DB.elem_name(d.weak_as)), DB.col(d.weak_as))
 	await g.wait(0.4)
 
 
 func ai_score(g: Game, x: Dictionary, op: Dictionary) -> float:
-	return 0.0 if g.weak_of(x.d) == _elem(x, op) else 18.0
+	return 0.0 if g.status.weak_of(x.d) == _elem(x, op) else 18.0

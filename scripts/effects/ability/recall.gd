@@ -7,7 +7,7 @@ extends Effect
 func can_use(g: Game, c: Card, ab: Dictionary) -> bool:
 	if ab.get("not_fresh", false) and c.fresh:
 		return false
-	return g.creatures(c.owner_id).size() > 1
+	return g.rules.creatures(c.owner_id).size() > 1
 
 
 func ai_use(_g: Game, c: Card, _ab: Dictionary) -> bool:
@@ -15,4 +15,4 @@ func ai_use(_g: Game, c: Card, _ab: Dictionary) -> bool:
 
 
 func use(g: Game, c: Card, _ab: Dictionary, _target: Card) -> void:
-	await g.scoop(c)
+	await g.moves.scoop(c)

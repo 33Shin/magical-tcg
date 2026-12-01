@@ -3,7 +3,7 @@ extends "res://scripts/effects/tactic/draw.gd"
 
 
 func run(g: Game, p: int, c: Card, target: Card) -> void:
-	await g.discard_from_hand(p, g.P[p].hand.duplicate())
+	await g.moves.discard_from_hand(p, g.P[p].hand.duplicate())
 	await super(g, p, c, target)
 
 

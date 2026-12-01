@@ -4,7 +4,7 @@ extends Effect
 
 
 func power(g: Game, x: Dictionary, op: Dictionary) -> void:
-	var heads: bool = await g.flip(x.a)
+	var heads: bool = await g.choices.flip(x.a)
 	var ops: Array = x.ops
 	ops.append_array(op.get("heads" if heads else "tails", []))
 

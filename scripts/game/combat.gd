@@ -1,0 +1,651 @@
+class_name GameCombat
+extends RefCounted
+## Attacking, abilities, withdrawing, Knock Outs, Prize cards and promoting a new
+## Active.
+
+var g: Game
+
+## The Prize window, in camera space: its panel, the quad it is drawn on (with room
+## for its shadow) and the height of its centre.
+const PRIZE_PANEL := Vector2(7.5, 2.95)
+const PRIZE_QUAD := Vector2(8.3, 3.7)
+const PRIZE_Y := 0.4
+var prize_frame: MeshInstance3D
+var prize_dim: MeshInstance3D
+
+
+func _init(game: Game) -> void:
+	g = game
+
+
+## Extra damage the attacker's Gear, its side's abilities and the Field add.
+func attack_bonus(a: Card) -> int:
+	return int(g.rules.ask("attack_bonus", {"a": a, "n": 0}).n)
+
+
+## Damage an attack with `base` damage does to the Defender, after bonuses, Weakness
+## (x2), Resistance (-20) and armour. Returns [damage, weak, resisted].
+## `pierce` ignores Weakness, Resistance and everything protecting the Defender.
+func calc_damage(a: Card, d: Card, base: int, pierce := false) -> Array:
+	if base <= 0:
+		return [0, false, false]
+	var dmg := base + attack_bonus(a) + g.status.marked(a, "charge") - g.status.marked(a, "weaken")
+	if pierce:
+		return [maxi(dmg + (g.status.marked(a, "spur") if dmg > 0 else 0), 0), false, false]
+	var weak: bool = g.status.weak_of(d) == a.data.elem
+	var res: bool = g.status.resist_of(d) == a.data.elem
+	if weak:
+		dmg *= 2
+	if res:
+		dmg -= 20
+	# Added after Weakness and Resistance, and only to an attack that still does damage.
+	if dmg > 0:
+		dmg += g.status.marked(a, "spur")
+	dmg = int(g.rules.ask("damage_taken", {"a": a, "d": d, "n": dmg}).n)
+	if d.marks.has("halve"):
+		dmg = (dmg / 20) * 10
+	dmg -= g.status.marked(d, "brace")
+	if dmg <= g.status.marked(d, "harden"):
+		dmg = 0
+	if d.shield or d.marks.has("veil"):
+		dmg = 0
+	return [maxi(dmg, 0), weak, res]
+
+
+## The Benched creature best suited to fight: closest to attacking, then most HP.
+func best_bench(p: int) -> Card:
+	var pl: Dictionary = g.P[p]
+	if pl.bench.is_empty():
+		return null
+	var c: Card = pl.bench[0]
+	for u: Card in pl.bench:
+		if g.rules.missing(u).size() < g.rules.missing(c).size() or (g.rules.missing(u).size() == g.rules.missing(c).size() and u.hp > c.hp):
+			c = u
+	return c
+
+
+## Swap player `p`'s Active with their benched creature `b`. Going to the Bench
+## removes every Special Condition.
+func swap_active(p: int, b: Card) -> void:
+	var pl: Dictionary = g.P[p]
+	var a: Card = pl.active
+	if a == null or not pl.bench.has(b):
+		return
+	g.journal.note(tr("P%d switches %s for %s") % [p, a.data.name, b.data.name], a, b)
+	pl.bench[pl.bench.find(b)] = a
+	pl.active = b
+	a.zone = "bench"
+	b.zone = "active"
+	a.armed = false
+	b.armed = false
+	a.marks = {}
+	g.status.cure(a)
+	g.table.reface(a)
+	g.sfx("swing", -8.0, 0.8)
+	g.table.layout_field(p, 0.4)
+	g.refresh()
+	await g.wait(0.55)
+
+
+## An effect makes player `p` switch their Active with a Benched creature they choose.
+func force_switch(p: int) -> void:
+	if g.P[p].active == null or g.P[p].bench.is_empty():
+		return
+	var b := await g.choices.pick_bench(p, tr("Choose a Reserve creature to switch in"))
+	if b != null:
+		await swap_active(p, b)
+
+
+## The Energy cards to discard for a retreat: the ones the creature needs least.
+func _retreat_discards(a: Card, cost: int) -> Array:
+	var wanted: Array = []
+	for atk: Dictionary in g.rules.attacks_of(a):
+		wanted.append_array(atk.cost)
+	var keep := func(e: Card) -> int:
+		var gives := DB.provides(e.data)
+		if gives.size() > 1 or gives.has("wild"):
+			return 3
+		return 2 if wanted.has(e.data.elem) else 1
+	var cards: Array = a.attached.duplicate()
+	cards.sort_custom(func(x: Card, y: Card) -> bool: return keep.call(x) < keep.call(y))
+	var out: Array = []
+	var paid := 0
+	for e: Card in cards:
+		if paid >= cost:
+			break
+		out.append(e)
+		paid += DB.provides(e.data).size()
+	return out
+
+
+## Pay the Active's retreat cost and swap it with benched creature `b`.
+func retreat(p: int, b: Card) -> void:
+	var pl: Dictionary = g.P[p]
+	var a: Card = pl.active
+	g.busy += 1
+	if g.online and p == 0:
+		g.net.send(["retreat", b.net_id])
+	pl.retreated = true
+	a.armed = false
+	# Pay one Energy card at a time. A person picks each card whenever there is a real
+	# choice (the cards differ and not all of them are needed); otherwise, and for the
+	# AI, the cards the creature needs least go first.
+	var cost := g.rules.retreat_cost(p)
+	var paid := 0
+	while paid < cost and not a.attached.is_empty():
+		var left := cost - paid
+		var e: Card = _retreat_discards(a, left)[0]
+		var names := {}
+		var total := 0
+		for k: Card in a.attached:
+			names[k.data.name] = true
+			total += DB.provides(k.data).size()
+		if names.size() > 1 and total > left and g.human(p):
+			var title := tr("%s  ·  choose a crystal to discard to withdraw%s") % [a.data.name, "" if left == 1 else "  " + tr("(%d more to pay)") % left]
+			var i: int = await g.choices.choose_card(title, a.attached.map(func(k: Card) -> Dictionary: return g.table.tile(k.data)))
+			if i >= 0 and i < a.attached.size():
+				e = a.attached[i]
+		a.attached.erase(e)
+		paid += DB.provides(e.data).size()
+		g.moves.to_grave(e)
+		g.sfx("tap", -8.0, 0.9)
+		g.table.layout_field(p, 0.2)
+		await g.wait(0.12)
+	g.journal.note(tr("P%d withdraws %s") % [p, a.data.name], a)
+	await swap_active(p, b)
+	g.busy -= 1
+	g.refresh()
+
+
+## Use a creature's once-per-turn ability.
+func use_ability(c: Card) -> void:
+	var ab := g.rules.ability_of(c, "active")
+	if ab.is_empty():
+		return
+	var p := c.owner_id
+	var col: Color = DB.col(c.data.elem)
+	var eff := Effects.of("ability", ab.op)
+	var target: Card = null
+	if g.online and p == 0:
+		g.net.send(["abil", c.net_id])
+	if eff.needs_target():
+		var opts := eff.targets(g, c, ab)
+		if opts.size() > 1 and g.human(p):
+			target = await g.choices.pick_target(c, opts)
+		elif not opts.is_empty():
+			target = eff.ai_pick(g, c, ab, opts)
+		if target == null:
+			return
+	g.busy += 1
+	c.ability_used = not ab.get("repeat", false)
+	g.journal.note(tr("%s uses its ability %s") % [c.data.name, ab.name], c)
+	g.sfx("cast", -6.0, 1.2)
+	c.flash(col.lerp(Color.WHITE, 0.4), 0.5)
+	c.punch(0.14)
+	g.fx.number(c.position + Vector3(0, 0.9, 0), ab.name, col.lightened(0.45))
+	g.fx.shockwave(c.position, col, 1.6, 0.5)
+	g.refresh()
+	await g.wait(0.45)
+	if ab.get("flip", false) and not await g.choices.flip(c):
+		g.fx.number(c.position + Vector3(0, 0.6, 0), tr("No effect"), Color(0.8, 0.8, 0.85))
+	else:
+		await eff.use(g, c, ab, target)
+	await g.wait(0.3)
+	await check_ko()
+	g.busy -= 1
+	g.refresh()
+
+
+## The Active creature uses attack number `idx` on the opposing Active. Ends the turn.
+func attack(p: int, idx: int) -> void:
+	var a: Card = g.P[p].active
+	var d: Card = g.P[1 - p].active
+	if a == null or d == null:
+		return
+	var atk: Dictionary = g.rules.attacks_of(a)[idx]
+	var ops: Array = atk.get("fx", [])
+	if g.online and p == 0:
+		g.net.send(["atk", idx])
+	var prev := g.phase
+	g.phase = "anim"
+	g.controls.close_menu()
+	g.table.layout_field(p, 0.2, a)
+	g.refresh()
+	g.fx.number(a.position + Vector3(0, 0.9, 0), atk.name, (DB.col(a.data.elem) as Color).lightened(0.45))
+	await g.wait(0.3)
+	var ec: Dictionary = atk.get("extra_cost", {})
+	if not ec.is_empty():
+		var ec_n: int = a.attached.size() if str(ec.energy) == "all" else int(ec.energy)
+		await g.moves.discard_energy(a, ec_n, ec.get("elem", ""), p)
+		await g.wait(0.3)
+	if a.cond == "confused":
+		var clear := await g.choices.flip(a)
+		if not clear:
+			g.journal.note(tr("%s is confused and hurts itself") % a.data.name, a)
+			g.sfx("hit", -3.0)
+			g.status.deal(a, 30)
+			await g.wait(0.6)
+			await check_ko()
+			g.phase = prev
+			return
+	if a.marks.has("blind") and not await g.choices.flip(a):
+		g.journal.note(tr("%s is blinded and its attack fails") % a.data.name, a)
+		g.fx.number(a.position + Vector3(0, 0.6, 0), tr("Blinded"), Color(0.8, 0.8, 0.85))
+		await g.wait(0.6)
+		g.phase = prev
+		return
+	# Work out the damage: coin flips and counting effects come first. A step may add
+	# further steps to x.ops (an attack that copies another one does).
+	ops = ops.duplicate()
+	var x := {"p": p, "a": a, "d": d, "atk": atk, "base": int(atk.dmg), "hit": true, "dmg": 0, "pierce": false, "ops": ops}
+	if a.marks.has("focus") and a.marks.focus.name == atk.name:
+		x.base = int(x.base) * int(a.marks.focus.n)
+	var oi := 0
+	while oi < ops.size():
+		await Effects.of("attack", ops[oi].op).power(g, x, ops[oi])
+		oi += 1
+	# Passives that can stop the attack hear of it if it does damage or anything else.
+	if x.hit and not x.pierce and (int(x.base) > 0 or not ops.is_empty()):
+		await g.rules.tell("before_hit", x)
+	var base: int = x.base
+	var hit: bool = x.hit
+	if not hit:
+		g.journal.note(tr("%s uses %s, but it fails") % [a.data.name, atk.name], a)
+		g.fx.number(a.position + Vector3(0, 0.6, 0), tr("Missed"), Color(0.8, 0.8, 0.85))
+		await g.wait(0.6)
+		g.phase = prev
+		return
+	var r := calc_damage(a, d, base, x.pierce)
+	var dmg: int = r[0]
+	var weak: bool = r[1]
+	g.journal.note(tr("%s uses %s on %s for %d%s%s (%d hp left)") % [a.data.name, atk.name, d.data.name, dmg, " " + tr("WEAK") if weak else "", " " + tr("RESIST") if r[2] else "", d.hp - dmg], a, d)
+	await strike(a, d, dmg, weak and dmg > 0)
+	if base > 0 and dmg == 0 and not x.pierce and (d.shield or d.marks.has("veil") or d.marks.has("harden")):
+		g.fx.number(d.position + Vector3(0, 0.6, 0), tr("Blocked"), Color(0.7, 0.9, 1.0))
+	elif r[2]:
+		g.fx.number(d.position + Vector3(0, 0.35, 0), tr("Resisted"), Color(0.8, 0.85, 0.95))
+	x.dmg = dmg
+	d.last_hit = dmg
+	var had := g.status.status_list(d)
+	if dmg > 0:
+		await g.rules.tell("after_hit", x)
+	if dmg > 0 and d.hp <= 0 and d.marks.has("bond") and a.hp > 0:
+		g.journal.note(tr("%s is dragged down with %s") % [a.data.name, d.data.name], a)
+		g.fx.number(a.position + Vector3(0, 0.6, 0), tr("Bond"), DB.col(d.data.elem))
+		g.status.deal(a, a.hp, true)
+		await g.wait(0.4)
+	# Everything the attack does besides damage.
+	for op: Dictionary in ops:
+		if g.over:
+			break
+		if op.has("flip"):
+			var heads := await g.choices.flip(a)
+			# "flip" is "heads" or "tails"; plain true means heads.
+			if heads != (str(op.flip) != "tails"):
+				continue
+		await Effects.of("attack", op.op).after(g, x, op)
+	# What the attack left on the Defender besides damage, for an attack that answers it.
+	d = x.d
+	d.last_fx = g.status.status_list(d).filter(func(s: String) -> bool: return not had.has(s))
+	await g.wait(0.2)
+	await check_ko()
+	g.phase = prev
+
+
+func strike(a: Card, d: Card, dmg: int, weak: bool) -> void:
+	var home: Vector3 = a.home[0]
+	var q: Quaternion = a.home[1]
+	var s: float = a.home[2]
+	var tgt := d.position
+	var dir := tgt - home
+	dir.y = 0.0
+	dir = dir.normalized()
+	var col: Color = DB.col(a.data.elem)
+	var power := clampf(dmg / 40.0, 0.6, 3.0)
+	# anticipation: rear back and rise
+	a.move(home - dir * 0.65 + Vector3(0, 0.6, 0), q, s * 1.12, 0.24, Vector3.ZERO, Tween.TRANS_CUBIC, Tween.EASE_OUT)
+	await g.wait(0.27)
+	g.sfx("swing", -6.0)
+	var hit := tgt - dir * 1.95 + Vector3(0, 0.25, 0)
+	a.move(hit, q, s * 1.12, 0.09, Vector3.ZERO, Tween.TRANS_QUAD, Tween.EASE_IN)
+	await g.wait(0.09)
+	# Freeze on contact so the hit registers, then let both cards recoil on their springs.
+	g.table.hitstop(0.05 + 0.02 * power)
+	g.fx.impact((hit + tgt) * 0.5, col, 0.9 + 0.35 * power)
+	if weak:
+		g.fx.shockwave(tgt, Color.WHITE, 2.6, 0.5)
+		g.fx.light(tgt, col, 7.0, 0.6)
+	g.table.shake(0.3 + 0.2 * power)
+	g.sfx("blast" if weak else "hit", -1.0)
+	g.status.deal(d, dmg, weak)
+	var shove := dir * (3.0 + 1.5 * power) + Vector3(0, 1.5, 0)
+	d.kick(shove)
+	for e: Card in d.attached + d.under:
+		e.kick(shove)
+	a.settle(home, q, s, 0.36, 0.66)
+	a.vel = -dir * 5.0 + Vector3(0, 2.5, 0)
+	await g.wait(0.5)
+
+
+## Knock out every creature at 0 HP, hand out Prize cards, then fill empty Active spots.
+func check_ko() -> void:
+	var ko: Array = []
+	for p: int in g.seats():
+		for c: Card in g.rules.creatures(p):
+			if c.hp <= 0:
+				ko.append(c)
+	if ko.is_empty() or g.over:
+		return
+	var owed := [0, 0]
+	for c: Card in ko:
+		var p := c.owner_id
+		owed[1 - p] += int(c.data.get("prize", 1))
+		if g.P[p].active == c:
+			g.P[p].active = null
+		else:
+			g.P[p].bench.erase(c)
+		knock_out(c)
+	await g.wait(1.0)
+	g.table.layout_field(0)
+	g.table.layout_field(1)
+	g.refresh()
+	for p: int in g.seats():
+		await take_prizes(p, owed[p])
+	for p: int in g.seats():
+		if g.P[p].prizes.is_empty():
+			g.end_game(p, tr("You broke your last Sigil.") if p == 0 else tr("The opponent broke their last Sigil."))
+			return
+	for p: int in g.seats():
+		if g.rules.creatures(p).is_empty():
+			g.end_game(1 - p, tr("You have no creatures left in play.") if p == 0 else tr("The opponent has no creatures left in play."))
+			return
+	for p: int in g.seats():
+		if g.P[p].active == null:
+			await promote(p)
+
+
+func knock_out(c: Card) -> void:
+	var p := c.owner_id
+	var col: Color = DB.col(c.data.elem)
+	c.zone = "grave"
+	g.journal.note("KO %s (P%d)" % [c.data.name, p], c)
+	var loose: Array = c.attached + c.under
+	if c.tool != null:
+		loose.append(c.tool)
+	c.attached = []
+	c.under = []
+	g.fx.burst(c.position + Vector3(0, 0.15, 0), col.lerp(Color(1.0, 0.6, 0.2), 0.5), 44, 2.4, false, 1.1, 0.18, Vector3(0, 3.5, 0))
+	c.dissolve(0.75)
+	g.sfx("die", -3.0)
+	for e: Card in loose:
+		g.moves.to_grave(e)
+	await g.wait(0.8)
+	c.snap(g.rules.grave_top(p), Card.FLAT_UP, Game.PILE_S)
+	g.moves.reset_unit(c)
+	g.table.printed(c)
+	g.P[p].grave.append(c)
+	c.undissolve(0.4)
+
+
+## Player `p` takes `n` Prize cards into their hand. The AI takes them at random. For
+## the human every Prize card flies up into a row in front of the camera, still face
+## down; they click the ones they want and press Confirm, and the rest fly back.
+func take_prizes(p: int, n: int) -> void:
+	var pl: Dictionary = g.P[p]
+	n = mini(n, pl.prizes.size())
+	if n <= 0:
+		return
+	var gold := Color(1.0, 0.85, 0.4)
+	var taken: Array = []
+	var choose: bool = pl.prizes.size() > n
+	if g.online and p == 1 and choose:
+		for k: Variant in (await g.netplay.take("z"))[1]:
+			if int(k) >= 0 and int(k) < pl.prizes.size() and not taken.has(pl.prizes[int(k)]):
+				taken.append(pl.prizes[int(k)])
+	elif g.online and g.bot and choose:
+		taken = pl.prizes.slice(0, n)
+	elif not g.auto and p == 0 and choose:
+		var prev := g.phase
+		g.phase = "prize"
+		g.controls.close_menu()
+		g.hud.hide_cards()
+		g.prize_need = n
+		g.prize_sel = []
+		var row: Array = pl.prizes.duplicate()
+		g.sfx("draw", -5.0, 0.85)
+		_prize_window(true)
+		for i in row.size():
+			var c: Card = row[i]
+			var s := _prize_slot(i, row.size(), false)
+			c.flying = true
+			c.move(s[0], s[1], s[2], 0.5, Vector3(0, 1.6, 0), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
+			await g.wait(0.07)
+		await g.wait(0.5)
+		g.hud.set_hint("")
+		g.refresh()
+		await g.prize_confirmed
+		taken = g.prize_sel.duplicate()
+		g.prize_sel = []
+		g.phase = prev
+		_prize_window(false)
+		g.hud.set_hint("")
+		# The ones left behind go back to their places on the table.
+		for c: Card in row:
+			c.set_glow(Color.WHITE, 0.0)
+			if not taken.has(c):
+				c.move(c.home[0], c.home[1], c.home[2], 0.5, Vector3(0, 1.6, 0), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
+				c.flying = false
+				await g.wait(0.05)
+	else:
+		var pool: Array = pl.prizes.duplicate()
+		g.rules.mix(pool)
+		taken = pool.slice(0, n)
+	if g.online and p == 0 and choose:
+		g.net.send(["z", taken.map(func(z: Card) -> int: return pl.prizes.find(z))])
+	for c: Card in taken:
+		pl.prizes.erase(c)
+		c.set_glow(Color.WHITE, 0.0)
+		g.refresh()
+		# The player sees which card it was; the opponent's stays face down.
+		g.journal.note(tr("P%d breaks a Sigil, %d left") % [p, pl.prizes.size()], c if p == 0 else "#back")
+		g.sfx("draw", -4.0, 0.85)
+		c.flash(gold, 0.5)
+		if c.position.y < 1.0:
+			g.fx.shockwave(c.position, gold, 1.5, 0.55)
+			g.fx.burst(c.position + Vector3(0, 0.1, 0), gold, 16, 2.2, false, 0.7, 0.16, Vector3(0, 3, 0))
+		await g.moves.into_hand(p, c, true, 1.0, Game.PRIZE_SPEED)
+
+
+## Show or hide the Prize window: a framed panel hung in front of the camera behind
+## the row of cards, the table dimmed beyond it, and its title and Confirm button.
+func _prize_window(on: bool) -> void:
+	if prize_frame == null:
+		prize_dim = MeshInstance3D.new()
+		var dm := QuadMesh.new()
+		dm.size = Vector2(30, 18)
+		var dmat := StandardMaterial3D.new()
+		dmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		dmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		dmat.albedo_color = Color(0.0, 0.0, 0.02, 0.0)
+		dm.material = dmat
+		prize_dim.mesh = dm
+		prize_dim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		prize_dim.position = Vector3(0, 0, -6.6)
+		# See-through things are drawn farthest first, by the distance to their centre.
+		# The cards at the ends of the row are farther from the camera than the centre of
+		# the window behind them, so the window was drawn over their glow. Counted 1.5
+		# farther, the dimming and the frame are drawn after everything on the table (13
+		# and more away) and before the whole row (6.7 at most).
+		prize_dim.sorting_offset = -1.5
+		g.cam.add_child(prize_dim)
+		prize_frame = MeshInstance3D.new()
+		var fm := QuadMesh.new()
+		fm.size = PRIZE_QUAD
+		var fmat := ShaderMaterial.new()
+		fmat.shader = load("res://shaders/frame.gdshader")
+		fmat.set_shader_parameter("quad_size", PRIZE_QUAD)
+		fmat.set_shader_parameter("panel_size", PRIZE_PANEL)
+		prize_frame.mesh = fm
+		prize_frame.material_override = fmat
+		prize_frame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		prize_frame.position = Vector3(0, PRIZE_Y, -6.35)
+		prize_frame.sorting_offset = -1.5
+		g.cam.add_child(prize_frame)
+	prize_frame.visible = true
+	prize_dim.visible = true
+	g.hud.btn.visible = not on
+	# HP and status numbers draw over everything, so put them away while it is open.
+	for c: Card in g.rules.field_cards():
+		c.set_labels(not on)
+	if on:
+		g.hud.set_hint("")
+		g.hud.show_preview(null, -1, 0, "")
+	var dmat: StandardMaterial3D = (prize_dim.mesh as QuadMesh).material
+	var tw := g.create_tween().set_parallel(true)
+	tw.tween_method(func(v: float) -> void: prize_frame.set_instance_shader_parameter("fade", v), 0.0 if on else 1.0, 1.0 if on else 0.0, 0.28)
+	tw.tween_property(dmat, "albedo_color:a", 0.55 if on else 0.0, 0.28)
+	if on:
+		# Screen heights of the frame's top edge, its two hairlines and its bottom edge
+		# (0.62 and 0.74 are the strip heights in frame.gdshader).
+		var ys: Array = []
+		for y: float in [PRIZE_PANEL.y * 0.5, PRIZE_PANEL.y * 0.5 - 0.62, -PRIZE_PANEL.y * 0.5 + 0.74, -PRIZE_PANEL.y * 0.5]:
+			ys.append(g.cam.unproject_position(g.cam_xf * Vector3(0, PRIZE_Y + y, -6.35)).y)
+		g.hud.show_prize_ui(g.prize_need, ys[0], ys[1], ys[2], ys[3])
+	else:
+		g.hud.hide_prize_ui()
+		tw.chain().tween_callback(func() -> void:
+			prize_frame.visible = false
+			prize_dim.visible = false
+		)
+
+
+## Where Prize card `i` of `n` is held in the selection row; chosen ones sit forward.
+func _prize_slot(i: int, n: int, chosen: bool) -> Array:
+	var x := (i - (n - 1) * 0.5) * 1.12
+	# A chosen card comes towards the camera; scale its offset so it stays in its column.
+	var k := 5.6 / 6.0 if chosen else 1.0
+	var lp := Vector3(x * k, (PRIZE_Y + (0.1 if chosen else -0.05)) * k, -6.0 * k)
+	return [g.cam_xf * lp, g.cam_q * Quaternion(Vector3.UP, PI), 0.62]
+
+
+## The human clicked Prize card `c` in the selection row: choose it or put it back.
+func toggle_prize(c: Card) -> void:
+	if g.prize_sel.has(c):
+		g.prize_sel.erase(c)
+	elif g.prize_sel.size() < g.prize_need:
+		g.prize_sel.append(c)
+	elif g.prize_need == 1:
+		g.prize_sel = [c]
+	else:
+		c.nudge()
+		return
+	g.sfx("hover", -8.0, 1.1)
+	var row: Array = g.P[0].prizes
+	for i in row.size():
+		var x: Card = row[i]
+		var s := _prize_slot(i, row.size(), g.prize_sel.has(x))
+		x.settle(s[0], s[1], s[2], 0.2)
+	g.refresh()
+
+
+## Move a benched creature into the empty Active spot.
+func promote(p: int) -> void:
+	var pl: Dictionary = g.P[p]
+	if pl.bench.is_empty():
+		return
+	# A lone Benched creature steps up by itself: there is nothing to choose. Both
+	# games of an online match skip the choice alike, so no message is sent for it.
+	var c: Card = pl.bench[0]
+	if pl.bench.size() > 1:
+		c = await g.choices.pick_bench(p, tr("Your Vanguard was defeated: click a Reserve creature to take its place"))
+	g.journal.note(tr("P%d promotes %s") % [p, c.data.name], c)
+	pl.bench.erase(c)
+	pl.active = c
+	c.zone = "active"
+	g.sfx("land", -5.0)
+	g.table.layout_field(p, 0.4)
+	g.refresh()
+	await g.wait(0.6)
+
+
+## What attack `atk` of `a` would do to `d` right now, for the window it is chosen from:
+## the damage after everything that changes it (what the attack counts, marks, Gear,
+## Fields, Weakness, Resistance, whatever protects the Defender), and where coins come
+## into it. `lo` and `hi` are the damage with every coin against the attacker and with
+## every coin for it; `open` means heads can keep adding to `hi`. Nothing is changed.
+func attack_preview(a: Card, d: Card, atk: Dictionary) -> Dictionary:
+	var out := {"printed": int(atk.dmg), "lo": 0, "hi": 0, "open": false, "vary": false, "may_fail": false, "fails": false,
+		"coin_before": false, "coin_after": false, "weak": false, "resist": false, "blocked": false}
+	if d == null:
+		out.lo = int(atk.dmg)
+		out.hi = int(atk.dmg)
+		return out
+	var sides: Array = []
+	for best: bool in [false, true]:
+		var x := {"p": a.owner_id, "a": a, "d": d, "atk": atk, "base": int(atk.dmg), "hit": true, "dmg": 0, "pierce": false, "ops": [],
+			"best": best, "coin": false, "coin_after": false, "open": false, "vary": false}
+		if a.marks.has("focus") and a.marks.focus.name == atk.name:
+			x.base = int(x.base) * int(a.marks.focus.n)
+		for op: Dictionary in atk.get("fx", []):
+			var e := Effects.of("attack", op.op)
+			e.preview(g, x, op)
+			if e.flips_after(op):
+				x.coin_after = true
+		var r := calc_damage(a, d, int(x.base), x.pierce) if x.hit else [0, false, false]
+		x["r"] = r
+		sides.append(x)
+	var worst: Dictionary = sides[0]
+	var best_x: Dictionary = sides[1]
+	out.lo = int(worst.r[0])
+	out.hi = int(best_x.r[0])
+	out.open = best_x.open
+	out.vary = best_x.vary
+	out.coin_before = best_x.coin or worst.coin
+	out.coin_after = best_x.coin_after or worst.coin_after
+	out.fails = not best_x.hit
+	out.may_fail = not worst.hit and best_x.hit
+	out.weak = best_x.r[1] and out.hi > 0
+	out.resist = best_x.r[2]
+	out.blocked = best_x.hit and int(best_x.base) > 0 and out.hi == 0
+	# A Confused or blinded attacker flips before it may attack at all.
+	if a.cond == "confused" or a.marks.has("blind"):
+		out.coin_before = true
+		out.may_fail = not out.fails
+		out.lo = 0
+	return out
+
+
+## Why player `p` cannot use attack `i` of their Active now, in words; "" if they can.
+func attack_why(p: int, i: int) -> String:
+	if g.rules.can_use_attack(p, i):
+		return ""
+	var a: Card = g.P[p].active
+	if a == null:
+		return ""
+	if g.setup:
+		return tr("Not during set-up")
+	if g.P[1 - p].active == null:
+		return tr("There is nothing to attack")
+	if a.cond == "asleep" or a.cond == "paralyzed":
+		return tr("%s cannot attack") % tr(DB.STATUS_NAME[a.cond])
+	if p == g.first_p and g.P[p].turns <= 1:
+		return tr("No attack on the first turn of the game")
+	if a.marks.has("disarm"):
+		return tr("Its attacks are disarmed this turn")
+	if a.locked.has(i):
+		return tr("This attack is spent for the rest of the game")
+	for m: String in ["seal", "spent"]:
+		if a.marks.has(m) and int(a.marks[m].n) == i:
+			return tr("This attack cannot be used this turn")
+	var atk: Dictionary = g.rules.attacks_of(a)[i]
+	var lack := g.rules.missing_for(a, atk.cost)
+	if not lack.is_empty():
+		var parts: Array = []
+		for k: String in lack:
+			var t := "%d %s" % [lack.count(k), tr("Raw") if k == "any" else tr(DB.elem_name(k))]
+			if not parts.has(t):
+				parts.append(t)
+		return tr("Needs more Aether: %s") % ", ".join(parts)
+	if not g.rules.can_pay_extra(a, atk):
+		return tr("Not enough Aether to pay for it")
+	return tr("Cannot be used now")
