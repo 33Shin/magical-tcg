@@ -93,7 +93,7 @@ when the cards are translated.
 |---|---|---|---|---|---|
 | Ember / Tide / Grove | 焔 / 潮 / 森 | Braise / Marée / Bosquet | Glut / Flut / Hain | Brace / Marea / Bosco | Brasa / Marea / Arboleda |
 | Storm / Void / Stone | 嵐 / 虚 / 岩 | Tempête / Néant / Roche | Sturm / Leere / Stein | Tempesta / Vuoto / Pietra | Tormenta / Vacío / Piedra |
-| Creature | クリーチャー | Créature | Kreatur | Creatura | Criatura |
+| Creature | 霊獣 | Créature | Kreatur | Creatura | Criatura |
 | Tactic / Cantrip / Divine | 戦術 / 小術 / 神聖 | Tactique / Atout / Divine | Taktik / Kniff / Göttlich | Tattica / Asso / Divina | Táctica / Truco / Divina |
 | Relic | 秘宝 | Relique | Relikt | Reliquia | Reliquia |
 | Domain | 領域 | Domaine | Domäne | Dominio | Dominio |
@@ -117,7 +117,7 @@ when the cards are translated.
 |---|---|---|---|---|---|---|---|
 | Ember / Tide / Grove | Brasa / Marea / Arboleda | Brasa / Maré / Bosque | 불꽃 / 파도 / 숲 | 余烬 / 潮汐 / 林地 | 餘燼 / 潮汐 / 林地 | เพลิง / กระแสน้ำ / พงไพร | Bara / Ombak / Rimba |
 | Storm / Void / Stone | Tormenta / Vacío / Piedra | Tempestade / Vazio / Pedra | 폭풍 / 공허 / 바위 | 风暴 / 虚空 / 岩石 | 風暴 / 虛空 / 岩石 | พายุ / สุญญากาศ / ศิลา | Badai / Hampa / Batu |
-| Creature | Criatura | Criatura | 크리처 | 灵兽 | 靈獸 | สิ่งมีชีวิต | Kreatur |
+| Creature | Criatura | Criatura | 크리처 | 灵兽 | 靈獸 | สัตว์วิญญาณ | Kreatur |
 | Tactic / Cantrip / Divine | Táctica / Truco / Divina | Tática / Truque / Divina | 전술 / 캔트립 / 신성 | 战术 / 小术 / 神圣 | 戰術 / 小術 / 神聖 | กลยุทธ์ / กลเม็ด / ศักดิ์สิทธิ์ | Taktik / Trik / Ilahi |
 | Relic | Reliquia | Relíquia | 유물 | 遗宝 | 遺寶 | เครื่องราง | Relik |
 | Domain | Dominio | Domínio | 영역 | 领域 | 領域 | อาณาเขต | Ranah |
@@ -138,8 +138,8 @@ when the cards are translated.
 | You / the opponent | tú / el oponente | você / o oponente | 당신 / 상대방 | 你 / 对手 | 你 / 對手 | คุณ / คู่แข่ง | kamu / lawan |
 
 Creature is never a "summoned beast" (소환수, 召唤兽, ตัวเรียก): summon is only the verb, so the
-creature word stays clear of it. Chinese calls a creature a spirit beast, 灵兽/靈獸 (counted
-with 只/隻): the lore's summoned creature, in two characters. Sigil is a word
+creature word stays clear of it. Japanese, Chinese and Thai call a creature a spirit beast (霊獣, 灵兽/靈獸 counted
+with 只/隻, สัตว์วิญญาณ): the lore's summoned creature, in few characters. Sigil is a word
 for a magic mark in every language, never "seal" or "secret": the Great Seal (the
 adventure's reward) must stay distinct from it, so in Italian it is *Gran Suggello*, not
 a Sigillo. Thai calls an element ธาตุ (ประเภท is only "kind", as in every kind of
