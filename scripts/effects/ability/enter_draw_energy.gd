@@ -17,7 +17,7 @@ func use(g: Game, c: Card, ab: Dictionary, _target: Card) -> void:
 		if at < 0:
 			break
 		got.append(g.take_from_deck(p, at))
-	g.note(I18n.t("P%d takes %d %s Energy from the deck (of %d rolled)") % [p, got.size(), I18n.t(DB.elem_name(ab.elem)), n])
+	g.note(I18n.t("P%d takes %d %s Crystal(s) from the deck (of %d rolled)") % [p, got.size(), I18n.t(DB.elem_name(ab.elem)), n])
 	await g.reveal_to_hand(p, got)
 	g.mix(deck)
 	await g.shuffle_anim(p)

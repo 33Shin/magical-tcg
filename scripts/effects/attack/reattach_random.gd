@@ -17,7 +17,7 @@ func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 		var t: Card = g.any_of(us)
 		t.attached.append(e)
 		e.host = t
-	g.note(I18n.t("P%d's %d Energy cards are scattered at random among their creatures") % [p, all.size()])
+	g.note(I18n.t("P%d's %d crystals are scattered at random among their creatures") % [p, all.size()])
 	g.sfx("swing", -6.0, 1.2)
 	g.layout_field(p, 0.45)
 	for u: Card in us:

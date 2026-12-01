@@ -24,7 +24,7 @@ human). Background: [lore.md](lore.md). Order of meeting and difficulty:
 | **High Archivist Oriel** | Barn owl, white heart face, ink-stained wing tips | dry, exact, never raises her voice | Mentor. Sends the player out. Was Hollin's apprentice and suspects before she says | *The Seven-Facet Window* |
 | **Hollin Greyshell** — "the Collector" | Old tortoise, shell inlaid with grey crystals; outside the Crownlands always under a grey travelling cloak | slow, warm, quotes records from memory | Antagonist. Met first as a kindly old customer in Waymeet | *The Alchemist's Cabinet* (mid), *The Unwritten Crown* (finale) |
 | **Pell the Motley** | Small patchwork creature, a different colour on every limb, jester's bauble | rhymes badly, on purpose | In every town. Nonsense deck, real prize. Beating him in all six towns unlocks his card | *The Little Menagerie* *(30)* |
-| **The Tollgate Witches** | Six toad sisters, one per border, identical but for hat colour: Grizel (Ember), Morwen (Tide), Bryony (Grove), Skerry (Storm), Nix (Veil), Marl (Stone) | bored officials; "Papers. Deck. Thank you." | A toll duel to enter each realm. They enforce the Compact and know every duelist's record | *The Severed Facets*, tuned per realm |
+| **The Tollgate Witches** | Six toad sisters, one per border, identical but for hat colour: Grizel (Ember), Morwen (Tide), Bryony (Grove), Skerry (Storm), Nix (Void), Marl (Stone) | bored officials; "Papers. Deck. Thank you." | A toll duel to enter each realm. They enforce the Compact and know every duelist's record | *The Severed Facets*, tuned per realm |
 | **The Creature Broker** | Raccoon dog with a stall of open baskets | a salesman who is honestly on your side | Travelling trader; appears in a random town each chapter | no duel |
 | **Brother Sable** | Sable in a pilgrim's brown habit | gentle, tired | Walks the Pilgrim Road; found at every realm's road node. Buys back unwanted cards | *The Ivory March* *(30)* |
 
@@ -122,7 +122,7 @@ wedding scene and one card reward (Queen or King) differ.
 | **The Cloaked Buyer** | Hollin, cloaked | Top of the Climb | First duel against the Collector. They win or lose and leave either way | *The Alchemist's Cabinet* | — | — |
 | **Anvilcloud Roc Prime** | Rust-and-charcoal giant | On the Anvil | **Boss.** Was only asleep; the missing lightning woke nobody. Tells the fourth truth | *Eyrie of the Anvilcloud Roc* | — | **Storm Great Seal** |
 
-## Noctis (Veil)
+## Noctis (Void)
 
 | Who | Species and look | Where | Personality and hook | Deck | Tier | Gives |
 |---|---|---|---|---|---|---|
@@ -133,7 +133,7 @@ wedding scene and one card reward (Queen or King) differ.
 | **The Grandmaster of the Silent Choir** | Flying fox, wings as a cloak | Moon Abbey | **Dean.** Teaches moving wounds. The duel has no sound at all | *The Grand Veil Invocation* | — | Moonwell Elixir |
 | **The Mirror Scion** — Prince Isidor | Black jaguar, floating shard crown | House of Mirrors | Exiled for breaking the mirror that showed the House what the Last Candle shows. Ally or opponent by the player's choice | *The Alchemist's Cabinet* | — | Mirror Scion |
 | **The Ushers** | Sheets with nothing in them | Crypt Road | Bow you onward. Three duels; each tells you the next one's first move, truthfully | *The Feast of Sleep* | — | Votive Wisp |
-| **King Behind the Veil** | A curtain, a crown, one hand | Behind the ballroom | **Boss.** Wants to lose. Tells the fifth truth, then ends the ball | *The Grand Veil Invocation* | — | **Veil Great Seal** |
+| **King Behind the Veil** | A curtain, a crown, one hand | Behind the ballroom | **Boss.** Wants to lose. Tells the fifth truth, then ends the ball | *The Grand Veil Invocation* | — | **Void Great Seal** |
 
 ## The finale
 

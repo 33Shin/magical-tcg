@@ -15,7 +15,7 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 		if g.over:
 			return
 		if res[i]:
-			g.note(I18n.t("%s takes %d on the Bench") % [u.data.name, int(op.n)])
+			g.note(I18n.t("%s takes %d in the Reserve") % [u.data.name, int(op.n)])
 			g.bench_hit(u, int(op.n))
 			await g.wait(0.3)
 		else:

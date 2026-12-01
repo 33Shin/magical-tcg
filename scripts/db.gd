@@ -62,7 +62,7 @@ const WEAK := {"ember": "tide", "tide": "grove", "grove": "ember", "storm": "voi
 ## elem -> the element whose attacks deal 20 less damage to it.
 const RESIST := {"ember": "grove", "tide": "ember", "grove": "tide"}
 
-const ENERGY := {"ember": "Ember Crystal", "tide": "Tide Crystal", "grove": "Grove Crystal", "storm": "Storm Crystal", "void": "Veil Crystal", "neutral": "Stone Crystal"}
+const ENERGY := {"ember": "Ember Crystal", "tide": "Tide Crystal", "grove": "Grove Crystal", "storm": "Storm Crystal", "void": "Void Crystal", "neutral": "Stone Crystal"}
 
 const STATUS_COL := {
 	"poison": Color(0.75, 0.4, 1.0), "burn": Color(1.0, 0.5, 0.15), "asleep": Color(0.6, 0.75, 1.0),

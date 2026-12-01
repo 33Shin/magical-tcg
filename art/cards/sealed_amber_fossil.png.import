@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bl0j0uqvjn8rn"
-path="res://.godot/imported/veil_crystal.png-893a344760c4763122be69abeb8b4510.ctex"
+uid="uid://b8hauaoccrud1"
+path="res://.godot/imported/sealed_amber_fossil.png-4fc7991c0ed4aa8c03d0c89014e2494d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/cards/veil_crystal.png"
-dest_files=["res://.godot/imported/veil_crystal.png-893a344760c4763122be69abeb8b4510.ctex"]
+source_file="res://art/cards/sealed_amber_fossil.png"
+dest_files=["res://.godot/imported/sealed_amber_fossil.png-4fc7991c0ed4aa8c03d0c89014e2494d.ctex"]
 
 [params]
 

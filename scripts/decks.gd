@@ -30,11 +30,11 @@ const TYPE_TITLE := {
 	"tactic":
 		"Tactics", #i18n
 	"gear":
-		"Gear", #i18n
+		"Relics", #i18n
 	"field":
-		"Fields", #i18n
+		"Domains", #i18n
 	"energy":
-		"Energy", #i18n
+		"Crystals", #i18n
 }
 const ELEM_ORDER := ["ember", "tide", "grove", "storm", "void", "neutral"]
 
@@ -278,12 +278,12 @@ static func problems(deck: Dictionary) -> Array:
 		if d.type == "unit" and d.stage == 0:
 			basics += n
 		if d.has("evolves") and not names.any(func(o: String) -> bool: return DB.species(o) == DB.species(d.evolves) and copies(deck, o) > 0):
-			out.append(I18n.t("%s evolves from %s, which is not in the deck.") % [k, DB.species(d.evolves)])
+			out.append(I18n.t("%s ascends from %s, which is not in the deck.") % [k, DB.species(d.evolves)])
 	var total := count(deck)
 	if total != SIZE:
 		out.push_front(I18n.t("The deck has %d cards; it needs exactly %d.") % [total, SIZE])
 	if basics == 0:
-		out.append(I18n.t("The deck has no Basic creature to start with."))
+		out.append(I18n.t("The deck has no Base creature to start with."))
 	return out
 
 

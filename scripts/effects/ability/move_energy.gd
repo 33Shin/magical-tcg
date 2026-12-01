@@ -67,7 +67,7 @@ func use(g: Game, c: Card, ab: Dictionary, target: Card) -> void:
 		for k: Card in pool:
 			names[k.data.name] = true
 		if names.size() > 1:
-			var i: int = await g.choose_card(I18n.t("Choose the Energy to move"), pool.map(func(k: Card) -> Dictionary: return g._tile(k.data)))
+			var i: int = await g.choose_card(I18n.t("Choose the crystal to move"), pool.map(func(k: Card) -> Dictionary: return g._tile(k.data)))
 			if i >= 0 and i < pool.size():
 				e = pool[i]
 	target.attached.erase(e)

@@ -58,7 +58,7 @@
       "n": 10
      }
     ],
-    "text": "If your opponent has any Benched summons, choose 1 of them and this attack does 10 damage to it. (Don't apply Weakness and Resistance for Benched summons.)"
+    "text": "If your opponent has any Reserve creatures, choose 1 of them and this attack does 10 damage to it. (Don't apply Weakness and Resistance for Reserve creatures.)"
    }
   ],
   "text": "Couriers follow the blue sparks caught in its whiskers when fog hides the road."
@@ -85,7 +85,7 @@
       "n": 10
      }
     ],
-    "text": "If the Defending summon attacks Spark Kit during your opponent's next turn, any damage done by the attack is reduced by 10 (after applying Weakness and Resistance). (Benching or ascending either summon ends this effect.)"
+    "text": "If the opposing Vanguard attacks Spark Kit during your opponent's next turn, any damage done by the attack is reduced by 10 (after applying Weakness and Resistance). (Moving either creature to the Reserve or ascending it ends this effect.)"
    },
    {
     "name": "Lanternbolt",
@@ -101,7 +101,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
    }
   ],
   "text": "Couriers follow the blue sparks caught in its whiskers when fog hides the road."
@@ -128,7 +128,7 @@
       "n": 10
      }
     ],
-    "text": "If the Defending summon attacks Spark Kit during your opponent's next turn, any damage done by the attack is reduced by 10 (after applying Weakness and Resistance). (Benching or ascending either summon ends this effect.)"
+    "text": "If the opposing Vanguard attacks Spark Kit during your opponent's next turn, any damage done by the attack is reduced by 10 (after applying Weakness and Resistance). (Moving either creature to the Reserve or ascending it ends this effect.)"
    },
    {
     "name": "Lanternbolt",
@@ -144,7 +144,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
    }
   ],
   "text": "Couriers follow the blue sparks caught in its whiskers when fog hides the road."
@@ -172,7 +172,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
    },
    {
     "name": "Ride the High Draft",
@@ -320,7 +320,7 @@
       "count": 3
      }
     ],
-    "text": "Choose 3 of your opponent's Benched summons and this attack does 10 damage to each of them. (Don't apply Weakness and Resistance for Benched summons.) If your opponent has fewer than 3 Benched summons, do the damage to each of them."
+    "text": "Choose 3 of your opponent's Reserve creatures and this attack does 10 damage to each of them. (Don't apply Weakness and Resistance for Reserve creatures.) If your opponent has fewer than 3 Reserve creatures, do the damage to each of them."
    }
   ],
   "text": "Couriers follow the blue sparks caught in its whiskers when fog hides the road."
@@ -348,7 +348,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
    },
    {
     "name": "Shatter the Vessel",
@@ -368,7 +368,7 @@
       "n": 40
      }
     ],
-    "text": "Does 10 damage to each summon on each player's Bench. (Don't apply Weakness and Resistance for Benched summons.) Lodestone Mote does 40 damage to itself."
+    "text": "Does 10 damage to each creature in each player's Reserve. (Don't apply Weakness and Resistance for Reserve creatures.) Lodestone Mote does 40 damage to itself."
    }
   ],
   "text": "When the observatory clock loses a minute, the motes gather to put it back."
@@ -403,7 +403,7 @@
       "op": "reattach_random"
      }
     ],
-    "text": "Remove all crystal cards attached to all of your summons, then randomly reattach each of them."
+    "text": "Remove all crystals bound to all of your creatures, then bind each of them again at random."
    }
   ],
   "text": "When the observatory clock loses a minute, the motes gather to put it back."
@@ -434,7 +434,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
    },
    {
     "name": "Shatter the Vessel",
@@ -456,7 +456,7 @@
       "n": 80
      }
     ],
-    "text": "Does 20 damage to each summon on each player's Bench. (Don't apply Weakness and Resistance for Benched summons.) Orrery Swarm does 80 damage to itself."
+    "text": "Does 20 damage to each creature in each player's Reserve. (Don't apply Weakness and Resistance for Reserve creatures.) Orrery Swarm does 80 damage to itself."
    }
   ],
   "text": "When the observatory clock loses a minute, the motes gather to put it back."
@@ -506,7 +506,7 @@
       "n": 100
      }
     ],
-    "text": "Does 20 damage to each summon on each player's Bench. (Don't apply Weakness and Resistance for Benched summons.) Orrery Swarm does 100 damage to itself."
+    "text": "Does 20 damage to each creature in each player's Reserve. (Don't apply Weakness and Resistance for Reserve creatures.) Orrery Swarm does 100 damage to itself."
    }
   ],
   "text": "When the observatory clock loses a minute, the motes gather to put it back."
@@ -571,7 +571,7 @@
       "what": "energy"
      }
     ],
-    "text": "Search your deck for a basic crystal card and attach it to 1 of your summons. Shuffle your deck afterward."
+    "text": "Search your deck for a basic Crystal and bind it to 1 of your creatures. Shuffle your deck afterward."
    }
   ],
   "text": "The storm abbey hangs its censers on silk; an iron chain would ring the bells too soon."
@@ -612,7 +612,7 @@
       "who": "all"
      }
     ],
-    "text": "If the Defending summon isn't Neutral, this attack does 10 damage to each Benched summon of the same type as the Defending summon (including your own)."
+    "text": "If the opposing Vanguard isn't Stone, this attack does 10 damage to each Reserve creature of the same element as the opposing Vanguard (including your own)."
    }
   ],
   "text": "The storm abbey hangs its censers on silk; an iron chain would ring the bells too soon."
@@ -681,7 +681,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
    },
    {
     "name": "Cloudsmith’s Fist",
@@ -755,7 +755,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
    }
   ],
   "text": "A violet spark leaps between the points of its rain-bright collar."
@@ -832,7 +832,7 @@
       "recoil": 10
      }
     ],
-    "text": "For each of your opponent's Benched summons, flip a coin. If heads, this attack does 20 damage to that summon. (Don't apply Weakness and Resistance for Benched summons.) Then, Anvilcloud Roc Prime does 10 damage times the number of tails to itself."
+    "text": "For each of your opponent's Reserve creatures, flip a coin. If heads, this attack does 20 damage to that creature. (Don't apply Weakness and Resistance for Reserve creatures.) Then, Anvilcloud Roc Prime does 10 damage times the number of tails to itself."
    }
   ],
   "text": "Lightning runs from its gold pauldrons into the lanterns hung beneath its wings."
@@ -876,7 +876,7 @@
     "extra_cost": {
      "energy": "all"
     },
-    "text": "Discard all crystal cards attached to Anvilcloud Roc Prime in order to use this attack."
+    "text": "Discard all crystals bound to Anvilcloud Roc Prime in order to use this attack."
    }
   ],
   "text": "Lightning runs from its gold pauldrons into the lanterns hung beneath its wings."
@@ -895,7 +895,7 @@
    "kind": "enter",
    "op": "zap",
    "n": 30,
-   "text": "When you put Anvilcloud Roc Prime into play during your turn (not during set-up), do 30 damage to a summon other than Anvilcloud Roc Prime chosen at random. (Don't apply Weakness and Resistance.)"
+   "text": "When you put Anvilcloud Roc Prime into play during your turn (not during set-up), do 30 damage to a creature other than Anvilcloud Roc Prime chosen at random. (Don't apply Weakness and Resistance.)"
   },
   "attacks": [
    {
@@ -912,7 +912,7 @@
       "n": 70
      }
     ],
-    "text": "Choose a summon other than Anvilcloud Roc Prime at random. This attack does 70 damage to that summon. Don't apply Weakness and Resistance for this attack. (Any other effects that would happen after applying Weakness and Resistance still happen.)"
+    "text": "Choose a creature other than Anvilcloud Roc Prime at random. This attack does 70 damage to that creature. Don't apply Weakness and Resistance for this attack. (Any other effects that would happen after applying Weakness and Resistance still happen.)"
    }
   ],
   "text": "Lightning runs from its gold pauldrons into the lanterns hung beneath its wings."

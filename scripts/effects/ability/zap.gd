@@ -26,7 +26,7 @@ func strike(g: Game, c: Card, n: int, who := "any", attack := false) -> void:
 		return
 	# Nor does an attack's damage reach a guarded Bench.
 	if attack and t.zone == "bench" and g.guarded(t.owner_id):
-		g.note(I18n.t("%s strikes at %s, but it is guarded on the Bench") % [c.data.name, t.data.name])
+		g.note(I18n.t("%s strikes at %s, but it is guarded in the Reserve") % [c.data.name, t.data.name])
 		g.fx.number(t.position + Vector3(0, 0.6, 0), I18n.t("Guarded"), Color(0.8, 0.9, 1.0))
 		await g.wait(0.3)
 		return

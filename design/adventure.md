@@ -45,9 +45,9 @@ A node map, one screen per realm, plus the world map that joins them.
 |---|---|
 | **Town** | Safe. Shop, deck editor, card trader, healer of nothing (duels do not carry damage over), 3–5 townsfolk to duel for small rewards, one side quest. |
 | **Road** | 2–4 duels in a row against wanderers; pick one of three reward cards after each. |
-| **Academy** | A teaching place. 3 lessons (puzzle duels: fixed hands, "win this turn"), then the exam against the Dean. Teaches the realm's mechanic. Rewards its signature Grimoire cards. |
+| **Academy** | A teaching place. 3 lessons (puzzle duels: fixed hands, "win this turn"), then the exam against the Dean. Teaches the realm's mechanic. Rewards its signature Tactics. |
 | **Kingdom seat** | The realm's court. A story duel whose winner settles the local quarrel. Unlocks the dungeon. |
-| **Dungeon** | 4–5 duels without visiting town, under the realm's **Terraform** (a standing rule for both sides). Your deck is fixed on entry. Ends at the boss. |
+| **Dungeon** | 4–5 duels without visiting town, under the realm's **Domain** (a standing rule for both sides). Your deck is fixed on entry. Ends at the boss. |
 | **Boss** | The realm's Prime. Wins the **Great Seal** of that colour. |
 
 Realms can be done in any order after the first; opponents scale with the number of
@@ -57,13 +57,13 @@ Great Seals held.
 
 Standard rules as they are today. Three sizes, so a road is not as long as a boss:
 
-| Size | Deck | Seals to break | Used for |
+| Size | Deck | Sigils to break | Used for |
 |---|---|---|---|
 | Skirmish | 30 cards | 3 | townsfolk, roads |
 | Duel | 60 cards | 4 | academies, courts, dungeon rooms |
 | Grand duel | 60 cards | 6 | bosses |
 
-(Seals are today's Prize cards. A smaller Seal count is a game-rule option, not a
+(Sigils are the duel's prize cards. A smaller Sigil count is a game-rule option, not a
 card change.)
 
 ### Your deck
@@ -75,15 +75,15 @@ card change.)
   realm's Prime only after you beat it.
 - The **Prism Kit** is the companion. It is in every deck you build, and after the
   first realm it may ascend into that realm's Prism. (Today only Ember, Tide and
-  Storm Prisms exist. Grove and Veil Prisms would be new cards: listed under "What
+  Storm Prisms exist. Grove and Void Prisms would be new cards: listed under "What
   needs building".)
 
-### Realm rules — Terraforms
+### Realm rules — Domains
 
 Each dungeon has one standing rule, built from effects the game already has. They are
-also the natural first **Terraform** (Field) cards.
+also the natural first **Domain** cards.
 
-| Realm | Terraform | Rule for both duelists |
+| Realm | Domain | Rule for both duelists |
 |---|---|---|
 | Cinderhold | **The Great Kiln** | Ember attacks do 10 more. At the end of each turn the Vanguard with the most crystals discards one. |
 | Pearl Reach | **The Ninth Wave** | Every ninth turn, both Vanguards return to the Circle and a new one is chosen. Withdrawing costs 1 less. |
@@ -170,7 +170,7 @@ are grounded, and the Roc has not been seen.
 
 Ground: spire. Reward: Storm Great Seal; a Spark Kit; Calling Horn.
 
-### 5. Noctis — Veil
+### 5. Noctis — Void
 
 *The quarrel:* the ball in Masque cannot end until its host arrives, and the host is
 the King nobody can see.
@@ -183,7 +183,7 @@ the King nobody can see.
 | Dungeon | **The Crypt Road** | Ushers who bow you onward, under The Endless Ball | *The Feast of Sleep* |
 | Boss | **King Behind the Veil** | Not a Prime: the one boss you never see. His card art is the curtain | *The Grand Veil Invocation* (boss tuning) |
 
-Ground: sanctum. Reward: Veil Great Seal; Votive Wisp line; Moonwell Elixir.
+Ground: sanctum. Reward: Void Great Seal; Votive Wisp line; Moonwell Elixir.
 
 ## The cast
 
@@ -219,11 +219,11 @@ Sable, the Creature Broker…) is someone you can meet, duel and then own as a c
 | Rules, AI opponent, 228 cards, 50 decks | World map and node map scenes |
 | 7 grounds (forest, forge, frost, reef, sanctum, spire, hall) | Dialogue boxes and NPC portraits (the Ally cards' art can double as portraits) |
 | Deck editor and saved decks | Save file: owned cards, shards, Seals, quest flags |
-| Per-deck AI play | Skirmish size (deck size and Seal count as options) |
-| Field and Gear rules in the engine | Six Terraform cards and a few Relics (new cards) |
+| Per-deck AI play | Skirmish size (deck size and Sigil count as options) |
+| Domain and Relic rules in the engine | Six Domain cards and a few Relics (new cards) |
 | | Puzzle duels (start from a set board) |
 | | Reward picker, shop, trader |
-| | Optional new cards: Grove Prism, Veil Prism |
+| | Optional new cards: Grove Prism, Void Prism |
 
 **A sensible first slice:** Waymeet + the Archive's lessons + Greywall Deeps + the
 Grandmaster. One town, one academy, one dungeon, one boss, all Stone, using only

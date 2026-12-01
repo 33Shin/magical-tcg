@@ -26,7 +26,7 @@ same hue as the body in front of it.
 
 Each line owns **one** prop, and no other line in its element has it. Where two
 elements each have a similar thing (a paper festival mask in Ember, a porcelain
-half-mask in Veil), they differ in material and in how they are worn. It grows with the
+half-mask in Void), they differ in material and in how they are worn. It grows with the
 creature (a kitten's toy kite becomes the adult's war-kite). Everything else it wears
 is plain.
 
@@ -165,7 +165,7 @@ text of each line becomes its entry there. Its keys are today's card names, and 
 picture files are named after the card, so either the rename table is applied
 first or the files are renamed with it afterwards.
 
-**Size of the job:** 197 pictures (156 creatures, 34 Grimoire cards, 7 crystals) on
+**Size of the job:** 197 pictures (156 creatures, 34 Tactics, 7 crystals) on
 33 sheets of six.
 
 ## Card face

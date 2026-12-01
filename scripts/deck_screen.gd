@@ -29,16 +29,23 @@ const TYPE_TABS := [
 		"Tactics", #i18n
 		"icon_tactic"],
 	["gear",
-		"Gear", #i18n
+		"Relics", #i18n
 		"icon_gear"],
 	["field",
-		"Fields", #i18n
+		"Domains", #i18n
 		"icon_field"],
 	["energy",
-		"Energy", #i18n
+		"Crystals", #i18n
 		"icon_energy"],
 ]
 ## A card in the grid, and a strip in the deck list.
+## A creature's stage as the card list names it: shown as tr(STAGE_NAME[stage]).
+const STAGE_NAME := [
+	"Base", #i18n
+	"Ascended", #i18n
+	"Exalted", #i18n
+]
+
 const CELL := Vector2(164, 229)
 const PILL_H := 36.0
 
@@ -364,7 +371,7 @@ func _fill_deck(changed := "", added := true) -> void:
 		var have := int(s.energy.get(e, 0))
 		if need > 0 or have > 0:
 			parts.append(tr("%s %d of %d%s") % [tr(DB.elem_name(e)), have, need, " " + tr("(none!)") if need > 0 and have == 0 and s.special == 0 else ""])
-	stats_lbl.text = tr("Basic creatures %d.  Energy cards against costs: %s.") % [s.basics, ", ".join(parts)] if not parts.is_empty() else ""
+	stats_lbl.text = tr("Base creatures %d.  Crystals against costs: %s.") % [s.basics, ", ".join(parts)] if not parts.is_empty() else ""
 	stats_lbl.visible = stats_lbl.text != ""
 	copy_btn.visible = not deck.user
 
@@ -417,7 +424,7 @@ func _pill(d: Dictionary, n: int) -> Control:
 	nm.add_theme_constant_override("shadow_offset_y", 1)
 	var info := ""
 	if d.type == "unit":
-		info = tr("Prime") if int(d.get("prize", 1)) > 1 else (tr("Basic") if d.stage == 0 else tr("Stage %d") % d.stage)
+		info = tr("Prime") if int(d.get("prize", 1)) > 1 else tr(STAGE_NAME[clampi(int(d.stage), 0, 2)])
 	elif d.type == "tactic":
 		info = tr("Divine") if d.kind == "divine" else ""
 	if info != "":

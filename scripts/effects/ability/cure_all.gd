@@ -34,5 +34,5 @@ func clear(g: Game, c: Card, who: String) -> void:
 	for u: Card in sick(g, c.owner_id, who):
 		g.cure(u)
 		u.flash(Color(0.7, 1.0, 0.8), 0.5)
-	g.note(I18n.t("%s clears all Special Conditions") % c.data.name)
+	g.note(I18n.t("%s clears all Afflictions") % c.data.name)
 	await g.wait(0.4)

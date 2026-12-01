@@ -23,7 +23,7 @@ art/
   sheets/           generated 3x2 sheets (grid_NN.png) waiting to be sliced into cards/;
                     the game never reads this folder
   coin/             heads.png and tails.png, the two sides of the coin a flip tosses
-  emblem/           divine.png, the emblem a Divine Tactic carries on its art; energy_<element>.png, the crystal icon of that Energy
+  emblem/           divine.png, the emblem a Divine Tactic carries on its art; energy_<element>.png, the crystal icon of that element's Aether
   fonts/            NotoSerifJP-Sub-Regular.otf and -Bold.otf, the Japanese glyphs the game's fonts lack,
                     cut down to the characters data/locale/ja.json uses by tools/i18n_font.py (SIL Open
                     Font License, OFL.txt); src/ holds the full fonts it cuts them from (not in git)

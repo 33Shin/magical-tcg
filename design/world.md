@@ -30,7 +30,7 @@ that a prop tells you where a creature is from.
 | **The Pearl Reach** | Tide | A coast of harbours and lighthouses, a reef, a frozen northern shore and a drowned palace. | Rope, sailcloth, shell, verdigris bronze, sea glass. Tools: nets, keys, diving helms. | gears, lanterns |
 | **The Thornwood** | Grove | An ancient forest split between the Rose Court and the Thorn March, with mushroom hollows and a carnivorous garden. | Living wood, woven vine, petals, thorns, amber sap. | brass, gears |
 | **Skyreach** | Storm | Peaks above the clouds: kite towns, lightning farms, sky harbours, the anvil cloud that never moves. | Canvas, bamboo, copper rods, blue glass, lodestone. | lanterns, flowers |
-| **Noctis** | Veil | The valley where it is always night: a moon abbey, a masquerade city, a reef of dreams, the crypt road. | Silver, mirror glass, masks, candle smoke, velvet. | gold, gears |
+| **Noctis** | Void | The valley where it is always night: a moon abbey, a masquerade city, a reef of dreams, the crypt road. | Silver, mirror glass, masks, candle smoke, velvet. | gold, gears |
 | **The Crownlands** | Stone | The old kingdom at the centre: quarries, the Pilgrim Road, the bell foundry, the Archive, the High Aerie, and ruins older than the Fall. | Carved stone, parchment, wax seals, bronze, bone, fossil amber. | — (each guild has its own rule, see cards/stone.md) |
 
 ### Cinderhold (Ember)
@@ -70,12 +70,12 @@ that land where they please). Above everything hangs the **Anvil**, a thunderhea
 has not moved since the Fall, where the Roc nests.
 *Mood:* slate and indigo cloud, white-gold lightning, bright kites. *Ground:* spire.
 
-### Noctis (Veil)
+### Noctis (Void)
 
 A valley the sun does not reach. The **Moon Abbey** keeps a silent choir; the city of
 **Masque** holds a ball that has not ended in three hundred years; pilgrims walk the
 **Crypt Road** behind ghost ushers; in the tide pools of the **Dreamreef**, sleepers
-breathe water. Veil magic moves things that should not move: wounds, dreams, crystals
+breathe water. Void magic moves things that should not move: wounds, dreams, crystals
 out of the Ashes.
 *Mood:* midnight blue and black, silver, one candle of colour. *Ground:* sanctum.
 
@@ -104,6 +104,6 @@ remembers.
 | Ember | spending everything now | Tide | big hits that burn their own crystals; blinding soot |
 | Tide | patience and stockpiling | Grove | shields, binding, attacks that grow with spare crystals |
 | Grove | letting time do the work | Ember | poison, sleep, roots, calling kin, drinking life |
-| Storm | nerve | Veil | coin flips, recoil, bolts at the Circle |
-| Veil | cleverness | Storm | sleep, moved wounds, things taken back from the Ashes |
+| Storm | nerve | Void | coin flips, recoil, bolts at the Reserve |
+| Void | cleverness | Storm | sleep, moved wounds, things taken back from the Ashes |
 | Stone | preparation | — | copying, bracing, switching, searching |

@@ -28,7 +28,7 @@
      "energy": 1,
      "elem": "ember"
     },
-    "text": "Discard 1 Ember crystal card attached to Kiln Newt in order to use this attack."
+    "text": "Discard 1 Ember Crystal bound to Kiln Newt in order to use this attack."
    }
   ],
   "text": "The first kiln was built around a sleeping egg. Its descendants still answer the potters’ bells."
@@ -66,7 +66,7 @@
      "energy": 1,
      "elem": "ember"
     },
-    "text": "Discard 1 Ember crystal card attached to Cindercrest Drake in order to use this attack."
+    "text": "Discard 1 Ember Crystal bound to Cindercrest Drake in order to use this attack."
    }
   ],
   "text": "The first kiln was built around a sleeping egg. Its descendants still answer the potters’ bells."
@@ -87,7 +87,7 @@
    "op": "attune",
    "elem": "ember",
    "repeat": true,
-   "text": "As often as you like during your turn (before your attack), you may turn all crystals attached to Crownfire Wyrm into Ember crystal for the rest of the turn. This ability can't be used if Crownfire Wyrm is Asleep, Confused, or Paralyzed."
+   "text": "As often as you like during your turn (before your attack), you may make all Aether from crystals bound to Crownfire Wyrm count as Ember Aether for the rest of the turn. This ability can't be used if Crownfire Wyrm is Asleep, Confused, or Paralyzed."
   },
   "attacks": [
    {
@@ -102,7 +102,7 @@
     "extra_cost": {
      "energy": 2
     },
-    "text": "Discard 2 crystal cards attached to Crownfire Wyrm in order to use this attack."
+    "text": "Discard 2 crystals bound to Crownfire Wyrm in order to use this attack."
    }
   ],
   "text": "The first kiln was built around a sleeping egg. Its descendants still answer the potters’ bells."
@@ -131,7 +131,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Confused."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Confused."
    }
   ],
   "text": "Each flame it tends marks a promise still kept by a household."
@@ -159,7 +159,7 @@
       "op": "pull"
      }
     ],
-    "text": "If your opponent has any Benched summons, choose 1 of them and switch it with the Defending summon."
+    "text": "If your opponent has any Reserve creatures, choose 1 of them and switch it with the opposing Vanguard."
    },
    {
     "name": "Crucible Flare",
@@ -174,7 +174,7 @@
      "energy": 1,
      "elem": "ember"
     },
-    "text": "Discard 1 Ember crystal card attached to Ninewick Vixen in order to use this attack."
+    "text": "Discard 1 Ember Crystal bound to Ninewick Vixen in order to use this attack."
    }
   ],
   "text": "Each flame it tends marks a promise still kept by a household."
@@ -202,7 +202,7 @@
       "op": "foe_unit_shuffle"
      }
     ],
-    "text": "If your opponent has any base summon or ascension cards in his or her hand, your opponent shuffles them into his or her deck. Then, your opponent puts an equal number of base summon or ascension cards chosen at random from his or her deck into his or her hand. Your opponent shuffles his or her deck afterward."
+    "text": "If your opponent has any Base creature or Ascension cards in their hand, your opponent shuffles them into their deck. Then, your opponent puts an equal number of Base creature or Ascension cards chosen at random from their deck into their hand. Your opponent shuffles their deck afterward."
    },
    {
     "name": "Cinder Sarabande",
@@ -289,7 +289,7 @@
      "energy": 2,
      "elem": "ember"
     },
-    "text": "Discard 2 Ember crystal cards attached to Slagmaw Hound in order to use this attack. This attack does 40 damage plus 10 more damage for each damage counter on Slagmaw Hound."
+    "text": "Discard 2 Ember Crystals bound to Slagmaw Hound in order to use this attack. This attack does 40 damage plus 10 more damage for each damage counter on Slagmaw Hound."
    }
   ],
   "text": "It carries the village forge on its back. The brass lantern at its collar stays lit even in rain."
@@ -317,7 +317,7 @@
      "energy": 1,
      "elem": "ember"
     },
-    "text": "Discard 1 Ember crystal card attached to Slagmaw Hound in order to use this attack."
+    "text": "Discard 1 Ember Crystal bound to Slagmaw Hound in order to use this attack."
    },
    {
     "name": "Topple the Standard",
@@ -446,7 +446,7 @@
      "energy": 1,
      "elem": "ember"
     },
-    "text": "Discard 1 Ember crystal card attached to Crucible Imp in order to use this attack."
+    "text": "Discard 1 Ember Crystal bound to Crucible Imp in order to use this attack."
    }
   ],
   "text": "Glassblowers trade scraps of ruby glass for a puff of its white-hot breath."
@@ -472,7 +472,7 @@
       "op": "blind"
      }
     ],
-    "text": "If the Defending summon tries to attack during your opponent's next turn, your opponent flips a coin. If tails, that attack does nothing."
+    "text": "If the opposing Vanguard tries to attack during your opponent's next turn, your opponent flips a coin. If tails, that attack does nothing."
    },
    {
     "name": "Sootfall",
@@ -488,7 +488,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Poisoned."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Poisoned."
    }
   ],
   "text": "Glassblowers trade scraps of ruby glass for a puff of its white-hot breath."
@@ -572,7 +572,7 @@
      "energy": 1,
      "elem": "ember"
     },
-    "text": "Discard 1 Ember crystal card attached to Ember Prism Familiar in order to use this attack."
+    "text": "Discard 1 Ember Crystal bound to Ember Prism Familiar in order to use this attack."
    }
   ],
   "text": "Its amber collar holds the last warmth of a hearth gone cold."
@@ -600,7 +600,7 @@
       "elem": "ember"
      }
     ],
-    "text": "You may discard any number of Ember crystal cards attached to Crown of Ash Phoenix Prime when you use this attack. If you do, discard that many cards from the top of your opponent's deck."
+    "text": "You may discard any number of Ember Crystals bound to Crown of Ash Phoenix Prime when you use this attack. If you do, discard that many cards from the top of your opponent's deck."
    },
    {
     "name": "Pinnacle Plunge",
@@ -636,7 +636,7 @@
    "op": "enter_draw_energy",
    "elem": "ember",
    "max": 4,
-   "text": "When you put Crown of Ash Phoenix Prime into play during your turn (not during set-up), put from 1 to 4 (chosen at random) Ember crystal cards from your deck into your hand. Shuffle your deck afterward."
+   "text": "When you put Crown of Ash Phoenix Prime into play during your turn (not during set-up), put from 1 to 4 (chosen at random) Ember Crystals from your deck into your hand. Shuffle your deck afterward."
   },
   "attacks": [
    {

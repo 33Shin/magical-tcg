@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c4bqu4s4lqtu8"
-path="res://.godot/imported/twin_neutral_crystal.png-160f05bdd7f02bb2cf3141dec4c192be.ctex"
+path="res://.godot/imported/twin_geode.png-160f05bdd7f02bb2cf3141dec4c192be.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/cards/twin_neutral_crystal.png"
-dest_files=["res://.godot/imported/twin_neutral_crystal.png-160f05bdd7f02bb2cf3141dec4c192be.ctex"]
+source_file="res://art/cards/twin_geode.png"
+dest_files=["res://.godot/imported/twin_geode.png-160f05bdd7f02bb2cf3141dec4c192be.ctex"]
 
 [params]
 

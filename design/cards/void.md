@@ -1,6 +1,6 @@
-# Veil — the creatures of Noctis
+# Void — the creatures of Noctis
 
-Eight lines. (The code calls this element `void`; the player reads **Veil**.) Veil
+Eight lines. (The code and the player both call this element **Void**.) Void
 magic is shown as **violet light, silver threads and candle smoke**. Because Noctis is
 always dark, the backdrops are midnight blue and black — so the creatures are the
 light things in the picture: ginger, pink, lime, white, opal.
@@ -42,8 +42,8 @@ Nobody has heard it yet. The windows have been replaced forty times.
 
 **Attacks**
 - Novice: Violet Interdict → **Shrill Note** (10, flip: paralyze).
-- Cantor: Renew the Ward → **Rest Bar** (heal all its wounds; discards 1 Veil crystal). Grand Veil Invocation → **Unheard Hymn** (50).
-- Grandmaster: Prismatic Discord → **Discord** (30, flip: confuse). Gift: **Pass the Wound** (move a wound from one of your creatures to another, as often as you like).
+- Cantor: Renew the Ward → **Rest Bar** (heal all its damage counters; discards 1 Void Crystal). Grand Veil Invocation → **Unheard Hymn** (50).
+- Grandmaster: Prismatic Discord → **Discord** (30, flip: confuse). Ability: **Pass the Wound** (move a damage counter from one of your creatures to another, as often as you like).
 
 ## Dreamreef Dozer → Dreamreef Anchorite
 
@@ -51,7 +51,7 @@ Nobody has heard it yet. The windows have been replaced forty times.
 
 **Look.** An axolotl: **soft pink, feathery coral-red gills**, a permanent sleepy
 smile. Prop: a **pillow of sea sponge** it is never without. It lives in the
-Dreamreef, where sleepers breathe water. The one warm-pink thing in Veil.
+Dreamreef, where sleepers breathe water. The one warm-pink thing in Void.
 
 **Stages**
 - **Dreamreef Dozer**. Asleep on its sponge, drifting upward, a string of bubbles
@@ -60,12 +60,12 @@ Dreamreef, where sleepers breathe water. The one warm-pink thing in Veil.
   cell, awake at last and looking sorry for you, other creatures' bubbles gathered
   round it.
 
-**Lore.** It takes your bad dreams if you ask. It takes your wounds if you do not.
+**Lore.** It takes your bad dreams if you ask. It takes your damage counters if you do not.
 
 **Attacks**
-- Dozer Lv. 9: Battering Crown → **Sleepy Bump** (10). Seal of Forgetting → **Forget That** (choose one of the Defender's attacks; it cannot be used next turn).
-- Dozer Lv. 18: Reverie at Low Tide → **Forty Winks** (if wounded, flip: heal 10). Salvage the Vault → **Dream It Back** (take a Grimoire card back from the Ashes).
-- Anchorite: Violet Interdict → **Heavy Eyelids** (20, flip: paralyze). Gift: **Shoulder the Burden** (move wounds from your creatures onto itself, as often as you like).
+- Dozer Lv. 9: Battering Crown → **Sleepy Bump** (10). Seal of Forgetting → **Forget That** (choose one of the opposing Vanguard's attacks; it cannot be used next turn).
+- Dozer Lv. 18: Reverie at Low Tide → **Forty Winks** (if wounded, flip: heal 10). Salvage the Vault → **Dream It Back** (take a Tactic back from the Ashes).
+- Anchorite: Violet Interdict → **Heavy Eyelids** (20, flip: paralyze). Ability: **Shoulder the Burden** (move damage counters from your creatures onto itself, as often as you like).
 
 ## Votive Wisp → Shroud Usher → King Behind the Veil
 
@@ -86,11 +86,11 @@ solid things are two dark eyes and the prop, a long-handled **candle snuffer**.
 empty chair, and the chair bows back.
 
 **Attacks**
-- Wisp Lv. 8: Somnolent Incense → **Snuffed Light** (flip: sleep). **Last Votive Oath** (if it is banished next turn, so is its attacker).
+- Wisp Lv. 8: Somnolent Incense → **Snuffed Light** (flip: sleep). **Last Votive Oath** (if it is defeated next turn, so is its attacker).
 - Wisp Lv. 17: Taste the Seal → **Cold Touch** (10, flip: paralyze). Distill the Shards → **Gather the Wax** (take 2 crystals back from the Ashes; 10 to itself).
-- Usher Lv. 17: **The Unlit Stair** (10, sleep). Gift: Become the Glass → **Nobody There** (flip whenever attacked: heads, nothing happens to it).
-- Usher Lv. 22: Swing the Dreamweight → **This Way, Please** (sleep). **Feast of Sleep** (50, only if the Defender is asleep).
-- King: Echo in the Crypt → **Voice Behind the Curtain** (10, and 10 to a Circle creature). Gift: **Tithe of Shadows** (once a turn, move a wound from one opposing creature to another, even if that banishes it).
+- Usher Lv. 17: **The Unlit Stair** (10, sleep). Ability: Become the Glass → **Nobody There** (flip whenever attacked: heads, nothing happens to it).
+- Usher Lv. 22: Swing the Dreamweight → **This Way, Please** (sleep). **Feast of Sleep** (50, only if the opposing Vanguard is asleep).
+- King: Echo in the Crypt → **Voice Behind the Curtain** (10, and 10 to a Reserve creature). Ability: **Tithe of Shadows** (once a turn, move a damage counter from one opposing creature to another, even if that banishes it).
 
 ## Pillowshade Novice → Pendulum Mesmerist
 
@@ -111,7 +111,7 @@ charges extra to tell you what it was about.
 
 **Attacks**
 - Novice: Bell Mallet → **Pillow Thump** (10). Prismatic Discord → **Muddle** (10, flip: confuse).
-- Mesmerist: Consult the Waterglass → **Watch the Pendulum** (look at the top 3 cards of either deck and reorder them). Echo in the Crypt → **Tick and Tock** (10, and 10 to a Circle creature).
+- Mesmerist: Consult the Waterglass → **Watch the Pendulum** (look at the top 3 cards of either deck and reorder them). Echo in the Crypt → **Tick and Tock** (10, and 10 to a Reserve creature).
 
 ## Glasswall Apprentice
 
@@ -128,7 +128,7 @@ through its chest. A street mime of Masque: white gloves, nothing else. Prop: an
 **Lore.** The wall is only there for things that hit hard enough to deserve one. A flicked pea goes straight through.
 
 **Attacks**
-- Count the Silent Bells → **Count Your Bruises** (10, +10 per wound on the Defender). Gift: Window Without Glass → **Wall That Isn't There** (damage of 30 or more to it is prevented; smaller hits get through).
+- Count the Silent Bells → **Count Your Bruises** (10, +10 per damage counter on the opposing Vanguard). Ability: Window Without Glass → **Wall That Isn't There** (damage of 30 or more to it is prevented; smaller hits get through).
 
 ## Frost Masque Novice
 
@@ -146,7 +146,7 @@ Backdrop: a deep red curtain, so the white body is the brightest thing.
 ones who still think it will end.
 
 **Attacks**
-- Twofold Rebuke → **Two Slaps** (2 coins, 10 each). Count the Silent Bells → **Count Your Bruises** (20, +10 per wound on the Defender).
+- Twofold Rebuke → **Two Slaps** (2 coins, 10 each). Count the Silent Bells → **Count Your Bruises** (20, +10 per damage counter on the opposing Vanguard).
 
 ## Mirror Scion
 
@@ -167,7 +167,7 @@ not in the room.
 was an accident. The mirror says otherwise.
 
 **Attacks**
-- Lv. 53: **Weight of the Unseen** (10, +10 per crystal on the Defender). Violet Aegis → **Step into the Glass** (nothing touches it next turn).
+- Lv. 53: **Weight of the Unseen** (10, +10 per crystal on the opposing Vanguard). Violet Aegis → **Step into the Glass** (nothing touches it next turn).
 - Lv. 60 (both): **Gather Lost Facets** → **Gather the Shards** (take 2 crystals from the Ashes and bind them). **Mirrorfire** (40).
 
 ## Opal Wishling
@@ -187,6 +187,6 @@ colour shifting inside it like an opal. Backdrop: plain night sky, no ground.
 not forgiven it.
 
 **Attacks**
-- Lv. 8: Violet Interdict → **Blink** (10, flip: paralyze). Gift: **Ward of First Light** (attacks from Ascended and Exalted creatures do nothing to it).
+- Lv. 8: Violet Interdict → **Blink** (10, flip: paralyze). Ability: **Ward of First Light** (attacks from Ascended and Exalted creatures do nothing to it).
 - Lv. 15: **Unwritten Sigil** (becomes a copy of an attack; see the card).
-- Lv. 23: **Pulse of the Veil** → **Opal Pulse** (10 per crystal on the Defender). **Unravel the Crown** (Unmake any Ascended creature by one stage).
+- Lv. 23: **Pulse of the Veil** → **Opal Pulse** (10 per crystal on the opposing Vanguard). **Unravel the Crown** (any Ascended creature descends one stage).

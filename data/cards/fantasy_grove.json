@@ -64,7 +64,7 @@
       "s": "poison"
      }
     ],
-    "text": "The Defending summon is now Poisoned."
+    "text": "The opposing Vanguard is now Poisoned."
    }
   ],
   "text": "A lantern hangs from each new tine. Foresters date the oldest roads by the rings of light beneath them."
@@ -84,7 +84,7 @@
    "kind": "active",
    "op": "cure_all",
    "who": "active",
-   "text": "Once during your turn (before your attack), you may use this ability. Your Active summon and the Defending summon are no longer Asleep, Confused, Paralyzed, or Poisoned. This ability can't be used if Thousand-Ring Stag Prime is Asleep, Confused, or Paralyzed."
+   "text": "Once during your turn (before your attack), you may use this ability. Your Vanguard and the opposing Vanguard are no longer Asleep, Confused, Paralyzed, or Poisoned. This ability can't be used if Thousand-Ring Stag Prime is Asleep, Confused, or Paralyzed."
   },
   "attacks": [
    {
@@ -102,7 +102,7 @@
       "half": true
      }
     ],
-    "text": "Remove a number of damage counters from Thousand-Ring Stag Prime equal to half the damage done to the Defending summon (after applying Weakness and Resistance) (rounded up to the nearest 10). If Thousand-Ring Stag Prime has fewer damage counters than that, remove all of them."
+    "text": "Remove a number of damage counters from Thousand-Ring Stag Prime equal to half the damage done to the opposing Vanguard (after applying Weakness and Resistance) (rounded up to the nearest 10). If Thousand-Ring Stag Prime has fewer damage counters than that, remove all of them."
    }
   ],
   "text": "A lantern hangs from each new tine. Foresters date the oldest roads by the rings of light beneath them."
@@ -123,7 +123,7 @@
    "op": "move_energy",
    "elem": "grove",
    "repeat": true,
-   "text": "As often as you like during your turn (before your attack), you may take 1 Grove crystal card attached to 1 of your summons and attach it to a different one. This ability can't be used if Thousand-Ring Stag Prime is Asleep, Confused, or Paralyzed."
+   "text": "As often as you like during your turn (before your attack), you may take 1 Grove Crystal bound to 1 of your creatures and bind it to a different one. This ability can't be used if Thousand-Ring Stag Prime is Asleep, Confused, or Paralyzed."
   },
   "attacks": [
    {
@@ -163,7 +163,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
    }
   ],
   "text": "Silk spinners leave empty lanterns in the windows; by morning their wicks have woven wings."
@@ -208,7 +208,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
    }
   ],
   "text": "Silk spinners leave empty lanterns in the windows; by morning their wicks have woven wings."
@@ -236,7 +236,7 @@
       "op": "switch_foe"
      }
     ],
-    "text": "If your opponent has any Benched summons, he or she chooses 1 of them and switches it with the Defending summon. (Do the damage before switching the summon.)"
+    "text": "If your opponent has any Reserve creatures, they choose 1 of them and switch it with the opposing Vanguard. (Do the damage before switching the creature.)"
    },
    {
     "name": "Empty the Wellspring",
@@ -253,7 +253,7 @@
       "half": true
      }
     ],
-    "text": "Remove a number of damage counters from Moonveil Seraph equal to half the damage done to the Defending summon (after applying Weakness and Resistance) (rounded up to the nearest 10). If Moonveil Seraph has fewer damage counters than that, remove all of them."
+    "text": "Remove a number of damage counters from Moonveil Seraph equal to half the damage done to the opposing Vanguard (after applying Weakness and Resistance) (rounded up to the nearest 10). If Moonveil Seraph has fewer damage counters than that, remove all of them."
    }
   ],
   "text": "Silk spinners leave empty lanterns in the windows; by morning their wicks have woven wings."
@@ -281,7 +281,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Poisoned."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Poisoned."
    }
   ],
   "text": "Pilgrims bind these thorn cases with gold thread. Nothing cuts the thread from the outside."
@@ -326,7 +326,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Poisoned."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Poisoned."
    }
   ],
   "text": "Pilgrims bind these thorn cases with gold thread. Nothing cuts the thread from the outside."
@@ -374,7 +374,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Poisoned."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Poisoned."
    }
   ],
   "text": "Pilgrims bind these thorn cases with gold thread. Nothing cuts the thread from the outside."
@@ -402,7 +402,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Poisoned."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Poisoned."
    },
    {
     "name": "Coil of Silk",
@@ -418,7 +418,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
    }
   ],
   "text": "Its scales repeat the forbidden pattern on the last empress’s funeral robe."
@@ -446,7 +446,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads and if your opponent has any Benched summons, he or she chooses 1 of them and switches it with the Defending summon. (Do the damage before switching the summon.)"
+    "text": "Flip a coin. If heads and if your opponent has any Reserve creatures, they choose 1 of them and switch it with the opposing Vanguard. (Do the damage before switching the creature.)"
    },
    {
     "name": "Adder’s Seal",
@@ -462,7 +462,7 @@
       "s": "poison"
      }
     ],
-    "text": "The Defending summon is now Poisoned."
+    "text": "The opposing Vanguard is now Poisoned."
    }
   ],
   "text": "Its scales repeat the forbidden pattern on the last empress’s funeral robe."
@@ -508,7 +508,7 @@
       ]
      }
     ],
-    "text": "Search your deck for a base summon named Rose Briarling or Blackthorn Briarling and put it onto your Bench. Shuffle your deck afterward. (You can't use this attack if your Bench is full.)"
+    "text": "Search your deck for a Base creature named Rose Briarling or Blackthorn Briarling and put it into your Reserve. Shuffle your deck afterward. (You can't use this attack if your Reserve is full.)"
    }
   ],
   "text": "At the western gate the oath is sworn on a thorn that has never drawn blood."
@@ -537,7 +537,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Confused."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Confused."
    },
    {
     "name": "Twin Heel Sigil",
@@ -721,7 +721,7 @@
       "n": 20
      }
     ],
-    "text": "The Defending summon is now Poisoned. It now takes 20 Poison damage instead of 10 after each player's turn (even if it was already Poisoned)."
+    "text": "The opposing Vanguard is now Poisoned. It now takes 20 Poison damage instead of 10 after each player's turn (even if it was already Poisoned)."
    }
   ],
   "text": "The eastern gate opens only to a crown cut fresh from living blackthorn."
@@ -750,7 +750,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Confused."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Confused."
    },
    {
     "name": "Crimson Tithe",
@@ -764,7 +764,7 @@
       "op": "drain"
      }
     ],
-    "text": "Remove a number of damage counters from Belfry Pip equal to the damage done to the Defending summon (after applying Weakness and Resistance). If Belfry Pip has fewer damage counters than that, remove all of them."
+    "text": "Remove a number of damage counters from Belfry Pip equal to the damage done to the opposing Vanguard (after applying Weakness and Resistance). If Belfry Pip has fewer damage counters than that, remove all of them."
    }
   ],
   "text": "Under the bell tower, echoes cling to its wings like drops of rain."
@@ -803,7 +803,7 @@
       "op": "drain"
      }
     ],
-    "text": "Remove a number of damage counters from Gloamwing Reaver equal to the damage done to the Defending summon (after applying Weakness and Resistance). If Gloamwing Reaver has fewer damage counters than that, remove all of them."
+    "text": "Remove a number of damage counters from Gloamwing Reaver equal to the damage done to the opposing Vanguard (after applying Weakness and Resistance). If Gloamwing Reaver has fewer damage counters than that, remove all of them."
    }
   ],
   "text": "Under the bell tower, echoes cling to its wings like drops of rain."
@@ -831,7 +831,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
    },
    {
     "name": "Summon the Seedlings",
@@ -848,7 +848,7 @@
       ]
      }
     ],
-    "text": "Search your deck for a base summon named Rose Ink Novice and put it onto your Bench. Shuffle your deck afterward. (You can't use this attack if your Bench is full.)"
+    "text": "Search your deck for a Base creature named Rose Ink Novice and put it into your Reserve. Shuffle your deck afterward. (You can't use this attack if your Reserve is full.)"
    }
   ],
   "text": "In the garden school a spell is planted, never spoken. A master can make a dead cane flower."
@@ -876,7 +876,7 @@
       "s": "poison"
      }
     ],
-    "text": "The Defending summon is now Poisoned."
+    "text": "The opposing Vanguard is now Poisoned."
    },
    {
     "name": "Reek of the Black Chapel",
@@ -896,7 +896,7 @@
       "who": "self"
      }
     ],
-    "text": "Both the Defending summon and Thornweaver are now Confused (after doing damage)."
+    "text": "Both the opposing Vanguard and Thornweaver are now Confused (after doing damage)."
    }
   ],
   "text": "In the garden school a spell is planted, never spoken. A master can make a dead cane flower."
@@ -917,7 +917,7 @@
    "op": "heal",
    "n": 10,
    "flip": true,
-   "text": "Once during your turn (before your attack), you may flip a coin. If heads, remove 1 damage counter from 1 of your summons. This ability can't be used if Sylvara is Asleep, Confused, or Paralyzed."
+   "text": "Once during your turn (before your attack), you may flip a coin. If heads, remove 1 damage counter from 1 of your creatures. This ability can't be used if Sylvara is Asleep, Confused, or Paralyzed."
   },
   "attacks": [
    {
@@ -977,7 +977,7 @@
       "s": "asleep"
      }
     ],
-    "text": "The Defending summon is now Asleep."
+    "text": "The opposing Vanguard is now Asleep."
    }
   ],
   "text": "The lanterns on its back share one root with every mushroom in the vault."
@@ -1006,7 +1006,7 @@
       "s": "asleep"
      }
     ],
-    "text": "The Defending summon is now Asleep."
+    "text": "The opposing Vanguard is now Asleep."
    },
    {
     "name": "Crescent Cut",
@@ -1044,7 +1044,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
    },
    {
     "name": "Crimson Tithe",
@@ -1058,7 +1058,7 @@
       "op": "drain"
      }
     ],
-    "text": "Remove a number of damage counters from Inkmoth equal to the damage done to the Defending summon (after applying Weakness and Resistance). If Inkmoth has fewer damage counters than that, remove all of them."
+    "text": "Remove a number of damage counters from Inkmoth equal to the damage done to the opposing Vanguard (after applying Weakness and Resistance). If Inkmoth has fewer damage counters than that, remove all of them."
    }
   ],
   "text": "Scribes leave their inkwells uncorked for the velvet wings that dust the margins purple."
@@ -1077,7 +1077,7 @@
    "name": "Turn the Prism",
    "kind": "active",
    "op": "shift_elem",
-   "text": "Once during your turn (before your attack), you may change the type of Quillwing Enchanter to the type of any other summon in play other than Neutral. This ability can't be used if Quillwing Enchanter is Asleep, Confused, or Paralyzed."
+   "text": "Once during your turn (before your attack), you may change the element of Quillwing Enchanter to the element of any other creature in play other than Stone. This ability can't be used if Quillwing Enchanter is Asleep, Confused, or Paralyzed."
   },
   "attacks": [
    {
@@ -1103,7 +1103,7 @@
       "tails": []
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Confused and Poisoned."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Confused and Poisoned."
    }
   ],
   "text": "Scribes leave their inkwells uncorked for the velvet wings that dust the margins purple."
@@ -1140,7 +1140,7 @@
       ]
      }
     ],
-    "text": "Search your deck for a base summon named Pitcher Sprig and put it onto your Bench. Shuffle your deck afterward. (You can't use this attack if your Bench is full.)"
+    "text": "Search your deck for a Base creature named Pitcher Sprig and put it into your Reserve. Shuffle your deck afterward. (You can't use this attack if your Reserve is full.)"
    }
   ],
   "text": "Golden cups grow along the abbey wall. Guests are warned never to drink from one that tilts toward them."
@@ -1169,7 +1169,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Poisoned."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Poisoned."
    },
    {
     "name": "Leaves of Green Glass",
@@ -1205,7 +1205,7 @@
       "op": "pull"
      }
     ],
-    "text": "If your opponent has any Benched summons, choose 1 of them and switch it with his or her Active summon."
+    "text": "If your opponent has any Reserve creatures, choose 1 of them and switch it with their Vanguard."
    },
    {
     "name": "Vitriol Drop",
@@ -1220,7 +1220,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon can't retreat during your opponent's next turn."
+    "text": "Flip a coin. If heads, the opposing Vanguard can't withdraw during your opponent's next turn."
    }
   ],
   "text": "Golden cups grow along the abbey wall. Guests are warned never to drink from one that tilts toward them."
@@ -1248,7 +1248,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
    },
    {
     "name": "Fold into a Facet",
@@ -1281,7 +1281,7 @@
    "name": "Incense of Silence",
    "kind": "passive",
    "op": "silence",
-   "text": "Ignore all arcane abilities other than Incense of Silence. This ability stops working while Blackwax Abbot is Asleep, Confused, or Paralyzed."
+   "text": "Ignore all Abilities other than Incense of Silence. This ability stops working while Blackwax Abbot is Asleep, Confused, or Paralyzed."
   },
   "attacks": [
    {
@@ -1299,7 +1299,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Poisoned."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Poisoned."
    }
   ],
   "text": "The wax beneath the chapel floor remembers every candle offered above it."
@@ -1326,7 +1326,7 @@
       "s": "asleep"
      }
     ],
-    "text": "The Defending summon is now Asleep."
+    "text": "The opposing Vanguard is now Asleep."
    },
    {
     "name": "Taproot Tithe",
@@ -1370,7 +1370,7 @@
       "op": "switch_self"
      }
     ],
-    "text": "Switch Council Oak with 1 of your Benched summons."
+    "text": "Switch Council Oak with 1 of your Reserve creatures."
    },
    {
     "name": "Burst of the Acorn Council",
@@ -1385,7 +1385,7 @@
       "each": 20
      }
     ],
-    "text": "Flip a number of coins equal to the number of crystals attached to Council Oak. This attack does 20 damage times the number of heads."
+    "text": "Flip a number of coins equal to the number of crystals bound to Council Oak. This attack does 20 damage times the number of heads."
    }
   ],
   "text": "Each acorn speaks in a different voice. Agreement sounds like leaves in rain."
@@ -1414,7 +1414,7 @@
       "tails": "confused"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Poisoned; if tails, it is now Confused."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Poisoned; if tails, it is now Confused."
    }
   ],
   "text": "Chimney sweeps recognize its hiding place by the sweetness of the smoke."
@@ -1444,7 +1444,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Poisoned."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Poisoned."
    },
    {
     "name": "Shatter the Vessel",
@@ -1465,7 +1465,7 @@
       "n": 60
      }
     ],
-    "text": "Does 10 damage to each summon on each player's Bench. (Don't apply Weakness and Resistance for Benched summons.) Twin Flue Fiend does 60 damage to itself."
+    "text": "Does 10 damage to each creature in each player's Reserve. (Don't apply Weakness and Resistance for Reserve creatures.) Twin Flue Fiend does 60 damage to itself."
    }
   ],
   "text": "Chimney sweeps recognize its hiding place by the sweetness of the smoke."
@@ -1494,7 +1494,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
    },
    {
     "name": "Widow’s Pollen",
@@ -1510,7 +1510,7 @@
       "s": "poison"
      }
     ],
-    "text": "The Defending summon is now Poisoned."
+    "text": "The opposing Vanguard is now Poisoned."
    }
   ],
   "text": "Its vines begin in different gardens but end in the same impossible knot."
@@ -1538,7 +1538,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
    },
    {
     "name": "Nightshade Lash",
@@ -1554,7 +1554,7 @@
       "s": "poison"
      }
     ],
-    "text": "The Defending summon is now Poisoned."
+    "text": "The opposing Vanguard is now Poisoned."
    }
   ],
   "text": "Its vines begin in different gardens but end in the same impossible knot."
@@ -1621,7 +1621,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
    },
    {
     "name": "Fall of the Portcullis",
