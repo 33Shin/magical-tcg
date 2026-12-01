@@ -38,7 +38,7 @@
  {
   "name": "Twin Geode",
   "type": "energy",
-  "elem": "neutral",
+  "elem": "native",
   "provides": [
    "any",
    "any"
