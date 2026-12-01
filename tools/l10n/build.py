@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 from templates import T  # noqa: E402
 
-LANGS = ["ja", "fr", "de", "it", "es", "es_419", "pt_BR", "ko", "zh_CN", "zh_TW", "th", "id"]
+LANGS = ["ja", "fr", "de", "it", "es", "es_419", "pt_BR", "ko", "zh_CN", "zh_TW", "th", "id", "vi"]
 ELEMENTS = ["Ember", "Tide", "Grove", "Storm", "Void", "Stone"]
 STATUSES = ["Asleep", "Burned", "Confused", "Paralyzed", "Poisoned"]
 PH = re.compile(r"\{(c2?|n[23]?|e2?|s2?)\}")
@@ -198,7 +198,8 @@ def main():
 
 LABEL = {"ja": "日本語", "fr": "Français", "de": "Deutsch", "it": "Italiano", "es": "Español",
          "es_419": "Español (LatAm)", "pt_BR": "Português (BR)", "ko": "한국어",
-         "zh_CN": "简体中文", "zh_TW": "繁體中文", "th": "ไทย", "id": "Bahasa Indonesia"}
+         "zh_CN": "简体中文", "zh_TW": "繁體中文", "th": "ไทย", "id": "Bahasa Indonesia",
+         "vi": "Tiếng Việt"}
 
 
 def write_table(rules, flavour, rows):

@@ -34,6 +34,7 @@ const LANGS := [
 	["zh_TW", "繁體中文"],
 	["th", "ไทย"],
 	["id", "Bahasa Indonesia"],
+	["vi", "Tiếng Việt"],
 ]
 const DIR := "res://data/locale/"
 ## Glyphs the game's own fonts lack, drawn in a matching serif: for each script, a subset
