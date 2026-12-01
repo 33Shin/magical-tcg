@@ -4460,14 +4460,15 @@ func open_menu(c: Card) -> void:
 	var items: Array = []
 	var is_active: bool = c == P[0].active
 	var ab: Dictionary = c.data.get("ability", {})
-	if not ab.is_empty():
-		var active_ab: bool = ab.get("kind", "") == "active"
+	# Only an ability the player uses goes in the window; passive and on-summon ones
+	# are read on the card.
+	if ab.get("kind", "") == "active":
 		var why := ""
-		if active_ab and not can_use_ability(c):
+		if not can_use_ability(c):
 			why = tr("Already used this turn") if c.ability_used else tr("Cannot be used now")
 		items.append({"id": "abil", "kind": "ability", "name": ab.get("name", tr("Ability")), "cost": [], "text": I18n.card(ab.get("text", "")), "dmg": "", "printed": "",
-			"chips": [{"text": tr("Once a turn") if active_ab else (tr("On summon") if ab.get("kind", "") == "enter" else tr("Always on")), "col": Color(0.8, 0.9, 1.0)}],
-			"on": active_ab and can_use_ability(c), "why": why, "read_only": not active_ab, "hot": false, "cold": false})
+			"chips": [{"text": tr("Once a turn"), "col": Color(0.8, 0.9, 1.0)}],
+			"on": can_use_ability(c), "why": why, "read_only": false, "hot": false, "cold": false})
 	# The ability first, then the attacks: the order they are printed on the card.
 	for i in attacks_of(c).size():
 		items.append(_attack_entry(c, i, is_active))
