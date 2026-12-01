@@ -167,6 +167,7 @@ static func _with_fallbacks(f: Font, bold: bool) -> void:
 
 ## Word-wrapped rules text. Returns the height it is given: what its lines need.
 static func _para(parent: Node, x: float, y: float, w: float, text: String, font: Font, fsize: int, col: Color, per_line: int) -> float:
+	text = _wrap(text, font, fsize, w)
 	var h := _measure(text, font, w, fsize)
 	var l := _label(parent, Rect2(x, y, w, h), text, font, fsize, col)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -386,7 +387,7 @@ static func build(d: Dictionary) -> SubViewport:
 	if d.type == "tactic" or d.type == "gear" or d.type == "field":
 		var text_top := type_y + 44.0
 		_panel(root, Rect2(24, text_top, 464, 690.0 - text_top), _box(Color(0.9, 0.87, 0.78), 8, 2, trim.darkened(0.3)))
-		var tl := _label(root, Rect2(40, text_top + 6.0, 432, 678.0 - text_top), I18n.card(d.text), card_text_font(), text_fs, ink)
+		var tl := _label(root, Rect2(40, text_top + 6.0, 432, 678.0 - text_top), _wrap(I18n.card(d.text), card_text_font(), text_fs, 432.0), card_text_font(), text_fs, ink)
 		tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		tl.clip_text = false
 		tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -399,7 +400,7 @@ static func build(d: Dictionary) -> SubViewport:
 		var y := box_top + by
 		if y + 46.0 <= 632.0:
 			_panel(root, Rect2(38, y, 436, 2), _box(trim.darkened(0.45), 0))
-			var fl := _label(root, Rect2(38, y + 4.0, 436, 630.0 - y - 4.0), I18n.card(d.text), card_flavor_font(), 17, Color(0.3, 0.27, 0.24))
+			var fl := _label(root, Rect2(38, y + 4.0, 436, 630.0 - y - 4.0), _wrap(I18n.card(d.text), card_flavor_font(), 17, 436.0), card_flavor_font(), 17, Color(0.3, 0.27, 0.24))
 			fl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			fl.clip_text = true
 			fl.vertical_alignment = VERTICAL_ALIGNMENT_TOP
@@ -548,12 +549,82 @@ static func _text_h(text: String, fs: int) -> float:
 ## lines. (Font.get_multiline_string_size breaks some texts into a line fewer, which let
 ## long rules run into the next attack.)
 static func _measure(text: String, font: Font, w: float, fs: int) -> float:
+	text = _wrap(text, font, fs, w)
 	var para := TextParagraph.new()
 	para.width = w
 	para.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
 	para.add_string(text, font, fs)
 	var lines := maxi(para.get_line_count(), 1)
 	return ceilf(lines * font.get_height(fs) + (lines - 1) * 3.0 + 2.0)
+
+
+## Thai writes no spaces between words, and Godot's guess at where its words end splits
+## some of the game's own (อี|เธอร์, พื้น|ฐาน). So Thai card text is broken into lines here:
+## only where Godot sees a word end, never inside one of the words below or the
+## interface's element and Affliction words, and never before closing punctuation or ๆ. The
+## lines it returns each fit `w`, so a Label shows them as they are. Other text is
+## returned unchanged.
+const TH_KEEP := [
+	"อีเธอร์", "คริสตัล", "ปริซึม", "พื้นฐาน", "ยกระดับ", "สูงสุด", "สัตว์วิญญาณ",
+	"ตราอาคม", "กองเถ้าถ่าน", "แนวหน้า", "กองหนุน", "ความเสียหาย", "ความสามารถ",
+	"การโจมตี", "กลยุทธ์", "กลเม็ด", "เครื่องราง", "อาณาเขต", "ศักดิ์สิทธิ์",
+	"อาการผิดปกติ", "จุดอ่อน", "ความต้านทาน", "ถอนตัว", "ตัวนับความเสียหาย",
+	"กองการ์ด", "คู่แข่ง", "ลดระดับ", "ถูกปราบ",
+]
+const TH_WORDS_UI := ["Ember", "Tide", "Grove", "Storm", "Void", "Stone",
+	"Asleep", "Burned", "Confused", "Paralyzed", "Poisoned"]
+const NO_LINE_START := ")]}.,:;!?%ๆ"
+static var _th_keep: Array = []
+
+
+static func _wrap(text: String, font: Font, fs: int, w: float) -> String:
+	var thai := false
+	for i in text.length():
+		var c := text.unicode_at(i)
+		if c >= 0x0E00 and c <= 0x0E7F:
+			thai = true
+			break
+	if not thai:
+		return text
+	if _th_keep.is_empty():
+		_th_keep = TH_KEEP.duplicate()
+		for k: String in TH_WORDS_UI:
+			_th_keep.append(I18n.t(k))
+	var n := text.length()
+	# No cut inside a kept word.
+	var inside := PackedByteArray()
+	inside.resize(n + 1)
+	for k: String in _th_keep:
+		if k == "":
+			continue
+		var at := text.find(k)
+		while at != -1:
+			for i in range(at + 1, at + k.length()):
+				inside[i] = 1
+			at = text.find(k, at + 1)
+	var cuts := {}
+	var wb := TextServerManager.get_primary_interface().string_get_word_breaks(text, "th")
+	for b in wb:
+		if b > 0 and b < n and inside[b] == 0 and not NO_LINE_START.contains(text[b]) and text[b - 1] != "(":
+			cuts[b] = true
+	var keys := cuts.keys()
+	keys.sort()
+	var lines: Array = []
+	var line := ""
+	var from := 0
+	keys.append(n)
+	for b: int in keys:
+		var tok := text.substr(from, b - from)
+		from = b
+		var cand := line + tok
+		if line.strip_edges() != "" and font.get_string_size(cand.strip_edges(), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > w - 2.0:
+			lines.append(line.strip_edges())
+			line = tok.strip_edges(true, false)
+		else:
+			line = cand
+	if line.strip_edges() != "":
+		lines.append(line.strip_edges())
+	return "\n".join(lines)
 
 
 ## Fills `r` with a picture, scaled to cover it and cropped where it does not fit: evenly

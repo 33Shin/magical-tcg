@@ -70,6 +70,10 @@ the English where a language lacks it. The words on the frame (stage badge, type
 Weak / Resist / Withdraw) are ordinary interface strings. Card faces are drawn once per
 duel, so a language changed during a duel shows on the cards from the next one.
 
+Thai has no spaces between words, so the card face breaks Thai lines itself
+(`CardFace._wrap`): at Godot's word ends, but never inside a word of `TH_KEEP` or an
+element or Affliction word. A new Thai game word that gets split goes in `TH_KEEP`.
+
 After changing card text in any language, run `tools/i18n_font.py` as for the
 interface. To see every card face in a language: run a duel with
 `-- --lang=<code> --faces=<dir>`.
