@@ -2,7 +2,8 @@
 
 The interface (menus, buttons, hints, windows, the game log) can be shown in English,
 Japanese, French, German, Italian, Spanish (Spain and Latin America), Brazilian
-Portuguese, Korean, Simplified and Traditional Chinese, Thai and Indonesian, and so can
+Portuguese, Korean, Simplified and Traditional Chinese, Thai, Indonesian and Vietnamese,
+and so can
 the cards' rules and flavour text and the words on a card's frame (see "Card text"
 below). Card, attack and ability names and deck names are the cards' own names and stay
 English in every language.
@@ -17,13 +18,17 @@ test run, `-- --lang=<code>` shows another language without saving it.
 
 - `scripts/i18n.gd` (`I18n`) loads `data/locale/<code>.json` at start (from
   `Settings.start()`) and switches Godot's `TranslationServer` to the chosen language.
-  The codes are Godot locales: `ja fr de it es es_419 pt_BR ko zh_CN zh_TW th id`.
+  The codes are Godot locales: `ja fr de it es es_419 pt_BR ko zh_CN zh_TW th id vi`.
   Only the chosen language is handed to the `TranslationServer`, so a key one file
   lacks shows in English rather than in a neighbour (`es` for `es_419`).
 - Japanese, Korean, Chinese and Thai are drawn in Noto Serif fonts that the game's own
   fonts fall back on (`I18n.with_fallbacks()`); the language in use puts its own font
   first, since Japanese and Simplified and Traditional Chinese draw the same Han
   characters differently.
+- Vietnamese needs no extra font: Palatino and Noto Serif have its letters. Almendra
+  (the card frame's title font) does not, so in Vietnamese the translated words on a
+  card's frame (stage badge, type line, footer) are set in Noto Serif SemiBold instead
+  (`CardFace.card_word_font()`); card names stay in Almendra, being English.
 - The keys are the English strings themselves. In a node the code writes
   `tr("End Turn")`; where there is no node (static functions) `I18n.t("End Turn")`.
 - A string with values is translated first and filled in after:
@@ -148,6 +153,31 @@ when the cards are translated.
 | Heads / Tails | Cara / Cruz | Cara / Coroa | 앞면 / 뒷면 | 正面 / 反面 | 正面 / 反面 | หัว / ก้อย | Gambar / Angka |
 | You / the opponent | tú / el oponente | você / o oponente | 당신 / 상대방 | 你 / 对手 | 你 / 對手 | คุณ / คู่แข่ง | kamu / lawan |
 
+| English | Tiếng Việt |
+|---|---|
+| Ember / Tide / Grove | Hỏa / Thủy / Mộc |
+| Storm / Void / Stone | Lôi / Hư Không / Thạch |
+| Native / Raw | Bản Địa / Thô |
+| Creature | Linh Thú |
+| Tactic / Cantrip / Divine | Chiến Thuật / Tiểu Thuật / Thần Thuật |
+| Relic | Bảo Vật |
+| Domain | Lãnh Địa |
+| Crystal / Aether | Tinh Thể / Linh Khí |
+| Base / Ascended / Exalted | Cơ Bản / Thăng Hoa / Tối Thượng |
+| Vanguard / Reserve | Tiên Phong / Dự Bị |
+| bind / withdraw | gắn / rút lui |
+| Weakness / Resistance | Điểm Yếu / Kháng Cự |
+| defeated / ascend / descend | bị hạ gục / thăng hoa / giáng cấp |
+| Sigil | Ấn Phù |
+| Afflictions | Dị Trạng |
+| Poisoned / Burned | Trúng Độc / Bỏng |
+| Asleep / Paralyzed / Confused | Ngủ / Tê Liệt / Hỗn Loạn |
+| Ability / Attack | Năng Lực / Đòn Đánh |
+| HP / damage | HP / sát thương |
+| Deck / Hand / the Ashes | Bộ Bài / bài trên tay / Tro Tàn |
+| Heads / Tails | Ngửa / Sấp |
+| You / the opponent | bạn / đối thủ |
+
 Creature is never a "summoned beast" (소환수, 召唤兽, ตัวเรียก): summon is only the verb, so the
 creature word stays clear of it. Japanese, Chinese and Thai call a creature a spirit beast (霊獣, 灵兽/靈獸 counted
 with 只/隻, สัตว์วิญญาณ): the lore's summoned creature, in few characters. Sigil is a word
@@ -158,4 +188,5 @@ card). The element names are translated, as in the other languages.
 
 The player is addressed as あなた (plain form for buttons and the log, です/ます for
 descriptions), *vous*, *du*, *tu* and *tú* (Spain and Latin America), *você*, 합니다체 for Korean
-descriptions, 你, คุณ and *kamu*.
+descriptions, 你, คุณ, *kamu* and *bạn*. Vietnamese, like Chinese and Thai, does not change
+the verb with the subject, so its log lines put `P%d` first.

@@ -51,10 +51,11 @@ spot or evolves. New primitives should reuse them rather than add their own stat
 | `root` | it cannot retreat |
 | `bond` | if an attack knocks it out, the attacker is knocked out too |
 
-Other shared building blocks in `scripts/game.gd`: `devolve`, `scoop`, `revive`,
-`mill`, `scry`, `pick_hand`, `discard_from_hand`, `return_to_deck`, `search_deck`,
-`recover`, `attach_from_grave`, `discard_energy`, `swap_active`, `afflict`, `heal`,
-`deal`, `bench_hit`, `flip`.
+Other shared building blocks, in the game's parts under `scripts/game/`:
+`g.moves`: `devolve`, `scoop`, `revive`, `mill`, `scry`, `discard_from_hand`,
+`return_to_deck`, `search_deck`, `recover`, `attach_from_grave`, `discard_energy`;
+`g.status`: `afflict`, `heal`, `deal`, `bench_hit`; `g.choices`: `pick_hand`, `flip`;
+`g.combat`: `swap_active`.
 
 ## Trying a primitive out
 
@@ -69,7 +70,7 @@ them and reports which primitives fired and any script errors.
 |---|---|---|
 | `attach_from_deck` | Search the deck for a card of kind `what` (a basic Energy by default), attach it to one of your creatures, shuffle. | Thunder Censer • Lv. 35 |
 | `ban_tactics` | The opponent cannot play tactic cards (of either kind) during their next turn. | Wellwater Novice |
-| `bench` | `n` damage to each Benched creature: the opponent's, or with `who` "own" / "all". With `elem` only creatures of that element are hit ("defender" = the Defender's; a Neutral Defender has no type to match, so nothing is hit). | Twin Flue Fiend |
+| `bench` | `n` damage to each Benched creature: the opponent's, or with `who` "own" / "all". With `elem` only creatures of that element are hit ("defender" = the Defender's; a Stone or Native Defender has no type to match, so nothing is hit). | Twin Flue Fiend |
 | `blind` | During the opponent's next turn, the Defender must flip a coin to attack: on tails the attack does nothing. | Crucible Imp • Lv. 31 |
 | `bond` | If an attack knocks the attacker out during the opponent's next turn, the creature that did it is knocked out too. | Votive Wisp • Lv. 8 |
 | `brace` | During the opponent's next turn, attacks do `n` less damage to the attacker. | Gutterwax Ooze |
@@ -158,7 +159,7 @@ them and reports which primitives fired and any script errors.
 | `recall` | Return this creature to its owner's hand; every other card on it is discarded. Cannot be used by the owner's last creature in play, nor, with "not_fresh": true, on the turn the creature came into play. | Tideglass Polyp |
 | `rekindle` | Attach a basic Energy of element `elem` from the discard pile to this creature. | lab only |
 | `scry` | Look at the top `n` cards of your deck (the opponent's with "who": "foe") and put them back in any order. | lab only |
-| `shift_elem` | Change this creature's element to that of another creature in play (never to neutral). It keeps the new element until it leaves play; its face is redrawn in the new type. | Quillwing Enchanter |
+| `shift_elem` | Change this creature's element to that of another creature in play (never to Stone or Native). It keeps the new element until it leaves play; its face is redrawn in the new type. | Quillwing Enchanter |
 | `status` | Give status `s` to the opposing Active. | Hoarfrost Swan Prime • Lv. 37 |
 | `step_in` | If this creature is on the Bench, switch it with the Active. | Wyrm of the Last Peal • Lv. 45 |
 | `zap` | Do `n` damage to a creature chosen at random from every other creature in play, friend or foe; with `who` "foe", from the opponent's creatures only. No Weakness or Resistance. | Anvilcloud Roc Prime • Lv. 68 |
@@ -184,7 +185,7 @@ them and reports which primitives fired and any script errors.
 | `regen` | At the end of its owner's turn, heal `n` damage from this creature. | lab only |
 | `retreat` | This creature's Retreat Cost is `n` less. | lab only |
 | `retreat_aid` | While this creature is on the Bench, its owner's Active's Retreat Cost is `n` less. | Triskelion Outrider |
-| `silence` | Every other creature's ability stops working while this creature is in play and has no Asleep, Paralyzed or Confused condition. (Game.silenced() does the work.) | Blackwax Abbot |
+| `silence` | Every other creature's ability stops working while this creature is in play and has no Asleep, Paralyzed or Confused condition. (GameStatus.silenced() does the work.) | Blackwax Abbot |
 | `spite` | When an attack knocks this creature out, the attacker takes `n` damage. | lab only |
 | `stasis` | No Evolution cards can be played while this creature is in play. | Relicwing Predator |
 | `thorns` | When an attack damages this creature, the attacker takes `n` damage. | Grandmaster of the Living Arch |
@@ -218,7 +219,7 @@ them and reports which primitives fired and any script errors.
 | `revive` | Put a Basic creature from your discard pile onto your Bench, at half HP with "half": true. With "who": "foe" it is the opponent's Basic and the opponent's Bench. | Rekindling Rite |
 | `scoop` | Return one of your creatures to your hand: its Basic card comes back, every other card on it is discarded. With "to": "deck" the creature and everything on it are shuffled into the deck instead. `aim` "bench" limits it to Benched creatures. | Brother Sable |
 | `scry` | Look at the top `n` cards of your deck (the opponent's with "who": "foe") and put them back in any order. | The Gilded Bestiary |
-| `search` | Search the deck for a card of kind `what`, put it into the hand, shuffle. With "show": true the card found is shown to the other player; with "may": true a person is asked whether to search at all. | Prospector’s Compass |
+| `search` | Search the deck for a card of kind `what`, put it into the hand, shuffle. The card found is held up for both players on its way; with "may": true a person is asked whether to search at all. | Prospector’s Compass |
 | `strip` | Discard `n` Energy from one of the opponent's creatures. With `n` above 1 it is "up to `n`": a person chooses which cards, and may choose fewer. | Sever the Facet |
 | `switch` | Switch your Active with one of your Benched creatures. | Exchange of Places |
 | `token_summon` | The card is played as a Basic creature with `hp` HP (10 if not given). In play it is a creature with no attacks that cannot retreat or be given Special Conditions, and knocking it out gives no Prize card. Its owner may discard it from play on their turn (creature menu). It does not count as the turn's Divine Tactic. | Bellstar Effigy |

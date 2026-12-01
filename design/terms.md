@@ -120,7 +120,7 @@ Show the number where there is one: "Braced 20", "Empowered +20", "Weakened −2
 | `storm` | **Storm** | Skyreach |
 | `void` | **Void** (was Veil on the crystal) | Noctis |
 | `neutral` | **Stone** | The Crownlands |
-| `native` | **Native**: a creature with no element and no magic (was mixed in with Stone). Most pay every attack with Raw Aether; one Stone cost makes a creature Stone. Not an Aether: no Crystal, no Weakness to it. Tactics have no element at all. | — |
+| `native` | **Native**: a creature with no element and no magic (was mixed in with Stone). Most pay every attack with Raw Aether; one Stone cost makes a creature Stone. Not an Aether: no basic Crystal, no Weakness to it. Twin Geode, which gives Raw Aether, is a Native Crystal. Tactics have no element at all. | — |
 | colourless cost | **Raw Aether** (was Prism Aether; before that colourless, "of any kind") | — |
 
 "Veil" stays only as lore (the King Behind the Veil), not as an element name.

@@ -8,4 +8,4 @@ func can_play(g: Game, p: int, c: Card) -> bool:
 
 
 func run(g: Game, p: int, c: Card, _target: Card) -> void:
-	await g.scry(p, 1 - p if c.data.get("who", "own") == "foe" else p, int(c.data.n))
+	await g.moves.scry(p, 1 - p if c.data.get("who", "own") == "foe" else p, int(c.data.n))

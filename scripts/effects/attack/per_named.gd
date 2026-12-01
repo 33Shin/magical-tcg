@@ -4,7 +4,7 @@ extends Effect
 
 func power(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var who: String = op.name
-	x.base += int(op.n) * g.creatures(x.p).filter(func(u: Card) -> bool: return u.data.name == who).size()
+	x.base += int(op.n) * g.rules.creatures(x.p).filter(func(u: Card) -> bool: return u.data.name == who).size()
 
 
 func ai_power(g: Game, x: Dictionary, op: Dictionary) -> void:

@@ -1,0 +1,490 @@
+class_name GameControls
+extends RefCounted
+## The human's mouse: hovering, dragging cards, targeting, the action window, and what
+## is drawn each frame.
+
+var g: Game
+
+## The size a dragged card is held at, close to the camera.
+const DRAG_S := 0.8
+## The dragged card is over the table, where releasing it plays it.
+var drag_ready := false
+var _shot_t := 0.0
+var _shot_i := 0
+var _fx_t := 0.0
+var _fx_next := 1.0
+
+
+func _init(game: Game) -> void:
+	g = game
+
+
+## The Prize window's Confirm button.
+func on_prize_pressed() -> void:
+	if g.phase == "prize" and g.prize_sel.size() == g.prize_need:
+		g.prize_confirmed.emit()
+
+
+func on_main_pressed() -> void:
+	if g.phase == "choose":
+		g.hud.confirm_pick()
+		return
+	if not g.rules.can_act() or g.P[0].active == null:
+		return
+	close_menu()
+	g.hud.hide_cards()
+	g.turn_done.emit()
+
+
+## One attack as the action window shows it: its cost, what it says, the damage it
+## would do now and where its coins fall.
+func _attack_entry(c: Card, i: int, live: bool) -> Dictionary:
+	var atk: Dictionary = g.rules.attacks_of(c)[i]
+	var foe: Card = g.P[1 - c.owner_id].active
+	var pv := g.combat.attack_preview(c, foe, atk)
+	var chips: Array = []
+	if pv.coin_before:
+		chips.append({"text": tr("Coin before the attack"), "coin": true, "col": Color(1.0, 0.86, 0.5)})
+	if pv.coin_after:
+		chips.append({"text": tr("Coin after the attack"), "coin": true, "col": Color(0.75, 0.88, 1.0)})
+	var ec: Dictionary = atk.get("extra_cost", {})
+	if not ec.is_empty():
+		var n_txt := tr("all") if str(ec.energy) == "all" else str(int(ec.energy))
+		var el_txt := (tr(DB.elem_name(ec.elem)) + " ") if ec.get("elem", "") != "" else ""
+		var dc := tr("Discard 1 %scrystal") % el_txt if n_txt == "1" else tr("Discard %s %scrystals") % [n_txt, el_txt]
+		chips.append({"text": dc, "col": Color(1.0, 0.62, 0.5)})
+	if pv.weak:
+		chips.append({"text": tr("Weakness ×2"), "col": Color(1.0, 0.55, 0.45)})
+	if pv.resist:
+		chips.append({"text": tr("Resistance −20"), "col": Color(0.7, 0.82, 1.0)})
+	if pv.blocked:
+		chips.append({"text": tr("Reduced to 0 by the Defender"), "col": Color(0.7, 0.82, 1.0)})
+	if pv.may_fail:
+		chips.append({"text": tr("May fail"), "col": Color(1.0, 0.62, 0.5)})
+	if pv.vary:
+		chips.append({"text": tr("Damage is rolled"), "col": Color(0.85, 0.8, 1.0)})
+	var dmg := ""
+	if pv.fails:
+		dmg = "—"
+	elif pv.open:
+		dmg = "%d+" % pv.lo
+	elif pv.lo != pv.hi:
+		dmg = "%d – %d" % [pv.lo, pv.hi]
+	elif pv.hi > 0 or pv.printed > 0:
+		dmg = str(pv.hi)
+	# What is printed on the card, where the damage now differs from it.
+	var printed := ""
+	if pv.printed > 0 and (pv.lo != pv.printed or pv.hi != pv.printed):
+		printed = tr("printed %d") % pv.printed
+	# Only the Active's attacks can be used; on the Bench they are there to be read.
+	var why := g.combat.attack_why(c.owner_id, i) if live else ""
+	return {"id": "atk:%d" % i, "kind": "attack", "name": atk.name, "cost": atk.cost, "text": I18n.card(atk.get("text", "")), "dmg": dmg, "printed": printed,
+		"chips": chips, "on": live and why == "", "why": why, "read_only": not live,
+		"hot": pv.weak, "cold": pv.resist or pv.blocked}
+
+
+## Pop up the action window for one of the human's creatures: every attack and ability
+## in full, with what it costs, what it does and the damage it would do now, then the
+## things that can be done with the creature itself.
+func open_menu(c: Card) -> void:
+	g.sel = c
+	c.armed = true
+	g.table.layout_field(0, 0.22)
+	g.sfx("hover", -8.0, 0.8)
+	var items: Array = []
+	var is_active: bool = c == g.P[0].active
+	var ab: Dictionary = c.data.get("ability", {})
+	# Only an ability the player uses goes in the window; passive and on-summon ones
+	# are read on the card.
+	if ab.get("kind", "") == "active":
+		var why := ""
+		if not g.rules.can_use_ability(c):
+			why = tr("Already used this turn") if c.ability_used else tr("Cannot be used now")
+		items.append({"id": "abil", "kind": "ability", "name": ab.get("name", tr("Ability")), "cost": [], "text": I18n.card(ab.get("text", "")), "dmg": "", "printed": "",
+			"chips": [{"text": tr("Once a turn"), "col": Color(0.8, 0.9, 1.0)}],
+			"on": g.rules.can_use_ability(c), "why": why, "read_only": false, "hot": false, "cold": false})
+	# The ability first, then the attacks: the order they are printed on the card.
+	for i in g.rules.attacks_of(c).size():
+		items.append(_attack_entry(c, i, is_active))
+	var cost := g.rules.retreat_cost(0)
+	var pay := tr("free") if cost == 0 else tr("pay %d Aether") % cost
+	if is_active:
+		items.append({"id": "retreat", "kind": "action", "name": tr("Withdraw"), "text": pay, "on": g.rules.can_retreat(0)})
+	else:
+		items.append({"id": "swap", "kind": "action", "name": tr("Promote"), "text": tr("withdraw, %s") % pay, "on": g.rules.can_retreat(0)})
+	if c.data.get("token", false):
+		items.append({"id": "discard", "kind": "action", "name": tr("Discard from play"), "text": "", "on": g.rules.can_act() and g.rules.creatures(0).size() > 1})
+	items.append({"id": "view", "kind": "action", "name": tr("Bound cards"), "text": "", "on": true})
+	var at: Vector2 = g.cam.unproject_position(c.home[0]) + Vector2(110, -240)
+	g.hud.show_actions(c.data.name, tr("%d / %d HP") % [c.hp, c.max_hp], items, at, DB.col(c.data.elem))
+	g.refresh()
+
+
+func close_menu() -> void:
+	g.hud.hide_menu()
+	if g.sel != null:
+		g.sel.armed = false
+		g.sel = null
+		if g.P.size() == 2:
+			g.table.layout_field(0, 0.2)
+			g.refresh()
+
+
+## A button in the creature menu was pressed.
+func on_action(id: String) -> void:
+	if id.begins_with("opt:"):
+		if g.phase == "choose":
+			g.choice_made.emit(int(id.substr(4)))
+		return
+	var c := g.sel
+	close_menu()
+	if c == null:
+		return
+	if id == "view":
+		g.choices.view_creature(c)
+		return
+	if not g.rules.can_act() or g.setup:
+		return
+	g.busy += 1
+	if id.begins_with("atk:"):
+		var i := int(id.substr(4))
+		if g.rules.can_use_attack(0, i):
+			await g.combat.attack(0, i)
+			g.busy -= 1
+			g.turn_done.emit()
+			return
+	elif id == "abil":
+		if g.rules.can_use_ability(c):
+			await g.combat.use_ability(c)
+	elif id == "discard":
+		if c.data.get("token", false) and g.rules.creatures(0).size() > 1:
+			await g.moves.discard_token(c)
+	elif g.rules.can_retreat(0):
+		var b: Card = c
+		if id == "retreat":
+			b = g.P[0].bench[0]
+			if g.P[0].bench.size() > 1:
+				# Only the retreat itself is told to an online opponent.
+				g.asking = 0
+				b = await g.choices.pick_target(g.P[0].active, g.P[0].bench.duplicate(), false)
+		if b != null and g.P[0].bench.has(b):
+			await g.combat.retreat(0, b)
+	g.busy -= 1
+	g.refresh()
+
+
+func unhandled_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		if e.pressed:
+			_press(e.double_click)
+		else:
+			_release()
+	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_RIGHT and e.pressed:
+		if g.phase == "target":
+			g.target_chosen.emit(null)
+		elif g.sel != null:
+			close_menu()
+		elif g.hud.browser != null:
+			if not g.hud.browser_pick:
+				g.hud.hide_cards()
+		elif g.P.size() == 2 and g.drag == null and g.hover_hand >= 0:
+			g.hand_peek = not g.hand_peek
+		elif g.P.size() == 2 and g.drag == null:
+			var c := g.rules.creature_of(_field_at_mouse())
+			if c != null:
+				g.choices.view_creature(c)
+	elif Settings.pressed(e, "auto") and not g.online:
+		g.auto = not g.auto
+		close_menu()
+		g.refresh()
+
+
+func _ray_hit(o: Vector3, d: Vector3, xf: Transform3D, ext_down := 0.0) -> float:
+	var inv := xf.affine_inverse()
+	var lo := inv * o
+	var ld := inv.basis * d
+	if absf(ld.z) < 0.00001:
+		return -1.0
+	var t := -lo.z / ld.z
+	if t < 0.0:
+		return -1.0
+	var h := lo + ld * t
+	if absf(h.x) <= CardMesh.W * 0.5 and h.y <= CardMesh.H * 0.5 and h.y >= -CardMesh.H * 0.5 - ext_down:
+		return t
+	return -1.0
+
+
+func _mouse_on_plane(y: float) -> Vector3:
+	var m := g.mouse_pos
+	var o := g.cam.project_ray_origin(m)
+	var d := g.cam.project_ray_normal(m)
+	if absf(d.y) < 0.0001:
+		return Vector3.ZERO
+	return o + d * ((y - o.y) / d.y)
+
+
+## The field card under the mouse (nearest to the camera), or null.
+func _field_at_mouse() -> Card:
+	var o := g.cam.project_ray_origin(g.mouse_pos)
+	var d := g.cam.project_ray_normal(g.mouse_pos)
+	var best: Card = null
+	var bt := INF
+	for c: Card in g.rules.field_cards():
+		var t := _ray_hit(o, d, c.global_transform)
+		if t >= 0.0 and t < bt:
+			bt = t
+			best = c
+	return best
+
+
+## A card under the mouse that can be looked at but not played with: the top of either
+## discard pile, or the Field card.
+func _extra_at_mouse() -> Card:
+	var o := g.cam.project_ray_origin(g.mouse_pos)
+	var d := g.cam.project_ray_normal(g.mouse_pos)
+	for p in 2:
+		var pile: Array = g.P[p].grave
+		if not pile.is_empty() and _ray_hit(o, d, pile[-1].global_transform) >= 0.0:
+			return pile[-1]
+	if g.field != null and _ray_hit(o, d, g.field.global_transform) >= 0.0:
+		return g.field
+	return null
+
+
+## The human's Prize card under the mouse, or null.
+func _prize_at_mouse() -> Card:
+	var o := g.cam.project_ray_origin(g.mouse_pos)
+	var d := g.cam.project_ray_normal(g.mouse_pos)
+	for c: Card in g.P[0].prizes:
+		if _ray_hit(o, d, c.global_transform) >= 0.0:
+			return c
+	return null
+
+
+func _update_hover() -> void:
+	if g.P.size() < 2:
+		return
+	var m := g.mouse_pos
+	var o := g.cam.project_ray_origin(m)
+	var d := g.cam.project_ray_normal(m)
+	var hh := -1
+	var hand: Array = g.P[0].hand
+	var n := hand.size()
+	# A choice window put aside leaves the table free to be looked at (not played on).
+	var free := (g.hud.browser == null and g.phase != "choose") or (g.hud.tucked and not g.hud.viewing())
+	if free and g.drag == null and g.phase != "target" and g.phase != "promote" and g.phase != "prize" and not g.over:
+		# Resting slots decide first, so sliding sideways switches cards even while the
+		# enlarged hovered card overlaps its neighbours; its raised part is the fallback.
+		# The leftmost card lies on top, so it is asked first.
+		for i in n:
+			if hand[i].flying:
+				continue
+			if _ray_hit(o, d, g.table.slot_xf(g.table.hand_slot(0, i, n)), 1.0) >= 0.0:
+				hh = i
+				break
+		if hh < 0 and g.hover_hand >= 0 and g.hover_hand < n and _ray_hit(o, d, g.table.slot_xf(g.table.hand_slot(0, g.hover_hand, n, g.hover_hand)), 1.0) >= 0.0:
+			hh = g.hover_hand
+	if hh != g.hover_hand:
+		g.hover_hand = hh
+		if hh >= 0:
+			g.sfx("hover", -14.0)
+		else:
+			g.hand_peek = false
+		g.table.layout_hand(0, 0.14)
+	var raw: Card = null
+	if hh < 0 and g.drag == null and free:
+		raw = _field_at_mouse()
+		# A face-down creature cannot be looked at or clicked.
+		if raw != null and g.rules.creature_of(raw).hidden:
+			raw = null
+	g.hover = g.rules.creature_of(raw)
+	# Over the opponent's hand: say how many cards they hold.
+	var foe_n: int = g.P[1].hand.size()
+	var on_foe := false
+	if hh < 0 and g.drag == null and g.hud.browser == null and g.phase != "prize":
+		for c: Card in g.P[1].hand:
+			if not c.flying and _ray_hit(o, d, c.global_transform) >= 0.0:
+				on_foe = true
+				break
+	g.hud.set_tip((tr("Opponent's hand: %d card") if foe_n == 1 else tr("Opponent's hand: %d cards")) % foe_n if on_foe else "", m)
+	# While a card window is open it drives the preview itself.
+	if not free or g.phase == "prize":
+		return
+	# Discard piles and the Field can be inspected, but are never a play target.
+	if raw == null and hh < 0 and g.drag == null:
+		raw = _extra_at_mouse()
+	if g.hand_peek and hh >= 0 and hh < n and g.drag == null:
+		raw = hand[hh]
+		if raw.data.type == "unit":
+			g.hud.show_preview(raw.face_tex, int(raw.data.hp))
+			return
+	var live: bool = raw != null and raw.data.type == "unit" and (raw.zone == "active" or raw.zone == "bench")
+	g.hud.show_preview(raw.face_tex if raw != null else null, raw.max_hp if live else -1, raw.max_hp - raw.hp if live else 0, g.status.status_text(raw) if live else "")
+
+
+func _press(twice := false) -> void:
+	if g.over or g.P.size() < 2:
+		return
+	if g.phase == "choose":
+		# With the choice window put away the table can be looked into: a click opens
+		# a discard pile or a creature, the next click closes it again.
+		if g.hud.tucked:
+			if g.hud.viewing():
+				g.hud.hide_cards()
+			elif g.hover != null:
+				g.choices.view_creature(g.hover)
+			else:
+				var pile := _extra_at_mouse()
+				if pile != null and pile.zone == "grave":
+					g.choices.view_pile(pile.owner_id)
+		return
+	if g.hud.browser != null:
+		g.hud.hide_cards()
+		return
+	var had := g.sel
+	close_menu()
+	if g.phase == "target":
+		if g.hover != null and g.target_opts.has(g.hover):
+			g.target_chosen.emit(g.hover)
+	elif g.phase == "promote":
+		if g.hover != null and g.P[0].bench.has(g.hover):
+			g.target_chosen.emit(g.hover)
+	elif g.phase == "prize":
+		var pz := _prize_at_mouse()
+		if pz != null and twice and g.prize_need == 1:
+			# A double-click on the one Prize asked for takes it at once.
+			if not g.prize_sel.has(pz):
+				g.combat.toggle_prize(pz)
+			g.prize_confirmed.emit()
+		elif pz != null:
+			g.combat.toggle_prize(pz)
+	elif g.rules.can_act() and g.hover_hand >= 0 and g.hover_hand < g.P[0].hand.size():
+		var c: Card = g.P[0].hand[g.hover_hand]
+		if g.rules.playable(c):
+			g.drag = c
+			c.calm = false
+			c.set_glow(Game.COL_PLAY, 1.3)
+			g.hover_hand = -1
+			g.table.layout_hand(0, 0.2)
+			g.refresh()
+		else:
+			c.nudge()
+	elif g.hover != null:
+		# Your own creatures open the action menu, which has the option to look at them;
+		# when you cannot act, a click on them does nothing. The opponent's creatures
+		# have no menu, so a click looks at them.
+		if g.rules.creatures(0).has(g.hover):
+			if g.rules.can_act() and not g.setup and g.hover != had:
+				open_menu(g.hover)
+		else:
+			g.choices.view_creature(g.hover)
+	else:
+		var x := _extra_at_mouse()
+		if x != null and x.zone == "grave":
+			g.choices.view_pile(x.owner_id)
+
+
+## Whether the cursor is over the play area rather than the hand, so that letting go
+## of a dragged card plays it. The Bench reaches down close to the hand fan.
+func _over_table() -> bool:
+	return g.mouse_pos.y < g.get_viewport().get_visible_rect().size.y * 0.8
+
+
+func _release() -> void:
+	if g.drag == null:
+		return
+	var c := g.drag
+	g.drag = null
+	drag_ready = false
+	c.set_hot(false)
+	if g.drop_t != null:
+		g.drop_t.set_hot(false)
+		g.drop_t = null
+	if not (_over_table() and g.rules.playable(c)):
+		c.set_orb(false)
+	if _over_table() and g.rules.playable(c):
+		# Dropping straight onto a creature picks it as the target.
+		g.moves.play_card(0, c, g.rules.creature_of(_field_at_mouse()))
+	else:
+		g.table.layout_hand(0, 0.25)
+		g.refresh()
+
+
+func process(dt: float) -> void:
+	# Camera shake: a smooth rumble rather than per-frame noise, so it reads as a jolt.
+	g.trauma = maxf(g.trauma - dt * 1.9, 0.0)
+	var k := g.trauma * g.trauma
+	var st := Time.get_ticks_msec() * 0.001
+	g.cam.h_offset = (sin(st * 83.0) + sin(st * 47.0 + 1.7)) * 0.11 * k
+	g.cam.v_offset = (sin(st * 91.0 + 0.6) + sin(st * 53.0 + 4.1)) * 0.11 * k
+
+	_update_hover()
+
+	if g.drag != null:
+		# Over the table the card is ready to play: its highlight swells, pulses and
+		# turns orange. Back over the hand it returns to the resting blue outline.
+		var ready := _over_table() and g.rules.playable(g.drag)
+		if ready != drag_ready:
+			drag_ready = ready
+			g.drag.set_glow(Game.COL_DROP if ready else Game.COL_PLAY, 1.3)
+			g.drag.set_hot(ready)
+			# Over the table an Energy card is drawn through a vortex into an orb of
+			# its element, small enough to see exactly which creature it is held over.
+			if g.drag.data.type == "energy":
+				g.drag.set_orb(ready)
+				g.sfx("cast", -13.0, 1.7 if ready else 1.3)
+				if ready:
+					g.fx.burst(g.drag.position, DB.col(g.drag.data.elem), 14, 1.4, false, 0.4, 0.05)
+		var m := g.mouse_pos
+		var target := g.cam.project_ray_origin(m) + g.cam.project_ray_normal(m) * 5.0
+		var size := DRAG_S
+		# The creature a card would land on lights up while the card is held over it.
+		var aim: Card = null
+		if ready and g.rules.needs_target(g.drag):
+			var under := g.rules.creature_of(_field_at_mouse())
+			if under != null and g.rules.targets_for(0, g.drag).has(under):
+				aim = under
+		if aim != g.drop_t:
+			if g.drop_t != null:
+				g.drop_t.set_hot(false)
+			g.drop_t = aim
+			if aim != null:
+				aim.set_hot(true)
+				g.sfx("hover", -12.0, 1.2)
+			g.refresh()
+		# A stiff, critically damped spring: the card trails the cursor slightly and
+		# leans with its speed (see Card._process), then keeps that momentum on release.
+		g.drag.settle(target, g.cam_q, size, 0.11, 1.0)
+
+	# targeting arrow
+	if g.phase == "target" and g.target_src != null:
+		var to := _mouse_on_plane(0.3)
+		var col := Color(1.0, 0.4, 0.2)
+		if g.target_src.data.type != "tactic" or not Effects.of("tactic", g.target_src.data.fx).hostile() or Game.OWN_AIMS.has(g.rules.tactic_aim(g.target_src)):
+			col = (DB.col(g.target_src.data.elem) as Color).lightened(0.2)
+		if g.hover != null and g.target_opts.has(g.hover):
+			to = g.hover.position + Vector3(0, 0.15, 0)
+		g.fx.arrow_show(g.target_src.position, to, col)
+	elif g.fx_demo:
+		_fx_t += dt
+		var sw := sin(_fx_t * 0.8)
+		if fmod(_fx_t, 6.0) < 3.0:
+			g.fx.arrow_show(Vector3(0, 0.3, 1.2), Vector3(5.5 * sw, 0.3, -3.3), Color(1.0, 0.4, 0.2))
+		else:
+			g.fx.arrow_show(Vector3(-4.4, 0.3, 3.3), Vector3(4.0 + sw, 0.3, 3.3), Color(0.3, 0.7, 1.0))
+		if _fx_t >= _fx_next:
+			_fx_next = _fx_t + 1.6
+			g.table.fx_draw()
+	else:
+		g.fx.arrow_hide()
+
+	if g.shot_dir != "":
+		_shot_t += dt
+		if _shot_t >= g.shot_next:
+			g.shot_next += g.shot_dt
+			var img := g.get_viewport().get_texture().get_image()
+			img.resize(1120, 630, Image.INTERPOLATE_BILINEAR)
+			img.save_png("%s/shot_%03d.png" % [g.shot_dir, _shot_i])
+			_shot_i += 1
+		if _shot_t >= g.shot_end:
+			g.get_tree().quit()

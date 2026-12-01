@@ -34,4 +34,4 @@ func use(g: Game, c: Card, ab: Dictionary, target: Card) -> void:
 		if opts.is_empty():
 			return
 		target = ai_pick(g, c, ab, opts)
-	await g.swap_active(1 - c.owner_id, target)
+	await g.combat.swap_active(1 - c.owner_id, target)

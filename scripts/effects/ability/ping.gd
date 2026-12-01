@@ -11,7 +11,7 @@ func needs_target() -> bool:
 
 
 func targets(g: Game, c: Card, _ab: Dictionary) -> Array:
-	return g.creatures(1 - c.owner_id)
+	return g.rules.creatures(1 - c.owner_id)
 
 
 ## Finish off whatever it can, otherwise chip the Active.
@@ -28,4 +28,4 @@ func use(g: Game, c: Card, ab: Dictionary, target: Card) -> void:
 	await g.wait(g.fx.projectile(c.position, target.position, col, 0.35, 1.6, 0.6))
 	g.fx.impact(target.position, col, 0.8)
 	g.sfx("hit", -4.0)
-	g.deal(target, int(ab.n))
+	g.status.deal(target, int(ab.n))

@@ -1,0 +1,267 @@
+class_name GameChoices
+extends RefCounted
+## The choices a player makes during an effect: picking cards, creatures and options,
+## coin flips, and showing cards.
+
+var g: Game
+
+
+func _init(game: Game) -> void:
+	g = game
+
+
+## Let the human pick one of `opts` with the targeting arrow. Returns null if cancelled.
+## In an online game the pick is the opponent's when it is theirs to make, and a pick
+## made here is passed on to them unless `share` is false.
+func pick_target(src: Card, opts: Array, share := true) -> Card:
+	if g.online and g.asking == 1:
+		var k := int((await g.netplay.take("t"))[1])
+		return opts[k] if k >= 0 and k < opts.size() else null
+	var t: Variant = null
+	if g.online and g.bot:
+		t = opts[randi() % opts.size()] if not opts.is_empty() else null
+	else:
+		var prev := g.phase
+		g.phase = "target"
+		g.target_src = src
+		g.target_opts = opts
+		g.hud.set_hint(tr("Choose a creature for %s   ·   right-click to cancel") % src.data.name)
+		g.refresh()
+		t = await g.target_chosen
+		g.phase = prev
+		g.target_src = null
+		g.target_opts = []
+		g.fx.arrow_hide()
+		g.hud.set_hint("")
+		g.refresh()
+	if g.online and share:
+		g.net.send(["t", opts.find(t)])
+	return t as Card
+
+
+## Show the human a window of cards and wait until one is picked. Returns its index.
+func choose_card(title: String, items: Array) -> int:
+	var picks := await choose_cards(title, items, 1)
+	return picks[0] if not picks.is_empty() else 0
+
+
+## Show the human a window of cards and wait until `need` of them are picked and
+## confirmed (never more than can be picked). Returns their indices in the order picked.
+func choose_cards(title: String, items: Array, need: int, least := -1) -> Array:
+	var open: Array = range(items.size()).filter(func(i: int) -> bool: return items[i].get("on", true))
+	need = mini(need, open.size())
+	var picks: Array = []
+	if need <= 0:
+		return picks
+	if g.online and g.asking == 1:
+		# An "up to" pick comes padded with -1 for the cards not taken.
+		for k in need:
+			var got := int((await g.netplay.take("c"))[1])
+			if got >= 0:
+				picks.append(got)
+		return picks
+	if g.online and g.bot:
+		open.shuffle()
+		picks = open.slice(0, need)
+		for i: int in picks:
+			g.net.send(["c", i])
+		return picks
+	var prev := g.phase
+	g.phase = "choose"
+	g.controls.close_menu()
+	g.hud.show_cards(title, items, true, need, least)
+	g.refresh()
+	picks = await g.cards_chosen
+	g.hud.hide_cards()
+	g.phase = prev
+	g.refresh()
+	if g.online:
+		for i: int in picks:
+			g.net.send(["c", i])
+		for k in need - picks.size():
+			g.net.send(["c", -1])
+	return picks
+
+
+## Show the human a short list of named options and wait until one is picked. Returns
+## its index.
+func choose_option(title: String, labels: Array) -> int:
+	if g.online and g.asking == 1:
+		return clampi(int((await g.netplay.take("c"))[1]), 0, labels.size() - 1)
+	if g.online and g.bot:
+		var b := randi() % labels.size()
+		g.net.send(["c", b])
+		return b
+	var prev := g.phase
+	g.phase = "choose"
+	g.controls.close_menu()
+	var items: Array = []
+	for i in labels.size():
+		items.append({"id": "opt:%d" % i, "text": String(labels[i]), "on": true})
+	var vs := g.get_viewport().get_visible_rect().size
+	g.hud.show_menu(title, items, Vector2(vs.x * 0.5 - 140.0, vs.y * 0.36), true)
+	g.refresh()
+	var i: int = await g.choice_made
+	g.hud.hide_menu()
+	g.phase = prev
+	g.refresh()
+	i = clampi(i, 0, labels.size() - 1)
+	if g.online:
+		g.net.send(["c", i])
+	return i
+
+
+## Show the cards in `datas` to the person at this screen for a few seconds; a click
+## on the window's Close button ends it sooner. Nothing is shown in a game without one.
+func reveal(title: String, datas: Array) -> void:
+	if g.auto or datas.is_empty():
+		return
+	g.hud.show_cards(title, datas.map(func(d: Dictionary) -> Dictionary: return g.table.tile(d)), false)
+	var timer := g.get_tree().create_timer(2.5 + 0.5 * datas.size())
+	while timer.time_left > 0.0 and g.hud.viewing():
+		await g.get_tree().process_frame
+	if g.hud.viewing():
+		g.hud.hide_cards()
+
+
+## Fly `cards` to the middle of the screen and hold them up face up side by side, where
+## both players see them. The cards are left hanging: the caller sends them on.
+func show_cards(cards: Array, hold := 1.2) -> void:
+	var n := cards.size()
+	if n == 0:
+		return
+	# A long row is spaced tighter and its cards shrink so that it stays on screen.
+	var sp := minf(1.1, 5.6 / float(n))
+	var s := 0.8 * minf(1.0, sp / 1.1)
+	g.sfx("draw", -4.0, 0.85)
+	for i in n:
+		var c: Card = cards[i]
+		g.table.printed(c)
+		c.flying = true
+		c.set_glow(Color.WHITE, 0.0)
+		var x := (float(i) - float(n - 1) * 0.5) * sp
+		c.move(g.cam_xf * Vector3(x, 0.25, -5.0 + 0.01 * i), g.cam_q, s, 0.45, g.cam_xf.basis * Vector3(0, 0.5, 0.8), Tween.TRANS_CUBIC, Tween.EASE_OUT)
+		if i < n - 1:
+			await g.wait(0.07)
+	await g.wait(0.45 + hold + minf(0.15 * (n - 1), 1.2))
+
+
+## Hold `cards` up for both players, then let them drop into player `p`'s hand. Each
+## card must already be out of its old zone, lying where it starts from.
+func reveal_to_hand(p: int, cards: Array) -> void:
+	if cards.is_empty():
+		return
+	await show_cards(cards)
+	for c: Card in cards:
+		c.zone = "hand"
+		g.P[p].hand.append(c)
+		c.flying = false
+	g.sfx("draw", -6.0, 1.0)
+	g.table.layout_hand(p, 0.32)
+	await g.wait(0.45)
+	g.refresh()
+
+
+## Open a window showing every card in a discard pile, newest first.
+func view_pile(p: int) -> void:
+	var items: Array = []
+	var pile: Array = g.P[p].grave
+	for i in range(pile.size() - 1, -1, -1):
+		items.append(g.table.tile(pile[i].data))
+	g.hud.show_cards((tr("Your Ashes  ·  %d cards") if p == 0 else tr("Opponent's Ashes  ·  %d cards")) % pile.size(), items, false)
+
+
+## Open a window showing a creature with everything attached to it: its earlier
+## stages, Gear and Energy.
+func view_creature(c: Card) -> void:
+	var where := tr("Vanguard") if c.zone == "active" else tr("Reserve")
+	var st := g.status.status_text(c)
+	var items: Array = [g.table.tile(c.data, true, tr("%s  ·  HP %d  ·  %d damage") % [where, c.max_hp, c.max_hp - c.hp])]
+	items[0].note = st
+	for i in range(c.under.size() - 1, -1, -1):
+		items.append(g.table.tile(c.under[i].data, true, tr("Ascended from")))
+	if c.tool != null:
+		items.append(g.table.tile(c.tool.data, true, tr("Relic")))
+	for e: Card in c.attached:
+		items.append(g.table.tile(e.data, true, tr("Crystal")))
+	var title := tr("%s  ·  %d Aether") % [c.data.name, g.rules.energy_pool(c).size()]
+	if st != "":
+		title += "  ·  " + st
+	g.hud.show_cards(title, items, false)
+
+
+## Flip a coin for card `at`. Returns true for heads.
+func flip(at: Card) -> bool:
+	return (await flips(1, at))[0]
+
+
+## Flip `n` coins for card `at`, all at the same time, in the coin toss window. Returns
+## true for each heads, in order. `tags` may name what each coin is flipped for.
+func flips(n: int, at: Card = null, tags: Array = []) -> Array:
+	var res: Array = []
+	for i in n:
+		res.append(g.rng.randf() < 0.5)
+	if n <= 0:
+		return res
+	if g.coin_tex.is_empty():
+		g.coin_tex = [g.table.load_image_tex("res://art/coin/heads"), g.table.load_image_tex("res://art/coin/tails")]
+	g.sfx("tap", -5.0, 1.6)
+	await g.hud.coin_toss(res, g.coin_tex[0], g.coin_tex[1], at.data.name if at != null else "", tags)
+	g.sfx("land", -6.0, 1.7 if res.has(true) else 1.2)
+	for heads: bool in res:
+		g.journal.note(tr("coin flip: %s") % (tr("heads") if heads else tr("tails")), "#heads" if heads else "#tails")
+	# Long enough for the result to be read and the window to have gone before
+	# anything else happens.
+	await g.wait(1.4)
+	return res
+
+
+## Have player `p` choose up to `n` cards of kind `what` from their hand.
+func pick_hand(p: int, n: int, title: String, what := "any") -> Array:
+	var out: Array = []
+	# A person picks all of them in one window.
+	if g.human(p):
+		var all: Array = g.P[p].hand.filter(func(h: Card) -> bool: return DB.matches(h.data, what))
+		var take := mini(n, all.size())
+		if take > 0:
+			var label := title if take == 1 else tr("%s  (%d cards)") % [title, take]
+			for i: int in await choose_cards(label, all.map(func(h: Card) -> Dictionary: return g.table.tile(h.data)), take):
+				if i >= 0 and i < all.size() and not out.has(all[i]):
+					out.append(all[i])
+		return out
+	for k in n:
+		var opts: Array = g.P[p].hand.filter(func(h: Card) -> bool: return not out.has(h) and DB.matches(h.data, what))
+		if opts.is_empty():
+			break
+		out.append(g.ai.spare_card(p, opts))
+	return out
+
+
+## Have player `p` choose one of their Benched creatures: the human clicks one, the AI
+## takes the best fighter.
+func pick_bench(p: int, hint: String) -> Card:
+	var pl: Dictionary = g.P[p]
+	if pl.bench.is_empty():
+		return null
+	var c: Card = null
+	if g.online and p == 1:
+		var k := int((await g.netplay.take("b"))[1])
+		if k >= 0 and k < pl.bench.size():
+			c = pl.bench[k]
+	elif not g.auto and p == 0 and not (g.online and g.bot):
+		var prev := g.phase
+		g.phase = "promote"
+		g.controls.close_menu()
+		g.hud.hide_cards()
+		g.hud.set_hint(hint)
+		g.refresh()
+		var t: Variant = await g.target_chosen
+		c = t as Card
+		g.phase = prev
+		g.hud.set_hint("")
+		g.refresh()
+	if c == null or not pl.bench.has(c):
+		c = g.combat.best_bench(p)
+	if g.online and p == 0:
+		g.net.send(["b", pl.bench.find(c)])
+	return c

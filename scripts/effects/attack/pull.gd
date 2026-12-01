@@ -14,10 +14,10 @@ func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 		if u.hp < t.hp:
 			t = u
 	if g.human(x.p) and bench.size() > 1:
-		var pick := await g.pick_target(x.a, bench.duplicate())
+		var pick := await g.choices.pick_target(x.a, bench.duplicate())
 		if pick != null:
 			t = pick
-	await g.swap_active(foe, t)
+	await g.combat.swap_active(foe, t)
 
 
 func ai_score(g: Game, x: Dictionary, _op: Dictionary) -> float:

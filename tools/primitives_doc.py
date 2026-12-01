@@ -63,10 +63,11 @@ spot or evolves. New primitives should reuse them rather than add their own stat
 | `root` | it cannot retreat |
 | `bond` | if an attack knocks it out, the attacker is knocked out too |
 
-Other shared building blocks in `scripts/game.gd`: `devolve`, `scoop`, `revive`,
-`mill`, `scry`, `pick_hand`, `discard_from_hand`, `return_to_deck`, `search_deck`,
-`recover`, `attach_from_grave`, `discard_energy`, `swap_active`, `afflict`, `heal`,
-`deal`, `bench_hit`, `flip`.
+Other shared building blocks, in the game's parts under `scripts/game/`:
+`g.moves`: `devolve`, `scoop`, `revive`, `mill`, `scry`, `discard_from_hand`,
+`return_to_deck`, `search_deck`, `recover`, `attach_from_grave`, `discard_energy`;
+`g.status`: `afflict`, `heal`, `deal`, `bench_hit`; `g.choices`: `pick_hand`, `flip`;
+`g.combat`: `swap_active`.
 
 ## Trying a primitive out
 

@@ -8,4 +8,4 @@ func can_use(g: Game, c: Card, _ab: Dictionary) -> bool:
 
 func use(g: Game, c: Card, ab: Dictionary, _target: Card) -> void:
 	for i in int(ab.n):
-		await g.draw_card(c.owner_id)
+		await g.moves.draw_card(c.owner_id)

@@ -3,7 +3,7 @@ extends Effect
 
 
 func power(g: Game, x: Dictionary, op: Dictionary) -> void:
-	if await g.flip(x.a):
+	if await g.choices.flip(x.a):
 		x.base += int(op.n)
 
 

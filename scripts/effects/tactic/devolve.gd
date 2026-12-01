@@ -17,20 +17,20 @@ func run(g: Game, p: int, c: Card, target: Card) -> void:
 	await g.wait(g.fx.projectile(c.position, target.position, DB.col(c.data.elem), 0.4, 2.2, 0.8))
 	var n := 1
 	if c.data.get("rank", "") == "choose" and target.under.size() > 1 and g.human(p):
-		var k: int = await g.choose_option(I18n.t("Take off which cards?"), [I18n.t("The top Ascension card only"), I18n.t("Every Ascension card")])
+		var k: int = await g.choices.choose_option(I18n.t("Take off which cards?"), [I18n.t("The top Ascension card only"), I18n.t("Every Ascension card")])
 		n = target.under.size() if k == 1 else 1
 	var to: String = c.data.get("to", "hand")
 	for i in n:
 		if target.under.is_empty():
 			break
-		target = await g.devolve(target, to)
+		target = await g.moves.devolve(target, to)
 
 
 ## The AI uses it against the opponent's evolved creatures, never on its own.
 func ai_wants(g: Game, p: int, c: Card) -> bool:
 	if c.data.get("aim", "") == "evolved":
 		return false
-	return not g.aim_targets(p, "foe_evolved").is_empty()
+	return not g.rules.aim_targets(p, "foe_evolved").is_empty()
 
 
 func ai_target(g: Game, p: int, _c: Card, opts: Array) -> Card:

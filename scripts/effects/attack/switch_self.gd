@@ -9,6 +9,6 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	if a.hp <= 0:
 		return
 	if not op.get("random", false):
-		await g.force_switch(p)
+		await g.combat.force_switch(p)
 	elif g.P[p].active != null and not g.P[p].bench.is_empty():
-		await g.swap_active(p, g.any_of(g.P[p].bench))
+		await g.combat.swap_active(p, g.rules.any_of(g.P[p].bench))

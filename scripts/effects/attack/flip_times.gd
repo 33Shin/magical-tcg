@@ -10,7 +10,7 @@ func _coins(x: Dictionary, op: Dictionary) -> int:
 
 func power(g: Game, x: Dictionary, op: Dictionary) -> void:
 	# All the coins are flipped at the same time.
-	var heads: int = (await g.flips(_coins(x, op), x.a)).count(true)
+	var heads: int = (await g.choices.flips(_coins(x, op), x.a)).count(true)
 	x.base += heads * int(op.each)
 
 

@@ -6,7 +6,7 @@ extends Effect
 func power(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var a: Card = x.a
 	var cost: Array = x.atk.cost
-	var pool := g.energy_pool(a)
+	var pool := g.rules.energy_pool(a)
 	var extra: int = pool.size() - cost.size()
 	if op.has("elem"):
 		# Energy of other elements pays the rest of the cost first.

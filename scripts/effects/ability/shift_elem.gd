@@ -27,9 +27,9 @@ func use(g: Game, c: Card, _ab: Dictionary, target: Card) -> void:
 	d.elem = target.data.elem
 	d.was = c.data.get("was", c.data.name)
 	c.data = d
-	g.reface(c)
+	g.table.reface(c)
 	var col: Color = DB.col(d.elem)
-	g.note(I18n.t("%s is now %s") % [c.data.name, I18n.t(DB.elem_name(d.elem))])
+	g.journal.note(I18n.t("%s is now %s") % [c.data.name, I18n.t(DB.elem_name(d.elem))])
 	c.wave(col)
 	g.fx.number(c.position + Vector3(0, 0.6, 0), I18n.t(DB.elem_name(d.elem)), col)
 	await g.wait(0.4)
@@ -40,7 +40,7 @@ func _wanted(g: Game, c: Card, opts: Array) -> Card:
 	if foe == null:
 		return null
 	for u: Card in opts:
-		if u.data.elem == g.weak_of(foe):
+		if u.data.elem == g.status.weak_of(foe):
 			return u
 	return null
 

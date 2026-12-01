@@ -26,6 +26,13 @@ static func card_title_font() -> Font:
 	return _card_font(CARD_TITLE, true)
 
 
+## The translated words on a card's frame: the stage badge, the type line and the
+## footer. Almendra has no Vietnamese letters, so Vietnamese sets them in Noto Serif
+## SemiBold rather than mixing two fonts within a word.
+static func card_word_font() -> Font:
+	return card_strong_font() if I18n.lang() == "vi" else card_title_font()
+
+
 ## Rules text: abilities, attacks and support cards.
 static func card_text_font() -> Font:
 	return _card_font(CARD_TEXT, false)
@@ -91,13 +98,37 @@ static func _panel(parent: Node, r: Rect2, style: StyleBox) -> Panel:
 	return p
 
 
+## Heights in a font, as a share of its size: [capital, lowercase x, digit]. Almendra's
+## digits are old-style (0, 1 and 2 only as tall as an x, others dip below the line), so
+## they are centred like lowercase; Noto Serif and Palatino have capital-height digits.
+const ALMENDRA_K := [0.666, 0.505, 0.505]
+const SERIF_K := [0.714, 0.536, 0.714]
+
+
+## How far to move a vertically centred line of `text` so that the letters it is made of
+## are centred, not the font's whole box (whose room above and below differs from font
+## to font): capitals or digits when that is all there is, else midway between the
+## capitals and the lowercase, where the eye puts the middle of a line of words.
+static func center_shift(font: Font, fsize: int, text: String) -> float:
+	var k: Array = ALMENDRA_K if font is FontFile and (font as FontFile).font_name.begins_with("Almendra") else SERIF_K
+	var h: float
+	if text.to_upper() != text:
+		h = (k[0] + k[1]) * 0.5
+	elif text.strip_edges().is_valid_int():
+		h = k[2]
+	else:
+		h = k[0]
+	return (font.get_descent(fsize) - font.get_ascent(fsize) + fsize * h) * 0.5
+
+
 static func _label(parent: Node, r: Rect2, text: String, font: Font, fsize: int, col: Color, center := false) -> Label:
 	var l := Label.new()
 	# Card faces stay English (see build()), even before the label reaches the face's tree.
 	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	# A line is centred by its whole box, which keeps room under the letters for tails
-	# like g and y; nudged down, the capitals and digits sit in the middle of the plate.
-	l.position = r.position + Vector2(0, roundf(fsize * 0.16))
+	# A line is centred by its whole box (the font's ascent and descent), which differs
+	# from font to font; moved by half of (descent - ascent + capital height), the
+	# capitals and digits sit in the middle of the plate whatever the font.
+	l.position = r.position + Vector2(0, roundf(center_shift(font, fsize, text)))
 	l.size = r.size
 	l.text = text
 	l.add_theme_font_override("font", font)
@@ -373,7 +404,7 @@ static func build(d: Dictionary) -> SubViewport:
 		# The badge a creature has for its stage, in the Tactic's own pale plate.
 		_panel(root, Rect2(20, 18, STAGE_W, 48), _box(plate, 12, 2, trim))
 		var tactic_w := I18n.t("Tactic").to_upper()
-		_label(root, Rect2(20, 18, STAGE_W, 48), tactic_w, card_title_font(), _fit(card_title_font(), tactic_w, 17, STAGE_W - 10.0), TACTIC_INK, true)
+		_label(root, Rect2(20, 18, STAGE_W, 48), tactic_w, card_word_font(), _fit(card_word_font(), tactic_w, 17, STAGE_W - 10.0), TACTIC_INK, true)
 
 	# Type line
 	var type_y := art_r.end.y + 6.0 if not is_shard else 634.0
@@ -384,7 +415,7 @@ static func build(d: Dictionary) -> SubViewport:
 	if is_unit or (is_shard and not d.has("provides")):
 		_pip(root, Vector2(27, type_y + 6.0), d.elem, 24.0)
 		type_x = 62.0
-	_label(root, Rect2(type_x, type_y, 480.0 - type_x, 36), type_line(d), card_title_font(), 23 if is_tactic else 19, TACTIC_INK if is_tactic else trim.lightened(0.4))
+	_label(root, Rect2(type_x, type_y, 480.0 - type_x, 36), type_line(d), card_word_font(), 23 if is_tactic else 19, TACTIC_INK if is_tactic else trim.lightened(0.4))
 
 	var ink := Color(0.1, 0.09, 0.08)
 	if d.type == "tactic" or d.type == "gear" or d.type == "field":
@@ -429,7 +460,7 @@ static func build(d: Dictionary) -> SubViewport:
 ## language to language): all three words step down in size together until everything
 ## fits, and the room left over goes evenly between the groups.
 static func _footer(root: Control, d: Dictionary, pale: Color) -> void:
-	var f := card_title_font()
+	var f := card_word_font()
 	var weak := DB.weak_of(d)
 	var res := DB.resist_of(d)
 	var rc: int = d.retreat
@@ -490,7 +521,7 @@ static func _stage(root: Control, d: Dictionary, col: Color, trim: Color) -> voi
 	var fg := Color(0.06, 0.06, 0.08) if evo else trim.lightened(0.4)
 	_panel(root, Rect2(20, 18, STAGE_W, 48), _box(bg, 12, 2, trim.lightened(0.25) if evo else trim))
 	var badge: String = I18n.t(["Base", "Ascended", "Exalted"][clampi(stage, 0, 2)]).to_upper()
-	_label(root, Rect2(20, 18, STAGE_W, 48), badge, card_title_font(), _fit(card_title_font(), badge, 17, STAGE_W - 10.0), fg, true)
+	_label(root, Rect2(20, 18, STAGE_W, 48), badge, card_word_font(), _fit(card_word_font(), badge, 17, STAGE_W - 10.0), fg, true)
 	if not evo:
 		return
 	var r := Rect2(20, 72, STAGE_W, STAGE_W)

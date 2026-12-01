@@ -9,7 +9,7 @@ func _has(c: Card, ab: Dictionary) -> Array:
 
 
 func can_use(g: Game, c: Card, ab: Dictionary) -> bool:
-	return g.creatures(c.owner_id).size() > 1 and not targets(g, c, ab).is_empty()
+	return g.rules.creatures(c.owner_id).size() > 1 and not targets(g, c, ab).is_empty()
 
 
 func needs_target() -> bool:
@@ -18,7 +18,7 @@ func needs_target() -> bool:
 
 ## The creature the Energy is taken from.
 func targets(g: Game, c: Card, ab: Dictionary) -> Array:
-	return g.creatures(c.owner_id).filter(func(u: Card) -> bool: return not _has(u, ab).is_empty())
+	return g.rules.creatures(c.owner_id).filter(func(u: Card) -> bool: return not _has(u, ab).is_empty())
 
 
 ## A Benched creature holding Energy the Active still needs.
@@ -26,7 +26,7 @@ func _plan(g: Game, c: Card, ab: Dictionary) -> Array:
 	var act: Card = g.P[c.owner_id].active
 	if act == null:
 		return []
-	var need := g.missing(act)
+	var need := g.rules.missing(act)
 	if need.is_empty():
 		return []
 	for u: Card in g.P[c.owner_id].bench:
@@ -51,7 +51,7 @@ func use(g: Game, c: Card, ab: Dictionary, target: Card) -> void:
 	if pool.is_empty():
 		return
 	var e: Card = pool[-1]
-	var others: Array = g.creatures(p).filter(func(u: Card) -> bool: return u != target)
+	var others: Array = g.rules.creatures(p).filter(func(u: Card) -> bool: return u != target)
 	var to: Card = others[0]
 	var plan := _plan(g, c, ab)
 	if not plan.is_empty() and plan[0] == target:
@@ -59,7 +59,7 @@ func use(g: Game, c: Card, ab: Dictionary, target: Card) -> void:
 		to = plan[2]
 	if g.human(p):
 		if others.size() > 1:
-			var pick := await g.pick_target(target, others)
+			var pick := await g.choices.pick_target(target, others)
 			if pick == null:
 				return
 			to = pick
@@ -67,14 +67,14 @@ func use(g: Game, c: Card, ab: Dictionary, target: Card) -> void:
 		for k: Card in pool:
 			names[k.data.name] = true
 		if names.size() > 1:
-			var i: int = await g.choose_card(I18n.t("Choose the crystal to move"), pool.map(func(k: Card) -> Dictionary: return g._tile(k.data)))
+			var i: int = await g.choices.choose_card(I18n.t("Choose the crystal to move"), pool.map(func(k: Card) -> Dictionary: return g.table.tile(k.data)))
 			if i >= 0 and i < pool.size():
 				e = pool[i]
 	target.attached.erase(e)
 	to.attached.append(e)
 	e.host = to
-	g.note(I18n.t("%s moves %s from %s to %s") % [c.data.name, e.data.name, target.data.name, to.data.name])
+	g.journal.note(I18n.t("%s moves %s from %s to %s") % [c.data.name, e.data.name, target.data.name, to.data.name])
 	g.sfx("tap", -5.0)
-	g.layout_field(p, 0.3)
+	g.table.layout_field(p, 0.3)
 	to.flash(DB.col(e.data.elem), 0.5)
 	await g.wait(0.4)

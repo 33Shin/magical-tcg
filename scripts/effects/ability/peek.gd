@@ -29,24 +29,24 @@ func use(g: Game, c: Card, ab: Dictionary, _target: Card) -> void:
 		return
 	var pick: Array = opts[0]
 	if g.human(p):
-		pick = opts[await g.choose_option(ab.name, opts.map(func(o: Array) -> String: return o[0]))]
+		pick = opts[await g.choices.choose_option(ab.name, opts.map(func(o: Array) -> String: return o[0]))]
 	var q: int = pick[2]
 	var d: Dictionary
 	match pick[1]:
 		"deck":
 			d = g.P[q].deck[-1]
 		"hand":
-			d = (g.any_of(g.P[q].hand) as Card).data
+			d = (g.rules.any_of(g.P[q].hand) as Card).data
 		_:
 			var prizes: Array = g.P[q].prizes
 			if g.human(p) and prizes.size() > 1:
-				var at: int = await g.choose_option(I18n.t("Look at which Sigil?"), range(prizes.size()).map(func(i: int) -> String: return I18n.t("Sigil %d") % (i + 1)))
+				var at: int = await g.choices.choose_option(I18n.t("Look at which Sigil?"), range(prizes.size()).map(func(i: int) -> String: return I18n.t("Sigil %d") % (i + 1)))
 				d = (prizes[clampi(at, 0, prizes.size() - 1)] as Card).data
 			else:
-				d = (g.any_of(prizes) as Card).data
-	g.note(I18n.t("P%d looks at a card: %s") % [p, String(pick[0]).to_lower()])
+				d = (g.rules.any_of(prizes) as Card).data
+	g.journal.note(I18n.t("P%d looks at a card: %s") % [p, String(pick[0]).to_lower()])
 	if g.mine(p):
-		g.hud.show_cards(pick[0], [g._tile(d)], false)
+		g.hud.show_cards(pick[0], [g.table.tile(d)], false)
 
 
 ## The AI has no use for what it sees.

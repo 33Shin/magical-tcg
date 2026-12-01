@@ -8,7 +8,7 @@ func aim() -> String:
 
 
 func run(g: Game, p: int, c: Card, target: Card) -> void:
-	g.mark(target, "brace", g.marked(target, "brace") + int(c.data.n), 1 - p)
+	g.status.mark(target, "brace", g.status.marked(target, "brace") + int(c.data.n), 1 - p)
 	target.flash(DB.col(c.data.elem), 0.5)
 	g.fx.shockwave(target.position, Color(0.7, 0.9, 1.0), 1.6, 0.5)
 	await g.wait(0.3)

@@ -31,28 +31,28 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 		return
 	var pick := _ai_pick(g, p, opts)
 	if op.get("random", false):
-		pick = g.any_of(opts)
+		pick = g.rules.any_of(opts)
 	elif g.human(p):
 		opts.sort_custom(func(a: int, b: int) -> bool: return deck[a].name < deck[b].name)
-		var k: int = await g.choose_card(I18n.t("Your deck  ·  choose a Base creature for your Reserve"), opts.map(func(i: int) -> Dictionary: return g._tile(deck[i])))
+		var k: int = await g.choices.choose_card(I18n.t("Your deck  ·  choose a Base creature for your Reserve"), opts.map(func(i: int) -> Dictionary: return g.table.tile(deck[i])))
 		if k >= 0 and k < opts.size():
 			pick = opts[k]
 	var d: Dictionary = deck[pick]
 	deck.remove_at(pick)
-	g.mix(deck)
-	g.note(I18n.t("P%d calls %s from the deck") % [p, d.name])
-	var c := g.make_card(d, p)
-	c.snap(g.deck_top(p), Card.FLAT_DOWN, Game.PILE_S)
-	g.update_deck(p)
+	g.rules.mix(deck)
+	g.journal.note(I18n.t("P%d calls %s from the deck") % [p, d.name])
+	var c := g.rules.make_card(d, p)
+	c.snap(g.rules.deck_top(p), Card.FLAT_DOWN, Game.PILE_S)
+	g.table.update_deck(p)
 	g.sfx("draw", -4.0, 0.7)
-	await g.place_basic(p, c)
-	await g.shuffle_anim(p)
+	await g.moves.place_basic(p, c)
+	await g.table.shuffle_anim(p)
 
 
 ## A Basic the player has none of in play, if there is one: it opens a new line.
 func _ai_pick(g: Game, p: int, opts: Array) -> int:
 	var deck: Array = g.P[p].deck
-	var names: Array = g.creatures(p).map(func(u: Card) -> String: return u.data.name)
+	var names: Array = g.rules.creatures(p).map(func(u: Card) -> String: return u.data.name)
 	var pick := -1
 	for i: int in opts:
 		if pick < 0 or not names.has(deck[i].name):

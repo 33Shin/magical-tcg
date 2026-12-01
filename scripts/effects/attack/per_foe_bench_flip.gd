@@ -9,22 +9,22 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var tails := 0
 	# One coin for each of them, all flipped at the same time.
 	var bench: Array = g.P[1 - int(x.p)].bench.duplicate()
-	var res: Array = await g.flips(bench.size(), a, bench.map(func(u: Card) -> String: return u.data.name))
+	var res: Array = await g.choices.flips(bench.size(), a, bench.map(func(u: Card) -> String: return u.data.name))
 	for i in bench.size():
 		var u: Card = bench[i]
 		if g.over:
 			return
 		if res[i]:
-			g.note(I18n.t("%s takes %d in the Reserve") % [u.data.name, int(op.n)])
-			g.bench_hit(u, int(op.n))
+			g.journal.note(I18n.t("%s takes %d in the Reserve") % [u.data.name, int(op.n)])
+			g.status.bench_hit(u, int(op.n))
 			await g.wait(0.3)
 		else:
 			tails += 1
 	var back := int(op.get("recoil", 0)) * tails
 	if back > 0 and a.hp > 0:
-		g.note(I18n.t("%s does %d damage to itself") % [a.data.name, back])
+		g.journal.note(I18n.t("%s does %d damage to itself") % [a.data.name, back])
 		g.sfx("hit", -6.0)
-		g.deal(a, back)
+		g.status.deal(a, back)
 		await g.wait(0.4)
 
 

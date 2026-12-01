@@ -19,7 +19,7 @@ func _fuel(x: Dictionary, op: Dictionary) -> Array:
 func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var q := _side(x, op)
 	if str(op.n) != "discarded":
-		await g.mill(q, int(op.n))
+		await g.moves.mill(q, int(op.n))
 		return
 	var a: Card = x.a
 	var have: int = _fuel(x, op).size()
@@ -31,11 +31,11 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 		var labels: Array = []
 		for k in have + 1:
 			labels.append(str(k))
-		n = await g.choose_option(I18n.t("Discard how many crystals?"), labels)
+		n = await g.choices.choose_option(I18n.t("Discard how many crystals?"), labels)
 	if n <= 0:
 		return
-	await g.discard_energy(a, n, op.get("elem", ""), x.p)
-	await g.mill(q, n)
+	await g.moves.discard_energy(a, n, op.get("elem", ""), x.p)
+	await g.moves.mill(q, n)
 
 
 func ai_score(g: Game, x: Dictionary, op: Dictionary) -> float:

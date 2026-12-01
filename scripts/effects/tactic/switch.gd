@@ -7,14 +7,14 @@ func aim() -> String:
 
 
 func run(g: Game, p: int, _c: Card, target: Card) -> void:
-	await g.swap_active(p, target)
+	await g.combat.swap_active(p, target)
 
 
 func ai_wants(g: Game, p: int, _c: Card) -> bool:
 	var a: Card = g.P[p].active
-	var b := g.best_bench(p)
-	return a != null and (g.blocked(a) or not g.can_pay(a)) and b != null and g.can_pay(b)
+	var b := g.combat.best_bench(p)
+	return a != null and (g.rules.blocked(a) or not g.rules.can_pay(a)) and b != null and g.rules.can_pay(b)
 
 
 func ai_target(g: Game, p: int, _c: Card, _opts: Array) -> Card:
-	return g.best_bench(p)
+	return g.combat.best_bench(p)

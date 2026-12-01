@@ -122,7 +122,7 @@ element. Any other Crystal says what it `provides`: `"any"` is one Raw Aether,
 
 ```json
 {"name": "Ember Crystal", "type": "energy", "elem": "ember", "text": "Provides 1 Ember Aether."}
-{"name": "Twin Geode", "type": "energy", "elem": "neutral", "provides": ["any", "any"], "text": "Provides 2 Raw Aether."}
+{"name": "Twin Geode", "type": "energy", "elem": "native", "provides": ["any", "any"], "text": "Provides 2 Raw Aether."}
 ```
 
 ## 2. Choose the mechanics

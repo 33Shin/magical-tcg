@@ -315,5 +315,6 @@ game's memory could find the opponent's hand. This is meant for games between fr
 - Deck lists: `data/decklists.json`, read and edited through `scripts/decks.gd`
 - Recipe for generated decks: `data/decks.json`
 - Effects: one script each in `scripts/effects/`
-- Rules: `scripts/game.gd`
+- Rules: `scripts/game.gd` (shared state and the order of a turn) and its parts in
+  `scripts/game/`
 - Online play: `scripts/net.gd` (the link), `scripts/net_lobby.gd` (the hosting and joining window)
