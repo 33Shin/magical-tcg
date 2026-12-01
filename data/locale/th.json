@@ -398,7 +398,7 @@
  "Really? Press again": "แน่ใจหรือไม่ กดอีกครั้ง",
  "System language": "ภาษาของระบบ",
  "Language": "ภาษา",
- "The language of menus, buttons and messages. Card names and card text stay in English for now.": "ภาษาของเมนู ปุ่ม และข้อความ ชื่อการ์ดและข้อความบนการ์ดยังเป็นภาษาอังกฤษในตอนนี้",
+ "The language of menus, buttons, messages and card text. Card names stay in English.": "ภาษาของเมนู ปุ่ม ข้อความ และข้อความบนการ์ด ชื่อการ์ดยังเป็นภาษาอังกฤษ",
  "Window mode": "โหมดหน้าต่าง",
  "Borderless fullscreen switches to other programs quickly; exclusive fullscreen takes the whole screen for the game.": "แบบเต็มจอไร้ขอบสลับไปโปรแกรมอื่นได้รวดเร็ว แบบเต็มจอเฉพาะให้เกมใช้ทั้งหน้าจอ",
  "Windowed": "หน้าต่าง",

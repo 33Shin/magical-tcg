@@ -398,7 +398,7 @@
  "Really? Press again": "本当に？もう一度押してください",
  "System language": "システムの言語",
  "Language": "言語",
- "The language of menus, buttons and messages. Card names and card text stay in English for now.": "メニュー、ボタン、メッセージの言語です。カード名とカードのテキストは今のところ英語のままです。",
+ "The language of menus, buttons, messages and card text. Card names stay in English.": "メニュー、ボタン、メッセージ、カードのテキストの言語です。カード名は英語のままです。",
  "Window mode": "ウィンドウモード",
  "Borderless fullscreen switches to other programs quickly; exclusive fullscreen takes the whole screen for the game.": "ボーダーレスフルスクリーンは他のプログラムにすばやく切り替えられます。排他フルスクリーンは画面全体をゲームが占有します。",
  "Windowed": "ウィンドウ",
