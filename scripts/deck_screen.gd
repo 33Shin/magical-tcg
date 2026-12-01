@@ -72,7 +72,9 @@ var rows_scroll: ScrollContainer
 var rows_box: VBoxContainer
 var types_row: HBoxContainer
 var stats_lbl: Label
+## The switch over the grid: the deck's own cards, or the whole Library.
 var only_btn: Button
+var lib_btn: Button
 var all_btn: Button
 var type_btns := {}
 var elem_btns := {}
@@ -132,7 +134,10 @@ func _ready() -> void:
 	glass.modulate = UiKit.DIM
 	bar.add_child(glass)
 	search = UiKit.edit(tr("Search name or rules text"), 18, false)
-	search.custom_minimum_size = Vector2(300, 46)
+	# The search box takes the room the buttons leave, so the bar fits in every language
+	# and the deck list beside it stays on screen.
+	search.custom_minimum_size = Vector2(220, 46)
+	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	search.clear_button_enabled = true
 	search.text_changed.connect(func(t: String) -> void:
 		f_text = t
@@ -166,12 +171,23 @@ func _ready() -> void:
 		bar.add_child(b)
 		elem_btns[e] = b
 	var gap3 := Control.new()
-	gap3.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gap3.custom_minimum_size.x = 10
 	bar.add_child(gap3)
-	only_btn = UiKit.button(tr("In this deck"), 17, false, true)
+	# Two sides of one switch, one of them always lit: pressing the lit one keeps it.
+	# It has a row of its own over the filters: the filter bar has no room left for it
+	# in the longer languages, and it changes what the whole grid shows.
+	var pair := HBoxContainer.new()
+	pair.add_theme_constant_override("separation", 2)
+	left.add_child(pair)
+	left.move_child(pair, bar.get_index())
+	only_btn = UiKit.button(tr("Your Deck"), 17, false, true)
 	only_btn.tooltip_text = tr("Show only the cards this deck has")
-	only_btn.pressed.connect(func() -> void: _set_only(not only_deck))
-	bar.add_child(only_btn)
+	only_btn.pressed.connect(func() -> void: _set_only(true))
+	pair.add_child(only_btn)
+	lib_btn = UiKit.button(tr("Library"), 17, false, true)
+	lib_btn.tooltip_text = tr("Show every card, to choose what goes in the deck")
+	lib_btn.pressed.connect(func() -> void: _set_only(false))
+	pair.add_child(lib_btn)
 	UiKit.divider(left)
 	grid_scroll = ScrollContainer.new()
 	grid_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -379,7 +395,7 @@ func _fill_deck(changed := "", added := true) -> void:
 ## One strip of the deck list: how many, the element, the name, and a slice of the
 ## card's picture fading in from the right.
 func _pill(d: Dictionary, n: int) -> Control:
-	var col: Color = DB.ELEM[d.elem]
+	var col: Color = DB.col(d.elem)
 	var row := Control.new()
 	row.custom_minimum_size = Vector2(0, PILL_H)
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -415,7 +431,8 @@ func _pill(d: Dictionary, n: int) -> Control:
 	row.add_child(line)
 	var cnt := UiKit.label(line, "%d×" % n, 18, UiKit.GOLD)
 	cnt.custom_minimum_size.x = 30
-	line.add_child(UiKit.icon(CardFace.energy_icon(d.elem, 44), 22))
+	# A Tactic has no element: it shows the Tactic mark, not an element's crystal.
+	line.add_child(UiKit.icon(UiKit.tex("icon_tactic"), 22) if d.type == "tactic" else UiKit.icon(CardFace.energy_icon(d.elem, 44), 22))
 	var nm := UiKit.label(line, card_name, 17, UiKit.INK if d.type != "?" else UiKit.BAD)
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nm.clip_text = true
@@ -440,6 +457,8 @@ func _pill(d: Dictionary, n: int) -> Control:
 	row.add_child(glow)
 	row.set_meta("glow", glow)
 	row.set_meta("count", cnt)
+	if d.type == "?":
+		row.tooltip_text = tr("%s is not a card. Click to take it out of the deck.") % card_name
 	row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	row.mouse_entered.connect(func() -> void:
 		row.create_tween().tween_property(sb, "bg_color", base.lightened(0.14), 0.12)
@@ -467,6 +486,7 @@ func _pill(d: Dictionary, n: int) -> Control:
 ## change, not when a card was only put in or taken out.
 func _fill_grid(deal := false) -> void:
 	only_btn.button_pressed = only_deck
+	lib_btn.button_pressed = not only_deck
 	all_btn.button_pressed = f_type == ""
 	for id: String in type_btns:
 		type_btns[id].button_pressed = id == f_type
@@ -495,7 +515,7 @@ func _fill_grid(deal := false) -> void:
 	grid_scroll.set_deferred("scroll_vertical", 0 if deal else keep)
 	hint_lbl.add_theme_color_override("font_color", UiKit.DIM)
 	if cards.is_empty():
-		hint_lbl.text = tr("No cards match.") if not only_deck or not deck.cards.is_empty() else tr("Nothing in this deck yet. Turn off \"In this deck\" to see every card.")
+		hint_lbl.text = tr("No cards match.") if not only_deck or not deck.cards.is_empty() else tr("Nothing in this deck yet. Open the Library to see every card.")
 	elif deck.user:
 		hint_lbl.text = tr("Left click a card to put a copy in the deck, right click to take one out. Changes are saved as you go.")
 	else:
@@ -609,7 +629,9 @@ func _take(card: String, from: Control = null) -> void:
 	if not deck.user:
 		_say(Decks.why_not(deck, card), from)
 		return
-	if Decks.remove(deck, card):
+	# A card the catalogue does not have can never be played: it goes all at once.
+	var gone := Decks.drop(deck, card) if DB.by_name(card).is_empty() else Decks.remove(deck, card)
+	if gone:
 		_changed(card, false)
 	elif from != null:
 		UiKit.shake(from)

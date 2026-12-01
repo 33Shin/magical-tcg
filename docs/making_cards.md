@@ -18,13 +18,13 @@ Every `.json` file in `data/cards/` is loaded; each holds a list of cards. Add y
 one of them or start a new file (`[ {...}, {...} ]`). Card names must be unique: decks,
 evolutions and art all find a card by its name.
 
-Every card needs three fields:
+Every card needs these fields:
 
 | Field | Meaning |
 |---|---|
 | `name` | What the card is called. |
 | `type` | `unit` (a creature), `tactic`, `gear`, `field` or `energy`. |
-| `elem` | `ember`, `tide`, `grove`, `storm`, `void` or `neutral`. |
+| `elem` | `ember`, `tide`, `grove`, `storm`, `void` or `neutral` (Stone). A creature may instead be `native`: no element, its attacks paid with Raw Aether (`any`). A Tactic has **no** `elem`. |
 
 `text` is what the player reads on the card. The game never writes it for you, so it
 must say what the card's mechanics do.
@@ -55,7 +55,7 @@ must say what the card's mechanics do.
 | `weak`, `resist` | Only to override the element's usual Weakness or Resistance. |
 
 An **attack** has a `name`, a `cost` (a list of Aether: an element name, or `"any"` for
-Prism Aether, which any kind pays), a `dmg` (0 for none) and optionally:
+Raw Aether, which any kind pays), a `dmg` (0 for none) and optionally:
 
 - `fx`: a list of steps, each `{"op": "<primitive>", ...its numbers}`. Steps run in
   order and combine freely.
@@ -84,7 +84,7 @@ An **ability** has a `name`, a `kind`, an `op` and a `text`:
 ### Tactic
 
 ```json
-{"name": "Runner's Satchel", "type": "tactic", "kind": "normal", "elem": "neutral",
+{"name": "Runner's Satchel", "type": "tactic", "kind": "normal",
  "fx": "draw", "n": 2, "text": "Draw 2 cards."}
 ```
 
@@ -117,12 +117,12 @@ from the `field` list.
 ### Crystal (`"type": "energy"`)
 
 A basic Crystal is only a name, a type and an element; it gives 1 Aether of its
-element. Any other Crystal says what it `provides`: `"any"` is one Prism Aether,
+element. Any other Crystal says what it `provides`: `"any"` is one Raw Aether,
 `"wild"` one Aether of any element.
 
 ```json
 {"name": "Ember Crystal", "type": "energy", "elem": "ember", "text": "Provides 1 Ember Aether."}
-{"name": "Twin Geode", "type": "energy", "elem": "neutral", "provides": ["any", "any"], "text": "Provides 2 Prism Aether."}
+{"name": "Twin Geode", "type": "energy", "elem": "neutral", "provides": ["any", "any"], "text": "Provides 2 Raw Aether."}
 ```
 
 ## 2. Choose the mechanics

@@ -4,7 +4,7 @@ extends Effect
 
 func run(g: Game, p: int, c: Card, _target: Card) -> void:
 	var q := 1 - p
-	g.fx.projectile(c.position, g.deck_top(q), DB.ELEM[c.data.elem], 0.35, 2.0, 0.6)
+	g.fx.projectile(c.position, g.deck_top(q), DB.col(c.data.elem), 0.35, 2.0, 0.6)
 	await g.return_to_deck(q, g.P[q].hand.duplicate())
 	for i in int(c.data.n):
 		g.draw_card(q)

@@ -36,7 +36,7 @@ const TYPE_TITLE := {
 	"energy":
 		"Crystals", #i18n
 }
-const ELEM_ORDER := ["ember", "tide", "grove", "storm", "void", "neutral"]
+const ELEM_ORDER := ["ember", "tide", "grove", "storm", "void", "neutral", "native"]
 
 static var _premade: Array = _load_premade()
 
@@ -395,11 +395,25 @@ static func add(deck: Dictionary, card: String) -> bool:
 	return true
 
 
-## Take one copy of `card` out. Returns whether there was one.
+## Take one copy of `card` out. Returns whether there was one. Any card the deck holds
+## comes out, one at a time, even one it should not hold: a name the catalogue no longer
+## has, or more copies than the limit (a deck file written by hand, or by an older game).
 static func remove(deck: Dictionary, card: String) -> bool:
 	if not deck.user or copies(deck, card) == 0:
 		return false
-	set_count(deck, card, copies(deck, card) - 1)
+	var n := copies(deck, card) - 1
+	if n == 0:
+		deck.cards.erase(card)
+	else:
+		deck.cards[card] = n
+	return true
+
+
+## Take every copy of `card` out. Returns whether there was one.
+static func drop(deck: Dictionary, card: String) -> bool:
+	if not deck.user or copies(deck, card) == 0:
+		return false
+	deck.cards.erase(card)
 	return true
 
 

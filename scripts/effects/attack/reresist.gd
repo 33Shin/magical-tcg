@@ -22,7 +22,7 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	a.resist_as = el
 	g.reface(a)
 	g.note(I18n.t("%s now resists %s") % [a.data.name, I18n.t(DB.elem_name(a.resist_as))])
-	g.fx.number(a.position + Vector3(0, 0.6, 0), I18n.t("Resists %s") % I18n.t(DB.elem_name(a.resist_as)), DB.ELEM[a.resist_as])
+	g.fx.number(a.position + Vector3(0, 0.6, 0), I18n.t("Resists %s") % I18n.t(DB.elem_name(a.resist_as)), DB.col(a.resist_as))
 	await g.wait(0.4)
 
 

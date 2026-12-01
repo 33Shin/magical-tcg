@@ -12,7 +12,7 @@ func hostile() -> bool:
 
 
 func run(g: Game, p: int, c: Card, target: Card) -> void:
-	var col: Color = DB.ELEM[c.data.elem]
+	var col: Color = DB.col(c.data.elem)
 	await g.wait(g.fx.projectile(c.position, target.position, col, 0.4, 2.2, 0.8))
 	g.fx.impact(target.position, col, 1.0)
 	var n := int(c.data.n)

@@ -32,7 +32,7 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	d.weak_as = el
 	g.reface(d)
 	g.note(I18n.t("%s is now weak to %s") % [d.data.name, I18n.t(DB.elem_name(d.weak_as))])
-	g.fx.number(d.position + Vector3(0, 0.6, 0), I18n.t("Weak to %s") % I18n.t(DB.elem_name(d.weak_as)), DB.ELEM[d.weak_as])
+	g.fx.number(d.position + Vector3(0, 0.6, 0), I18n.t("Weak to %s") % I18n.t(DB.elem_name(d.weak_as)), DB.col(d.weak_as))
 	await g.wait(0.4)
 
 

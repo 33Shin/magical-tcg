@@ -7,7 +7,7 @@ func aim() -> String:
 
 
 func run(g: Game, _p: int, c: Card, target: Card) -> void:
-	var col: Color = DB.ELEM[c.data.elem]
+	var col: Color = DB.col(c.data.elem)
 	await g.wait(g.fx.projectile(c.position, target.position, col, 0.4, 2.2, 0.8))
 	g.cure(target)
 	target.flash(col, 0.6)

@@ -11,7 +11,7 @@ func hostile() -> bool:
 
 
 func run(g: Game, _p: int, c: Card, target: Card) -> void:
-	var col: Color = DB.ELEM[c.data.elem]
+	var col: Color = DB.col(c.data.elem)
 	g.fx.flash(c.position, col, 2.4, 0.25)
 	await g.wait(g.fx.projectile(c.position, target.position, col, 0.4, 2.2, 0.9))
 	# A guarded Bench takes no damage from tactics.

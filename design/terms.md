@@ -120,7 +120,8 @@ Show the number where there is one: "Braced 20", "Empowered +20", "Weakened −2
 | `storm` | **Storm** | Skyreach |
 | `void` | **Void** (was Veil on the crystal) | Noctis |
 | `neutral` | **Stone** | The Crownlands |
-| colourless cost | **Prism Aether** (was colourless, "of any kind") | — |
+| `native` | **Native**: a creature with no element and no magic (was mixed in with Stone). Most pay every attack with Raw Aether; one Stone cost makes a creature Stone. Not an Aether: no Crystal, no Weakness to it. Tactics have no element at all. | — |
+| colourless cost | **Raw Aether** (was Prism Aether; before that colourless, "of any kind") | — |
 
 "Veil" stays only as lore (the King Behind the Veil), not as an element name.
 
@@ -139,5 +140,5 @@ Avoid "Heartstone" and anything close to another card game's name (Hearthstone).
 ## One sentence in the final words
 
 > Bind an Ember Crystal to your Vanguard, ascend the Kiln Newt in your Reserve into a
-> Cindercrest Drake, play a Cantrip, then attack for 2 Ember and 1 Prism Aether: if
+> Cindercrest Drake, play a Cantrip, then attack for 2 Ember and 1 Raw Aether: if
 > the opposing Vanguard is defeated, break one of your opponent's Sigils.

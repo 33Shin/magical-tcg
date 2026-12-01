@@ -32,6 +32,9 @@ ART_DIR = ROOT / "art" / "cards"
 EFFECTS = ROOT / "scripts" / "effects"
 
 ELEM = {"ember", "tide", "grove", "storm", "void", "neutral"}
+# A creature may also be Native (no element: it pays Raw Aether). Native is not an Aether,
+# so it is never a cost, a provided Energy, a set or a Weakness.
+UNIT_ELEM = ELEM | {"native"}
 TYPES = {"unit", "energy", "tactic", "gear", "field"}
 COST_SYM = ELEM | {"any"}
 PROVIDES = ELEM | {"any", "wild"}
@@ -108,15 +111,19 @@ def load_pool(files, label):
 def check_common(c, pool_names):
     """Fields db.gd requires of every card, plus element/type validity."""
     f = c.get("_file")
-    for k in ("name", "type", "elem"):
+    for k in ("name", "type"):
         if k not in c or not isinstance(c[k], str) or not c[k]:
             err("schema", f"{f}: card missing a usable {k!r}: {c!r}")
             return False
     if c["type"] not in TYPES:
         err("schema", f"{f}: {c['name']}: unknown type {c['type']!r}")
         return False
-    if c["elem"] not in ELEM:
-        err("schema", f"{f}: {c['name']}: unknown element {c['elem']!r}")
+    # A Tactic is not a creature and has no element (db.gd gives it "").
+    if c["type"] == "tactic":
+        if "elem" in c:
+            err("schema", f"{f}: {c['name']}: a Tactic has no element; drop elem {c['elem']!r}")
+    elif c.get("elem") not in (UNIT_ELEM if c["type"] == "unit" else ELEM):
+        err("schema", f"{f}: {c['name']}: unknown element {c.get('elem')!r}")
     if "text" not in c or not isinstance(c.get("text", ""), str):
         # Lab cards are bare mechanics tests and are expected to have no text
         # (db.gd defaults it to "").

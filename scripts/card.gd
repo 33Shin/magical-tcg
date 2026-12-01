@@ -245,7 +245,7 @@ func setup(d: Dictionary, face: Texture2D, back: Texture2D) -> void:
 	mesh_i.set_surface_override_material(0, fm)
 	mesh_i.set_surface_override_material(1, back_mat(back))
 	mesh_i.set_surface_override_material(2, edge_mat())
-	var col: Color = DB.ELEM[d.elem]
+	var col: Color = DB.col(d.elem)
 	mesh_i.set_instance_shader_parameter("burn", Vector3(col.r, col.g, col.b).lerp(Vector3(1.0, 0.5, 0.15), 0.5))
 	pivot.add_child(mesh_i)
 
@@ -668,7 +668,7 @@ func set_orb(on: bool, instant := false) -> void:
 		orb.material_override = _orb_mat
 		orb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		orb.position = Vector3(0, 0, CardMesh.T * 0.5 + 0.02)
-		orb.set_instance_shader_parameter("color", DB.ELEM[data.elem])
+		orb.set_instance_shader_parameter("color", DB.col(data.elem))
 		orb.visible = false
 		pivot.add_child(orb)
 	if _orb_tw != null and _orb_tw.is_valid():

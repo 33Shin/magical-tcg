@@ -3,7 +3,6 @@
   "name": "Lab T discard_draw",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "discard_draw",
   "n": 5
  },
@@ -11,7 +10,6 @@
   "name": "Lab T foe_reshuffle",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "foe_reshuffle",
   "n": 4
  },
@@ -19,7 +17,6 @@
   "name": "Lab T purge",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "purge",
   "what": "tactic"
  },
@@ -27,14 +24,12 @@
   "name": "Lab T scoop",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "scoop"
  },
  {
   "name": "Lab T scoop_deck",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "scoop",
   "to": "deck"
  },
@@ -42,21 +37,18 @@
   "name": "Lab T devolve",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "devolve"
  },
  {
   "name": "Lab T revive",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "revive"
  },
  {
   "name": "Lab T revive_foe",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "revive",
   "who": "foe",
   "half": true
@@ -65,14 +57,12 @@
   "name": "Lab T center",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "center"
  },
  {
   "name": "Lab T plus",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "plus",
   "n": 10
  },
@@ -80,7 +70,6 @@
   "name": "Lab T guard",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "guard",
   "n": 20
  },
@@ -88,7 +77,6 @@
   "name": "Lab T topdeck",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "topdeck",
   "what": "energy",
   "flip": true
@@ -97,7 +85,6 @@
   "name": "Lab T scry",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "scry",
   "n": 3
  },
@@ -105,7 +92,6 @@
   "name": "Lab T afflict",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "afflict",
   "s": "poison"
  },
@@ -113,14 +99,12 @@
   "name": "Lab T leap",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "leap"
  },
  {
   "name": "Lab T cost_discard",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "search",
   "what": "any",
   "n": 1,
@@ -132,7 +116,6 @@
   "name": "Lab T cost_return",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "draw",
   "n": 2,
   "cost": {
@@ -143,7 +126,6 @@
   "name": "Lab T cost_energy",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "strip",
   "n": 1,
   "cost": {
@@ -154,7 +136,6 @@
   "name": "Lab T cost_recover",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "recover",
   "what": "unit",
   "n": 1,
@@ -166,7 +147,6 @@
   "name": "Lab T recover_support",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "recover",
   "what": "divine",
   "n": 1
@@ -175,7 +155,6 @@
   "name": "Lab T support",
   "type": "tactic",
   "kind": "divine",
-  "elem": "neutral",
   "fx": "draw",
   "n": 1
  },
@@ -183,21 +162,18 @@
   "name": "Lab T broker",
   "type": "tactic",
   "kind": "divine",
-  "elem": "neutral",
   "fx": "broker"
  },
  {
   "name": "Lab T token",
   "type": "tactic",
   "kind": "divine",
-  "elem": "neutral",
   "fx": "token_summon"
  },
  {
   "name": "Lab T spur",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "expiring_gear",
   "gear": "dmg",
   "n": 10,
@@ -207,7 +183,6 @@
   "name": "Lab T brooch",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "expiring_gear",
   "gear": "armor",
   "n": 20,

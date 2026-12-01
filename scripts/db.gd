@@ -31,9 +31,27 @@ const ELEM := {
 	"void": Color(0.72, 0.38, 1.0),
 	# Stone, the element of rock and earth: grey and orange. Its id is still "neutral".
 	"neutral": Color(0.86, 0.6, 0.38),
+	# Native: creatures with no element, no magic of their own. They wear the silver of
+	# Raw Aether, which most of them pay their attacks with.
+	"native": Color(0.82, 0.82, 0.86),
 }
 
+## Raw Aether: a cost any Crystal pays.
 const ANY_COL := Color(0.82, 0.82, 0.86)
+## What has no element at all (a Tactic): parchment, not an element's colour.
+const NONE_COL := Color(0.84, 0.74, 0.55)
+
+
+## The colour of element `elem`; parchment for a card with none ("", a Tactic).
+static func col(elem: String) -> Color:
+	return ELEM.get(elem, NONE_COL)
+
+
+## Whether `elem` is an element a creature can share, match or take: not Stone or Native,
+## which effects treat as having no type to match (their texts say "other than Stone"),
+## and not "" (a Tactic).
+static func typed(elem: String) -> bool:
+	return elem != "" and elem != "neutral" and elem != "native"
 
 ## The elements' names, in English (each name a translation key, #i18n).
 const ELEM_NAME := {
@@ -49,10 +67,12 @@ const ELEM_NAME := {
 		"Void", #i18n
 	"neutral":
 		"Stone", #i18n
+	"native":
+		"Native", #i18n
 }
 
 ## What the player reads for an element: its id with a capital, except "neutral", which is
-## the Stone element. English, as the card faces print it: the interface shows
+## the Stone element, and "native", the creatures with none. English, as the card faces print it: the interface shows
 ## tr(DB.elem_name(e)).
 static func elem_name(elem: String) -> String:
 	return String(ELEM_NAME.get(elem, elem.capitalize()))
@@ -156,12 +176,15 @@ static func _load_cards() -> Array:
 			push_error("%s/%s must hold a list of cards" % [CARD_DIR, n])
 			continue
 		for c: Variant in list:
-			if c is Dictionary and c.has("name") and c.has("type") and c.has("elem"):
-				if not c.has("text"):
-					c["text"] = ""
-				out.append(c)
+			if not (c is Dictionary and c.has("name") and c.has("type")):
+				push_error("%s/%s: a card needs at least a name and a type: %s" % [CARD_DIR, n, c])
+			elif c.type == "tactic" and c.has("elem"):
+				push_error("%s/%s: %s is a Tactic, which has no element: drop its elem" % [CARD_DIR, n, c.name])
+			elif c.type != "tactic" and not ELEM.has(c.get("elem", "")):
+				push_error("%s/%s: %s needs an elem, one of %s" % [CARD_DIR, n, c.name, ", ".join(ELEM.keys())])
 			else:
-				push_error("%s/%s: a card needs at least name, type and elem: %s" % [CARD_DIR, n, c])
+				_fill(c)
+				out.append(c)
 	if out.is_empty():
 		push_error("No cards found in %s" % CARD_DIR)
 	# `--lab` adds the mechanics lab: plain test cards, one per effect, that are not
@@ -172,10 +195,18 @@ static func _load_cards() -> Array:
 				var list: Variant = _read(LAB_DIR + "/" + n)
 				if list is Array:
 					for c: Variant in list:
-						if not c.has("text"):
-							c["text"] = ""
+						_fill(c)
 						out.append(c)
 	return out
+
+
+## The fields every card has once read: a Tactic's element is "" (it has none), and a
+## card without rules text has "".
+static func _fill(c: Dictionary) -> void:
+	if c.type == "tactic":
+		c["elem"] = ""
+	if not c.has("text"):
+		c["text"] = ""
 
 
 static func _index(cards: Array) -> Dictionary:
