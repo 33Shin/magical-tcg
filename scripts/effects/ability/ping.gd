@@ -24,7 +24,7 @@ func ai_pick(g: Game, c: Card, ab: Dictionary, opts: Array) -> Card:
 
 
 func use(g: Game, c: Card, ab: Dictionary, target: Card) -> void:
-	var col: Color = DB.ELEM[c.data.elem]
+	var col: Color = DB.col(c.data.elem)
 	await g.wait(g.fx.projectile(c.position, target.position, col, 0.35, 1.6, 0.6))
 	g.fx.impact(target.position, col, 0.8)
 	g.sfx("hit", -4.0)

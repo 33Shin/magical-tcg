@@ -1,7 +1,7 @@
 {
  "templates": {
   "provides_1": "提供1点{e}以太。",
-  "provides_prism": "提供{n}点棱彩以太。",
+  "provides_raw": "提供{n}点原生以太。",
   "discard_e_1": "必须弃置1张结缚于{c}的{e}水晶，才能使用这个招式。",
   "discard_e_n": "必须弃置{n}张结缚于{c}的{e}水晶，才能使用这个招式。",
   "discard_n": "必须弃置{n}张结缚于{c}的水晶，才能使用这个招式。",

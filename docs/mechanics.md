@@ -47,7 +47,10 @@ Between turns, Afflictions and end-of-turn effects are resolved, then any creatu
 ## Elements
 
 There are six elements: Ember, Tide, Grove, Storm, Void and Stone. Every creature
-belongs to one, and takes more or less damage from certain others. Each card prints
+belongs to one, or is **Native**: a creature with no element and no magic of its own.
+Most Native creatures pay all their attacks with Raw Aether, which any Crystal gives;
+a creature with any Stone Aether in its costs is Stone. Creatures take more or less
+damage from certain elements. Each card prints
 its own Weakness and Resistance; most follow this table.
 
 | Element | Weak to (×2 damage) | Resists (−20 damage) |
@@ -58,8 +61,13 @@ its own Weakness and Resistance; most follow this table.
 | Storm | Void | — |
 | Void | Storm | — |
 | Stone | — | — |
+| Native | — | — (not settled yet; each card's own still applies) |
 
-Tactics, Relics and Domains are mostly Stone.
+Native is not an element of Aether: there is no Native Crystal, and a Native attacker
+does not set off a Weakness or Resistance to Stone. Effects that need a creature's
+element ("other than Stone") pass over Native creatures too, since they have none.
+
+Tactics are not creatures and have no element. Relics and Domains are mostly Stone.
 
 A deck is built from two elements.
 
@@ -88,7 +96,7 @@ A **Crystal** is the card. It is bound to a creature and stays there, and gives
 
 - **Basic Crystals** (Ember, Tide, Grove, Storm, Void, Stone) give 1 Aether of their
   element.
-- **Twin Geode** gives 2 Prism Aether.
+- **Twin Geode** gives 2 Raw Aether.
 
 In an attack cost, an element symbol needs Aether of that element; a **Prism** symbol
 can be paid with Aether of any kind. Effects that move or discard things name crystals

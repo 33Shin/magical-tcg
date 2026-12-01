@@ -514,7 +514,7 @@ var _fx_next := 1.0
 
 ## --fx: the draw effect, from the middle of the hand to your deck.
 func _fx_draw() -> void:
-	var col: Color = DB.ELEM["tide"]
+	var col: Color = DB.col("tide")
 	var top := deck_top(0)
 	await wait(fx.projectile(Vector3(0, 0.6, 4.6), top + Vector3(0, 0.1, 0), col, 0.4, 2.0, 0.55))
 	fx.deck_pulse(top, col)
@@ -2045,7 +2045,7 @@ func reveal_setup() -> void:
 		sfx("draw", -8.0, 0.9)
 		await wait(0.42)
 		c.flying = false
-		var col: Color = DB.ELEM[c.data.elem]
+		var col: Color = DB.col(c.data.elem)
 		c.set_labels(true)
 		c.refresh_stats()
 		c.punch(0.14)
@@ -2215,7 +2215,7 @@ func slam(c: Card, big: bool) -> void:
 	var q: Quaternion = c.home[1]
 	var s: float = c.home[2]
 	# A face-down card gives nothing away, its element's colour included.
-	var col: Color = Color(0.75, 0.78, 0.85) if c.hidden else DB.ELEM[c.data.elem]
+	var col: Color = Color(0.75, 0.78, 0.85) if c.hidden else DB.col(c.data.elem)
 	var rise := 0.42 if big else 0.24
 	c.flying = true
 	# Wind-up: the card rears back towards the viewer at the top of its rise, then
@@ -2358,7 +2358,7 @@ func place_basic(p: int, c: Card) -> void:
 ## Evolving removes every Special Condition.
 func evolve(p: int, c: Card, t: Card) -> void:
 	var pl: Dictionary = P[p]
-	var col: Color = DB.ELEM[c.data.elem]
+	var col: Color = DB.col(c.data.elem)
 	if pl.active == t:
 		pl.active = c
 		c.zone = "active"
@@ -2408,7 +2408,7 @@ func on_enter(p: int, c: Card) -> void:
 	var ab := ability_of(c, "enter")
 	if ab.is_empty() or setup or over:
 		return
-	var col: Color = DB.ELEM[c.data.elem]
+	var col: Color = DB.col(c.data.elem)
 	note("%s: %s" % [c.data.name, ab.name], c)
 	fx.number(c.position + Vector3(0, 0.9, 0), ab.name, col.lightened(0.45))
 	await wait(0.5)
@@ -2421,7 +2421,7 @@ func on_enter(p: int, c: Card) -> void:
 
 ## Attach a Gear card to creature `t`.
 func attach_gear(p: int, c: Card, t: Card) -> void:
-	var col: Color = DB.ELEM[c.data.elem]
+	var col: Color = DB.col(c.data.elem)
 	t.tool = c
 	c.zone = "attached"
 	c.host = t
@@ -2443,7 +2443,7 @@ func attach_gear(p: int, c: Card, t: Card) -> void:
 
 ## Put a Field card into play, discarding the one already there.
 func play_field(p: int, c: Card) -> void:
-	var col: Color = DB.ELEM[c.data.elem]
+	var col: Color = DB.col(c.data.elem)
 	if field != null:
 		to_grave(field)
 	field = c
@@ -2464,7 +2464,7 @@ func play_field(p: int, c: Card) -> void:
 
 
 func attach_energy(p: int, c: Card, t: Card) -> void:
-	var col: Color = DB.ELEM[c.data.elem]
+	var col: Color = DB.col(c.data.elem)
 	P[p].energy_played = true
 	t.attached.append(c)
 	c.zone = "attached"
@@ -2505,7 +2505,7 @@ func attach_energy(p: int, c: Card, t: Card) -> void:
 
 
 func run_tactic(p: int, c: Card, target: Card) -> void:
-	var col: Color = DB.ELEM[c.data.elem]
+	var col: Color = DB.col(c.data.elem)
 	var pl: Dictionary = P[p]
 	c.zone = "stack"
 	if c.data.kind == "divine" and c.data.fx != "token_summon":
@@ -2799,7 +2799,7 @@ func restack_grave(p: int) -> void:
 ## Move an Energy card from its owner's discard pile onto creature `t`.
 func attach_from_grave(e: Card, t: Card) -> void:
 	var p := e.owner_id
-	var col: Color = DB.ELEM[e.data.elem]
+	var col: Color = DB.col(e.data.elem)
 	P[p].grave.erase(e)
 	restack_grave(p)
 	t.attached.append(e)
@@ -3386,7 +3386,7 @@ func devolve(c: Card, to := "hand") -> Card:
 	t.hp = t.max_hp - taken
 	t.fresh = true
 	t.refresh_stats()
-	fx.shockwave(t.position, DB.ELEM[t.data.elem], 1.6, 0.5)
+	fx.shockwave(t.position, DB.col(t.data.elem), 1.6, 0.5)
 	sfx("cast", -6.0, 0.7)
 	c.host = null
 	if to == "grave":
@@ -3674,7 +3674,7 @@ func use_ability(c: Card) -> void:
 	if ab.is_empty():
 		return
 	var p := c.owner_id
-	var col: Color = DB.ELEM[c.data.elem]
+	var col: Color = DB.col(c.data.elem)
 	var eff := Effects.of("ability", ab.op)
 	var target: Card = null
 	if online and p == 0:
@@ -3724,7 +3724,7 @@ func attack(p: int, idx: int) -> void:
 	close_menu()
 	layout_field(p, 0.2, a)
 	refresh()
-	fx.number(a.position + Vector3(0, 0.9, 0), atk.name, (DB.ELEM[a.data.elem] as Color).lightened(0.45))
+	fx.number(a.position + Vector3(0, 0.9, 0), atk.name, (DB.col(a.data.elem) as Color).lightened(0.45))
 	await wait(0.3)
 	var ec: Dictionary = atk.get("extra_cost", {})
 	if not ec.is_empty():
@@ -3784,7 +3784,7 @@ func attack(p: int, idx: int) -> void:
 		await tell("after_hit", x)
 	if dmg > 0 and d.hp <= 0 and d.marks.has("bond") and a.hp > 0:
 		note(tr("%s is dragged down with %s") % [a.data.name, d.data.name], a)
-		fx.number(a.position + Vector3(0, 0.6, 0), tr("Bond"), DB.ELEM[d.data.elem])
+		fx.number(a.position + Vector3(0, 0.6, 0), tr("Bond"), DB.col(d.data.elem))
 		deal(a, a.hp, true)
 		await wait(0.4)
 	# Everything the attack does besides damage.
@@ -3813,7 +3813,7 @@ func strike(a: Card, d: Card, dmg: int, weak: bool) -> void:
 	var dir := tgt - home
 	dir.y = 0.0
 	dir = dir.normalized()
-	var col: Color = DB.ELEM[a.data.elem]
+	var col: Color = DB.col(a.data.elem)
 	var power := clampf(dmg / 40.0, 0.6, 3.0)
 	# anticipation: rear back and rise
 	a.move(home - dir * 0.65 + Vector3(0, 0.6, 0), q, s * 1.12, 0.24, Vector3.ZERO, Tween.TRANS_CUBIC, Tween.EASE_OUT)
@@ -3879,7 +3879,7 @@ func check_ko() -> void:
 
 func knock_out(c: Card) -> void:
 	var p := c.owner_id
-	var col: Color = DB.ELEM[c.data.elem]
+	var col: Color = DB.col(c.data.elem)
 	c.zone = "grave"
 	note("KO %s (P%d)" % [c.data.name, p], c)
 	var loose: Array = c.attached + c.under
@@ -4393,7 +4393,7 @@ func attack_why(p: int, i: int) -> String:
 	if not lack.is_empty():
 		var parts: Array = []
 		for k: String in lack:
-			var t := "%d %s" % [lack.count(k), tr("Prism") if k == "any" else tr(DB.elem_name(k))]
+			var t := "%d %s" % [lack.count(k), tr("Raw") if k == "any" else tr(DB.elem_name(k))]
 			if not parts.has(t):
 				parts.append(t)
 		return tr("Needs more Aether: %s") % ", ".join(parts)
@@ -4481,7 +4481,7 @@ func open_menu(c: Card) -> void:
 		items.append({"id": "discard", "kind": "action", "name": tr("Discard from play"), "text": "", "on": can_act() and creatures(0).size() > 1})
 	items.append({"id": "view", "kind": "action", "name": tr("Bound cards"), "text": "", "on": true})
 	var at: Vector2 = cam.unproject_position(c.home[0]) + Vector2(110, -240)
-	hud.show_actions(c.data.name, tr("%d / %d HP") % [c.hp, c.max_hp], items, at, DB.ELEM[c.data.elem])
+	hud.show_actions(c.data.name, tr("%d / %d HP") % [c.hp, c.max_hp], items, at, DB.col(c.data.elem))
 	refresh()
 
 
@@ -4804,7 +4804,7 @@ func _process(dt: float) -> void:
 				drag.set_orb(ready)
 				sfx("cast", -13.0, 1.7 if ready else 1.3)
 				if ready:
-					fx.burst(drag.position, DB.ELEM[drag.data.elem], 14, 1.4, false, 0.4, 0.05)
+					fx.burst(drag.position, DB.col(drag.data.elem), 14, 1.4, false, 0.4, 0.05)
 		var m := mouse_pos
 		var target := cam.project_ray_origin(m) + cam.project_ray_normal(m) * 5.0
 		var size := DRAG_S
@@ -4831,7 +4831,7 @@ func _process(dt: float) -> void:
 		var to := _mouse_on_plane(0.3)
 		var col := Color(1.0, 0.4, 0.2)
 		if target_src.data.type != "tactic" or not Effects.of("tactic", target_src.data.fx).hostile() or OWN_AIMS.has(tactic_aim(target_src)):
-			col = (DB.ELEM[target_src.data.elem] as Color).lightened(0.2)
+			col = (DB.col(target_src.data.elem) as Color).lightened(0.2)
 		if hover != null and target_opts.has(hover):
 			to = hover.position + Vector3(0, 0.15, 0)
 		fx.arrow_show(target_src.position, to, col)

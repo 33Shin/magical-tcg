@@ -16,7 +16,7 @@ func strike(g: Game, c: Card, n: int, who := "any", attack := false) -> void:
 	if all.is_empty():
 		return
 	var t: Card = g.any_of(all)
-	var col: Color = DB.ELEM[c.data.elem]
+	var col: Color = DB.col(c.data.elem)
 	await g.wait(g.fx.projectile(c.position + Vector3(0, 3, 0), t.position, col, 0.3, 2.0, 0.6))
 	# Nothing an attack does reaches a veiled creature (an ability still does).
 	if attack and t.marks.has("veil"):

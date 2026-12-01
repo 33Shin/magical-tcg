@@ -80,7 +80,7 @@ func use(g: Game, c: Card, ab: Dictionary, target: Card) -> void:
 		return
 	g.note(I18n.t("%s moves %d damage from %s to %s") % [c.data.name, n, target.data.name, to.data.name])
 	g.heal(target, n)
-	await g.wait(g.fx.projectile(target.position, to.position, DB.ELEM[c.data.elem], 0.3, 1.4, 0.5))
+	await g.wait(g.fx.projectile(target.position, to.position, DB.col(c.data.elem), 0.3, 1.4, 0.5))
 	g.deal(to, n)
 	g.sfx("tap", -5.0)
 	await g.wait(0.3)

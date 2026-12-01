@@ -8,7 +8,7 @@ func can_play(g: Game, p: int, _c: Card) -> bool:
 
 
 func run(g: Game, p: int, c: Card, _target: Card) -> void:
-	var col: Color = DB.ELEM[c.data.elem]
+	var col: Color = DB.col(c.data.elem)
 	for u: Card in g.creatures(p):
 		if u.hp >= u.max_hp:
 			continue

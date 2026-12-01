@@ -1,7 +1,7 @@
 {
  "templates": {
   "provides_1": "Menghasilkan 1 Eter {e}.",
-  "provides_prism": "Menghasilkan {n} Eter Prisma.",
+  "provides_raw": "Menghasilkan {n} Eter Mentah.",
   "discard_e_1": "Buang 1 Kristal {e} yang terikat pada {c} untuk menggunakan serangan ini.",
   "discard_e_n": "Buang {n} Kristal {e} yang terikat pada {c} untuk menggunakan serangan ini.",
   "discard_n": "Buang {n} kristal yang terikat pada {c} untuk menggunakan serangan ini.",

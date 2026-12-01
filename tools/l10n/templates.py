@@ -20,7 +20,7 @@ file; build.py names what is missing.
 T = [
     # ── Crystals ─────────────────────────────────────────────────────────────
     ("provides_1", "Provides 1 {e} Aether."),
-    ("provides_prism", "Provides {n} Prism Aether."),
+    ("provides_raw", "Provides {n} Raw Aether."),
 
     # ── Paying for an attack with crystals ───────────────────────────────────
     ("discard_e_1", "Discard 1 {e} Crystal bound to {c} in order to use this attack."),

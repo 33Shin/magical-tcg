@@ -24,7 +24,7 @@ func run(g: Game, p: int, c: Card, target: Card) -> void:
 	else:
 		line = I18n.t("%s: %d less damage taken until the end of this turn") if own else I18n.t("%s: %d less damage taken until the end of the opponent's next turn")
 	g.note(line % [t.data.name, n])
-	var col: Color = DB.ELEM[c.data.elem]
+	var col: Color = DB.col(c.data.elem)
 	t.flash(col, 0.5)
 	t.punch(0.12)
 	g.fx.shockwave(t.position, col, 1.5, 0.5)

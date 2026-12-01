@@ -3,7 +3,6 @@
   "name": "High Archivist Oriel",
   "type": "tactic",
   "kind": "divine",
-  "elem": "neutral",
   "fx": "discard_draw",
   "n": 7,
   "text": "Discard your hand, then draw 7 cards."
@@ -12,7 +11,6 @@
   "name": "False Archivist",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "foe_reshuffle",
   "n": 7,
   "text": "Your opponent shuffles their hand into their deck, then draws 7 cards."
@@ -21,7 +19,6 @@
   "name": "Mira the Copyist",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "draw",
   "n": 2,
   "text": "Draw 2 cards."
@@ -30,7 +27,6 @@
   "name": "Brother Sable",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "scoop",
   "to": "deck",
   "aim": "bench",
@@ -40,7 +36,6 @@
   "name": "Tollgate Witch",
   "type": "tactic",
   "kind": "divine",
-  "elem": "neutral",
   "fx": "purge",
   "what": "tactic",
   "text": "You and your opponent show each other your hands, then shuffle all the Tactics from your hands into your decks."
@@ -49,7 +44,6 @@
   "name": "Pell the Motley",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "afflict",
   "s": "confused",
   "who": "self",
@@ -59,7 +53,6 @@
   "name": "Familiar Broker",
   "type": "tactic",
   "kind": "divine",
-  "elem": "neutral",
   "fx": "broker",
   "text": "Trade 1 of the Base creature or Ascension cards in your hand for 1 of the Base creature or Ascension cards from your deck. Show both cards to your opponent. Shuffle your deck afterward."
  },
@@ -67,7 +60,6 @@
   "name": "Rite of Coronation",
   "type": "tactic",
   "kind": "divine",
-  "elem": "neutral",
   "fx": "leap",
   "text": "Put an Exalted card from your hand on the matching Base creature. You can only play this card when you would be allowed to ascend that creature anyway."
  },
@@ -75,7 +67,6 @@
   "name": "Bellstar Effigy",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "token_summon",
   "text": "Play Bellstar Effigy as if it were a Base creature. While in play, Bellstar Effigy counts as a creature (instead of a Tactic). Bellstar Effigy has no attacks, can't withdraw, and can't be Asleep, Confused, Paralyzed, or Poisoned. If Bellstar Effigy is defeated, it doesn't count as a defeated creature. At any time during your turn before your attack, you may discard Bellstar Effigy. (Use its Ability to do this.)"
  },
@@ -83,7 +74,6 @@
   "name": "Sealed Amber Fossil",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "token_summon",
   "text": "Play Sealed Amber Fossil as if it were a Base creature. While in play, Sealed Amber Fossil counts as a creature (instead of a Tactic). Sealed Amber Fossil has no attacks, can't withdraw, and can't be Asleep, Confused, Paralyzed, or Poisoned. If Sealed Amber Fossil is defeated, it doesn't count as a defeated creature. (Discard it anyway.) At any time during your turn before your attack, you may discard Sealed Amber Fossil from play. (Use its Ability to do this.)"
  },
@@ -91,7 +81,6 @@
   "name": "Crystal Dowsing",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "recover",
   "what": "energy",
   "n": 2,
@@ -104,7 +93,6 @@
   "name": "Deep-Vein Dowsing",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "recover",
   "what": "energy",
   "n": 4,
@@ -117,7 +105,6 @@
   "name": "Prospector’s Compass",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "search",
   "what": "energy",
   "text": "Search your deck for a basic Crystal and put it into your hand. Shuffle your deck afterward."
@@ -126,7 +113,6 @@
   "name": "Sever the Facet",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "strip",
   "n": 1,
   "text": "Choose 1 crystal bound to 1 of your opponent's creatures and discard it."
@@ -135,7 +121,6 @@
   "name": "Shatter the Geode",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "strip",
   "n": 2,
   "cost": {
@@ -147,7 +132,6 @@
   "name": "Exchange of Places",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "switch",
   "text": "Switch 1 of your Reserve creatures with your Vanguard."
  },
@@ -155,7 +139,6 @@
   "name": "Sanctuary of the Blue Lamp",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "center",
   "text": "Remove all damage counters from all of your own creatures with damage counters on them, then discard all crystals bound to those creatures."
  },
@@ -163,7 +146,6 @@
   "name": "Lantern of Calling",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "search",
   "what": "unit",
   "flip": true,
@@ -175,7 +157,6 @@
   "name": "Recall Ribbon",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "scoop",
   "text": "Choose 1 of your creatures in play and return its Base creature card to your hand. (Discard all cards bound to that card.)"
  },
@@ -183,7 +164,6 @@
   "name": "Index of the Endless Library",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "search",
   "what": "any",
   "cost": {
@@ -195,7 +175,6 @@
   "name": "The Gilded Bestiary",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "scry",
   "n": 5,
   "text": "Look at up to 5 cards from the top of your deck and rearrange them as you like."
@@ -204,7 +183,6 @@
   "name": "Ruby Spur",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "expiring_gear",
   "gear": "dmg",
   "n": 10,
@@ -215,7 +193,6 @@
   "name": "Aegis Brooch",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "expiring_gear",
   "gear": "armor",
   "n": 20,
@@ -226,7 +203,6 @@
   "name": "Relic Seeker’s Rod",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "recover",
   "what": "tactic",
   "n": 1,
@@ -239,7 +215,6 @@
   "name": "Summon the West Wind",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "gust",
   "text": "Choose 1 of your opponent's Reserve creatures and switch it with their Vanguard."
  },
@@ -247,7 +222,6 @@
   "name": "Rite of Unmaking",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "devolve",
   "rank": "choose",
   "text": "Choose 1 of your own creatures in play and a stage (Ascended or Exalted). Discard all Ascension cards of that stage or higher bound to that creature. That creature is no longer Asleep, Confused, Paralyzed, Poisoned, or anything else that might be the result of an attack (just as if you had ascended it).",
@@ -258,7 +232,6 @@
   "name": "Dewglass Phial",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "heal",
   "n": 20,
   "text": "Remove 2 damage counters from 1 of your creatures. If that creature has fewer damage counters than that, remove all of them."
@@ -267,7 +240,6 @@
   "name": "Moonwell Elixir",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "heal",
   "n": 40,
   "cost": {
@@ -279,7 +251,6 @@
   "name": "Panacea Bell",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "cure",
   "text": "Your Vanguard is no longer Asleep, Confused, Paralyzed, or Poisoned."
  },
@@ -287,7 +258,6 @@
   "name": "Rekindling Rite",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "revive",
   "half": true,
   "text": "Put 1 Base creature card from your Ashes into your Reserve. Put damage counters on that creature equal to half its HP (rounded down to the nearest 10). (You can't play Rekindling Rite if your Reserve is full.)"
@@ -296,7 +266,6 @@
   "name": "The Mender’s Bargain",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "draw",
   "n": 1,
   "cost": {
@@ -308,7 +277,6 @@
   "name": "Reed of Returning",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "revive",
   "who": "foe",
   "text": "Choose 1 Base creature card from your opponent's Ashes and put it into their Reserve. (You can't play Reed of Returning if your opponent's Reserve is full.)"
@@ -317,7 +285,6 @@
   "name": "The Dice Witch",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "reshuffle",
   "n": 8,
   "text": "Shuffle your hand into your deck. Flip a coin. If heads, draw 8 cards. If tails, draw 1 card.",
@@ -327,7 +294,6 @@
   "name": "Wheel of Return",
   "type": "tactic",
   "kind": "normal",
-  "elem": "neutral",
   "fx": "topdeck",
   "what": "any",
   "flip": true,

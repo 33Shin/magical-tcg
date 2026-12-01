@@ -14,7 +14,7 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 		g.reface(a)
 	else:
 		g.mark(a, "charge", int(op.n), int(x.p), 1)
-	g.fx.shockwave(a.position, DB.ELEM[a.data.elem], 1.6, 0.5)
+	g.fx.shockwave(a.position, DB.col(a.data.elem), 1.6, 0.5)
 	await g.wait(0.3)
 
 

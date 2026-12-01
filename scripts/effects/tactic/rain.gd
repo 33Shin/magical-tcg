@@ -7,7 +7,7 @@ func can_play(g: Game, p: int, _c: Card) -> bool:
 
 
 func run(g: Game, p: int, c: Card, _target: Card) -> void:
-	var col: Color = DB.ELEM[c.data.elem]
+	var col: Color = DB.col(c.data.elem)
 	var foes := g.creatures(1 - p)
 	g.fx.flash(c.position, col, 2.8, 0.3)
 	for u: Card in foes:

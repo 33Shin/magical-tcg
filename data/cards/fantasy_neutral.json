@@ -139,7 +139,7 @@
  {
   "name": "Clapper Imp",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 0,
   "hp": 30,
   "retreat": 0,
@@ -752,7 +752,7 @@
  {
   "name": "Amber Buckler Beetle",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 1,
   "hp": 30,
   "retreat": 1,
@@ -820,7 +820,7 @@
  {
   "name": "Relicwing Predator",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 1,
   "hp": 60,
   "retreat": 2,
@@ -850,7 +850,7 @@
  {
   "name": "Giltwing Fledgling",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 0,
   "hp": 40,
   "retreat": 1,
@@ -877,7 +877,7 @@
  {
   "name": "Pennant Falcon",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 1,
   "hp": 60,
   "retreat": 1,
@@ -920,7 +920,7 @@
  {
   "name": "Herald of the High Aerie • Lv. 38",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 2,
   "hp": 80,
   "retreat": 1,
@@ -972,7 +972,7 @@
  {
   "name": "Herald of the High Aerie • Lv. 40",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 2,
   "hp": 80,
   "retreat": 0,
@@ -1010,7 +1010,7 @@
  {
   "name": "Tallow Mouse",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 0,
   "hp": 30,
   "retreat": 0,
@@ -1031,7 +1031,7 @@
  {
   "name": "Wicktooth Prowler",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 1,
   "hp": 60,
   "retreat": 1,
@@ -1068,7 +1068,7 @@
  {
   "name": "Needle Rook",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 0,
   "hp": 50,
   "retreat": 0,
@@ -1104,7 +1104,7 @@
  {
   "name": "Spire Impaler",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 1,
   "hp": 70,
   "retreat": 0,
@@ -1145,7 +1145,7 @@
  {
   "name": "Bellstar Sprite",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 0,
   "hp": 40,
   "retreat": 1,
@@ -1189,7 +1189,7 @@
  {
   "name": "Carillon Oracle",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 1,
   "hp": 70,
   "retreat": 2,
@@ -1232,7 +1232,7 @@
  {
   "name": "Hushbell Imp • Lv. 12",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 0,
   "hp": 50,
   "retreat": 1,
@@ -1275,7 +1275,7 @@
  {
   "name": "Hushbell Imp • Lv. 13",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 0,
   "hp": 50,
   "retreat": 1,
@@ -1318,7 +1318,7 @@
  {
   "name": "Hushbell Imp • Lv. 14",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 0,
   "hp": 60,
   "retreat": 1,
@@ -1354,7 +1354,7 @@
  {
   "name": "Velvet Chorister",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 1,
   "hp": 80,
   "retreat": 2,
@@ -1398,7 +1398,7 @@
  {
   "name": "Silverglass Kitten • Lv. 14",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 0,
   "hp": 50,
   "retreat": 1,
@@ -1427,7 +1427,7 @@
  {
   "name": "Silverglass Kitten • Lv. 15",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 0,
   "hp": 50,
   "retreat": 1,
@@ -1456,7 +1456,7 @@
  {
   "name": "Mirror Cat",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 1,
   "hp": 70,
   "retreat": 0,
@@ -1495,7 +1495,7 @@
  {
   "name": "Wandrush Pilgrim",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 0,
   "hp": 50,
   "retreat": 1,
@@ -1534,7 +1534,7 @@
  {
   "name": "Twinquill Runner",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 0,
   "hp": 50,
   "retreat": 0,
@@ -1562,7 +1562,7 @@
  {
   "name": "Triskelion Outrider",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 1,
   "hp": 70,
   "retreat": 0,
@@ -1599,7 +1599,7 @@
  {
   "name": "Ribbonjaw Familiar",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 0,
   "hp": 90,
   "retreat": 3,
@@ -1643,7 +1643,7 @@
  {
   "name": "Salvebearer Sprite",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 0,
   "hp": 120,
   "retreat": 1,
@@ -1688,7 +1688,7 @@
  {
   "name": "Cradleback Guardian",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 0,
   "hp": 90,
   "retreat": 3,
@@ -1733,7 +1733,7 @@
  {
   "name": "Gilded Aurochs",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 0,
   "hp": 60,
   "retreat": 2,
@@ -1788,7 +1788,7 @@
  {
   "name": "Mimic Droplet",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 0,
   "hp": 50,
   "retreat": 1,
@@ -1824,7 +1824,7 @@
  {
   "name": "Prism Kit",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 0,
   "hp": 50,
   "retreat": 1,
@@ -1866,7 +1866,7 @@
  {
   "name": "Folded Vellum Imp",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 0,
   "hp": 30,
   "retreat": 1,
@@ -1908,7 +1908,7 @@
  {
   "name": "Hearthsleep Giantling",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 0,
   "hp": 90,
   "retreat": 4,
@@ -1945,7 +1945,7 @@
  {
   "name": "Bellcoil Wyrmling",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 0,
   "hp": 40,
   "retreat": 1,
@@ -1966,7 +1966,7 @@
  {
   "name": "Chimescale Herald",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 1,
   "hp": 80,
   "retreat": 2,
@@ -2014,7 +2014,7 @@
  {
   "name": "Wyrm of the Last Peal • Lv. 41",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 2,
   "hp": 100,
   "retreat": 2,
@@ -2052,7 +2052,7 @@
  {
   "name": "Wyrm of the Last Peal • Lv. 45",
   "type": "unit",
-  "elem": "neutral",
+  "elem": "native",
   "stage": 2,
   "hp": 100,
   "retreat": 1,

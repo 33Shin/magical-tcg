@@ -30,9 +30,9 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 				return
 		done.append(t)
 		var a: Card = x.a
-		await g.wait(g.fx.projectile(a.position, t.position, DB.ELEM[a.data.elem], 0.35, 1.8, 0.6))
+		await g.wait(g.fx.projectile(a.position, t.position, DB.col(a.data.elem), 0.35, 1.8, 0.6))
 		if t == g.P[t.owner_id].active:
-			g.fx.impact(t.position, DB.ELEM[a.data.elem], 0.8)
+			g.fx.impact(t.position, DB.col(a.data.elem), 0.8)
 			g.deal(t, int(op.n))
 		else:
 			g.bench_hit(t, int(op.n))

@@ -11,5 +11,5 @@ func after_hit(g: Game, src: Dictionary, x: Dictionary) -> void:
 	var n := int(src.def.n)
 	await g.wait(0.2)
 	g.note(I18n.t("%s takes %d from %s") % [a.data.name, n, src.def.name])
-	g.fx.impact(a.position, DB.ELEM[src.def.elem], 0.8)
+	g.fx.impact(a.position, DB.col(src.def.elem), 0.8)
 	g.deal(a, n)

@@ -12,7 +12,7 @@ func count(_g: Game, c: Card) -> int:
 
 
 func run(g: Game, p: int, c: Card, _target: Card) -> void:
-	var col: Color = DB.ELEM[c.data.elem]
+	var col: Color = DB.col(c.data.elem)
 	var k: int = await count(g, c)
 	var top := g.deck_top(p)
 	await g.wait(g.fx.projectile(c.position, top + Vector3(0, 0.1, 0), col, 0.4, 2.0, 0.55))

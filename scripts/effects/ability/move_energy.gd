@@ -76,5 +76,5 @@ func use(g: Game, c: Card, ab: Dictionary, target: Card) -> void:
 	g.note(I18n.t("%s moves %s from %s to %s") % [c.data.name, e.data.name, target.data.name, to.data.name])
 	g.sfx("tap", -5.0)
 	g.layout_field(p, 0.3)
-	to.flash(DB.ELEM[e.data.elem], 0.5)
+	to.flash(DB.col(e.data.elem), 0.5)
 	await g.wait(0.4)

@@ -127,6 +127,9 @@ ELEM_LOOK = {
     "void": "shadow, stars and moonlight; violets",
     "neutral": "stone, brass and parchment; pale silver and cream",
 }
+# Native creatures (no element) were drawn as Stone ones; Tactics, which have no element,
+# keep that look too (describe() and grandeur() fall back on it).
+ELEM_LOOK["native"] = ELEM_LOOK["neutral"]
 FOLK = ["a fox", "an owl", "a cat", "a rabbit", "an otter", "a badger", "a raven", "a mouse", "a frog", "a hedgehog",
         "a deer", "a squirrel", "a lizard", "a wolf", "a heron", "a raccoon", "a bat", "a goat", "a tortoise"]
 # How grand a creature is drawn. A hand-written description says what the creature is
@@ -143,6 +146,7 @@ MAGIC = {
     # Not runes: asked for those, the model draws scribbled letters.
     "neutral": ("drifting motes and thin rings of white light","warm white", "ivory and carved stone with thin gold lines"),
 }
+MAGIC["native"] = MAGIC["neutral"]
 GRAND = [
     # A young or small creature.
     "It is plainly a magical creature, not an ordinary animal: bright eyes glowing {col}, "
@@ -170,7 +174,7 @@ def grandeur(c, last):
         tier = 2
     elif tier == 0 and last and int(c.get("hp", 0)) >= 80:
         tier = 1
-    magic, col, metal = MAGIC[c["elem"]]
+    magic, col, metal = MAGIC[c.get("elem") or "neutral"]
     return GRAND[tier].format(magic=magic, col=col, metal=metal)
 
 
@@ -210,7 +214,7 @@ def load_subjects():
 
 def describe(name, c):
     """What the picture of card `c` (art name `name`) shows."""
-    look = ELEM_LOOK[c["elem"]]
+    look = ELEM_LOOK[c.get("elem") or "neutral"]
     if c["type"] == "unit":
         who = "a legendary guardian beast, majestic" if " Prime" in name else STAGE_LOOK[min(int(c["stage"]), 2)]
         alt = " An alternate depiction: a different pose and setting from the usual one." if " • Echo" in name else ""
@@ -219,7 +223,7 @@ def describe(name, c):
         evo = (" It is the grown-up form of \"%s\" in the cell before it: clearly the very same kind of animal or being, "
                "with the same colours and markings, only older and grander." % c["evolves"].split(BULLET)[0]) if c.get("evolves") else ""
         return "\"%s\": %s, of the %s element (%s).%s Lore to draw from: %s%s" % (
-            name.split(BULLET)[0], who, c["elem"], look, evo, c.get("text", "").strip(), alt)
+            name.split(BULLET)[0], who, c.get("elem") or "neutral", look, evo, c.get("text", "").strip(), alt)
     if c["type"] == "energy":
         return "\"%s\": one large faceted crystal glowing from within, floating over a simple backdrop, of the %s element (%s)" % (name, c["elem"], look)
     divine = " It is a divine working: radiant gold light and an air of great power." if c.get("kind") == "divine" else ""

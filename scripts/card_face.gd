@@ -264,7 +264,7 @@ static func build(d: Dictionary) -> SubViewport:
 	# translated is translated here, while it is built (I18n.t for the frame's words,
 	# I18n.card for the rules and flavour text). Names stay English.
 	vp.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	var col: Color = DB.ELEM[d.elem]
+	var col: Color = DB.col(d.elem)
 	var epic: bool = d.get("epic", false)
 	var trim: Color = Color(1.0, 0.82, 0.4) if epic else col.lerp(Color(0.75, 0.75, 0.8), 0.35)
 	var is_shard: bool = d.type == "energy"
@@ -668,7 +668,8 @@ static var _icons := {}
 ## The crystal icon of an element's Energy (art/emblem/energy_<element>.png; "any" shows
 ## the colourless one), resampled once to the size it is drawn at. Null without a picture.
 static func energy_icon(elem: String, px: int) -> Texture2D:
-	var e := elem if DB.ELEM.has(elem) else "any"
+	# Native creatures wear the Raw Aether crystal: they have no element's own.
+	var e := elem if DB.ELEM.has(elem) and elem != "native" else "any"
 	var key := "%s %d" % [e, px]
 	if not _icons.has(key):
 		var tex: Texture2D = null
@@ -693,5 +694,5 @@ static func _pip(parent: Node, pos: Vector2, elem: String, d: float) -> void:
 		ir.position = Vector2(roundf(pos.x + d * 0.5 - px * 0.5), roundf(pos.y + d * 0.5 - px * 0.5))
 		parent.add_child(ir)
 		return
-	var col: Color = DB.ELEM.get(elem, DB.ANY_COL)
+	var col: Color = DB.ANY_COL if elem == "native" else DB.ELEM.get(elem, DB.ANY_COL)
 	_panel(parent, Rect2(pos.x, pos.y, d, d), _box(col, int(d * 0.5), 3, Color(0.05, 0.04, 0.03)))

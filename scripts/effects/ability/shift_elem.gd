@@ -1,6 +1,6 @@
 extends Effect
 ## Change this creature's element to that of another creature in play (never to
-## neutral). It keeps the new element until it leaves play; its face is redrawn in
+## Stone or Native). It keeps the new element until it leaves play; its face is redrawn in
 ## the new type.
 
 
@@ -10,7 +10,7 @@ func needs_target() -> bool:
 
 func targets(g: Game, c: Card, _ab: Dictionary) -> Array:
 	return g.everyone().filter(func(u: Card) -> bool:
-		return u != c and u.data.elem != "neutral" and u.data.elem != c.data.elem)
+		return u != c and DB.typed(u.data.elem) and u.data.elem != c.data.elem)
 
 
 func can_use(g: Game, c: Card, ab: Dictionary) -> bool:
@@ -28,7 +28,7 @@ func use(g: Game, c: Card, _ab: Dictionary, target: Card) -> void:
 	d.was = c.data.get("was", c.data.name)
 	c.data = d
 	g.reface(c)
-	var col: Color = DB.ELEM[d.elem]
+	var col: Color = DB.col(d.elem)
 	g.note(I18n.t("%s is now %s") % [c.data.name, I18n.t(DB.elem_name(d.elem))])
 	c.wave(col)
 	g.fx.number(c.position + Vector3(0, 0.6, 0), I18n.t(DB.elem_name(d.elem)), col)

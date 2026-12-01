@@ -1,7 +1,7 @@
 {
  "templates": {
   "provides_1": "Aporta 1 Éter de {e}.",
-  "provides_prism": "Aporta {n} Éter Prisma.",
+  "provides_raw": "Aporta {n} Éter Bruto.",
   "discard_e_1": "Descarta 1 Cristal de {e} vinculado a {c} para usar este ataque.",
   "discard_e_n": "Descarta {n} Cristales de {e} vinculados a {c} para usar este ataque.",
   "discard_n": "Descarta {n} cristales vinculados a {c} para usar este ataque.",

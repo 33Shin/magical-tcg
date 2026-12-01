@@ -1,7 +1,7 @@
 {
  "templates": {
   "provides_1": "Liefert 1 {e}-Äther.",
-  "provides_prism": "Liefert {n} Prisma-Äther.",
+  "provides_raw": "Liefert {n} Roh-Äther.",
   "discard_e_1": "Wirf 1 an {c} gebundenen {e}-Kristall ab, um diese Attacke einzusetzen.",
   "discard_e_n": "Wirf {n} an {c} gebundene {e}-Kristalle ab, um diese Attacke einzusetzen.",
   "discard_n": "Wirf {n} an {c} gebundene Kristalle ab, um diese Attacke einzusetzen.",

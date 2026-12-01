@@ -11,7 +11,7 @@ func use(g: Game, c: Card, ab: Dictionary, _target: Card) -> void:
 	c.marks["attune"] = {"n": 1, "ends": c.owner_id, "skip": 0, "elem": ab.elem}
 	g.update_status(c)
 	g.note(I18n.t("%s's Aether all counts as %s this turn") % [c.data.name, I18n.t(DB.elem_name(ab.elem))])
-	c.wave(DB.ELEM[ab.elem])
+	c.wave(DB.col(ab.elem))
 	await g.wait(0.4)
 
 

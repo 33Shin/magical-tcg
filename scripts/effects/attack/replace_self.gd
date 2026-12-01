@@ -25,7 +25,7 @@ func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 	var d: Dictionary = (g.any_of(opts) as Dictionary).duplicate()
 	d.was = a.data.get("was", a.data.name)
 	g.note(I18n.t("%s becomes a copy of %s") % [a.data.name, d.name])
-	var col: Color = DB.ELEM[d.elem]
+	var col: Color = DB.col(d.elem)
 	g.sfx("cast", -4.0)
 	a.flash(Color.WHITE, 0.7)
 	g.fx.shockwave(a.position, col, 1.8, 0.55)
