@@ -377,9 +377,31 @@ func _dress() -> void:
 		# This scene's words are on the card's own text box: the line sits under the row.
 		_hint.position.y = 842
 	_show(_page, 1.0)
+	_word_notes()
+
+
+## The switch bar's words, in the language in use.
+func _word_notes() -> void:
+	var sc: Dictionary = SCENES[_scene]
 	_note_scene.text = tr("Scene %d/%d  %s") % [_scene + 1, SCENES.size(), sc.name]
 	_note_logo.text = tr("Logo %d/%d  %s") % [_logo + 1, LOGOS.size(), LOGOS[_logo][1]]
 	_note_ptr.text = tr("Pointer %d/%d  %s") % [_pointer + 1, PTRS.size(), PTRS[_pointer][1]] if _ptr != null else tr("Pointer: not on this scene")
+
+
+## Words composed here do not follow a change of language by themselves (the screen
+## stays up under Settings), so they are written again in the new one.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_TRANSLATION_CHANGED or not is_node_ready() or _menu == null:
+		return
+	var items: Array = SINGLE if _page == "single" else MAIN
+	for i in mini(items.size(), _opts.size()):
+		var b: Button = _opts[i].b
+		b.text = tr(items[i][1])
+	_hint.text = ""
+	if _head.text != "":
+		_head.text = tr("Singleplayer")
+	if _note_scene != null:
+		_word_notes()
 
 
 ## Words that sit straight on the painting get a dark outline so they read anywhere.
@@ -580,13 +602,14 @@ func _option(sc: Dictionary, item: Array, index: int) -> Button:
 		b.add_child(mark)
 	_opts.append({"b": b, "rest": 0.0, "lit": lit, "mark": mark, "live": live})
 	var id: String = item[0]
-	var about: String = tr(item[2])
+	# Looked up each time, so the line follows a change of language.
+	var about: String = item[2]
 	b.mouse_entered.connect(func() -> void:
-		_hint.text = about
+		_hint.text = tr(about)
 		if live:
 			_hot = index)
 	b.mouse_exited.connect(func() -> void:
-		if _hint.text == about:
+		if _hint.text == tr(about):
 			_hint.text = ""
 		if _hot == index:
 			_hot = -1)

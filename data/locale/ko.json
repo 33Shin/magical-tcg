@@ -398,7 +398,7 @@
  "Really? Press again": "정말요? 다시 누르세요",
  "System language": "시스템 언어",
  "Language": "언어",
- "The language of menus, buttons and messages. Card names and card text stay in English for now.": "메뉴, 버튼, 메시지의 언어입니다. 카드 이름과 카드 텍스트는 당분간 영어로 표시됩니다.",
+ "The language of menus, buttons, messages and card text. Card names stay in English.": "메뉴, 버튼, 메시지, 카드 텍스트의 언어입니다. 카드 이름은 영어로 표시됩니다.",
  "Window mode": "창 모드",
  "Borderless fullscreen switches to other programs quickly; exclusive fullscreen takes the whole screen for the game.": "테두리 없는 전체 화면은 다른 프로그램으로 빠르게 전환할 수 있고, 독점 전체 화면은 게임이 화면 전체를 사용합니다.",
  "Windowed": "창",

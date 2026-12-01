@@ -323,7 +323,7 @@ func _page_display() -> void:
 	# Words composed here do not follow a change of language by themselves: the whole
 	# page is laid out again, in the new language, on the same group.
 	lang_pick.item_selected.connect(func(_i: int) -> void: _build.call_deferred())
-	_row(tr("Language"), tr("The language of menus, buttons and messages. Card names and card text stay in English for now."), lang_pick)
+	_row(tr("Language"), tr("The language of menus, buttons, messages and card text. Card names stay in English."), lang_pick)
 	var windowed := int(Settings.get_v("display/mode")) == 0
 	_row(tr("Window mode"), tr("Borderless fullscreen switches to other programs quickly; exclusive fullscreen takes the whole screen for the game."),
 		_choice("display/mode", [[tr("Windowed"), 0], [tr("Borderless fullscreen"), 1], [tr("Exclusive fullscreen"), 2]], true))

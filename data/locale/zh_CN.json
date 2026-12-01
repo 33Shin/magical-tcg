@@ -398,7 +398,7 @@
  "Really? Press again": "确定吗？再按一次",
  "System language": "系统语言",
  "Language": "语言",
- "The language of menus, buttons and messages. Card names and card text stay in English for now.": "菜单、按钮和消息的语言。卡牌名称和卡牌文字目前仍为英文。",
+ "The language of menus, buttons, messages and card text. Card names stay in English.": "菜单、按钮、消息和卡牌文字的语言。卡牌名称仍为英文。",
  "Window mode": "窗口模式",
  "Borderless fullscreen switches to other programs quickly; exclusive fullscreen takes the whole screen for the game.": "无边框全屏可快速切换到其他程序；独占全屏让游戏占据整个屏幕。",
  "Windowed": "窗口化",

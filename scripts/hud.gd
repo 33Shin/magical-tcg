@@ -15,6 +15,9 @@ signal pick_changed
 signal prize_pressed
 ## Surrender was confirmed in the settings window.
 signal surrender_pressed
+## The language changed: the HUD has rewritten its own words, and the game should write
+## the ones it gives the HUD (the phase, the main button) again.
+signal language_changed
 
 ## Where the player's settings are kept between runs.
 const SETTINGS_FILE := "user://settings.cfg"
@@ -26,6 +29,9 @@ var _surrender_armed := false
 var _settings_shade: ColorRect
 var _settings_page: SettingsScreen
 var log_btn: Button
+## The HUD's own fixed words, to write again when the language changes:
+## [node, property, the English].
+var _words: Array = []
 var log_panel: PanelContainer
 var _log_scroll: ScrollContainer
 var _log_rows: VBoxContainer
@@ -548,7 +554,8 @@ static func set_card_back(id: String) -> void:
 ## page the title screen has, laid over the battle), and Surrender, which asks once more
 ## before it gives the game away. The menu key (Esc) opens and closes it.
 func _build_settings() -> void:
-	settings_btn = _mk_button(tr("Menu"))
+	settings_btn = _mk_button("")
+	_word(settings_btn, "Menu") #i18n
 	settings_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	settings_btn.position = Vector2(-112, 12)
 	settings_btn.size = Vector2(100, 40)
@@ -580,9 +587,10 @@ func _build_settings() -> void:
 	box.custom_minimum_size = Vector2(300, 0)
 	settings.add_child(box)
 	var title := _mk_label(box, 28, Color(1.0, 0.85, 0.5))
-	title.text = tr("Menu")
+	_word(title, "Menu") #i18n
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var page_btn := _mk_button(tr("Settings"))
+	var page_btn := _mk_button("")
+	_word(page_btn, "Settings") #i18n
 	page_btn.pressed.connect(_open_settings_page)
 	box.add_child(page_btn)
 	_surrender_btn = _mk_button("")
@@ -594,10 +602,30 @@ func _build_settings() -> void:
 		toggle_settings()
 		surrender_pressed.emit())
 	box.add_child(_surrender_btn)
-	var close := _mk_button(tr("Back to the game"))
+	var close := _mk_button("")
+	_word(close, "Back to the game") #i18n
 	close.pressed.connect(toggle_settings)
 	box.add_child(close)
 	_refresh_settings()
+
+
+## Write `english` on `node` (its tooltip if `tip`) in the language in use, and again
+## whenever it changes. A line that calls this ends with #i18n, so
+## tools/i18n_extract.py finds the words.
+func _word(node: Object, english: String, tip := false) -> void:
+	var prop := &"tooltip_text" if tip else &"text"
+	node.set(prop, tr(english))
+	_words.append([node, prop, english])
+
+
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_TRANSLATION_CHANGED or not is_node_ready():
+		return
+	for w: Array in _words:
+		if is_instance_valid(w[0]):
+			w[0].set(w[1], tr(w[2]))
+	_refresh_settings()
+	language_changed.emit()
 
 
 func _refresh_settings() -> void:
@@ -650,8 +678,9 @@ const LOG_CARD := Vector2(92, 129)
 
 
 func _build_log() -> void:
-	log_btn = _mk_button(tr("Log"))
-	log_btn.tooltip_text = tr("Everything that has happened in this game")
+	log_btn = _mk_button("")
+	_word(log_btn, "Log") #i18n
+	_word(log_btn, "Everything that has happened in this game", true) #i18n
 	log_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	log_btn.position = Vector2(-222, 12)
 	log_btn.size = Vector2(100, 40)
@@ -672,7 +701,7 @@ func _build_log() -> void:
 	box.add_theme_constant_override("separation", 8)
 	log_panel.add_child(box)
 	var title := _mk_label(box, 24, Color(1.0, 0.85, 0.5))
-	title.text = tr("Game log")
+	_word(title, "Game log") #i18n
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_log_scroll = ScrollContainer.new()
 	_log_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

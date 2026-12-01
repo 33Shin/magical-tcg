@@ -398,7 +398,7 @@
  "Really? Press again": "¿Seguro? Presiona otra vez",
  "System language": "Idioma del sistema",
  "Language": "Idioma",
- "The language of menus, buttons and messages. Card names and card text stay in English for now.": "El idioma de los menús, botones y mensajes. Los nombres y textos de las cartas siguen en inglés por ahora.",
+ "The language of menus, buttons, messages and card text. Card names stay in English.": "El idioma de los menús, botones, mensajes y textos de las cartas. Los nombres de las cartas siguen en inglés.",
  "Window mode": "Modo de ventana",
  "Borderless fullscreen switches to other programs quickly; exclusive fullscreen takes the whole screen for the game.": "La pantalla completa sin bordes cambia rápido a otros programas; la exclusiva ocupa toda la pantalla para el juego.",
  "Windowed": "Ventana",
