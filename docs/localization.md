@@ -117,7 +117,7 @@ when the cards are translated.
 |---|---|---|---|---|---|---|---|
 | Ember / Tide / Grove | Brasa / Marea / Arboleda | Brasa / Maré / Bosque | 불꽃 / 파도 / 숲 | 余烬 / 潮汐 / 林地 | 餘燼 / 潮汐 / 林地 | เพลิง / กระแสน้ำ / พงไพร | Bara / Ombak / Rimba |
 | Storm / Void / Stone | Tormenta / Vacío / Piedra | Tempestade / Vazio / Pedra | 폭풍 / 공허 / 바위 | 风暴 / 虚空 / 岩石 | 風暴 / 虛空 / 岩石 | พายุ / สุญญากาศ / ศิลา | Badai / Hampa / Batu |
-| Creature | Criatura | Criatura | 소환수 | 召唤兽 | 召喚獸 | ตัวเรียก | Kreatur |
+| Creature | Criatura | Criatura | 크리처 | 生物 | 生物 | สิ่งมีชีวิต | Kreatur |
 | Tactic / Cantrip / Divine | Táctica / Truco / Divina | Tática / Truque / Divina | 전술 / 캔트립 / 신성 | 战术 / 小术 / 神圣 | 戰術 / 小術 / 神聖 | กลยุทธ์ / กลเม็ด / ศักดิ์สิทธิ์ | Taktik / Trik / Ilahi |
 | Relic | Reliquia | Relíquia | 유물 | 遗宝 | 遺寶 | เครื่องราง | Relik |
 | Domain | Dominio | Domínio | 영역 | 领域 | 領域 | อาณาเขต | Ranah |
@@ -137,9 +137,12 @@ when the cards are translated.
 | Heads / Tails | Cara / Cruz | Cara / Coroa | 앞면 / 뒷면 | 正面 / 反面 | 正面 / 反面 | หัว / ก้อย | Gambar / Angka |
 | You / the opponent | tú / el oponente | você / o oponente | 당신 / 상대방 | 你 / 对手 | 你 / 對手 | คุณ / คู่แข่ง | kamu / lawan |
 
-The words for the newer languages follow their card text in `docs/attack_l10n_table.md`
-(Creature was the card text's "summon"); the element names are translated, as in the
-other languages.
+Creature is never a "summoned beast" (소환수, 召唤兽, ตัวเรียก): summon is only the verb, so the
+creature word stays clear of it (Chinese counts creatures with 个/個). Sigil is a word
+for a magic mark in every language, never "seal" or "secret": the Great Seal (the
+adventure's reward) must stay distinct from it, so in Italian it is *Gran Suggello*, not
+a Sigillo. Thai calls an element ธาตุ (ประเภท is only "kind", as in every kind of
+card). The element names are translated, as in the other languages.
 
 The player is addressed as あなた (plain form for buttons and the log, です/ます for
 descriptions), *vous*, *du*, *tu* and *tú* (Spain and Latin America), *você*, 합니다체 for Korean
