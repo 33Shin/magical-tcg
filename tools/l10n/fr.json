@@ -1,7 +1,7 @@
 {
  "templates": {
   "provides_1": "Fournit 1 Éther {e}.",
-  "provides_prism": "Fournit {n} Éther Prisme.",
+  "provides_raw": "Fournit {n} Éther Brut.",
   "discard_e_1": "Défaussez 1 Cristal {e} lié à {c} pour utiliser cette attaque.",
   "discard_e_n": "Défaussez {n} Cristaux {e} liés à {c} pour utiliser cette attaque.",
   "discard_n": "Défaussez {n} cristaux liés à {c} pour utiliser cette attaque.",

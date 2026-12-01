@@ -1,7 +1,7 @@
 {
  "templates": {
   "provides_1": "Fornisce 1 Etere {e}.",
-  "provides_prism": "Fornisce {n} Etere Prisma.",
+  "provides_raw": "Fornisce {n} Etere Grezzo.",
   "discard_e_1": "Scarta 1 Cristallo {e} legato a {c} per usare questo attacco.",
   "discard_e_n": "Scarta {n} Cristalli {e} legati a {c} per usare questo attacco.",
   "discard_n": "Scarta {n} cristalli legati a {c} per usare questo attacco.",
