@@ -47,7 +47,7 @@ bringing it back up for two hundred years, one ship's bell at a time.
 **Attacks**
 - Page: Pearl Snare → **Net Toss** (10, flip: paralyze). Close the Brass Shutters → **Shut the Visor** (flip: takes no damage next turn).
 - Diver: Close the Brass Shutters → **Shut the Visor**. Runefang → **Salvage Hook** (40).
-- Admiral: Open the Sluice → **Open the Sea-Cocks** (40, +10 per spare Tide crystal, up to 2). Gift: Admiral's Raincall → **All Hands** (bind a Tide crystal from hand to a Tide creature, on top of the turn's one).
+- Admiral: Open the Sluice → **Open the Sea-Cocks** (40, +10 per spare Tide crystal, up to 2). Ability: Admiral's Raincall → **All Hands** (bind a Tide crystal from hand to a Tide creature, on top of the turn's one).
 
 ## Tidepool Novice → Cistern Diviner
 
@@ -67,8 +67,8 @@ Tall, thin and very still.
 tells them something. Most learn patience. A few learn the pool's name.
 
 **Attacks**
-- Novice: Chime of Dissonance → **Still the Waters** (the opponent plays no Grimoire cards next turn). Silverclaw Flurry → **Beak Flurry** (3 coins, 10 each).
-- Diviner: Violet Interdict → **Cold Stare** (10, flip: paralyze). Horizon Lance → **Spear the Reflection** (20, discards 1 crystal from the Defender).
+- Novice: Chime of Dissonance → **Still the Waters** (the opponent plays no Tactics next turn). Silverclaw Flurry → **Beak Flurry** (3 coins, 10 each).
+- Diviner: Violet Interdict → **Cold Stare** (10, flip: paralyze). Horizon Lance → **Spear the Reflection** (20, discards 1 crystal from the opposing Vanguard).
 
 ## Ripple Mote → Eddy Warden → Maelstrom Regent
 
@@ -91,8 +91,8 @@ and looks back through it.
 
 **Attacks**
 - Mote: Sluice Bolt → **Ripple Shot** (10, +10 per spare Tide crystal, up to 2).
-- Warden: Seal of Forgetting → **Undertow Seal** (choose one of the Defender's attacks; it cannot be used next turn). Twofold Rebuke → **Cross-Current** (2 coins, 30 each).
-- Regent: Sluice Bolt → **Riptide** (30, +10 per spare Tide). Drowned Stairwell → **Pull Under** (40, discards 1 crystal from the Defender).
+- Warden: Seal of Forgetting → **Undertow Seal** (choose one of the opposing Vanguard's attacks; it cannot be used next turn). Twofold Rebuke → **Cross-Current** (2 coins, 30 each).
+- Regent: Sluice Bolt → **Riptide** (30, +10 per spare Tide). Drowned Stairwell → **Pull Under** (40, discards 1 crystal from the opposing Vanguard).
 
 ## Tideglass Polyp → Abyssal Veilkeeper
 
@@ -112,7 +112,7 @@ rose**, edged with cold white lights, tendrils long and trailing.
 you are looking at only one animal.
 
 **Attacks**
-- Polyp: Vitriol Drop → **Sting and Hold** (10, flip: the Defender cannot withdraw). Gift: Slip the Lantern Ring → **Drift Away** (return it to your hand).
+- Polyp: Vitriol Drop → **Sting and Hold** (10, flip: the opposing Vanguard cannot withdraw). Ability: Slip the Lantern Ring → **Drift Away** (return it to your hand).
 - Veilkeeper: Belfry Dissonance → **Deep Lights** (flip: confuse). Veilthread Prick → **Trailing Sting** (10, poison).
 
 ## Rimewhisker Pup → Glacier Selkie
@@ -173,8 +173,8 @@ Backdrop: under the harbour pier, green water and dark pilings.
 **Lore.** Brinemouth harbour has no locksmith. It has a crab, and an understanding.
 
 **Attacks**
-- Hatchling: Ring the Kin Bell → **Click for Kin** (fetch kin from the deck to the Circle). Blacksmith's Clasp → **Pincer Lock** (20, flip: paralyze).
-- Crab: Last Wick Lashing → **Cornered Claw** (+10 per wound on itself). Harbor Maul → **Break the Lock** (40).
+- Hatchling: Ring the Kin Bell → **Click for Kin** (fetch kin from the deck to the Reserve). Blacksmith's Clasp → **Pincer Lock** (20, flip: paralyze).
+- Crab: Last Wick Lashing → **Cornered Claw** (+10 per damage counter on itself). Harbor Maul → **Break the Lock** (40).
 
 ## Brinequill Fry → Reef Quillwyrm
 
@@ -234,7 +234,7 @@ navigators' guild considers this very convenient and slightly rude.
 
 **Attacks**
 - Star: Ribbon Snap → **Point Jab** (20).
-- Wayfinder: Renew the Ward → **Regrow** (heal all its wounds; discards 1 Tide crystal). Still the Pole Star → **Fix the Pole Star** (20, flip: paralyze).
+- Wayfinder: Renew the Ward → **Regrow** (heal all its damage counters; discards 1 Tide crystal). Still the Pole Star → **Fix the Pole Star** (20, flip: paralyze).
 
 ## Brinecurl Larva → Ninth Wave Kraken Prime
 
@@ -253,7 +253,7 @@ Palace's towers as pale shapes in green sunlit water, so the black body reads.
 **Lore.** Eight waves break on Brinemouth's wall. The ninth is somebody stretching.
 
 **Attacks**
-- Larva: Gatehouse Rush → **Jet Bump** (10). Last Wick Lashing → **Cornered Curl** (+10 per wound on itself).
+- Larva: Gatehouse Rush → **Jet Bump** (10). Last Wick Lashing → **Cornered Curl** (+10 per damage counter on itself).
 - Kraken: Wyrm's Grievance → **Hull Crusher** (50). Pearlstring Volley → **The Ninth Wave** (40, flip: paralyze).
 
 ## Ferryback
@@ -307,7 +307,7 @@ show mother-of-pearl; pale tentacles. Backdrop: a chalk cliff at low tide.
 phase.
 
 **Attacks**
-- Fossil: Sluice Bolt → **Old Current** (10, +10 per spare Tide). Gift: Read the Spiral → **Read the Spiral** (the opponent plays with their hand face up).
+- Fossil: Sluice Bolt → **Old Current** (10, +10 per spare Tide). Ability: Read the Spiral → **Read the Spiral** (the opponent plays with their hand face up).
 - Oracle: Sluice Bolt → **Older Current** (20, +10 per spare Tide). Thorn Battery → **Twin Lash** (2 coins, 30 each).
 
 ## Hoarfrost Swan Prime
@@ -326,5 +326,5 @@ bay at night under a green-pink aurora, so the white bird is the brightest thing
 Calendars are adjusted.
 
 **Attacks**
-- Lv. 35: Rimebound Breath → **Rime Breath** (30, flip: paralyze). Whiteout Canticle → **Whiteout** (10; heads 10 to the opponent's Circle, tails 10 to your own).
-- Lv. 37: Chapel Frost → **Hailstone** (40 to a random opposing creature). Gift: First Frost Edict → **First Frost** (on entering play, flip: paralyze the opposing Vanguard).
+- Lv. 35: Rimebound Breath → **Rime Breath** (30, flip: paralyze). Whiteout Canticle → **Whiteout** (10; heads 10 to the opponent's Reserve, tails 10 to your own).
+- Lv. 37: Chapel Frost → **Hailstone** (40 to a random opposing creature). Ability: First Frost Edict → **First Frost** (on entering play, flip: paralyze the opposing Vanguard).

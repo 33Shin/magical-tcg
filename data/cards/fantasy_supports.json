@@ -15,7 +15,7 @@
   "elem": "neutral",
   "fx": "foe_reshuffle",
   "n": 7,
-  "text": "Your opponent shuffles his or her hand into his or her deck, then draws 7 cards."
+  "text": "Your opponent shuffles their hand into their deck, then draws 7 cards."
  },
  {
   "name": "Mira the Copyist",
@@ -34,7 +34,7 @@
   "fx": "scoop",
   "to": "deck",
   "aim": "bench",
-  "text": "Choose a summon on your Bench. Shuffle it and any cards attached to it into your deck."
+  "text": "Choose a creature in your Reserve. Shuffle it and any cards bound to it into your deck."
  },
  {
   "name": "Tollgate Witch",
@@ -43,7 +43,7 @@
   "elem": "neutral",
   "fx": "purge",
   "what": "tactic",
-  "text": "You and your opponent show each other your hands, then shuffle all the support cards from your hands into your decks."
+  "text": "You and your opponent show each other your hands, then shuffle all the Tactics from your hands into your decks."
  },
  {
   "name": "Pell the Motley",
@@ -53,7 +53,7 @@
   "fx": "afflict",
   "s": "confused",
   "who": "self",
-  "text": "Your Active summon is now Confused. Pell the Motley wants you to play him as a base summon, but you can't. A mysterious creature not listed in The Gilded Bestiary. He asks kids around the world, “Who is cuter: Spark Kit or me?”"
+  "text": "Your Vanguard is now Confused. Pell the Motley wants you to play him as a Base creature, but you can't. A mysterious creature not listed in The Gilded Bestiary. He asks kids around the world, “Who is cuter: Spark Kit or me?”"
  },
  {
   "name": "Familiar Broker",
@@ -61,7 +61,7 @@
   "kind": "divine",
   "elem": "neutral",
   "fx": "broker",
-  "text": "Trade 1 of the base summon or ascension cards in your hand for 1 of the base summon or ascension cards from your deck. Show both cards to your opponent. Shuffle your deck afterward."
+  "text": "Trade 1 of the Base creature or Ascension cards in your hand for 1 of the Base creature or Ascension cards from your deck. Show both cards to your opponent. Shuffle your deck afterward."
  },
  {
   "name": "Rite of Coronation",
@@ -69,7 +69,7 @@
   "kind": "divine",
   "elem": "neutral",
   "fx": "leap",
-  "text": "Put a rank 2 ascension card from your hand on the matching base summon. You can only play this card when you would be allowed to ascend that summon anyway."
+  "text": "Put an Exalted card from your hand on the matching Base creature. You can only play this card when you would be allowed to ascend that creature anyway."
  },
  {
   "name": "Bellstar Effigy",
@@ -77,15 +77,15 @@
   "kind": "normal",
   "elem": "neutral",
   "fx": "token_summon",
-  "text": "Play Bellstar Effigy as if it were a base summon. While in play, Bellstar Effigy counts as a summon (instead of a support card). Bellstar Effigy has no attacks, can't retreat, and can't be Asleep, Confused, Paralyzed, or Poisoned. If Bellstar Effigy is Knocked Out, it doesn't count as a Knocked Out summon. At any time during your turn before your attack, you may discard Bellstar Effigy. (Use arcane ability menu option to do this.)"
+  "text": "Play Bellstar Effigy as if it were a Base creature. While in play, Bellstar Effigy counts as a creature (instead of a Tactic). Bellstar Effigy has no attacks, can't withdraw, and can't be Asleep, Confused, Paralyzed, or Poisoned. If Bellstar Effigy is defeated, it doesn't count as a defeated creature. At any time during your turn before your attack, you may discard Bellstar Effigy. (Use its Ability to do this.)"
  },
  {
-  "name": "Sealed Amber Relic",
+  "name": "Sealed Amber Fossil",
   "type": "tactic",
   "kind": "normal",
   "elem": "neutral",
   "fx": "token_summon",
-  "text": "Play Sealed Amber Relic as if it were a base summon. While in play, Sealed Amber Relic counts as a summon (instead of a support card). Sealed Amber Relic has no attacks, can't retreat, and can't be Asleep, Confused, Paralyzed, or Poisoned. If Sealed Amber Relic is Knocked Out, it doesn't count as a Knocked Out summon. (Discard it anyway.) At any time during your turn before your attack, you may discard Sealed Amber Relic from play. (Use arcane ability menu option to do this.)"
+  "text": "Play Sealed Amber Fossil as if it were a Base creature. While in play, Sealed Amber Fossil counts as a creature (instead of a Tactic). Sealed Amber Fossil has no attacks, can't withdraw, and can't be Asleep, Confused, Paralyzed, or Poisoned. If Sealed Amber Fossil is defeated, it doesn't count as a defeated creature. (Discard it anyway.) At any time during your turn before your attack, you may discard Sealed Amber Fossil from play. (Use its Ability to do this.)"
  },
  {
   "name": "Crystal Dowsing",
@@ -98,7 +98,7 @@
   "cost": {
    "discard": 1
   },
-  "text": "Trade 1 of the other cards in your hand for up to 2 basic crystal cards from your discard pile."
+  "text": "Trade 1 of the other cards in your hand for up to 2 basic Crystals from your Ashes."
  },
  {
   "name": "Deep-Vein Dowsing",
@@ -111,7 +111,7 @@
   "cost": {
    "discard": 2
   },
-  "text": "Trade 2 of the other cards in your hand for up to 4 basic crystal cards from your discard pile."
+  "text": "Trade 2 of the other cards in your hand for up to 4 basic Crystals from your Ashes."
  },
  {
   "name": "Prospector’s Compass",
@@ -120,7 +120,7 @@
   "elem": "neutral",
   "fx": "search",
   "what": "energy",
-  "text": "Search your deck for a basic crystal card and put it into your hand. Shuffle your deck afterward."
+  "text": "Search your deck for a basic Crystal and put it into your hand. Shuffle your deck afterward."
  },
  {
   "name": "Sever the Facet",
@@ -129,7 +129,7 @@
   "elem": "neutral",
   "fx": "strip",
   "n": 1,
-  "text": "Choose 1 crystal card attached to 1 of your opponent's summons and discard it."
+  "text": "Choose 1 crystal bound to 1 of your opponent's creatures and discard it."
  },
  {
   "name": "Shatter the Geode",
@@ -141,7 +141,7 @@
   "cost": {
    "energy": 1
   },
-  "text": "Discard 1 crystal card attached to 1 of your own summons in order to choose 1 of your opponent's summons and up to 2 crystal cards attached to it. Discard those crystal cards."
+  "text": "Discard 1 crystal bound to 1 of your own creatures in order to choose 1 of your opponent's creatures and up to 2 crystals bound to it. Discard those crystals."
  },
  {
   "name": "Exchange of Places",
@@ -149,7 +149,7 @@
   "kind": "normal",
   "elem": "neutral",
   "fx": "switch",
-  "text": "Switch 1 of your Benched summons with your Active summon."
+  "text": "Switch 1 of your Reserve creatures with your Vanguard."
  },
  {
   "name": "Sanctuary of the Blue Lamp",
@@ -157,7 +157,7 @@
   "kind": "normal",
   "elem": "neutral",
   "fx": "center",
-  "text": "Remove all damage counters from all of your own summons with damage counters on them, then discard all crystal cards attached to those summons."
+  "text": "Remove all damage counters from all of your own creatures with damage counters on them, then discard all crystals bound to those creatures."
  },
  {
   "name": "Lantern of Calling",
@@ -169,7 +169,7 @@
   "flip": true,
   "show": true,
   "may": true,
-  "text": "Flip a coin. If heads, you may search your deck for any base summon or ascension card. Show that card to your opponent, then put it into your hand. Shuffle your deck afterward."
+  "text": "Flip a coin. If heads, you may search your deck for any Base creature or Ascension card. Show that card to your opponent, then put it into your hand. Shuffle your deck afterward."
  },
  {
   "name": "Recall Ribbon",
@@ -177,7 +177,7 @@
   "kind": "normal",
   "elem": "neutral",
   "fx": "scoop",
-  "text": "Choose 1 of your summons in play and return its base summon card to your hand. (Discard all cards attached to that card.)"
+  "text": "Choose 1 of your creatures in play and return its Base creature card to your hand. (Discard all cards bound to that card.)"
  },
  {
   "name": "Index of the Endless Library",
@@ -209,7 +209,7 @@
   "gear": "dmg",
   "n": 10,
   "expire": "end_own",
-  "text": "Attach Ruby Spur to your Active summon. At the end of your turn, discard Ruby Spur. If this summon's attack does damage to any Active summon (after applying Weakness and Resistance), the attack does 10 more damage to that Active summon."
+  "text": "Bind Ruby Spur to your Vanguard. At the end of your turn, discard Ruby Spur. If this creature's attack does damage to any Vanguard (after applying Weakness and Resistance), the attack does 10 more damage to that Vanguard."
  },
  {
   "name": "Aegis Brooch",
@@ -220,7 +220,7 @@
   "gear": "armor",
   "n": 20,
   "expire": "end_foe",
-  "text": "Attach Aegis Brooch to 1 of your summons. At the end of your opponent's next turn, discard Aegis Brooch. Damage done to that summon by attacks is reduced by 20 (after applying Weakness and Resistance)."
+  "text": "Bind Aegis Brooch to 1 of your creatures. At the end of your opponent's next turn, discard Aegis Brooch. Damage done to that creature by attacks is reduced by 20 (after applying Weakness and Resistance)."
  },
  {
   "name": "Relic Seeker’s Rod",
@@ -233,7 +233,7 @@
   "cost": {
    "discard": 2
   },
-  "text": "Discard 2 of the other cards from your hand in order to put a support card from your discard pile into your hand."
+  "text": "Discard 2 of the other cards from your hand in order to put a Tactic from your Ashes into your hand."
  },
  {
   "name": "Summon the West Wind",
@@ -241,7 +241,7 @@
   "kind": "normal",
   "elem": "neutral",
   "fx": "gust",
-  "text": "Choose 1 of your opponent's Benched summons and switch it with his or her Active summon."
+  "text": "Choose 1 of your opponent's Reserve creatures and switch it with their Vanguard."
  },
  {
   "name": "Rite of Unmaking",
@@ -250,7 +250,7 @@
   "elem": "neutral",
   "fx": "devolve",
   "rank": "choose",
-  "text": "Choose 1 of your own summons in play and a rank of ascension. Discard all ascension cards of that rank or higher attached to that summon. That summon is no longer Asleep, Confused, Paralyzed, Poisoned, or anything else that might be the result of an attack (just as if you had ascended it).",
+  "text": "Choose 1 of your own creatures in play and a stage (Ascended or Exalted). Discard all Ascension cards of that stage or higher bound to that creature. That creature is no longer Asleep, Confused, Paralyzed, Poisoned, or anything else that might be the result of an attack (just as if you had ascended it).",
   "aim": "evolved",
   "to": "grave"
  },
@@ -261,7 +261,7 @@
   "elem": "neutral",
   "fx": "heal",
   "n": 20,
-  "text": "Remove 2 damage counters from 1 of your summons. If that summon has fewer damage counters than that, remove all of them."
+  "text": "Remove 2 damage counters from 1 of your creatures. If that creature has fewer damage counters than that, remove all of them."
  },
  {
   "name": "Moonwell Elixir",
@@ -273,7 +273,7 @@
   "cost": {
    "energy": 1
   },
-  "text": "Discard 1 crystal card attached to 1 of your own summons in order to remove 4 damage counters from that summon. If the summon has fewer damage counters than that, remove all of them."
+  "text": "Discard 1 crystal bound to 1 of your own creatures in order to remove 4 damage counters from that creature. If the creature has fewer damage counters than that, remove all of them."
  },
  {
   "name": "Panacea Bell",
@@ -281,7 +281,7 @@
   "kind": "normal",
   "elem": "neutral",
   "fx": "cure",
-  "text": "Your Active summon is no longer Asleep, Confused, Paralyzed, or Poisoned."
+  "text": "Your Vanguard is no longer Asleep, Confused, Paralyzed, or Poisoned."
  },
  {
   "name": "Rekindling Rite",
@@ -290,7 +290,7 @@
   "elem": "neutral",
   "fx": "revive",
   "half": true,
-  "text": "Put 1 base summon card from your discard pile onto your Bench. Put damage counters on that summon equal to half its HP (rounded down to the nearest 10). (You can't play Rekindling Rite if your Bench is full.)"
+  "text": "Put 1 Base creature card from your Ashes into your Reserve. Put damage counters on that creature equal to half its HP (rounded down to the nearest 10). (You can't play Rekindling Rite if your Reserve is full.)"
  },
  {
   "name": "The Mender’s Bargain",
@@ -311,7 +311,7 @@
   "elem": "neutral",
   "fx": "revive",
   "who": "foe",
-  "text": "Choose 1 base summon card from your opponent's discard pile and put it onto his or her Bench. (You can't play Reed of Returning if your opponent's Bench is full.)"
+  "text": "Choose 1 Base creature card from your opponent's Ashes and put it into their Reserve. (You can't play Reed of Returning if your opponent's Reserve is full.)"
  },
  {
   "name": "The Dice Witch",
@@ -331,6 +331,6 @@
   "fx": "topdeck",
   "what": "any",
   "flip": true,
-  "text": "Flip a coin. If heads, put a card in your discard pile on top of your deck."
+  "text": "Flip a coin. If heads, put a card in your Ashes on top of your deck."
  }
 ]

@@ -19,7 +19,7 @@ func run(g: Game, p: int, c: Card, target: Card) -> void:
 	if n > 1 and g.human(p) and not target.attached.is_empty():
 		var all: Array = target.attached.duplicate()
 		var take := mini(n, all.size())
-		var title := I18n.t("%s  ·  choose up to %d Energy to discard") % [target.data.name, take]
+		var title := I18n.t("%s  ·  choose up to %d crystals to discard") % [target.data.name, take]
 		var ks: Array = await g.choose_cards(title, all.map(func(e: Card) -> Dictionary: return g._tile(e.data)), take, 0)
 		for k: int in ks:
 			var e: Card = all[clampi(k, 0, all.size() - 1)]

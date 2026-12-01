@@ -1,82 +1,143 @@
 # Terms
 
-The game's words today come from three places that do not agree: the rules
-(`docs/mechanics.md`) say *creature, Energy, tactic, Gear, Field*; the card texts say
-*summon, crystal, support card, ascension*; the code says *unit, energy, tactic*.
-This is one vocabulary for all of them. The code's own names (`unit`, `tactic`,
-`fx` …) can stay as they are; only what the player reads changes.
+The final vocabulary: every word a player reads, on cards, in the UI, in the log and in
+the rules. Decided 2026-12-01. The code's own names (`unit`, `tactic`, `void`,
+`neutral`, `marks` …) stay as they are; only what the player reads changes.
 
-**Recommended** is the proposal. **Other options** are there to pick from.
+**Final** is the word to use. **Was** is what the game or older docs said before.
 
-## Cards
+## 1. Card kinds
 
-| Today | Recommended | Other options | Why |
-|---|---|---|---|
-| summon / creature / unit | **Creature** | Familiar, Eidolon | Plain, and already in the rules. "Familiar" is kept for the Prism Familiars. |
-| Basic / base summon | **Fledgling** | Base, Kindling | The first form of any creature. |
-| Stage 1 / rank 1 ascension | **Ascended** | Risen | "Ascension" is already on the cards. |
-| Stage 2 / rank 2 ascension | **Exalted** | Crowned, Apex | A step above Ascended. |
-| evolve | **Ascend** | Awaken | "Ascend Kiln Newt into Cindercrest Drake." |
-| devolve | **Unmake** | Diminish | Matches the card Rite of Unmaking. |
-| Prime | **Prime** | Paragon, Sovereign | Keep. One per legend; worth 2. |
-| Energy / crystal | **Crystal** | Aether | Already on the cards, and it is what the world is made of. |
-| Lantern (in the rules) | **Crystal** | — | The rules still say Ember Lantern; the cards say Ember Crystal. |
-| Twin Neutral Crystal | **Twin Geode** | Paired Stone | Two crystals in one stone. |
-| tactic / support card | **Grimoire card** (a *page*) | Spell, Working | The duelist's spellbook, as against their creatures. |
-| normal tactic (Item) | **Cantrip** | Charm, Minor Working | Small magic; any number a turn. |
-| divine tactic (Supporter) | **Divine** | Invocation, Grand Rite | Great magic; one a turn. Avoid "Rite": two cards are already named Rite of … and one of them is a Cantrip. |
-| Gear | **Relic** | Regalia, Charm | An old thing a creature wears. (The card *Sealed Amber Relic* then becomes *Sealed Amber Fossil*, see grimoire.md.) |
-| Field | **Terraform** | Domain, Ley Field, Realm | A working that reshapes the duelling ground for both sides. |
-
-Every Grimoire card also gets a **flavour mark** in its art and title line, which has
-no rules meaning: **Ally** (a person helps you), **Trinket** (an object), **Spell** (a
-working). It explains why "Mira the Copyist" and "Dewglass Phial" are both Cantrips.
-
-## The table
-
-| Today | Recommended | Other options | Why |
-|---|---|---|---|
-| Active | **Vanguard** | Champion, Front | The one creature in the fight. |
-| Bench | **Circle** | Reserve, Wings | The creatures waiting in the summoning circle. |
-| Hand | **Hand** | — | Keep. |
-| Deck | **Deck** | Satchel | Keep: "Grimoire" is taken by the spell cards. |
-| Discard pile | **the Ashes** | Rest, Dust | Where spent pages and fallen creatures go. |
-| Prize cards | **Seals** | Shards, Trophies | Six seals guard each duelist; break all six to win. Adventure mode's realm prizes are "Great Seals". |
-| Battleground | **Ground** | Arena | The place a duel is fought (forest, forge, reef …). |
-| the player | **Duelist** | Crystalbound, Summoner | |
-
-## Actions
-
-| Today | Recommended | Other options |
+| Final | Was | Notes |
 |---|---|---|
-| attach (a crystal) | **bind** | attach |
-| retreat | **withdraw** | fall back |
-| retreat cost | **withdraw cost** | |
-| knock out | **banish** | fell, defeat |
-| attack | **attack** | keep |
-| ability | **gift** | talent, keep "ability" |
-| Weakness / Resistance | **Weakness / Resistance** | keep |
-| Special Condition | **Affliction** | Hex, keep |
-| Poisoned, Burned, Asleep, Paralyzed, Confused | keep all five | "Paralyzed" → "Bound" if a softer word is wanted |
-| damage counter | **wound** | scar | "Remove 2 wounds" reads better than "damage counters"; each is 10 damage. |
-| coin flip | **coin flip** | cast the die | keep |
+| **Creature** | summon, unit, creature | Never "a summon": "summon" is only a verb (see 3). |
+| **Base** creature | Basic, base summon | The first stage. |
+| **Ascended** | Stage 1 | |
+| **Exalted** | Stage 2 | |
+| **Ascension** card | Evolution card | An Ascended or Exalted creature card. |
+| **Prime** | Prime | One per legend; worth 2 Sigils. |
+| **Crystal** | Energy card, Lantern | The card. You bind it, discard it, search for it. |
+| **Aether** | Energy | What a bound crystal gives. Costs are paid in Aether. A crystal gives 1, a Twin Geode gives 2. |
+| **basic Crystal** | basic Energy | Ember Crystal, Tide Crystal … |
+| **Twin Geode** | Twin Neutral Crystal | |
+| **Tactic** | tactic, support card | Every card that is not a creature or a crystal. Summon creatures, use tactics to strategize. |
+| **Cantrip** | normal tactic, Item | Any number a turn. A rules tier, not "a spell": people and objects can be Cantrips too. |
+| **Divine** | Divine Tactic, Supporter | One a turn. |
+| **Relic** | Gear | Worn by a creature. (*Sealed Amber Relic* becomes *Sealed Amber Fossil*.) |
+| **Domain** | Field, Terraform | Reshapes the Battleground for both sides. |
 
-## The six colours
+Write costs and counts in Aether, and things that move in crystals:
+"Needs 2 more Aether", but "Discard an Ember Crystal from this creature".
 
-| Code | Today on cards | Recommended name | Realm (see world.md) |
+## 2. The table
+
+| Final | Was | Notes |
+|---|---|---|
+| **Vanguard** | Active | The one creature in the fight. ("Active deck" in the deck menu is unrelated and stays.) |
+| **Reserve** | Bench | "a creature in your Reserve", "your Reserve creatures". |
+| **Hand** | | |
+| **Deck** | | |
+| **the Ashes** | discard pile | "Put it in the Ashes", "recover a crystal from your Ashes". |
+| **Sigils** | Prize cards | Six guard each Duelist; break them all to win. "Break a Sigil", "You broke your last Sigil." |
+| **Battleground** | | Where a duel is fought (forest, forge, reef …). |
+| **Duelist** | player, P1/P2 | In the lore a duelist is a summoner; the rules text says Duelist so "summoner" never sits beside "summon". |
+| **Bound cards** | Attached cards | The crystals and Relic on a creature. |
+
+## 3. Actions
+
+| Final | Was |
+|---|---|
+| **summon** (verb only) | play a Basic creature |
+| **ascend** | evolve |
+| **descend** ("It descends one stage", "Cindercrest Drake descends to Kiln Newt"; the creature is always the subject) | devolve |
+| **bind** | attach |
+| **withdraw**, **withdraw cost** | retreat, retreat cost |
+| **defeat**, "is defeated" | Knock Out, Knocked Out |
+| **promote** | promote, Make Active |
+| **attack** | |
+| **Ability** | ability |
+| **damage counter** | damage counter (keep; each is 10 damage) |
+| **switch, search, recover, shuffle, mulligan, coin flip, Heads / Tails, Set up, End Turn, Surrender** | keep |
+
+The game-end banner keeps VICTORY / DEFEAT; creatures are "defeated".
+
+## 4. Ability timing
+
+| Final | Code kind |
+|---|---|
+| **Once a turn** | `active` |
+| **Always on** | `passive` |
+| **On summon** | `enter` |
+
+Attack timing: "Coin before the attack" / "Coin after the attack" (keep).
+
+## 5. Combat
+
+Keep all: **HP, damage, Weakness, Resistance** (WEAK / RESIST tags), **recoil, Immune,
+Blocked, Missed, Resisted**.
+
+## 6. Afflictions
+
+| Final | Was |
+|---|---|
+| **Affliction** | Special Condition |
+| **Poisoned, Burned, Asleep, Paralyzed, Confused** | keep all five |
+
+Also keep: Cured, Woke up, Burn healed.
+
+## 7. Marks (short-lived effects)
+
+| Code | Final badge | Was | What it does |
 |---|---|---|---|
-| `ember` | Ember | **Ember** | Cinderhold |
-| `tide` | Tide | **Tide** | The Pearl Reach |
-| `grove` | Grove | **Grove** | The Thornwood |
-| `storm` | Storm | **Storm** | Skyreach |
-| `void` | Veil (crystal), void (code) | **Veil** | Noctis |
-| `neutral` | Stone (crystal), Neutral | **Stone** | The Crownlands |
+| `brace` | **Braced** | | Attacks do n less damage to it |
+| `harden` | **Hardened** | | Damage of n or less is prevented |
+| `halve` | **Half damage** | | Attacks do half damage to it |
+| `veil` | **Untouchable** | | No damage or effects of attacks reach it |
+| shield | **Shielded** | | |
+| aloof | **Warded** | | Attacks of ascended creatures don't affect it |
+| guards_bench | **Guarded** | | Reserve protected from damage |
+| `charge` | **Empowered** | Charged | Its attacks do n more (before Weakness / Resistance) |
+| `spur` | **Bonus damage** | Spurred | Its attacks do n more (added at the end) |
+| `weaken` | **Weakened** | | Its attacks do n less |
+| `focus` | **Focused** | | One named attack does n× its base damage |
+| `blind` | **Blinded** | | Must flip a coin to attack |
+| `disarm` | **Cannot attack** | | |
+| `seal` | **Attack locked** | Attack sealed | One named attack can't be used. "Lock which attack?" |
+| `spent` | **Recovering** | | The same, put on itself |
+| `root` | **Cannot withdraw** | Cannot retreat | |
+| `bond` | **Bond** | | If an attack defeats it, the attacker goes too |
+| `attune` | **Attuned** | | All its Aether counts as one element |
 
-"Void" and "Neutral" stay in the code; the player only ever reads **Veil** and
-**Stone**. "Colourless" (a cost any crystal can pay) stays **any crystal**.
+Show the number where there is one: "Braced 20", "Empowered +20", "Weakened −20".
 
-## One sentence in the new words
+## 8. Elements
 
-> Bind an Ember Crystal to your Vanguard, Ascend the Kiln Newt in your Circle into a
-> Cindercrest Drake, play a Cantrip, then attack: if the opposing Vanguard is
-> banished, break one of your opponent's Seals.
+| Code | Final | Realm (see world.md) |
+|---|---|---|
+| `ember` | **Ember** | Cinderhold |
+| `tide` | **Tide** | The Pearl Reach |
+| `grove` | **Grove** | The Thornwood |
+| `storm` | **Storm** | Skyreach |
+| `void` | **Void** (was Veil on the crystal) | Noctis |
+| `neutral` | **Stone** | The Crownlands |
+| colourless cost | **Prism Aether** (was colourless, "of any kind") | — |
+
+"Veil" stays only as lore (the King Behind the Veil), not as an element name.
+
+## 9. World and meta
+
+Keep: **Aetherfall, Adventurers' Guild, Guild Hall, Lanterns** (Guild Hall counter),
+**shards** (adventure currency), **RANK**, the six realm names, **Classic** (card style).
+
+**Great Seal**: the realm reward you relight in the adventure (see lore.md). Each has
+its own name: the Keystone (Stone), the Heartcoal (Ember), the Ninth Pearl (Tide), the
+Heartwood (Grove), the Anvilstone (Storm), the Last Candle (Void). In duels the prizes
+are Sigils, so "Seal" belongs to the adventure only.
+
+Avoid "Heartstone" and anything close to another card game's name (Hearthstone).
+
+## One sentence in the final words
+
+> Bind an Ember Crystal to your Vanguard, ascend the Kiln Newt in your Reserve into a
+> Cindercrest Drake, play a Cantrip, then attack for 2 Ember and 1 Prism Aether: if
+> the opposing Vanguard is defeated, break one of your opponent's Sigils.

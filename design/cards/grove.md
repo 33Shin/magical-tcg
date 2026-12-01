@@ -48,8 +48,8 @@ there. Nobody has finished counting.
 **Attacks**
 - Fawn: Taproot Tithe → **Nibble the Root** (20, heals 10 if it dealt damage).
 - Guardian: Living Briar Lash → **Antler Sweep** (30). Widow's Pollen → **Bitter Bark** (20, poison).
-- Stag Lv. 64: Empty the Wellspring → **Drink the Season** (40, heals half the damage done). Gift: Noon Benediction → **Noon Blessing** (cure your creatures).
-- Stag Lv. 67: Solstice Lance → **Solstice Charge** (60). Gift: **Walk the Rootways** (move a Grove crystal between your creatures).
+- Stag Lv. 64: Empty the Wellspring → **Drink the Season** (40, heals half the damage done). Ability: Noon Benediction → **Noon Blessing** (cure your creatures).
+- Stag Lv. 67: Solstice Lance → **Solstice Charge** (60). Ability: **Walk the Rootways** (move a Grove crystal between your creatures).
 
 ## Acorn Council → Council Oak
 
@@ -68,8 +68,8 @@ Ascended form is their oak, every branch seated with squirrels.
 **Lore.** The Council has never lost a duel. It has adjourned several.
 
 **Attacks**
-- Council: Swing the Dreamweight → **Endless Debate** (the Defender falls asleep). Taproot Tithe → **Acorn Levy** (20, heals 10 if it dealt damage).
-- Oak: Through the Keyhole → **Adjourn** (switch with one of your Circle). Burst of the Acorn Council → **Show of Paws** (a coin per crystal bound to it, 20 each).
+- Council: Swing the Dreamweight → **Endless Debate** (the opposing Vanguard falls asleep). Taproot Tithe → **Acorn Levy** (20, heals 10 if it dealt damage).
+- Oak: Through the Keyhole → **Adjourn** (switch with one of your Reserve). Burst of the Acorn Council → **Show of Paws** (a coin per crystal bound to it, 20 each).
 
 ## Silk Grub → Glowsilk Chrysalis → Moonveil Seraph
 
@@ -111,7 +111,7 @@ and a little gold; the most formal creatures in the forest.
 It is opened once a generation, for a wedding.
 
 **Attacks**
-- Briarling: Silverclaw Flurry → **Petal Flurry** (3 coins, 10 each). Ring the Kin Bell → **Call the Warren** (fetch a Rose or Blackthorn Briarling to the Circle).
+- Briarling: Silverclaw Flurry → **Petal Flurry** (3 coins, 10 each). Ring the Kin Bell → **Call the Warren** (fetch a Rose or Blackthorn Briarling to the Reserve).
 - Duelist: Belfry Dissonance → **Feint** (flip: confuse). Twin Heel Sigil → **Riposte and Lunge** (2 coins, 30 each).
 - Queen: Oath of the Thorn King → **Oath to the Thorn King** (20, +20 for each King of the Thorn March you have in play). Titan's Signet → **Rose Gate Decree** (50).
 
@@ -120,7 +120,7 @@ It is opened once a generation, for a wedding.
 **Was:** Rose Ink Novice, Thornweaver, Sylvara.
 
 **Look.** The Rose Court's seamstresses: **calico cats**. Prop: a long **needle
-trailing red thread**, which mends cloth, wounds and occasionally fate.
+trailing red thread**, which mends cloth, damage counters and occasionally fate.
 
 **Stages**
 - **Rose Stitch Novice**. Tangled in its own thread, needle held in its teeth.
@@ -129,13 +129,13 @@ trailing red thread**, which mends cloth, wounds and occasionally fate.
 - **Sylvara**. A named heroine: mid-waltz, gown of stitched petals flaring, needle
   drawn like a sword, a line of red thread closing a rip in the air behind her.
 
-**Lore.** Sylvara sewed the Queen's wedding dress and the King's wound on the same
+**Lore.** Sylvara sewed the Queen's wedding dress and the King's damage counter on the same
 night, with the same thread, and would not say which she did first.
 
 **Attacks**
-- Novice: Stilling Pollen → **Pin in Place** (10, flip: paralyze). Summon the Seedlings → **Sewing Circle** (fetch a Rose Stitch Novice to the Circle).
+- Novice: Stilling Pollen → **Pin in Place** (10, flip: paralyze). Summon the Seedlings → **Sewing Reserve** (fetch a Rose Stitch Novice to the Reserve).
 - Thornweaver: Widow's Pollen → **Poisoned Needle** (poison). Reek of the Black Chapel → **Tangle the Threads** (20, both Vanguards are confused).
-- Sylvara: **Waltz of the Rose Court** (3 coins, 40 each; she is then confused). Gift: **Stitch of Mercy** (heal one of your creatures).
+- Sylvara: **Waltz of the Rose Court** (3 coins, 40 each; she is then confused). Ability: **Stitch of Mercy** (heal one of your creatures).
 
 ## Blackthorn Briarling → Blackthorn Cavalier → King of the Thorn March
 
@@ -217,7 +217,7 @@ Grove: glowing spores. Backdrop: a dark hollow lit by fungus.
 it stands up.
 
 **Attacks**
-- Mite: Copperclaw → **Cap Bump** (20). Dust of Deep Sleep → **Sleep Spores** (the Defender falls asleep).
+- Mite: Copperclaw → **Cap Bump** (20). Dust of Deep Sleep → **Sleep Spores** (the opposing Vanguard falls asleep).
 - Knight: **Sleep Spores**. Crescent Cut → **Gill Blade** (30).
 
 ## Inkmoth → Quillwing Enchanter
@@ -237,7 +237,7 @@ Backdrop: night-blooming white flowers.
 
 **Attacks**
 - Inkmoth: Stilling Pollen → **Scale Dust** (10, flip: paralyze). Crimson Tithe → **Sip Ink** (10, heals the damage done).
-- Enchanter: Poisoner's Pigment → **Poison Pen** (10; heads confuse and poison). Gift: Turn the Prism → **Change of Colours** (takes the element of another creature in play).
+- Enchanter: Poisoner's Pigment → **Poison Pen** (10; heads confuse and poison). Ability: Turn the Prism → **Change of Colours** (takes the element of another creature in play).
 
 ## Ribbon Asp → Brocade Basilisk
 
@@ -290,9 +290,9 @@ like a hat, on green vine legs. Sweet-smelling and always hungry.
 **Lore.** The Hungry Garden sends out invitations. They are very well written.
 
 **Attacks**
-- Sprig: Living Briar Lash → **Vine Flick** (10). Ring the Kin Bell → **Sweet Scent** (fetch kin from the deck to the Circle).
+- Sprig: Living Briar Lash → **Vine Flick** (10). Ring the Kin Bell → **Sweet Scent** (fetch kin from the deck to the Reserve).
 - Creeper: Widow's Pollen → **Digestive Drip** (10, poison). Leaves of Green Glass → **Lid Slam** (30).
-- Maw: Light the False Beacon → **Come to Dinner** (pull a Circle creature forward). Vitriol Drop → **Stuck Fast** (20, flip: the Defender cannot withdraw).
+- Maw: Light the False Beacon → **Come to Dinner** (pull a Reserve creature forward). Vitriol Drop → **Stuck Fast** (20, flip: the opposing Vanguard cannot withdraw).
 
 ## Knotvine Tangle
 
@@ -344,7 +344,7 @@ be lit.
 
 **Attacks**
 - Ooze: Pitch of the Undercroft → **Hot Drip** (10, flip: paralyze). Fold into a Facet → **Set Hard** (takes 20 less damage next turn).
-- Abbot: **Black Chalice** (30, flip: poison). Gift: Incense of Silence → **Vow of Silence** (other creatures' gifts stop working).
+- Abbot: **Black Chalice** (30, flip: poison). Ability: Incense of Silence → **Vow of Silence** (other creatures' gifts stop working).
 
 ## Bogstill Kit → Twin-Still Bandit
 
@@ -363,4 +363,4 @@ brew things nobody should drink. Backdrop: yellow-green fog.
 
 **Attacks**
 - Kit: Censer Miasma → **Swamp Gas** (10; heads poison, tails confuse).
-- Bandit: Sootfall → **Bad Batch** (20, flip: poison). Shatter the Vessel → **Still Explosion** (60, 10 to every Circle creature, and heavy damage to itself).
+- Bandit: Sootfall → **Bad Batch** (20, flip: poison). Shatter the Vessel → **Still Explosion** (60, 10 to every Reserve creature, and heavy damage to itself).

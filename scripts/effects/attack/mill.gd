@@ -31,7 +31,7 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 		var labels: Array = []
 		for k in have + 1:
 			labels.append(str(k))
-		n = await g.choose_option(I18n.t("Discard how many Energy?"), labels)
+		n = await g.choose_option(I18n.t("Discard how many crystals?"), labels)
 	if n <= 0:
 		return
 	await g.discard_energy(a, n, op.get("elem", ""), x.p)

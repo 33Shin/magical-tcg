@@ -41,8 +41,9 @@ Years are counted **AF**, After the Fall. The game takes place in **1004 AF**.
   **Grimoire**. Nobody is hurt in a circle: a banished creature goes home tired.
 - **Ascension** is a creature changing for good. It did not exist before the Fall.
   This is the centre of the story: the world can only *grow* because it broke.
-- The **six Seals** each duelist guards are a courtesy copied from the land: break
-  an opponent's six and the duel is yours, as the land would fail if its six went out.
+- The **six Sigils** each duelist guards are a courtesy copied from the land's six Great
+  Seals: break an opponent's six and the duel is yours, as the land would fail if its six
+  went out.
 
 ## The six Great Seals
 
@@ -53,7 +54,7 @@ Years are counted **AF**, After the Fall. The game takes place in **1004 AF**.
 | **Tide** — the Ninth Pearl | The throne room of the Drowned Palace | The Kraken (it sleeps on it) | The salvage of the wreck above has been stealing its smaller pearls for sale. |
 | **Grove** — the Heartwood | Inside the oak the Stag's antlers grew from | The Rose Queen and Thorn King, jointly, by marriage | The wedding is off. With no joint keepers, the Heartwood sleeps. |
 | **Storm** — the Anvilstone | Inside the Anvil cloud | The Roc | The Roc has gone, and bottled lightning is being bought up faster than the sky makes it. |
-| **Veil** — the Last Candle | Behind the King's curtain | The King Behind the Veil | The King is ready to go. He has been waiting three hundred years for someone to end the ball. |
+| **Void** — the Last Candle | Behind the King's curtain | The King Behind the Veil | The King is ready to go. He has been waiting three hundred years for someone to end the ball. |
 
 Each realm's trouble is real and local. The Collector did not cause any of them:
 they only bought what each trouble shook loose. That is the pattern the player sees.
@@ -96,7 +97,7 @@ Told in pieces, one per realm, by the Primes and keepers once beaten.
    Heartwood, the night it landed.
 4. *(Storm — the Roc)* The Roc was alive before the Fall, and *saw* it: the Aether
    was not struck. It split from the inside, like a seed.
-5. *(Veil — the King)* He stepped behind the curtain because he learned what the
+5. *(Void — the King)* He stepped behind the curtain because he learned what the
    Last Candle shows: the Aether **chose** to break. It wanted to be more than one
    thing.
 6. *(Stone — under the Archive)* The crater. The Opal Wishling asleep in it: the
@@ -168,7 +169,7 @@ letting it stay broken.
 
 ### Noctis
 
-- **History.** The valley where the Veil shard fell lost its sun. Its people learned
+- **History.** The valley where the Void shard fell lost its sun. Its people learned
   to keep what the other realms throw away: sleep, reflections, things in the Ashes.
 - **Now.** The ball in Masque is in its three-hundredth year. The guests cannot
   leave until the host ends it, and the host will not come out until someone duels
@@ -198,7 +199,7 @@ Short tales the Bestiary unlocks; each becomes flavour text for the line.
 ## Open threads (for later chapters)
 
 - **The vacant Crown.** Who the Herald actually speaks for.
-- **Grove and Veil Prisms.** Why the Kit has only ever taken three colours.
+- **Grove and Void Prisms.** Why the Kit has only ever taken three colours.
 - **The seventh colour.** The Wishling's opal: what it becomes if it ever chooses.
 - **The Frost Coast.** The Swan is a Prime with no Seal. What is it keeping?
 - **Hollin after the finale.** Beaten, not gone: a tortoise who has to learn to like

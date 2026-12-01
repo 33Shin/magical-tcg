@@ -22,7 +22,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
    },
    {
     "name": "Close the Brass Shutters",
@@ -96,7 +96,7 @@
    "kind": "passive",
    "op": "fuel",
    "elem": "tide",
-   "text": "As often as you like during your turn (before your attack), you may attach 1 Tide crystal card to 1 of your Tide summons. (This doesn't use up your 1 crystal card attachment for the turn.) This ability can't be used if Admiral of the Drowned Bells is Asleep, Confused, or Paralyzed."
+   "text": "As often as you like during your turn (before your attack), you may bind 1 Tide Crystal to 1 of your Tide creatures. (This doesn't count as your 1 crystal bind for the turn.) This ability can't be used if Admiral of the Drowned Bells is Asleep, Confused, or Paralyzed."
   },
   "attacks": [
    {
@@ -115,7 +115,7 @@
       "max": 2
      }
     ],
-    "text": "Does 40 damage plus 10 more damage for each Tide crystal attached to Admiral of the Drowned Bells but not used to pay for this attack's crystal cost. You can't add more than 20 damage in this way."
+    "text": "Does 40 damage plus 10 more damage for each Tide Crystal bound to Admiral of the Drowned Bells but not used to pay for this attack's Aether cost. You can't add more than 20 damage in this way."
    }
   ],
   "text": "In the sunken quarter, divers signal through brass helmets. A third peal means the admiral has opened the floodgates."
@@ -141,7 +141,7 @@
       "op": "ban_tactics"
      }
     ],
-    "text": "Your opponent can't play support cards during his or her next turn."
+    "text": "Your opponent can't play Tactics during their next turn."
    },
    {
     "name": "Silverclaw Flurry",
@@ -185,7 +185,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
    },
    {
     "name": "Horizon Lance",
@@ -201,7 +201,7 @@
       "n": 1
      }
     ],
-    "text": "If the Defending summon has any crystal cards attached to it, choose 1 of them and discard it."
+    "text": "If the opposing Vanguard has any crystals bound to it, choose 1 of them and discard it."
    }
   ],
   "text": "The order listens for answers by lowering a silver cup into a sealed well."
@@ -230,7 +230,7 @@
       "max": 2
      }
     ],
-    "text": "Does 10 damage plus 10 more damage for each Tide crystal attached to Ripple Mote but not used to pay for this attack's crystal cost. You can't add more than 20 damage in this way."
+    "text": "Does 10 damage plus 10 more damage for each Tide Crystal bound to Ripple Mote but not used to pay for this attack's Aether cost. You can't add more than 20 damage in this way."
    }
   ],
   "text": "A spiral appears in still water wherever the current court is about to convene."
@@ -259,7 +259,7 @@
       "choose": true
      }
     ],
-    "text": "Choose 1 of the Defending summon's attacks. That summon can't use that attack during your opponent's next turn."
+    "text": "Choose 1 of the opposing Vanguard's attacks. That creature can't use that attack during your opponent's next turn."
    },
    {
     "name": "Twofold Rebuke",
@@ -308,7 +308,7 @@
       "max": 2
      }
     ],
-    "text": "Does 30 damage plus 10 more damage for each Tide crystal attached to Maelstrom Regent but not used to pay for this attack's crystal cost. You can't add more than 20 damage in this way."
+    "text": "Does 30 damage plus 10 more damage for each Tide Crystal bound to Maelstrom Regent but not used to pay for this attack's Aether cost. You can't add more than 20 damage in this way."
    },
    {
     "name": "Drowned Stairwell",
@@ -325,7 +325,7 @@
       "n": 1
      }
     ],
-    "text": "If the Defending summon has any crystal cards attached to it, choose 1 of them and discard it."
+    "text": "If the opposing Vanguard has any crystals bound to it, choose 1 of them and discard it."
    }
   ],
   "text": "A spiral appears in still water wherever the current court is about to convene."
@@ -344,7 +344,7 @@
    "kind": "active",
    "op": "recall",
    "not_fresh": true,
-   "text": "At any time during your turn (before your attack), you may return Tideglass Polyp to your hand. (Discard all cards attached to Tideglass Polyp.) This ability can't be used the turn you put Tideglass Polyp into play or if Tideglass Polyp is Asleep, Confused, or Paralyzed."
+   "text": "At any time during your turn (before your attack), you may return Tideglass Polyp to your hand. (Discard all cards bound to Tideglass Polyp.) This ability can't be used the turn you put Tideglass Polyp into play or if Tideglass Polyp is Asleep, Confused, or Paralyzed."
   },
   "attacks": [
    {
@@ -382,7 +382,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Confused."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Confused."
    },
    {
     "name": "Veilthread Prick",
@@ -397,7 +397,7 @@
       "s": "poison"
      }
     ],
-    "text": "The Defending summon is now Poisoned."
+    "text": "The opposing Vanguard is now Poisoned."
    }
   ],
   "text": "A curtain of luminous threads guards the divers’ way into the deep archive."
@@ -460,7 +460,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
    }
   ],
   "text": "Under the ice its song follows the old roads swallowed by the sea."
@@ -488,7 +488,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Confused."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Confused."
    },
    {
     "name": "Bar the Pearl Gate",
@@ -541,7 +541,7 @@
       ]
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed. If tails, this attack does nothing (not even damage)."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed. If tails, this attack does nothing (not even damage)."
    },
    {
     "name": "Thorn Battery",
@@ -586,7 +586,7 @@
       ]
      }
     ],
-    "text": "Search your deck for a base summon named Keyclaw Hatchling and put it onto your Bench. Shuffle your deck afterward. (You can't use this attack if your Bench is full.)"
+    "text": "Search your deck for a Base creature named Keyclaw Hatchling and put it into your Reserve. Shuffle your deck afterward. (You can't use this attack if your Reserve is full.)"
    },
    {
     "name": "Blacksmith’s Clasp",
@@ -659,7 +659,7 @@
       "op": "blind"
      }
     ],
-    "text": "If the Defending summon tries to attack during your opponent's next turn, your opponent flips a coin. If tails, that attack does nothing."
+    "text": "If the opposing Vanguard tries to attack during your opponent's next turn, your opponent flips a coin. If tails, that attack does nothing."
    }
   ],
   "text": "Its shed spines serve as pens for charts that must be written underwater."
@@ -690,7 +690,7 @@
       "max": 2
      }
     ],
-    "text": "Does 20 damage plus 10 more damage for each Tide crystal attached to Reef Quillwyrm but not used to pay for this attack's crystal cost. You can't add more than 20 damage in this way."
+    "text": "Does 20 damage plus 10 more damage for each Tide Crystal bound to Reef Quillwyrm but not used to pay for this attack's Aether cost. You can't add more than 20 damage in this way."
    },
    {
     "name": "Quicksilver Step",
@@ -812,7 +812,7 @@
      "energy": 1,
      "elem": "tide"
     },
-    "text": "Discard 1 Tide crystal card attached to Astral Wayfinder in order to use this attack. Remove all damage counters from Astral Wayfinder."
+    "text": "Discard 1 Tide Crystal bound to Astral Wayfinder in order to use this attack. Remove all damage counters from Astral Wayfinder."
    },
    {
     "name": "Still the Pole Star",
@@ -829,7 +829,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
    }
   ],
   "text": "Its facets turn toward a star that appears on no sailor’s chart."
@@ -906,7 +906,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
    }
   ],
   "text": "On the ninth wave the sea lights up from below, tracing turquoise runes across a mantle of midnight blue."
@@ -935,7 +935,7 @@
       "max": 2
      }
     ],
-    "text": "Does 10 damage plus 10 more damage for each Tide crystal attached to Ferryback Familiar but not used to pay for this attack's crystal cost. You can't add more than 20 damage in this way."
+    "text": "Does 10 damage plus 10 more damage for each Tide Crystal bound to Ferryback Familiar but not used to pay for this attack's Aether cost. You can't add more than 20 damage in this way."
    },
    {
     "name": "Prismatic Discord",
@@ -951,7 +951,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Confused."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Confused."
    }
   ],
   "text": "A brass lamp at its prow shows stranded travelers the safe channel."
@@ -1037,7 +1037,7 @@
       "max": 2
      }
     ],
-    "text": "Does 30 damage plus 10 more damage for each Tide crystal attached to Tide Prism Familiar but not used to pay for this attack's crystal cost. You can't add more than 20 damage in this way."
+    "text": "Does 30 damage plus 10 more damage for each Tide Crystal bound to Tide Prism Familiar but not used to pay for this attack's Aether cost. You can't add more than 20 damage in this way."
    }
   ],
   "text": "In the tide pools its collar and the water become a single sheet of blue."
@@ -1049,14 +1049,14 @@
   "stage": 1,
   "hp": 40,
   "retreat": 1,
-  "evolves": "Sealed Amber Relic",
+  "evolves": "Sealed Amber Fossil",
   "weak": "grove",
   "resist": "",
   "ability": {
    "name": "Read the Spiral",
    "kind": "passive",
    "op": "face_up",
-   "text": "Your opponent plays with his or her hand face up. This ability stops working while Spiral Reliquary Snail is Asleep, Confused, or Paralyzed."
+   "text": "Your opponent plays with their hand face up. This ability stops working while Spiral Reliquary Snail is Asleep, Confused, or Paralyzed."
   },
   "attacks": [
    {
@@ -1073,7 +1073,7 @@
       "max": 2
      }
     ],
-    "text": "Does 10 damage plus 10 more damage for each Tide crystal attached to Spiral Reliquary Snail but not used to pay for this attack's crystal cost. You can't add more than 20 damage in this way."
+    "text": "Does 10 damage plus 10 more damage for each Tide Crystal bound to Spiral Reliquary Snail but not used to pay for this attack's Aether cost. You can't add more than 20 damage in this way."
    }
   ],
   "text": "The spiral in its shell records a tide older than the moon."
@@ -1104,7 +1104,7 @@
       "max": 2
      }
     ],
-    "text": "Does 20 damage plus 10 more damage for each Tide crystal attached to First-Tide Oracle but not used to pay for this attack's crystal cost. You can't add more than 20 damage in this way."
+    "text": "Does 20 damage plus 10 more damage for each Tide Crystal bound to First-Tide Oracle but not used to pay for this attack's Aether cost. You can't add more than 20 damage in this way."
    },
    {
     "name": "Thorn Battery",
@@ -1150,7 +1150,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
    },
    {
     "name": "Whiteout Canticle",
@@ -1179,7 +1179,7 @@
       ]
      }
     ],
-    "text": "Flip a coin. If heads, this attack does 10 damage to each of your opponent's Benched summons. If tails, this attack does 10 damage to each of your own Benched summons. (Don't apply Weakness and Resistance for Benched summons.)"
+    "text": "Flip a coin. If heads, this attack does 10 damage to each of your opponent's Reserve creatures. If tails, this attack does 10 damage to each of your own Reserve creatures. (Don't apply Weakness and Resistance for Reserve creatures.)"
    }
   ],
   "text": "Its pinions cast the stained-glass blue of a winter chapel over the lake."
@@ -1199,7 +1199,7 @@
    "op": "status",
    "s": "paralyzed",
    "flip": true,
-   "text": "When you put Hoarfrost Swan Prime into play during your turn (not during set-up), flip a coin. If heads, the Defending summon is now Paralyzed."
+   "text": "When you put Hoarfrost Swan Prime into play during your turn (not during set-up), flip a coin. If heads, the opposing Vanguard is now Paralyzed."
   },
   "attacks": [
    {
@@ -1217,7 +1217,7 @@
       "who": "foe"
      }
     ],
-    "text": "Does 40 damage to 1 of your opponent's summons chosen at random. Don't apply Weakness and Resistance for this attack. (Any other effects that would happen after applying Weakness and Resistance still happen.)"
+    "text": "Does 40 damage to 1 of your opponent's creatures chosen at random. Don't apply Weakness and Resistance for this attack. (Any other effects that would happen after applying Weakness and Resistance still happen.)"
    }
   ],
   "text": "Its pinions cast the stained-glass blue of a winter chapel over the lake."

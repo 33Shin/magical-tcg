@@ -22,7 +22,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
    }
   ],
   "text": "The choir rehearses in silence; only the lantern glass vibrates when a singer misses a note."
@@ -55,7 +55,7 @@
      "energy": 1,
      "elem": "void"
     },
-    "text": "Discard 1 Veil crystal card attached to Hollow Cantor in order to use this attack. Remove all damage counters from Hollow Cantor."
+    "text": "Discard 1 Void Crystal bound to Hollow Cantor in order to use this attack. Remove all damage counters from Hollow Cantor."
    },
    {
     "name": "Grand Veil Invocation",
@@ -86,7 +86,7 @@
    "op": "move_damage",
    "n": 10,
    "repeat": true,
-   "text": "As often as you like during your turn (before your attack), you may move 1 damage counter from 1 of your summons to another as long as you don't Knock Out that summon. This ability can't be used if Grandmaster of the Silent Choir is Asleep, Confused, or Paralyzed."
+   "text": "As often as you like during your turn (before your attack), you may move 1 damage counter from 1 of your creatures to another as long as you don't defeat that creature. This ability can't be used if Grandmaster of the Silent Choir is Asleep, Confused, or Paralyzed."
   },
   "attacks": [
    {
@@ -104,7 +104,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Confused."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Confused."
    }
   ],
   "text": "The choir rehearses in silence; only the lantern glass vibrates when a singer misses a note."
@@ -140,7 +140,7 @@
       "choose": true
      }
     ],
-    "text": "Choose 1 of the Defending summon's attacks. That summon can't use that attack during your opponent's next turn."
+    "text": "Choose 1 of the opposing Vanguard's attacks. That creature can't use that attack during your opponent's next turn."
    }
   ],
   "text": "The reef keeps time by the bubbles rising from its long afternoon dream."
@@ -189,7 +189,7 @@
      "energy": 1,
      "elem": "void"
     },
-    "text": "Discard 1 Veil crystal card attached to Drowsy Tide Imp in order to use this attack. Put a support card from your discard pile into your hand."
+    "text": "Discard 1 Void Crystal bound to Drowsy Tide Imp in order to use this attack. Put a Tactic from your Ashes into your hand."
    }
   ],
   "text": "The reef keeps time by the bubbles rising from its long afternoon dream."
@@ -210,7 +210,7 @@
    "op": "move_damage",
    "n": 10,
    "repeat": true,
-   "text": "As often as you like during your turn (before your attack), you may move 1 damage counter from 1 of your summons to Dreamreef Anchorite as long as you don't Knock Out Dreamreef Anchorite. This ability can't be used if Dreamreef Anchorite is Asleep, Confused, or Paralyzed.",
+   "text": "As often as you like during your turn (before your attack), you may move 1 damage counter from 1 of your creatures to Dreamreef Anchorite as long as you don't defeat Dreamreef Anchorite. This ability can't be used if Dreamreef Anchorite is Asleep, Confused, or Paralyzed.",
    "to": "self"
   },
   "attacks": [
@@ -228,7 +228,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
    }
   ],
   "text": "The reef keeps time by the bubbles rising from its long afternoon dream."
@@ -256,7 +256,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Asleep."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Asleep."
    },
    {
     "name": "Last Votive Oath",
@@ -274,7 +274,7 @@
      "energy": 1,
      "elem": "void"
     },
-    "text": "Discard 1 Veil crystal card attached to Votive Wisp in order to use this attack. If a summon Knocks Out Votive Wisp during your opponent's next turn, Knock Out that summon."
+    "text": "Discard 1 Void Crystal bound to Votive Wisp in order to use this attack. If a creature defeats Votive Wisp during your opponent's next turn, defeat that creature."
    }
   ],
   "text": "In the empty theater its lantern guides the audience to seats that vanished years ago."
@@ -302,7 +302,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
    },
    {
     "name": "Distill the Shards",
@@ -322,7 +322,7 @@
       "n": 10
      }
     ],
-    "text": "Put up to 2 crystal cards from your discard pile into your hand. Votive Wisp does 10 damage to itself."
+    "text": "Put up to 2 crystals from your Ashes into your hand. Votive Wisp does 10 damage to itself."
    }
   ],
   "text": "In the empty theater its lantern guides the audience to seats that vanished years ago."
@@ -357,7 +357,7 @@
       "s": "asleep"
      }
     ],
-    "text": "The Defending summon is now Asleep."
+    "text": "The opposing Vanguard is now Asleep."
    }
   ],
   "text": "In the empty theater its lantern guides the audience to seats that vanished years ago."
@@ -385,7 +385,7 @@
       "s": "asleep"
      }
     ],
-    "text": "The Defending summon is now Asleep."
+    "text": "The opposing Vanguard is now Asleep."
    },
    {
     "name": "Feast of Sleep",
@@ -400,7 +400,7 @@
       "s": "asleep"
      }
     ],
-    "text": "You can't use this attack unless the Defending summon is Asleep."
+    "text": "You can't use this attack unless the opposing Vanguard is Asleep."
    }
   ],
   "text": "In the empty theater its lantern guides the audience to seats that vanished years ago."
@@ -420,7 +420,7 @@
    "kind": "active",
    "op": "hex",
    "n": 10,
-   "text": "Once during your turn (before your attack), you may move 1 damage counter from 1 of your opponent's summons to another (even if it would Knock Out the other summon). This ability can't be used if King Behind the Veil is Asleep, Confused, or Paralyzed."
+   "text": "Once during your turn (before your attack), you may move 1 damage counter from 1 of your opponent's creatures to another (even if it would defeat the other creature). This ability can't be used if King Behind the Veil is Asleep, Confused, or Paralyzed."
   },
   "attacks": [
    {
@@ -437,7 +437,7 @@
       "n": 10
      }
     ],
-    "text": "If your opponent has any Benched summons, choose 1 of them and this attack does 10 damage to it. (Don't apply Weakness and Resistance for Benched summons.)"
+    "text": "If your opponent has any Reserve creatures, choose 1 of them and this attack does 10 damage to it. (Don't apply Weakness and Resistance for Reserve creatures.)"
    }
   ],
   "text": "In the empty theater its lantern guides the audience to seats that vanished years ago."
@@ -474,7 +474,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Confused."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Confused."
    }
   ],
   "text": "Its brass pendulum ticks only in the dreams of those who watch it."
@@ -519,7 +519,7 @@
       "n": 10
      }
     ],
-    "text": "If your opponent has any Benched summons, choose 1 of them and this attack does 10 damage to it. (Don't apply Weakness and Resistance for Benched summons.)"
+    "text": "If your opponent has any Reserve creatures, choose 1 of them and this attack does 10 damage to it. (Don't apply Weakness and Resistance for Reserve creatures.)"
    }
   ],
   "text": "Its brass pendulum ticks only in the dreams of those who watch it."
@@ -554,7 +554,7 @@
       "n": 10
      }
     ],
-    "text": "Does 10 damage plus 10 more damage for each damage counter on the Defending summon."
+    "text": "Does 10 damage plus 10 more damage for each damage counter on the opposing Vanguard."
    }
   ],
   "text": "A fingertip on empty air leaves a brief print of frost where its ward begins."
@@ -598,7 +598,7 @@
       "n": 10
      }
     ],
-    "text": "Does 20 damage plus 10 more damage for each damage counter on the Defending summon."
+    "text": "Does 20 damage plus 10 more damage for each damage counter on the opposing Vanguard."
    }
   ],
   "text": "Each ribbon sewn to the masque holds a winter dance in its folds."
@@ -626,7 +626,7 @@
       "n": 10
      }
     ],
-    "text": "Does 10 damage plus 10 more damage for each crystal card attached to the Defending summon."
+    "text": "Does 10 damage plus 10 more damage for each crystal bound to the opposing Vanguard."
    },
    {
     "name": "Violet Aegis",
@@ -644,7 +644,7 @@
      "energy": 1,
      "elem": "void"
     },
-    "text": "Discard 1 Veil crystal card attached to Exiled Mirror Scion in order to use this attack. During your opponent's next turn, prevent all effects of attacks, including damage, done to Exiled Mirror Scion."
+    "text": "Discard 1 Void Crystal bound to Exiled Mirror Scion in order to use this attack. During your opponent's next turn, prevent all effects of attacks, including damage, done to Exiled Mirror Scion."
    }
   ],
   "text": "The mirror court sealed every looking glass except the one from which its heir escaped."
@@ -672,7 +672,7 @@
       "what": "anyenergy"
      }
     ],
-    "text": "Choose up to 2 crystal cards from your discard pile and attach them to Exiled Mirror Scion."
+    "text": "Choose up to 2 crystals from your Ashes and bind them to Exiled Mirror Scion."
    },
    {
     "name": "Mirrorfire",
@@ -710,7 +710,7 @@
       "what": "anyenergy"
      }
     ],
-    "text": "Choose up to 2 crystal cards from your discard pile and attach them to Exiled Mirror Scion."
+    "text": "Choose up to 2 crystals from your Ashes and bind them to Exiled Mirror Scion."
    },
    {
     "name": "Mirrorfire",
@@ -739,7 +739,7 @@
    "kind": "passive",
    "op": "aloof",
    "all": true,
-   "text": "Prevent all effects of attacks, including damage, done to Opal Wishling by ascended summons (excluding your own). This ability stops working while Opal Wishling is Asleep, Confused, or Paralyzed."
+   "text": "Prevent all effects of attacks, including damage, done to Opal Wishling by Ascended and Exalted creatures (excluding your own). This ability stops working while Opal Wishling is Asleep, Confused, or Paralyzed."
   },
   "attacks": [
    {
@@ -755,7 +755,7 @@
       "flip": "heads"
      }
     ],
-    "text": "Flip a coin. If heads, the Defending summon is now Paralyzed."
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
    }
   ],
   "text": "It hides in the pale fire at the heart of an opal until someone makes a wish."
@@ -782,7 +782,7 @@
       "op": "unwritten"
      }
     ],
-    "text": "Does a random amount of damage to the Defending summon and may cause a random effect to the Defending summon."
+    "text": "Does a random amount of damage to the opposing Vanguard and may cause a random effect to the opposing Vanguard."
    }
   ],
   "text": "It hides in the pale fire at the heart of an opal until someone makes a wish."
@@ -809,7 +809,7 @@
       "n": 10
      }
     ],
-    "text": "Does 10 damage times the number of crystal cards attached to the Defending summon."
+    "text": "Does 10 damage times the number of crystals bound to the opposing Vanguard."
    },
    {
     "name": "Unravel the Crown",
@@ -824,7 +824,7 @@
       "who": "any"
      }
     ],
-    "text": "Choose an ascended summon (Your own or your opponent's). Return the highest rank ascension card on that summon to its player's hand."
+    "text": "Choose an Ascended or Exalted creature (yours or your opponent's). Return the highest-stage Ascension card on that creature to its owner's hand."
    }
   ],
   "text": "It hides in the pale fire at the heart of an opal until someone makes a wish."

@@ -24,13 +24,13 @@ its own shape and its own place in the world.
 | File | What it holds |
 |---|---|
 | [world.md](world.md) | The world: the Aetherfall, the six realms, who lives where. |
-| [terms.md](terms.md) | The words of the game, old and proposed (summon, tactic, crystal …). |
+| [terms.md](terms.md) | The game's final vocabulary (Vanguard, Crystal, Aether, Sigils …). |
 | [art_direction.md](art_direction.md) | The rules a picture must pass, and how to check a set of them. |
 | [cards/ember.md](cards/ember.md) | Ember creatures, line by line. |
 | [cards/tide.md](cards/tide.md) | Tide creatures. |
 | [cards/grove.md](cards/grove.md) | Grove creatures. |
 | [cards/storm.md](cards/storm.md) | Storm creatures. |
-| [cards/void.md](cards/void.md) | Veil (void) creatures. |
+| [cards/void.md](cards/void.md) | Void creatures. |
 | [cards/stone.md](cards/stone.md) | Stone (neutral) creatures. |
 | [cards/grimoire.md](cards/grimoire.md) | The 34 tactic cards and the 7 crystals. |
 | [adventure.md](adventure.md) | Adventure mode: the journey, the places, the duelists, the bosses. |
@@ -40,7 +40,7 @@ its own shape and its own place in the world.
 
 ## How a card entry reads
 
-Creatures are designed by **line** (a Basic and what it grows into), because a line
+Creatures are designed by **line** (a Base creature and what it ascends into), because a line
 shares one animal, one coat and one prop.
 
 - **Was** — the names in the game today, so nothing gets lost.
@@ -52,8 +52,8 @@ shares one animal, one coat and one prop.
 ## What must not change
 
 The redesign is skin only. For every card these stay exactly as they are in
-`data/cards/*.json`: element, stage, what it grows from, HP, retreat cost, Weakness
-and Resistance, Prize value, each attack's cost, damage and effect, each ability's
+`data/cards/*.json`: element, stage, what it grows from, HP, withdraw cost, Weakness
+and Resistance, Sigil value, each attack's cost, damage and effect, each ability's
 effect, and which decks hold it.
 
 A few names are used by the rules themselves, so when names are changed in the data
@@ -61,7 +61,7 @@ these must be changed together:
 
 | Where | Name it points at |
 |---|---|
-| every Evolution's `evolves` | the card it grows from |
+| every Ascension card's `evolves` | the card it grows from |
 | `data/decklists.json`, `data/decks.json` | every card by name |
 | `art/cards/<name>.png` | the card's name as a file name |
 | Rite of Crossed Crescents (`charge`) | the attack **Crescent Cut** |
@@ -77,7 +77,7 @@ name) applied to all of those at once. This folder is where that table gets agre
 ## Open questions
 
 1. **Terms.** Which words from [terms.md](terms.md) do we adopt?
-2. **Species changes.** A few lines change animal to stop repeats (the Veil choir
+2. **Species changes.** A few lines change animal to stop repeats (the Void choir
    becomes bats, the Tide novices become herons …). Each is marked *species change*.
    Keep or revert?
 3. **Spark Kit.** Its seven printings are five pictures of one kitten (levels share
@@ -86,7 +86,7 @@ name) applied to all of those at once. This folder is where that table gets agre
 4. **Stone is huge** (29 lines). The plan splits it into six guilds with their own
    colours. Should some of them move to another element later? (That would be a
    mechanics change, so it is not done here.)
-5. **Gear and Fields.** The card pool has none today. The adventure plan uses Fields
-   (Terraforms) as the rule of a place and Relics as rewards. Do we want those cards?
+5. **Relics and Domains.** The card pool has none today. The adventure plan uses Fields
+   (Domains) as the rule of a place and Relics as rewards. Do we want those cards?
 6. **Order of work.** Suggested: agree art direction → redraw one line per element as
    a test → judge with the checks in art_direction.md → then the rest.

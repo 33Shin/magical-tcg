@@ -1002,7 +1002,7 @@ func log_line(raw: String) -> String:
 	var s := raw
 	if s.begins_with("KO ") and s.ends_with(")") and s.rfind(" (P") > 0:
 		var at := s.rfind(" (P")
-		return (tr("Your %s is Knocked Out") if s[at + 3] == "0" else tr("The opponent's %s is Knocked Out")) % s.substr(3, at - 3)
+		return (tr("Your %s is defeated") if s[at + 3] == "0" else tr("The opponent's %s is defeated")) % s.substr(3, at - 3)
 	if s.begins_with("GAME OVER, winner P"):
 		return (tr("Game over: you win. %s") if s[19] == "0" else tr("Game over: the opponent wins. %s")) % s.substr(s.find(": ") + 2)
 	if I18n.lang() != "en":
@@ -1389,19 +1389,19 @@ func can_use_ability(c: Card) -> bool:
 ## What a search asks for, as a window's title says it: shown as tr(WHAT_NAME[what]).
 const WHAT_NAME := {
 	"basic":
-		"a Basic creature", #i18n
+		"a Base creature", #i18n
 	"evolve":
-		"an Evolution card", #i18n
+		"an Ascension card", #i18n
 	"energy":
-		"a basic Energy", #i18n
+		"a basic Crystal", #i18n
 	"unit":
 		"a creature", #i18n
 	"anyenergy":
-		"an Energy card", #i18n
+		"a Crystal", #i18n
 	"tactic":
-		"a tactic card", #i18n
-	"normal":
 		"a Tactic", #i18n
+	"normal":
+		"a Cantrip", #i18n
 	"divine":
 		"a Divine Tactic", #i18n
 	"any":
@@ -1687,7 +1687,7 @@ func refresh() -> void:
 		txt = tr("Choose a Target")
 		en = false
 	elif phase == "prize":
-		txt = tr("Take a Prize")
+		txt = tr("Break a Sigil")
 		en = false
 		hud.set_prize_count(prize_sel.size(), prize_need)
 	elif phase == "choose" and hud.picking():
@@ -1709,11 +1709,11 @@ func refresh() -> void:
 	elif turn_p == 0:
 		var bits: Array = [tr("Your turn")]
 		if not P[0].energy_played:
-			bits.append(tr("Energy"))
+			bits.append(tr("Crystal"))
 		if not P[0].divine_played:
-			bits.append(tr("Divine Tactic"))
+			bits.append(tr("Divine"))
 		if not P[0].retreated:
-			bits.append(tr("Retreat"))
+			bits.append(tr("Withdraw"))
 		hud.set_phase("  ·  ".join(bits))
 	else:
 		hud.set_phase(tr("Opponent's turn"))
@@ -1817,17 +1817,17 @@ func mulligans() -> void:
 		if not pl.deck.any(is_basic):
 			continue
 		took[p] = 1
-		note(tr("P%d has no Basic creature in hand: mulligan") % p)
+		note(tr("P%d has no Base creature in hand: mulligan") % p)
 		hud.banner(tr("MULLIGAN"), Color(1.0, 0.8, 0.5), 0.9)
 		sfx("tap", -6.0, 0.8)
 		if p == 1 and not auto:
 			# The opponent's hand is shown, as the rule asks.
-			hud.show_cards(tr("The opponent has no Basic creature  ·  mulligan"), pl.hand.map(func(c: Card) -> Dictionary: return _tile(c.data)), false)
+			hud.show_cards(tr("The opponent has no Base creature  ·  mulligan"), pl.hand.map(func(c: Card) -> Dictionary: return _tile(c.data)), false)
 			await wait(2.4)
 			if hud.viewing():
 				hud.hide_cards()
 		else:
-			hud.set_hint(tr("You have no Basic creature  ·  mulligan") if p == 0 else "")
+			hud.set_hint(tr("You have no Base creature  ·  mulligan") if p == 0 else "")
 			await wait(1.6)
 			hud.set_hint("")
 		await return_to_deck(p, pl.hand.duplicate(), true, false)
@@ -1838,7 +1838,7 @@ func mulligans() -> void:
 		while took[p] < 60 and not top.call().any(is_basic):
 			took[p] += 1
 			mix(pl.deck)
-			note(tr("P%d has no Basic creature in hand: mulligan %d") % [p, took[p]])
+			note(tr("P%d has no Base creature in hand: mulligan %d") % [p, took[p]])
 			hud.banner(tr("MULLIGAN  x%d") % took[p], Color(1.0, 0.8, 0.5), 0.5)
 			sfx("tap", -6.0, 0.8 + 0.05 * took[p])
 			await wait(0.75)
@@ -2330,7 +2330,7 @@ func evolve(p: int, c: Card, t: Card) -> void:
 		u.zone = "under"
 		u.set_labels(false)
 		u.set_glow(Color.WHITE, 0.0)
-	note(tr("P%d evolves %s into %s") % [p, t.data.name, c.data.name], c)
+	note(tr("P%d ascends %s into %s") % [p, t.data.name, c.data.name], c)
 	c.hp = c.max_hp - taken
 	c.refresh_stats()
 	# The conditions were on the card beneath, which has just been reset; clear the new
@@ -2372,7 +2372,7 @@ func attach_gear(p: int, c: Card, t: Card) -> void:
 	c.zone = "attached"
 	c.host = t
 	Effects.of("passive", c.data.op).equipped(self, t, int(c.data.n), true)
-	note(tr("P%d attaches %s to %s") % [p, c.data.name, t.data.name], t, c)
+	note(tr("P%d binds %s to %s") % [p, c.data.name, t.data.name], t, c)
 	var ts: float = t.home[2]
 	c.flying = true
 	c.move(t.position + Vector3(-0.5 * ts, 1.3, 0.2), Card.FLAT_UP, ts * 0.85, 0.3, Vector3(0, 0.8, 0), Tween.TRANS_CUBIC, Tween.EASE_OUT)
@@ -2394,7 +2394,7 @@ func play_field(p: int, c: Card) -> void:
 		to_grave(field)
 	field = c
 	c.zone = "field"
-	note(tr("P%d plays the field %s") % [p, c.data.name], c)
+	note(tr("P%d plays the Domain %s") % [p, c.data.name], c)
 	sfx("cast", -5.0)
 	c.flying = true
 	c.move(FIELD_POS, Card.FLAT_UP, FIELD_S, 0.5, Vector3(0, 2.2, 0), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
@@ -2421,7 +2421,7 @@ func attach_energy(p: int, c: Card, t: Card) -> void:
 		# A dragged Energy arrives as its orb: it glides to the middle of the creature
 		# and sinks in, and waves of its colour roll out across the card. The Energy
 		# card itself then slides out from underneath into its usual place.
-		note(tr("P%d attaches %s to %s") % [p, c.data.name, t.data.name], t, c)
+		note(tr("P%d binds %s to %s") % [p, c.data.name, t.data.name], t, c)
 		# One unbroken dive that starts the instant the card is let go; the wave
 		# breaks out as the orb reaches the card rather than after it has gone.
 		c.move(t.position + Vector3(0, 0.06, 0), Card.FLAT_UP, 0.03, 0.2, Vector3.ZERO, Tween.TRANS_QUAD, Tween.EASE_OUT)
@@ -2706,7 +2706,7 @@ func recover(p: int, what: String, n: int) -> void:
 		var all := grave_cards(p, what)
 		var take := mini(n, all.size())
 		if take > 0:
-			var title := tr("Your discard pile  ·  choose %s") % tr(WHAT_NAME[what])
+			var title := tr("Your Ashes  ·  choose %s") % tr(WHAT_NAME[what])
 			if n > 1:
 				title += "  " + tr("(up to %d cards)") % take
 			for i: int in await choose_cards(title, all.map(func(x: Card) -> Dictionary: return _tile(x.data)), take, 0 if n > 1 else -1):
@@ -2725,7 +2725,7 @@ func recover(p: int, what: String, n: int) -> void:
 			for x: Card in opts:
 				if int(x.data.hp) > int(c.data.hp):
 					c = x
-		note(tr("P%d recovers %s from the discard pile") % [p, c.data.name], c)
+		note(tr("P%d recovers %s from the Ashes") % [p, c.data.name], c)
 		P[p].grave.erase(c)
 		got.append(c)
 	restack_grave(p)
@@ -2751,7 +2751,7 @@ func attach_from_grave(e: Card, t: Card) -> void:
 	t.attached.append(e)
 	e.zone = "attached"
 	e.host = t
-	note(tr("%s is attached to %s from the discard pile") % [e.data.name, t.data.name], t, e)
+	note(tr("%s is bound to %s from the Ashes") % [e.data.name, t.data.name], t, e)
 	var ts: float = t.home[2]
 	e.flying = true
 	e.move(t.position + Vector3(0.5 * ts, 1.3, 0.2), Card.FLAT_UP, ts * 0.85, 0.4, Vector3(0, 1.4, 0), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
@@ -2772,23 +2772,23 @@ func view_pile(p: int) -> void:
 	var g: Array = P[p].grave
 	for i in range(g.size() - 1, -1, -1):
 		items.append(_tile(g[i].data))
-	hud.show_cards((tr("Your discard pile  ·  %d cards") if p == 0 else tr("Opponent's discard pile  ·  %d cards")) % g.size(), items, false)
+	hud.show_cards((tr("Your Ashes  ·  %d cards") if p == 0 else tr("Opponent's Ashes  ·  %d cards")) % g.size(), items, false)
 
 
 ## Open a window showing a creature with everything attached to it: its earlier
 ## stages, Gear and Energy.
 func view_creature(c: Card) -> void:
-	var where := tr("Active") if c.zone == "active" else tr("Bench")
+	var where := tr("Vanguard") if c.zone == "active" else tr("Reserve")
 	var st := status_text(c)
 	var items: Array = [_tile(c.data, true, tr("%s  ·  HP %d  ·  %d damage") % [where, c.max_hp, c.max_hp - c.hp])]
 	items[0].note = st
 	for i in range(c.under.size() - 1, -1, -1):
-		items.append(_tile(c.under[i].data, true, tr("Evolved from")))
+		items.append(_tile(c.under[i].data, true, tr("Ascended from")))
 	if c.tool != null:
-		items.append(_tile(c.tool.data, true, tr("Gear")))
+		items.append(_tile(c.tool.data, true, tr("Relic")))
 	for e: Card in c.attached:
-		items.append(_tile(e.data, true, tr("Energy")))
-	var title := tr("%s  ·  %d Energy") % [c.data.name, energy_pool(c).size()]
+		items.append(_tile(e.data, true, tr("Crystal")))
+	var title := tr("%s  ·  %d Aether") % [c.data.name, energy_pool(c).size()]
 	if st != "":
 		title += "  ·  " + st
 	hud.show_cards(title, items, false)
@@ -3016,7 +3016,7 @@ func discard_energy(c: Card, n: int, elem: String, by: int) -> void:
 			var items: Array = []
 			for x: Card in pool:
 				items.append(_tile(x.data))
-			var title := tr("%s  ·  choose an Energy to discard") % c.data.name if left == 1 else tr("%s  ·  choose %d Energy to discard") % [c.data.name, left]
+			var title := tr("%s  ·  choose a crystal to discard") % c.data.name if left == 1 else tr("%s  ·  choose %d crystals to discard") % [c.data.name, left]
 			var ks := await choose_cards(title, items, left)
 			if not ks.is_empty():
 				gone = []
@@ -3051,13 +3051,13 @@ const MARK_NAME := {
 	"disarm":
 		"Cannot attack", #i18n
 	"seal":
-		"Attack sealed", #i18n
+		"Attack locked", #i18n
 	"root":
-		"Cannot retreat", #i18n
+		"Cannot withdraw", #i18n
 	"bond":
 		"Bond", #i18n
 	"charge":
-		"Charged", #i18n
+		"Empowered", #i18n
 	"spent":
 		"Recovering", #i18n
 	"halve":
@@ -3067,7 +3067,7 @@ const MARK_NAME := {
 	"focus":
 		"Focused", #i18n
 	"spur":
-		"Spurred", #i18n
+		"Bonus damage", #i18n
 }
 
 
@@ -3305,7 +3305,7 @@ func devolve(c: Card, to := "hand") -> Card:
 	var pl: Dictionary = P[p]
 	var t: Card = c.under[-1]
 	var taken: int = c.max_hp - c.hp
-	note(tr("%s is devolved to %s") % [c.data.name, t.data.name], c)
+	note(tr("%s descends to %s") % [c.data.name, t.data.name], c)
 	t.under = c.under.slice(0, c.under.size() - 1)
 	t.attached = c.attached
 	var gear: Card = c.tool
@@ -3548,7 +3548,7 @@ func swap_active(p: int, b: Card) -> void:
 func force_switch(p: int) -> void:
 	if P[p].active == null or P[p].bench.is_empty():
 		return
-	var b := await pick_bench(p, tr("Choose a Benched creature to switch in"))
+	var b := await pick_bench(p, tr("Choose a Reserve creature to switch in"))
 	if b != null:
 		await swap_active(p, b)
 
@@ -3598,7 +3598,7 @@ func retreat(p: int, b: Card) -> void:
 			names[k.data.name] = true
 			total += DB.provides(k.data).size()
 		if names.size() > 1 and total > left and human(p):
-			var title := tr("%s  ·  choose an Energy to discard for the retreat%s") % [a.data.name, "" if left == 1 else "  " + tr("(%d more to pay)") % left]
+			var title := tr("%s  ·  choose a crystal to discard to withdraw%s") % [a.data.name, "" if left == 1 else "  " + tr("(%d more to pay)") % left]
 			var i: int = await choose_card(title, a.attached.map(func(k: Card) -> Dictionary: return _tile(k.data)))
 			if i >= 0 and i < a.attached.size():
 				e = a.attached[i]
@@ -3608,7 +3608,7 @@ func retreat(p: int, b: Card) -> void:
 		sfx("tap", -8.0, 0.9)
 		layout_field(p, 0.2)
 		await wait(0.12)
-	note(tr("P%d retreats %s") % [p, a.data.name], a)
+	note(tr("P%d withdraws %s") % [p, a.data.name], a)
 	await swap_active(p, b)
 	busy -= 1
 	refresh()
@@ -3812,7 +3812,7 @@ func check_ko() -> void:
 		await take_prizes(p, owed[p])
 	for p: int in seats():
 		if P[p].prizes.is_empty():
-			end_game(p, tr("You took your last Prize card.") if p == 0 else tr("The opponent took their last Prize card."))
+			end_game(p, tr("You broke your last Sigil.") if p == 0 else tr("The opponent broke their last Sigil."))
 			return
 	for p: int in seats():
 		if creatures(p).is_empty():
@@ -3906,7 +3906,7 @@ func take_prizes(p: int, n: int) -> void:
 		c.set_glow(Color.WHITE, 0.0)
 		refresh()
 		# The player sees which card it was; the opponent's stays face down.
-		note(tr("P%d takes a prize, %d left") % [p, pl.prizes.size()], c if p == 0 else "#back")
+		note(tr("P%d breaks a Sigil, %d left") % [p, pl.prizes.size()], c if p == 0 else "#back")
 		sfx("draw", -4.0, 0.85)
 		c.flash(gold, 0.5)
 		if c.position.y < 1.0:
@@ -4016,7 +4016,7 @@ func promote(p: int) -> void:
 	# games of an online match skip the choice alike, so no message is sent for it.
 	var c: Card = pl.bench[0]
 	if pl.bench.size() > 1:
-		c = await pick_bench(p, tr("Your Active was knocked out: click a Benched creature to take its place"))
+		c = await pick_bench(p, tr("Your Vanguard was defeated: click a Reserve creature to take its place"))
 	note(tr("P%d promotes %s") % [p, c.data.name], c)
 	pl.bench.erase(c)
 	pl.active = c
@@ -4339,12 +4339,12 @@ func attack_why(p: int, i: int) -> String:
 	if not lack.is_empty():
 		var parts: Array = []
 		for k: String in lack:
-			var t := "%d %s" % [lack.count(k), tr("of any kind") if k == "any" else tr(DB.elem_name(k))]
+			var t := "%d %s" % [lack.count(k), tr("Prism") if k == "any" else tr(DB.elem_name(k))]
 			if not parts.has(t):
 				parts.append(t)
-		return tr("Needs more Energy: %s") % ", ".join(parts)
+		return tr("Needs more Aether: %s") % ", ".join(parts)
 	if not can_pay_extra(a, atk):
-		return tr("Not enough Energy to discard for it")
+		return tr("Not enough Aether to pay for it")
 	return tr("Cannot be used now")
 
 
@@ -4362,7 +4362,9 @@ func _attack_entry(c: Card, i: int, live: bool) -> Dictionary:
 	var ec: Dictionary = atk.get("extra_cost", {})
 	if not ec.is_empty():
 		var n_txt := tr("all") if str(ec.energy) == "all" else str(int(ec.energy))
-		chips.append({"text": tr("Discard %s %sEnergy") % [n_txt, (tr(DB.elem_name(ec.elem)) + " ") if ec.get("elem", "") != "" else ""], "col": Color(1.0, 0.62, 0.5)})
+		var el_txt := (tr(DB.elem_name(ec.elem)) + " ") if ec.get("elem", "") != "" else ""
+		var dc := tr("Discard 1 %scrystal") % el_txt if n_txt == "1" else tr("Discard %s %scrystals") % [n_txt, el_txt]
+		chips.append({"text": dc, "col": Color(1.0, 0.62, 0.5)})
 	if pv.weak:
 		chips.append({"text": tr("Weakness ×2"), "col": Color(1.0, 0.55, 0.45)})
 	if pv.resist:
@@ -4410,20 +4412,20 @@ func open_menu(c: Card) -> void:
 		if active_ab and not can_use_ability(c):
 			why = tr("Already used this turn") if c.ability_used else tr("Cannot be used now")
 		items.append({"id": "abil", "kind": "ability", "name": ab.get("name", tr("Ability")), "cost": [], "text": ab.get("text", ""), "dmg": "", "printed": "",
-			"chips": [{"text": tr("Once a turn") if active_ab else tr("Always on"), "col": Color(0.8, 0.9, 1.0)}],
+			"chips": [{"text": tr("Once a turn") if active_ab else (tr("On summon") if ab.get("kind", "") == "enter" else tr("Always on")), "col": Color(0.8, 0.9, 1.0)}],
 			"on": active_ab and can_use_ability(c), "why": why, "read_only": not active_ab, "hot": false, "cold": false})
 	# The ability first, then the attacks: the order they are printed on the card.
 	for i in attacks_of(c).size():
 		items.append(_attack_entry(c, i, is_active))
 	var cost := retreat_cost(0)
-	var pay := tr("free") if cost == 0 else tr("discard %d Energy") % cost
+	var pay := tr("free") if cost == 0 else tr("pay %d Aether") % cost
 	if is_active:
-		items.append({"id": "retreat", "kind": "action", "name": tr("Retreat"), "text": pay, "on": can_retreat(0)})
+		items.append({"id": "retreat", "kind": "action", "name": tr("Withdraw"), "text": pay, "on": can_retreat(0)})
 	else:
-		items.append({"id": "swap", "kind": "action", "name": tr("Make Active"), "text": tr("retreat, %s") % pay, "on": can_retreat(0)})
+		items.append({"id": "swap", "kind": "action", "name": tr("Promote"), "text": tr("withdraw, %s") % pay, "on": can_retreat(0)})
 	if c.data.get("token", false):
 		items.append({"id": "discard", "kind": "action", "name": tr("Discard from play"), "text": "", "on": can_act() and creatures(0).size() > 1})
-	items.append({"id": "view", "kind": "action", "name": tr("Attached cards"), "text": "", "on": true})
+	items.append({"id": "view", "kind": "action", "name": tr("Bound cards"), "text": "", "on": true})
 	var at: Vector2 = cam.unproject_position(c.home[0]) + Vector2(110, -240)
 	hud.show_actions(c.data.name, tr("%d / %d HP") % [c.hp, c.max_hp], items, at, DB.ELEM[c.data.elem])
 	refresh()

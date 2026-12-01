@@ -67,22 +67,22 @@ when the cards are translated.
 | Ember / Tide / Grove | 焔 / 潮 / 森 | Braise / Marée / Bosquet | Glut / Flut / Hain | Brace / Marea / Bosco | Brasa / Marea / Arboleda |
 | Storm / Void / Stone | 嵐 / 虚 / 岩 | Tempête / Néant / Roche | Sturm / Leere / Stein | Tempesta / Vuoto / Pietra | Tormenta / Vacío / Piedra |
 | Creature | クリーチャー | Créature | Kreatur | Creatura | Criatura |
-| Tactic / Divine Tactic | 戦術 / 神聖戦術 | Tactique / Tactique Divine | Taktik / Göttliche Taktik | Tattica / Tattica Divina | Táctica / Táctica Divina |
-| Gear | 装備 | Équipement | Ausrüstung | Equipaggiamento | Equipo |
-| Field | フィールド | Terrain | Feld | Campo | Campo |
-| Energy | エネルギー | Énergie | Energie | Energia | Energía |
-| Basic / Stage %d / Prime | 基本 / ステージ%d / プライム | Base / Niveau %d / Prime | Basis / Stufe %d / Prime | Base / Fase %d / Prime | Básica / Fase %d / Prime |
-| Active / Bench | アクティブ / ベンチ | Actif / Banc | Aktiv / Bank | Attivo / Panchina | Activo / Banca |
-| Retreat | 撤退 | Retraite | Rückzug | Ritirata | Retirada |
+| Tactic / Cantrip / Divine | 戦術 / 小術 / 神聖 | Tactique / Atout / Divine | Taktik / Kniff / Göttlich | Tattica / Asso / Divina | Táctica / Truco / Divina |
+| Relic | 秘宝 | Relique | Relikt | Reliquia | Reliquia |
+| Domain | 領域 | Domaine | Domäne | Dominio | Dominio |
+| Crystal / Aether / Prism | クリスタル / エーテル / プリズム | Cristal / Éther / Prisme | Kristall / Äther / Prisma | Cristallo / Etere / Prisma | Cristal / Éter / Prisma |
+| Base / Ascended / Exalted | 基本 / 昇華 / 至高 | Base / Élevé / Exalté | Basis / Aufgestiegen / Erhaben | Base / Asceso / Esaltato | Base / Ascendida / Exaltada |
+| Vanguard / Reserve | 先鋒 / 控え | Avant-garde / Réserve | Vorhut / Reserve | Avanguardia / Riserva | Vanguardia / Reserva |
+| bind / withdraw | 宿す / 退却 | lier / se replier | binden / zurückziehen | legare / ripiegare | vincular / replegarse |
 | Weakness / Resistance | 弱点 / 抵抗力 | Faiblesse / Résistance | Schwäche / Resistenz | Debolezza / Resistenza | Debilidad / Resistencia |
-| Knocked Out | 気絶 | K.O. | K.O. | KO | K.O. |
-| Prize card | プライズカード | carte Récompense | Preiskarte | carta Premio | carta de Premio |
-| Special Conditions | 特殊状態 | États spéciaux | Spezielle Zustände | Condizioni Speciali | Condiciones Especiales |
+| defeated / ascend / descend | 撃破 / 昇華 / 降格 | vaincu / s'élever / redescendre | besiegt / aufsteigen / absteigen | sconfitto / ascendere / discendere | derrotado / ascender / descender |
+| Sigil | 刻印 | Sigille | Sigille | Sigillo | Sigilo |
+| Afflictions | 状態異常 | Affliction | Leiden | Afflizione | Aflicción |
 | Poisoned / Burned | 毒 / 火傷 | Empoisonné / Brûlé | Vergiftet / Verbrannt | Avvelenato / Bruciato | Envenenado / Quemado |
 | Asleep / Paralyzed / Confused | 睡眠 / 麻痺 / 混乱 | Endormi / Paralysé / Confus | Schlafend / Paralysiert / Verwirrt | Addormentato / Paralizzato / Confuso | Dormido / Paralizado / Confundido |
 | Ability / Attack | 特性 / 攻撃 | Talent / Attaque | Fähigkeit / Attacke | Abilità / Attacco | Habilidad / Ataque |
 | HP / damage | HP / ダメージ | PV / dégâts | KP / Schaden | PS / danni | PS / daño |
-| Deck / Hand / Discard pile | デッキ / 手札 / トラッシュ | deck / main / défausse | Deck / Hand / Ablagestapel | mazzo / mano / pila degli scarti | mazo / mano / pila de descartes |
+| Deck / Hand / the Ashes | デッキ / 手札 / 灰燼 | deck / main / les Cendres | Deck / Hand / Asche | mazzo / mano / le Ceneri | mazo / mano / las Cenizas |
 | Heads / Tails | 表 / 裏 | Face / Pile | Kopf / Zahl | Testa / Croce | Cara / Cruz |
 | You / the opponent | あなた / 相手 | vous / l'adversaire | du / der Gegner | tu / l'avversario | tú / el rival |
 
@@ -91,27 +91,27 @@ when the cards are translated.
 | Ember / Tide / Grove | Brasa / Marea / Arboleda | Brasa / Maré / Bosque | 불꽃 / 파도 / 숲 | 余烬 / 潮汐 / 林地 | 餘燼 / 潮汐 / 林地 | เพลิง / กระแสน้ำ / พงไพร | Bara / Ombak / Rimba |
 | Storm / Void / Stone | Tormenta / Vacío / Piedra | Tempestade / Vazio / Pedra | 폭풍 / 공허 / 바위 | 风暴 / 虚空 / 岩石 | 風暴 / 虛空 / 岩石 | พายุ / สุญญากาศ / ศิลา | Badai / Hampa / Batu |
 | Creature | Criatura | Criatura | 소환수 | 召唤兽 | 召喚獸 | ตัวเรียก | Kreatur |
-| Tactic / Divine Tactic | Táctica / Táctica Divina | Tática / Tática Divina | 전술 / 신성 전술 | 战术 / 神圣战术 | 戰術 / 神聖戰術 | กลยุทธ์ / กลยุทธ์ศักดิ์สิทธิ์ | Taktik / Taktik Ilahi |
-| Gear | Equipo | Equipamento | 장비 | 装备 | 裝備 | อุปกรณ์ | Perlengkapan |
-| Field | Campo | Campo | 필드 | 场地 | 場地 | สนาม | Medan |
-| Energy | Energía | Energia | 에너지 | 能量 | 能量 | พลังงาน | Energi |
-| Basic / Stage %d / Prime | Básica / Fase %d / Prime | Básica / Estágio %d / Prime | 기본 / %d단계 / 프라임 | 基本 / 第%d阶 / Prime | 基本 / 第%d階 / Prime | พื้นฐาน / ขั้น %d / ไพรม์ | Dasar / Tahap %d / Prime |
-| Active / Bench | Activa / Banca | Ativa / Banco | 활성 / 벤치 | 活跃 / 后备区 | 活躍 / 後備區 | ด้านหน้า / เบนช์ | Aktif / Bench |
-| Retreat | Retirada | Recuo | 퇴각 | 撤退 | 撤退 | ถอยหลัง | Mundur |
+| Tactic / Cantrip / Divine | Táctica / Truco / Divina | Tática / Truque / Divina | 전술 / 캔트립 / 신성 | 战术 / 小术 / 神圣 | 戰術 / 小術 / 神聖 | กลยุทธ์ / กลเม็ด / ศักดิ์สิทธิ์ | Taktik / Trik / Ilahi |
+| Relic | Reliquia | Relíquia | 유물 | 遗宝 | 遺寶 | เครื่องราง | Relik |
+| Domain | Dominio | Domínio | 영역 | 领域 | 領域 | อาณาเขต | Ranah |
+| Crystal / Aether / Prism | Cristal / Éter / Prisma | Cristal / Éter / Prisma | 크리스탈 / 에테르 / 프리즘 | 水晶 / 以太 / 棱彩 | 水晶 / 以太 / 稜彩 | คริสตัล / อีเธอร์ / ปริซึม | Kristal / Eter / Prisma |
+| Base / Ascended / Exalted | Base / Ascendida / Exaltada | Base / Ascendida / Exaltada | 기본 / 승화 / 초월 | 基础 / 升华 / 至高 | 基礎 / 昇華 / 至高 | พื้นฐาน / ยกระดับ / สูงสุด | Dasar / Bangkit / Agung |
+| Vanguard / Reserve | Vanguardia / Reserva | Vanguarda / Reserva | 선봉 / 예비대 | 先锋 / 后备区 | 先鋒 / 後備區 | แนวหน้า / กองหนุน | Garda Depan / Cadangan |
+| bind / withdraw | vincular / replegarse | vincular / retirar | 결속 / 후퇴 | 结缚 / 撤离 | 結縛 / 撤離 | ผูก / ถอนตัว | ikat / undur diri |
 | Weakness / Resistance | Debilidad / Resistencia | Fraqueza / Resistência | 약점 / 저항 | 弱点 / 抗性 | 弱點 / 抗性 | จุดอ่อน / ความต้านทาน | Kelemahan / Resistensi |
-| Knocked Out | K.O. | Nocauteada | 쓰러짐 | 击倒 | 擊倒 | หมดสติ | Tumbang |
-| Prize card | carta de Premio | carta de Prêmio | 프라이즈 카드 | 奖赏卡 | 獎賞卡 | การ์ดรางวัล | kartu Hadiah |
-| Special Conditions | Condiciones Especiales | Condições Especiais | 특수 상태 | 特殊状态 | 特殊狀態 | สภาวะพิเศษ | Kondisi Khusus |
+| defeated / ascend / descend | derrotada / ascender / descender | derrotada / ascender / descer | 격파 / 승화 / 강등 | 击败 / 升华 / 降阶 | 擊敗 / 昇華 / 降階 | ถูกปราบ / ยกระดับ / ลดระดับ | dikalahkan / bangkit / turun |
+| Sigil | Sigilo | Runa | 인장 | 印记 | 印記 | ตราอาคม | Rajah |
+| Afflictions | Aflicción | Aflição | 상태 이상 | 异常状态 | 異常狀態 | อาการผิดปกติ | Gangguan |
 | Poisoned / Burned | Envenenada / Quemada | Envenenada / Queimada | 중독 / 화상 | 中毒 / 灼伤 | 中毒 / 灼傷 | เป็นพิษ / ไหม้ | Diracuni / Terbakar |
 | Asleep / Paralyzed / Confused | Dormida / Paralizada / Confundida | Adormecida / Paralisada / Confusa | 수면 / 마비 / 혼란 | 睡眠 / 麻痹 / 混乱 | 睡眠 / 麻痺 / 混亂 | หลับ / อัมพาต / สับสน | Tidur / Lumpuh / Linglung |
 | Ability / Attack | Habilidad / Ataque | Habilidade / Ataque | 특성 / 기술 | 特性 / 招式 | 特性 / 招式 | ความสามารถ / การโจมตี | Kemampuan / Serangan |
 | HP / damage | PS / daño | PS / dano | HP / 피해 | HP / 伤害 | HP / 傷害 | HP / ความเสียหาย | HP / kerusakan |
-| Deck / Hand / Discard pile | mazo / mano / pila de descarte | baralho / mão / pilha de descarte | 덱 / 손패 / 버려진 카드 더미 | 卡组 / 手牌 / 弃牌堆 | 牌組 / 手牌 / 棄牌堆 | กองการ์ด / มือ / กองการ์ดที่ถูกทิ้ง | dek / tangan / tumpukan sampah |
+| Deck / Hand / the Ashes | mazo / mano / las Cenizas | baralho / mão / Cinzas | 덱 / 손패 / 잿더미 | 卡组 / 手牌 / 灰墟 | 牌組 / 手牌 / 灰墟 | กองการ์ด / มือ / กองเถ้าถ่าน | dek / tangan / Abu |
 | Heads / Tails | Cara / Cruz | Cara / Coroa | 앞면 / 뒷면 | 正面 / 反面 | 正面 / 反面 | หัว / ก้อย | Gambar / Angka |
 | You / the opponent | tú / el oponente | você / o oponente | 당신 / 상대방 | 你 / 对手 | 你 / 對手 | คุณ / คู่แข่ง | kamu / lawan |
 
 The words for the newer languages follow their card text in `docs/attack_l10n_table.md`
-(Creature is the card text's "summon"); the element names are translated, as in the
+(Creature was the card text's "summon"); the element names are translated, as in the
 other languages.
 
 The player is addressed as あなた (plain form for buttons and the log, です/ます for

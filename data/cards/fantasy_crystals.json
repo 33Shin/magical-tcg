@@ -3,46 +3,46 @@
   "name": "Grove Crystal",
   "type": "energy",
   "elem": "grove",
-  "text": "Provides 1 Grove Crystal."
+  "text": "Provides 1 Grove Aether."
  },
  {
   "name": "Ember Crystal",
   "type": "energy",
   "elem": "ember",
-  "text": "Provides 1 Ember Crystal."
+  "text": "Provides 1 Ember Aether."
  },
  {
   "name": "Tide Crystal",
   "type": "energy",
   "elem": "tide",
-  "text": "Provides 1 Tide Crystal."
+  "text": "Provides 1 Tide Aether."
  },
  {
   "name": "Storm Crystal",
   "type": "energy",
   "elem": "storm",
-  "text": "Provides 1 Storm Crystal."
+  "text": "Provides 1 Storm Aether."
  },
  {
   "name": "Stone Crystal",
   "type": "energy",
   "elem": "neutral",
-  "text": "Provides 1 Stone Crystal."
+  "text": "Provides 1 Stone Aether."
  },
  {
-  "name": "Veil Crystal",
+  "name": "Void Crystal",
   "type": "energy",
   "elem": "void",
-  "text": "Provides 1 Veil Crystal."
+  "text": "Provides 1 Void Aether."
  },
  {
-  "name": "Twin Neutral Crystal",
+  "name": "Twin Geode",
   "type": "energy",
   "elem": "neutral",
   "provides": [
    "any",
    "any"
   ],
-  "text": "Provides 2 Neutral Crystal."
+  "text": "Provides 2 Prism Aether."
  }
 ]

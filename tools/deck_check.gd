@@ -70,7 +70,7 @@ func _init() -> void:
 			break
 	check(under != "", "the first deck has an evolution line to test with")
 	Decks.set_count(mine, under, 0)
-	check(Decks.problems(mine).any(func(m: String) -> bool: return m.contains("evolves from")), "problems() reports an evolution with nothing under it")
+	check(Decks.problems(mine).any(func(m: String) -> bool: return m.contains("ascends from")), "problems() reports an Ascension card with nothing under it")
 	var err := Decks.save(mine)
 	check(err == "" and mine.id == "deck-check-scratch", "save() writes it as %s %s" % [mine.id, err])
 	var back := Decks.find(mine.id)

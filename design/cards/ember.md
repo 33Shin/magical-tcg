@@ -27,7 +27,7 @@ thin glowing orange seams, like cooling lava. Eyes white-hot. No costume at all.
 prop is the **kiln**: it is always in, on or around one.
 
 **Stages**
-- **Kiln Newt** (Fledgling). A palm-sized black newt peering out of a potter's small
+- **Kiln Newt** (Base creature). A palm-sized black newt peering out of a potter's small
   kiln door, front feet on the sill, seams faintly lit. Backdrop: pale firebrick.
 - **Cindercrest Drake** (Ascended). Dog-sized, a crest of cooled-slag plates down its
   neck, curled round a kiln chimney and breathing into it to stoke it. Seams bright.
@@ -41,7 +41,7 @@ bottom shelf empty for whoever hatches next.
 **Attacks**
 - Newt: Copperclaw → **Glaze Scratch** (10). Cast a Coal → **Spit Coal** (30, burns 1 Ember crystal).
 - Drake: Crescent Cut → **Slag Tail** (30). Furnace Torrent → **Kiln Breath** (50, burns 1 Ember).
-- Wyrm: Crownfire Vortex → **Crownfire** (100, burns 2 crystals). Gift: Kiln Consecration → **Stoke the Great Kiln** (all its crystals count as Ember this turn).
+- Wyrm: Crownfire Vortex → **Crownfire** (100, burns 2 crystals). Ability: Kiln Consecration → **Stoke the Great Kiln** (all its crystals count as Ember this turn).
 
 ## Hearthwick Fox → Ninewick Vixen
 
@@ -63,7 +63,7 @@ is sure. She counted herself twice.
 
 **Attacks**
 - Fox: Prismatic Discord → **Fox-Fire Feint** (10, flip: confuse).
-- Vixen Lv. 32: Light the False Beacon → **Will-o'-Wisp Lure** (pull a Circle creature forward). Crucible Flare → **Ninth Tail Blaze** (80, burns 1 Ember).
+- Vixen Lv. 32: Light the False Beacon → **Will-o'-Wisp Lure** (pull a Reserve creature forward). Crucible Flare → **Ninth Tail Blaze** (80, burns 1 Ember).
 - Vixen Lv. 35: Masquerade of Fates → **Swap the Masks** (opponent reshuffles the creatures in hand). Cinder Sarabande → **Nine-Wick Sarabande** (8 coins, 10 each).
 
 ## Coalback Pup → Slagmaw Hound
@@ -86,7 +86,7 @@ day finds it holding the tongs.
 
 **Attacks**
 - Pup: Kindle the Beacon → **Soot Snap** (20).
-- Hound Lv. 34: Lanternflash Lunge → **Spark Lunge** (10, flip: +20). Wrath of the Forge → **Hammered Hotter** (40, +10 per wound on itself, burns 2 Ember).
+- Hound Lv. 34: Lanternflash Lunge → **Spark Lunge** (10, flip: +20). Wrath of the Forge → **Hammered Hotter** (40, +10 per damage counter on itself, burns 2 Ember).
 - Hound Lv. 45: Furnace Torrent → **Slag Spew** (50, burns 1 Ember). Topple the Standard → **Anvil Drop** (80, 30 to itself).
 
 ## Candlehoof Foal → Pyrecrest Courser
@@ -147,7 +147,7 @@ three Familiars read as a set.
 one chose the hearth.
 
 **Attacks**
-- Lv. 22: Runefang → **Garnet Fang** (30). Reckon the Scars → **Cracks Glow Hotter** (10, +10 per wound on itself).
+- Lv. 22: Runefang → **Garnet Fang** (30). Reckon the Scars → **Cracks Glow Hotter** (10, +10 per damage counter on itself).
 - Lv. 28: Lanternflash Lunge → **Facet Flash** (10, flip: +20). Furnace Torrent → **Garnet Flare** (60, burns 1 Ember).
 
 ## Ash Phoenix Prime
@@ -168,4 +168,4 @@ ruin and asked what year it was.
 
 **Attacks**
 - Lv. 35: Burn the Archive → **Ashes to Ashes** (burn any number of its Ember crystals; the opponent's deck loses that many cards). Pinnacle Plunge → **Meteor Stoop** (80, flip: fails on tails).
-- Lv. 37: Pinnacle Plunge → **Meteor Stoop** (70, flip). Gift: Bequest of Ash → **Rise from the Ash** (on entering play, take 1–4 Ember crystals from the deck).
+- Lv. 37: Pinnacle Plunge → **Meteor Stoop** (70, flip). Ability: Bequest of Ash → **Rise from the Ash** (on entering play, take 1–4 Ember crystals from the deck).

@@ -47,8 +47,8 @@ asked politely, in writing.
 
 **Attacks**
 - Apprentice: **Sweep the Threshold** (20).
-- Champion: **Split the Keystone** (50, less 10 per wound on itself). Oathbreaker's Hold → **Overcut** (60, 20 to itself).
-- Grandmaster: **Cast Down the Pillar** (60). Gift: **Answer the Blow** (an attacker that damages it takes 10).
+- Champion: **Split the Keystone** (50, less 10 per damage counter on itself). Oathbreaker's Hold → **Overcut** (60, 20 to itself).
+- Grandmaster: **Cast Down the Pillar** (60). Ability: **Answer the Blow** (an attacker that damages it takes 10).
 
 ## Cobblekin → Basalt Porter → Cathedral Colossus
 
@@ -67,7 +67,7 @@ and let them walk to where they are needed.
 **Attacks**
 - Cobblekin: **Cairnfall** (flip until tails, 10 per heads).
 - Porter: Set the Enamel → **Mortar Set** (hits of 30 or less do nothing to it next turn). **Cairn Sling** (40).
-- Colossus: **Fall of the White Keep** (60). Shatter the Vessel → **Bring Down the Nave** (100, 20 to every Circle creature, 100 to itself).
+- Colossus: **Fall of the White Keep** (60). Shatter the Vessel → **Bring Down the Nave** (100, 20 to every Reserve creature, 100 to itself).
 
 ## Pebble Mole → Vaultbreaker Pack
 
@@ -84,7 +84,7 @@ feet of notice.
 
 **Attacks**
 - Mole: **Understone Passage** → **Tunnel Nip** (10). **Siltbrand** → **Pick Swing** (30).
-- Pack: Crescent Cut → **Seven Picks** (40). **Break the Keystone** (70, 10 to each of your own Circle creatures).
+- Pack: Crescent Cut → **Seven Picks** (40). **Break the Keystone** (70, 10 to each of your own Reserve creatures).
 
 ## Cairncoil Wyrmling
 
@@ -144,7 +144,7 @@ own head as the clapper. Grown, it wears the bell as armour.
 **Lore.** It hears everything said in Tollmere. This is why the ogre has a headache.
 
 **Attacks**
-- Imp: Copperclaw → **Tail Flick** (10). Gift: Lift the Veil → **Eavesdrop** (peek at a top card, a card in hand, or a Seal).
+- Imp: Copperclaw → **Tail Flick** (10). Ability: Lift the Veil → **Eavesdrop** (peek at a top card, a card in hand, or a Sigil).
 - Ogre: Silverclaw Flurry → **Ring Three Times** (3 coins, 20 each). **Shatter the Clapper** (50; tails, it confuses itself).
 
 ## Bellcoil Wyrmling → Chimescale Herald → Wyrm of the Last Peal
@@ -164,9 +164,9 @@ the last peal in rehearsal.
 
 **Attacks**
 - Wyrmling: Bell Mallet → **Jingle Tail** (10).
-- Herald: **Great Bell Stroke** (2 coins, 30 each). Horizon Lance → **Toll the Hour** (20, discards 1 crystal from the Defender).
-- Wyrm Lv. 41: **Great Bell Stroke**. Gift: Breeze from the Infirmary → **Healing Peal** (on entering play, heal 20 from each of your creatures).
-- Wyrm Lv. 45: **Great Bell Stroke** (2 coins, 40 each). Gift: **Take the Watch** (swap from the Circle to the Vanguard once a turn).
+- Herald: **Great Bell Stroke** (2 coins, 30 each). Horizon Lance → **Toll the Hour** (20, discards 1 crystal from the opposing Vanguard).
+- Wyrm Lv. 41: **Great Bell Stroke**. Ability: Breeze from the Infirmary → **Healing Peal** (on entering play, heal 20 from each of your creatures).
+- Wyrm Lv. 45: **Great Bell Stroke** (2 coins, 40 each). Ability: **Take the Watch** (swap from the Reserve to the Vanguard once a turn).
 
 ## Hushbell Dormouse → Velvet Chorister
 
@@ -187,9 +187,9 @@ by the second verse the thieves are asleep.
 
 **Attacks**
 - Lv. 12: Lamplighter's Salve → **Dab of Balm** (heal 10). Breach the Battlement → **Headlong** (40, 20 to itself).
-- Lv. 13: **Ballad of Open Doors** (flip: fetch a random Fledgling to the Circle). Brocade Mantle → **Velvet Wrap** (10, takes 10 less next turn).
+- Lv. 13: **Ballad of Open Doors** (flip: fetch a random Base creature to the Reserve). Brocade Mantle → **Velvet Wrap** (10, takes 10 less next turn).
 - Lv. 14: **Evensong** (sleep). Bell Mallet → **Soft Knock** (20).
-- Chorister: **Evensong**. **Choir of the Benches** → **Full Choir** (10, +10 per creature in your Circle).
+- Chorister: **Evensong**. **Choir of the Benches** → **Full Choir** (10, +10 per creature in your Reserve).
 
 ## Bellstar Starling → Carillon Oracle
 
@@ -207,7 +207,7 @@ it hears, including spells.
 **Lore.** It has never had an idea of its own, and has won four tournaments.
 
 **Attacks**
-- Starling: **Chapel Refrain** → **Lullaby Trill** (flip: sleep). **Borrowed Refrain** (use one of the Defender's attacks).
+- Starling: **Chapel Refrain** → **Lullaby Trill** (flip: sleep). **Borrowed Refrain** (use one of the opposing Vanguard's attacks).
 - Oracle: **Borrowed Refrain**. Fold into a Facet → **Tuck In** (takes 20 less next turn).
 
 ---
@@ -236,7 +236,7 @@ pennant** grows from a ribbon on a leg to a banner flown from the talons.
 slightly faster.
 
 **Attacks**
-- Fledgling / Falcon: **Pennant Squall** → **Buffet** (10 / 20, the opponent switches Vanguard). Falcon: **Answer in Silver** → **Return Stroke** (deals back the damage it took last turn).
+- Base creature / Falcon: **Pennant Squall** → **Buffet** (10 / 20, the opponent switches Vanguard). Falcon: **Answer in Silver** → **Return Stroke** (deals back the damage it took last turn).
 - Herald Lv. 38: **Glasswind** → **Crosswind** (30 to a random opposing creature). **Unseat the Court** (20, both Vanguards are swapped at random).
 - Herald Lv. 40: Mantle Sweep → **Wing Sweep** (20). **Tempest of Lost Pennants** (30; see the card).
 
@@ -270,7 +270,7 @@ and get there first on market days.
 
 **Attacks**
 - Runner: **Briar Onslaught** → **One-Two Kick** (2 coins, 10 each).
-- Outrider: **Reckon the Scars** → **Road-Hardened** (10, +10 per wound on itself). Gift: **Light the Back Road** → **Know a Shortcut** (while it is in your Circle, withdrawing costs 1 less).
+- Outrider: **Reckon the Scars** → **Road-Hardened** (10, +10 per damage counter on itself). Ability: **Light the Back Road** → **Know a Shortcut** (while it is in your Reserve, withdrawing costs 1 less).
 
 ## Rampart Calf → Bastion Lancer
 
@@ -286,7 +286,7 @@ tournament caparison in **red and white check**. Its horn is its lance.
 part of the field.
 
 **Attacks**
-- Calf: **Basilisk Glance** → **Stare Down** (flip: the Defender cannot attack next turn). **Herald's Charge** → **Tilt** (30).
+- Calf: **Basilisk Glance** → **Stare Down** (flip: the opposing Vanguard cannot attack next turn). **Herald's Charge** → **Tilt** (30).
 - Lancer: **Tilt** (30). **Break the Gate** (50, 20 to itself, the opponent switches Vanguard).
 
 ---
@@ -330,9 +330,9 @@ meant to ask for at the end.
 because the helm was its mother's.
 
 **Attacks**
-- Page: **Petitioner's Plea** → **Hide in the Helm** (takes 20 less next turn). **Reckon the Scars** → **Grief** (10, +10 per wound on itself).
-- Oathkeeper Lv. 26: **Returning Tusk** (2 coins, 30 each). Light the Guest Lantern → **Call the Wake** (fetch a Stone Fledgling to the Circle).
-- Oathkeeper Lv. 32: **Ivory Cudgel** (10, flip: the Defender cannot attack next turn). Banshee's Peal → **Gather the Mourners** (fill your Circle from the deck).
+- Page: **Petitioner's Plea** → **Hide in the Helm** (takes 20 less next turn). **Reckon the Scars** → **Grief** (10, +10 per damage counter on itself).
+- Oathkeeper Lv. 26: **Returning Tusk** (2 coins, 30 each). Light the Guest Lantern → **Call the Wake** (fetch a Stone Base creature to the Reserve).
+- Oathkeeper Lv. 32: **Ivory Cudgel** (10, flip: the opposing Vanguard cannot attack next turn). Banshee's Peal → **Gather the Mourners** (fill your Reserve from the deck).
 
 ## Salvebearer
 
@@ -369,7 +369,7 @@ front of it with tea brewing.
 
 **Lore.** The pass opens when it rolls over. The toll house sells blankets.
 
-**Attacks.** **Rampart Fall** → **Roll Over** (30, flip: paralyze). Gift: Ironhide Blessing → **Sound Sleeper** (cannot be afflicted).
+**Attacks.** **Rampart Fall** → **Roll Over** (30, flip: paralyze). Ability: Ironhide Blessing → **Sound Sleeper** (cannot be afflicted).
 
 ## Gilded Aurochs
 
@@ -382,7 +382,7 @@ to keep up.
 **Lore.** Every year the bull is blessed and asked to walk slowly. Every year the
 blessing takes.
 
-**Attacks.** **Ring the Flagstones** → **Hoof Strike** (20, flip: +10). **Ruinous Procession** → **Stampede** (20, +10 per wound on itself; tails, it confuses itself).
+**Attacks.** **Ring the Flagstones** → **Hoof Strike** (20, flip: +10). **Ruinous Procession** → **Stampede** (20, +10 per damage counter on itself; tails, it confuses itself).
 
 ## Ribbonjaw
 
@@ -458,7 +458,7 @@ Archive's candles.
 
 **Attacks**
 - Mouse: Runefang → **Gnaw** (20).
-- Prowler: **Gnaw** (20). **Crescent Rend** → **Bite in Half** (halves the Defender's remaining HP).
+- Prowler: **Gnaw** (20). **Crescent Rend** → **Bite in Half** (halves the opposing Vanguard's remaining HP).
 
 ## Sealing-Wax Mimic
 
@@ -473,7 +473,7 @@ into the shape of a wing.
 **Lore.** Every forged letter in the Crownlands has the correct seal. That is the
 problem.
 
-**Attacks.** Bell Mallet → **Blot** (10). **Wear the Wax Mask** → **Take the Impression** (becomes a copy of the Defender).
+**Attacks.** Bell Mallet → **Blot** (10). **Wear the Wax Mask** → **Take the Impression** (becomes a copy of the opposing Vanguard).
 
 ## Folded Vellum
 
@@ -488,7 +488,7 @@ writing) on its flank.
 
 **Lore.** A page torn from a book nobody finished. It is trying out endings.
 
-**Attacks.** **First Vellum Fold** → **First Fold** (change the Defender's Weakness). **Second Vellum Fold** → **Second Fold** (change its own Resistance).
+**Attacks.** **First Vellum Fold** → **First Fold** (change the opposing Vanguard's Weakness). **Second Vellum Fold** → **Second Fold** (change its own Resistance).
 
 ---
 
@@ -512,7 +512,7 @@ amber scythes.
 the same fight.
 
 **Attacks**
-- Beetle: Copperclaw → **Scuttle** (10). Gift: **Amber Buckler** (all damage to it is halved).
+- Beetle: Copperclaw → **Scuttle** (10). Ability: **Amber Buckler** (all damage to it is halved).
 - Saint: **Harvest Moon Cut** (30). **Drink the Wellspring** → **Reap** (40, heals half the damage done).
 
 ## Relicwing Predator
@@ -525,7 +525,7 @@ eyes, wing membranes patched with amber where they tore. Still half fossil.
 **Lore.** In its day nothing ever grew into anything else. It sees no reason to
 allow it now.
 
-**Attacks.** Mantle Sweep → **Wing Sweep** (30). Gift: **Edict of the Amber Age** (nobody can Ascend).
+**Attacks.** Mantle Sweep → **Wing Sweep** (30). Ability: **Edict of the Amber Age** (nobody can Ascend).
 
 ---
 
@@ -543,4 +543,4 @@ from three different stones, unable to choose.
 
 **Lore.** Clear as water until it decides. It is in no hurry.
 
-**Attacks.** **Sway the Tassel** (flip: the Defender cannot attack next turn). Lanternflash Lunge → **Facet Flash** (10, flip: +20).
+**Attacks.** **Sway the Tassel** (flip: the opposing Vanguard cannot attack next turn). Lanternflash Lunge → **Facet Flash** (10, flip: +20).

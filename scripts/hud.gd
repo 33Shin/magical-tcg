@@ -708,7 +708,7 @@ func _log_state_text(c: Dictionary, named: bool) -> String:
 	if hurt > 0:
 		s += "  ·  " + tr("%d damage") % hurt
 	if c.hp <= 0:
-		s += "  ·  " + tr("Knocked Out")
+		s += "  ·  " + tr("Defeated")
 	return "%s:  %s" % [String(c.name).get_slice(" • ", 0), s] if named else s
 
 
@@ -1320,7 +1320,7 @@ func show_prize_ui(need: int, top: float, head: float, foot: float, bottom: floa
 	var gold := Color(1.0, 0.86, 0.5)
 	var h := head - top
 	var title := _mk_label(prize_ui, int(h * 0.36), gold)
-	title.text = tr("Select your Prize") if need == 1 else tr("Select your Prizes")
+	title.text = tr("Select your Sigil") if need == 1 else tr("Select your Sigils")
 	title.position = Vector2(0, top + h * 0.14)
 	title.size = Vector2(vs.x, h * 0.5)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

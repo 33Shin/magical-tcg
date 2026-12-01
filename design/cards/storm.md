@@ -11,7 +11,7 @@ shaggy white and eagle brown.
 | Spark Kit | mountain kitten | storm-cloud grey, white ruff, gold tail tip | none: its fork-lightning tail | puffball with a zigzag | Kite Town rooftops (varies by printing) |
 | Lodestone Mote | living lodestone | matte black stone, rust-red filings | none: its orbit | one pebble → a ring of many | lightning farm, copper rods |
 | Bottled Spark | living bottle | cobalt blue glass, copper stopper | its cork | bead → tall jar | lightning seller's stall |
-| Coilhorn Kid | mountain goat | shaggy cream-white, dark face | copper-wound horns | horns and beard | a cliff ledge, far drop |
+| Coilhorn Kid | mountain goat | shaggy cream-white, dark face | copper-damage counter horns | horns and beard | a cliff ledge, far drop |
 | Storm Prism | prism fox-cat | cream, citrine ruff | its crystal | seated triangle | (shared Prism backdrop) |
 | Anvilcloud Roc | giant vulture-eagle | rust-orange breast, charcoal wings | none | wings wider than the frame | on top of the Anvil cloud |
 
@@ -48,12 +48,12 @@ the first to be surprised.
 
 **Attacks**
 - Lv. 12: Wicktooth Cut → **Static Nip** (10). Stormglass Recoil → **Overcharge** (30, flip: tails 10 to itself).
-- Lv. 14: Wicklight Arc → **Stray Spark** (10, and 10 to a Circle creature).
+- Lv. 14: Wicklight Arc → **Stray Spark** (10, and 10 to a Reserve creature).
 - Lv. 16 (both): Wardhound's Warning → **Fluff Up** (takes 10 less damage next turn). Lanternbolt → **Static Jolt** (20, flip: paralyze).
 - Kitebound: Lanternbolt → **Kite-String Jolt** (10, flip: paralyze). **Ride the High Draft** (30; heads nothing touches it next turn, tails the attack fails).
 - Waveborne: Ride the Ninth Wave → **Catch the Wave** (30, paid with Tide crystals).
 - Sentinel Lv. 40: Quicksilver Step → **Lightning Step** (20, flip: nothing touches it next turn). Anvilcloud Judgment → **Thunderclap** (60, flip: tails 30 to itself).
-- Sentinel Lv. 45: Ringing Cataclysm → **Forked Lightning** (10, and 10 to three Circle creatures).
+- Sentinel Lv. 45: Ringing Cataclysm → **Forked Lightning** (10, and 10 to three Reserve creatures).
 
 ## Lodestone Mote → Orrery Swarm
 
@@ -72,10 +72,10 @@ many of them orbiting one large stone like planets.
 **Lore.** Lightning farmers lose a great many spoons. They have stopped asking where.
 
 **Attacks**
-- Mote Lv. 13: Blue Arc Binding → **Magnet Snap** (10, flip: paralyze). Shatter the Vessel → **Fly Apart** (40, 10 to every Circle creature, 40 to itself).
+- Mote Lv. 13: Blue Arc Binding → **Magnet Snap** (10, flip: paralyze). Shatter the Vessel → **Fly Apart** (40, 10 to every Reserve creature, 40 to itself).
 - Mote Lv. 15: Gatehouse Rush → **Bump** (10). Orrery Unbound → **Scramble the Poles** (all your bound crystals are dealt out again among your creatures at random).
-- Swarm Lv. 28: Blue Arc Binding → **Iron Grip** (30, flip: paralyze). **Fly Apart** (80, 20 to every Circle creature, 80 to itself).
-- Swarm Lv. 35: Resonant Fracture → **Through the Gap** (20, ignores Resistance and protection). **Fly Apart** (100, 20 to every Circle creature, 100 to itself).
+- Swarm Lv. 28: Blue Arc Binding → **Iron Grip** (30, flip: paralyze). **Fly Apart** (80, 20 to every Reserve creature, 80 to itself).
+- Swarm Lv. 35: Resonant Fracture → **Through the Gap** (20, ignores Resistance and protection). **Fly Apart** (100, 20 to every Reserve creature, 100 to itself).
 
 ## Bottled Spark → Thunder Jar
 
@@ -97,7 +97,7 @@ bottle has not read the label.
 **Attacks**
 - Bead: Gatehouse Rush → **Roll** (10).
 - Jar Lv. 35: Resonant Fracture → **Crack in the Glass** (30, ignores Resistance and protection). Lodestone Conduit → **Pull the Cork** (take crystals from the deck and bind them).
-- Jar Lv. 42: Gatehouse Rush → **Roll** (20). Arc of Seven Bells → **Chain Lightning** (20, and 10 to every Circle creature of the Defender's colour).
+- Jar Lv. 42: Gatehouse Rush → **Roll** (20). Arc of Seven Bells → **Chain Lightning** (20, and 10 to every Reserve creature of the opposing Vanguard's colour).
 
 ## Coilhorn Kid
 
@@ -105,7 +105,7 @@ bottle has not read the label.
 Storm has one cat, not two.
 
 **Look.** A young mountain goat: **shaggy cream-white, dark face and legs**. Its
-horns are wound with **copper wire** like coils, and a spark crawls up and jumps
+horns are damage counter with **copper wire** like coils, and a spark crawls up and jumps
 between the tips. Stubborn, sure-footed, always higher than it should be.
 
 **Stages**
@@ -152,6 +152,6 @@ feathers; the lightning is what it lands on. Wings always leave the frame.
 something is sitting on it.
 
 **Attacks**
-- Lv. 40: Storm over the Aerie → **Scatter the Flock** (40; a coin per opposing Circle creature: heads 20 to it, tails 10 to the Roc).
+- Lv. 40: Storm over the Aerie → **Scatter the Flock** (40; a coin per opposing Reserve creature: heads 20 to it, tails 10 to the Roc).
 - Lv. 64: Anvilcloud Judgment → **Anvil's Verdict** (60, flip: tails 30 to itself). Empty the Stormvault → **Empty the Sky** (100).
-- Lv. 68: Hammer of the Cloudsmith → **Bolt from the Anvil** (70 to one creature in play, chosen at random). Gift: **Roc's Arrival** (on entering play, 30 to a creature chosen at random).
+- Lv. 68: Hammer of the Cloudsmith → **Bolt from the Anvil** (70 to one creature in play, chosen at random). Ability: **Roc's Arrival** (on entering play, 30 to a creature chosen at random).

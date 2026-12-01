@@ -1,13 +1,15 @@
 # Aetherfall — card mechanics
 
-A two-player creature-battling card game. Each player has a 60-card deck. You win by
-knocking out the opponent's creatures and taking Prize cards.
+A two-Duelist creature-battling card game. Each Duelist has a 60-card deck. You win by
+defeating the opponent's creatures and breaking their Sigils.
+
+The words used here are the game's final vocabulary: see `design/terms.md`.
 
 ## Winning
 
 You win when any of these happens:
 
-- You take your last Prize card (each player starts with 6).
+- You break your opponent's last Sigil (each Duelist starts with 6).
 - Your opponent has no creatures left in play.
 - Your opponent has to draw at the start of their turn and their deck is empty.
 
@@ -15,37 +17,38 @@ You win when any of these happens:
 
 | Zone | What it holds |
 |---|---|
-| Active | The one creature that attacks and is attacked. |
-| Bench | Up to 5 waiting creatures. |
-| Hand | Cards you can play. You start with 7. With no Basic creature among them it is a **mulligan**: the hand is shown, shuffled back into the deck and 7 new cards are drawn, as often as it takes. The player who took fewer mulligans may then draw up to one extra card for each one the other player took beyond their own. |
+| Vanguard | The one creature that attacks and is attacked. |
+| Reserve | Up to 5 waiting creatures. |
+| Hand | Cards you can play. You start with 7. With no Base creature among them it is a **mulligan**: the hand is shown, shuffled back into the deck and 7 new cards are drawn, as often as it takes. The Duelist who took fewer mulligans may then draw up to one extra card for each one the other took beyond their own. |
 | Deck | Face down; you draw 1 card at the start of each turn. |
-| Discard pile | Used and knocked-out cards. Anyone may look through it. |
-| Prizes | 6 face-down cards set aside at the start. |
-| Field | One shared slot for a Field card. |
+| the Ashes | Spent and defeated cards. Anyone may look through it. |
+| Sigils | 6 face-down cards set aside at the start. |
+| Domain | One shared slot for a Domain card. |
 
 ## A turn
 
 1. Draw a card.
 2. In any order, as often as the rules allow:
-   - put Basic creatures on your Bench
-   - evolve creatures
-   - attach **one** Energy card
-   - play Item tactics (any number) and **one** Supporter tactic
-   - attach Gear, play a Field
-   - use abilities
-   - retreat your Active **once**
-3. Attack with your Active. Attacking ends your turn. You may also end the turn
+   - summon Base creatures into your Reserve
+   - ascend creatures
+   - bind **one** Crystal
+   - play Cantrips (any number) and **one** Divine
+   - bind a Relic, play a Domain
+   - use Abilities
+   - withdraw your Vanguard **once**
+3. Attack with your Vanguard. Attacking ends your turn. You may also end the turn
    without attacking.
 
-The player who goes first cannot attack on their first turn.
+The Duelist who goes first cannot attack on their first turn.
 
-Between turns, Special Conditions and end-of-turn effects are resolved, then any
-creature at 0 HP is knocked out.
+Between turns, Afflictions and end-of-turn effects are resolved, then any creature at
+0 HP is defeated.
 
 ## Elements
 
-There are five elements. Every creature belongs to one, and takes more or less damage
-from certain others.
+There are six elements: Ember, Tide, Grove, Storm, Void and Stone. Every creature
+belongs to one, and takes more or less damage from certain others. Each card prints
+its own Weakness and Resistance; most follow this table.
 
 | Element | Weak to (×2 damage) | Resists (−20 damage) |
 |---|---|---|
@@ -54,8 +57,9 @@ from certain others.
 | Grove | Ember | Tide |
 | Storm | Void | — |
 | Void | Storm | — |
+| Stone | — | — |
 
-Tactics, Gear, Fields and special Energy can also be **Neutral**.
+Tactics, Relics and Domains are mostly Stone.
 
 A deck is built from two elements.
 
@@ -63,115 +67,121 @@ A deck is built from two elements.
 
 ### Creatures
 
-- **HP** — how much damage it can take before it is knocked out.
-- **Stage** — Basic, Stage 1 or Stage 2. A Basic is played straight to the table. A
-  Stage 1 or 2 is played on top of the creature it evolves from.
-- **Attacks** — one or two. Each has an Energy cost, a damage number and sometimes an
+- **HP** — how much damage it can take before it is defeated.
+- **Stage** — Base, Ascended or Exalted. A Base creature is summoned straight to the
+  table. An Ascended or Exalted creature (an **Ascension** card) is played on top of
+  the creature it ascends from.
+- **Attacks** — one or two. Each has an Aether cost, a damage number and sometimes an
   extra effect.
 - **Ability** — some creatures have one (see below).
-- **Retreat cost** — the Energy to discard to move it to the Bench.
-- **Prime** creatures are stronger, but give up 2 Prize cards when knocked out.
+- **Withdraw cost** — the Aether to pay to move it to the Reserve.
+- **Prime** creatures are stronger, but give up 2 Sigils when defeated.
 
-Evolving: a creature cannot evolve on the turn it was played or evolved, and nobody
-can evolve on their own first turn. The evolved creature keeps its damage, Energy and
-Gear.
+Ascending: a creature cannot ascend on the turn it was summoned or ascended, and nobody
+can ascend on their own first turn. The ascended creature keeps its damage, crystals
+and Relic.
 
-### Energy
+### Crystals and Aether
 
-Energy is attached to a creature and stays there. It pays for attacks and retreating.
-You may attach one per turn.
+A **Crystal** is the card. It is bound to a creature and stays there, and gives
+**Aether**, which pays for attacks and withdrawing. You may bind one Crystal per turn.
 
-- **Lanterns** (Ember, Tide, Grove, Storm, Void) give one Energy of their element.
-- **Twin Lantern** gives two colourless Energy.
-- **Prism Lantern** gives one Energy of any element.
+- **Basic Crystals** (Ember, Tide, Grove, Storm, Void, Stone) give 1 Aether of their
+  element.
+- **Twin Geode** gives 2 Prism Aether.
 
-In an attack cost, an element symbol needs that element; a colourless symbol can be
-paid with anything.
+In an attack cost, an element symbol needs Aether of that element; a **Prism** symbol
+can be paid with Aether of any kind. Effects that move or discard things name crystals
+("discard an Ember Crystal"); costs and counts name Aether.
 
 ### Tactics
 
-One-shot cards that go to the discard pile after use.
+One-shot cards that go to the Ashes after use.
 
-- **Items** — play as many as you like in a turn.
-- **Supporters** — stronger; only one per turn.
+- **Cantrips** — play as many as you like in a turn.
+- **Divine** — stronger; only one per turn.
 
-Typical effects: draw cards, search the deck, heal, cure conditions, switch creatures,
-deal damage, take cards back from the discard pile, discard the opponent's Energy.
+Typical effects: draw cards, search the deck, heal, cure Afflictions, switch creatures,
+deal damage, take cards back from the Ashes, discard the opponent's crystals.
 
-### Gear
+### Relics
 
-Attached to one of your creatures and stays with it. A creature can hold one Gear.
-Examples: more HP, more attack damage, cheaper retreat, healing each turn, damage back
-to attackers.
+Bound to one of your creatures and stays with it. A creature can hold one Relic.
+Examples: more HP, more attack damage, cheaper withdrawing, healing each turn, damage
+back to attackers.
 
-### Fields
+### Domains
 
-A Field stays in play and affects **both** players, for example by boosting one
-element's attacks or lowering every retreat cost. Playing a new Field discards the
+A Domain stays in play and affects **both** Duelists, for example by boosting one
+element's attacks or lowering every withdraw cost. Playing a new Domain discards the
 old one.
 
 ## Attacking
 
-1. Pick an attack your Active has enough Energy for.
-2. Start from the attack's damage, plus any bonuses (Gear, Field, coin flips, counting
-   effects).
-3. Apply Weakness (×2), then Resistance (−20), then the Defender's armour.
-4. The Defender takes that damage. Then the attack's other effects happen.
+1. Pick an attack your Vanguard has enough Aether for.
+2. Start from the attack's damage, plus any bonuses (Relic, Domain, coin flips,
+   counting effects).
+3. Apply Weakness (×2), then Resistance (−20), then the defender's armour.
+4. The defender takes that damage. Then the attack's other effects happen.
 
-Damage to Benched creatures ignores Weakness and Resistance.
+Damage to Reserve creatures ignores Weakness and Resistance.
 
 ## Abilities
 
-| Kind | When it works |
-|---|---|
-| Active | You choose to use it, once per turn, from the creature's menu. |
-| Passive | Always on while the creature is in play. |
-| Enter | Happens once, when the card is played. |
+| Label | Code kind | When it works |
+|---|---|---|
+| Once a turn | `active` | You choose to use it, once per turn, from the creature's menu. |
+| Always on | `passive` | Always on while the creature is in play. |
+| On summon | `enter` | Happens once, when the card is played. |
 
-An Asleep, Paralyzed or Confused creature loses its ability until it recovers.
+An Asleep, Paralyzed or Confused creature loses its Ability until it recovers.
 
-## Retreating
+## Withdrawing
 
-Once per turn you may swap your Active with a Benched creature by discarding Energy
-equal to its retreat cost. An Asleep or Paralyzed creature cannot retreat.
+Once per turn you may swap your Vanguard with a Reserve creature by paying its withdraw
+cost in Aether (discarding the crystals that give it). An Asleep or Paralyzed creature
+cannot withdraw.
 
-## Special Conditions
+## Afflictions
 
-Only the Active creature can be given a condition. Asleep, Paralyzed and Confused
-replace one another: a creature has only one of them at a time, the newest. Poison and
-Burn can be combined with each other and with one of those three.
+Only the Vanguard can be given an Affliction. Asleep, Paralyzed and Confused replace one
+another: a creature has only one of them at a time, the newest. Poisoned and Burned can
+be combined with each other and with one of those three.
 
-| Condition | Effect |
+| Affliction | Effect |
 |---|---|
 | Poisoned | Takes 10 damage between turns. |
 | Burned | Takes 20 damage between turns, then flips a coin: heads removes the burn. |
-| Asleep | Cannot attack or retreat. Flips a coin between turns: heads wakes it. |
-| Paralyzed | Cannot attack or retreat. Wears off after its owner's next turn. |
+| Asleep | Cannot attack or withdraw. Flips a coin between turns: heads wakes it. |
+| Paralyzed | Cannot attack or withdraw. Wears off after its owner's next turn. |
 | Confused | Flips a coin when it attacks: on tails the attack fails and it takes 30 damage. |
 
-Moving to the Bench (by retreating or being switched), evolving or being devolved
-removes all of a creature's conditions.
+Moving to the Reserve (by withdrawing or being switched), ascending or descending
+removes all of a creature's Afflictions.
 
-Each condition has its own look on the card (`shaders/ailment.gdshader`): bubbles in a
+Each Affliction has its own look on the card (`shaders/ailment.gdshader`): bubbles in a
 purple murk for Poisoned, flames for Burned, a darkened card with drifting Zs for
 Asleep, arcs of electricity for Paralyzed, circling stars for Confused. Run the game
-with `-- --status=poison,burn` (any of the five) to see them on both Active creatures.
+with `-- --status=poison,burn` (any of the five) to see them on both Vanguards.
 
 A shield and the marks attacks and tactics leave are shown the same way
-(`shaders/aura.gdshader`), not written on the card; the card preview names them. The
-looks, and the marks that share them (`Game.MARK_LOOK`): `shield` hexagon barrier,
-`veil` silver mist, `armour` steel corner brackets (brace, harden, halve), `power`
-rising gold streaks (charge, focus), `weaken` grey wash with sinking streaks, `blind`
-black smoke over the picture, `disarm` crossed red chains, `seal` a chain and lock
-across the attacks, `spent` grey wash with a sweeping dial, `root` vines, `bond`
-beating crimson rings, `attune` a rainbow edge. `--status=` takes these names too.
+(`shaders/aura.gdshader`), not written on the card; the card preview names them
+(Braced, Hardened, Half damage, Untouchable, Shielded, Empowered, Bonus damage,
+Weakened, Focused, Blinded, Cannot attack, Attack locked, Recovering, Cannot withdraw,
+Bond, Attuned). The looks, and the marks that share them (`Game.MARK_LOOK`, by code
+name): `shield` hexagon barrier, `veil` silver mist, `armour` steel corner brackets
+(brace, harden, halve), `power` rising gold streaks (charge, focus, spur), `weaken` grey
+wash with sinking streaks, `blind` black smoke over the picture, `disarm` crossed red
+chains, `seal` a chain and lock across the attacks, `spent` grey wash with a sweeping
+dial, `root` vines, `bond` beating crimson rings, `attune` a rainbow edge. `--status=`
+takes these names too.
 
-## Knock-outs and Prizes
+## Defeat and Sigils
 
-A creature at 0 HP is knocked out: it and everything attached to it go to its owner's
-discard pile. The player who knocked it out takes 1 Prize card (2 for a Prime) into
-their hand, choosing which face-down cards to take. If the knocked-out creature was
-the Active, its owner promotes a Benched creature.
+A creature at 0 HP is defeated: it and everything bound to it go to its owner's Ashes.
+The Duelist who defeated it breaks 1 of the opponent's Sigils (2 for a Prime): they
+choose which face-down card to take into their hand. If the defeated creature was the
+Vanguard, its owner promotes a Reserve creature.
 
 ## Coin flips
 
@@ -181,15 +191,15 @@ effect happen.
 ## Decks
 
 Every deck has exactly 60 cards. It may hold up to 4 cards of one name (any number of
-basic Lanterns): the levels and Echo printings of a creature share its name, so
-"Spark Kit • Lv. 12" and "Spark Kit • Lv. 16" count together. It needs at least one Basic creature, and every Evolution in it needs the
-creature it evolves from.
+basic Crystals): the levels and Echo printings of a creature share its name, so
+"Spark Kit • Lv. 12" and "Spark Kit • Lv. 16" count together. It needs at least one Base creature, and every Ascension card in it needs the
+creature it ascends from.
 
 ### Deck lists
 
 `data/decklists.json` holds the ready-made decks: one per guild, and a set of
-two-guild decks each built around one idea (conditions, Bench damage, armour, Energy
-denial, coin flips and so on). Each has an `id`, a `name`, an `about` line and its
+two-guild decks each built around one idea (Afflictions, Reserve damage, armour,
+crystal denial, coin flips and so on). Each has an `id`, a `name`, an `about` line and its
 `cards` (card name -> how many). The player's own decks are stored the same way, one
 file each, in `user://decks/`.
 
@@ -247,12 +257,12 @@ tests all of this: `Godot --path . --headless -s tools/deck_check.gd`.
 `--deck=generated` builds a deck from two random elements:
 
 - 24 creatures — each element's guild: its people (a three-stage line), their
-  familiar (a two-stage line), a lone Basic and a Prime. `--set=guilds` also turns
+  familiar (a two-stage line), a lone Base creature and a Prime. `--set=guilds` also turns
   generated decks on.
-- 20 Energy — 9 of each element, a Twin Lantern and a Prism Lantern
-- 2 Fields — one per element
+- 20 Crystals — basic Crystals of both elements and Twin Geodes (`data/decks.json`)
+- 2 Domains — one per element
 - 10 staple tactics, the same in every deck
-- 4 extras drawn at random from the remaining tactics, Gear and neutral Fields
+- extras drawn at random from the remaining Tactics, Relics and Stone Domains
 
 ## Playing online
 
@@ -278,7 +288,7 @@ the list is sent to the other game.
 How it works: each game shows its own player at the bottom, and both play the whole
 match out from one seed chosen by the host, so the shuffles and coin flips come out
 alike. All the two games send each other is what their player decides: cards played,
-attacks, retreats and every choice an effect asks for. At the end of each turn they
+attacks, withdrawals and every choice an effect asks for. At the end of each turn they
 compare a fingerprint of the table, and stop the game if they ever disagree. Leaving,
 or **Surrender** in the menu, ends the game for both.
 

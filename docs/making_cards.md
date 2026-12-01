@@ -44,18 +44,18 @@ must say what the card's mechanics do.
 
 | Field | Meaning |
 |---|---|
-| `stage` | 0 = Basic, 1 or 2 = an Evolution. |
-| `evolves` | For stage 1 and 2: the name of the card it is played onto. Only the name before the first ` • ` counts, so any level or Echo printing of that creature will do. |
+| `stage` | 0 = Base, 1 = Ascended, 2 = Exalted (1 and 2 are Ascension cards). |
+| `evolves` | For stage 1 and 2: the name of the card it ascends from (is played onto). Only the name before the first ` • ` counts, so any level or Echo printing of that creature will do. |
 | `hp` | Hit points, in tens. |
-| `retreat` | Energy discarded to retreat. |
+| `retreat` | Withdraw cost, in Aether. |
 | `attacks` | One or two attacks (see below). |
 | `ability` | Optional (see below). |
-| `prize` | Prize cards its knock-out is worth. Leave out for 1. |
+| `prize` | Sigils its defeat is worth. Leave out for 1. |
 | `epic` | `true` gives the card gold trim. |
 | `weak`, `resist` | Only to override the element's usual Weakness or Resistance. |
 
-An **attack** has a `name`, a `cost` (a list of Energy: an element name, or `"any"` for
-Energy of any kind), a `dmg` (0 for none) and optionally:
+An **attack** has a `name`, a `cost` (a list of Aether: an element name, or `"any"` for
+Prism Aether, which any kind pays), a `dmg` (0 for none) and optionally:
 
 - `fx`: a list of steps, each `{"op": "<primitive>", ...its numbers}`. Steps run in
   order and combine freely.
@@ -93,35 +93,36 @@ An **ability** has a `name`, a `kind`, an `op` and a `text`:
 | `kind` | `normal` (a Cantrip: any number a turn) or `divine` (a Divine: one a turn). The card shows it on its type line. |
 | `fx` | The primitive, from the `tactic` list, with its numbers beside it. |
 | `flip` | `true`: flip a coin, the card only works on heads. |
-| `cost` | Something extra to pay: `{"discard": 2}` (other cards from the hand), `{"return": 2, "what": "energy"}` (hand cards shuffled into the deck), `{"energy": 1}` (Energy discarded from one of your creatures). |
+| `cost` | Something extra to pay: `{"discard": 2}` (other cards from the hand), `{"return": 2, "what": "energy"}` (hand cards shuffled into the deck), `{"energy": 1}` (a crystal discarded from one of your creatures). |
 
-### Gear
+### Relic (`"type": "gear"`)
 
-Attached to a creature, one each. `op` is a primitive from the `passive` list.
+Bound to a creature, one each. `op` is a primitive from the `passive` list.
 
 ```json
 {"name": "Guild Signet", "type": "gear", "elem": "neutral", "op": "armor", "n": 10,
- "text": "Attacks do 10 less damage to the creature this is attached to."}
+ "text": "Attacks do 10 less damage to the creature this is bound to."}
 ```
 
-### Field
+### Domain (`"type": "field"`)
 
-Stays in play for both players until another Field replaces it. `op` is a primitive
+Stays in play for both Duelists until another Domain replaces it. `op` is a primitive
 from the `field` list.
 
 ```json
 {"name": "Market Square", "type": "field", "elem": "neutral", "op": "retreat", "n": 1,
- "text": "Every creature's Retreat Cost is 1 less."}
+ "text": "Every creature's withdraw cost is 1 less."}
 ```
 
-### Energy
+### Crystal (`"type": "energy"`)
 
-A basic Energy is only a name, a type and an element. A special Energy says what it
-`provides`: `"any"` is one colourless Energy, `"wild"` one Energy of any element.
+A basic Crystal is only a name, a type and an element; it gives 1 Aether of its
+element. Any other Crystal says what it `provides`: `"any"` is one Prism Aether,
+`"wild"` one Aether of any element.
 
 ```json
-{"name": "Ember Lantern", "type": "energy", "elem": "ember"}
-{"name": "Twin Lantern", "type": "energy", "elem": "neutral", "provides": ["any", "any"], "text": "Two colourless Energy"}
+{"name": "Ember Crystal", "type": "energy", "elem": "ember", "text": "Provides 1 Ember Aether."}
+{"name": "Twin Geode", "type": "energy", "elem": "neutral", "provides": ["any", "any"], "text": "Provides 2 Prism Aether."}
 ```
 
 ## 2. Choose the mechanics
@@ -134,9 +135,9 @@ primitive goes:
 |---|---|
 | a step in an attack's `fx` | Attack steps |
 | an `active` or `enter` ability | Abilities |
-| a `passive` ability, or Gear | Passive abilities and Gear |
+| a `passive` ability, or a Relic | Passive abilities and Relics |
 | a tactic's `fx` | Tactic cards |
-| a Field's `op` | Field cards |
+| a Domain's `op` | Domain cards |
 
 Words used in the numbers: statuses (`s`) are `poison`, `burn`, `asleep`, `paralyzed`,
 `confused`; kinds of card (`what`) are `basic`, `evolve`, `unit`, `energy`,
@@ -194,7 +195,7 @@ of `tools/art_prompts.py`; `tools/art_check.py` scores a grid for grain and
 
 ## 4. Put it in a deck
 
-A deck is 60 cards, at most 4 of any card except basic Energy.
+A deck is 60 cards, at most 4 of any card except basic Crystals.
 
 - **In the game:** Deck editor on the deck selection screen. Decks made there are
   saved for you only.
@@ -203,7 +204,7 @@ A deck is 60 cards, at most 4 of any card except basic Energy.
 
 ```json
 {"id": "slow-and-steady", "name": "Slow and Steady", "about": "Tortoises. They get there.",
- "cards": {"Mossback Tortoise": 4, "Grove Lantern": 14, "...": 0}}
+ "cards": {"Mossback Tortoise": 4, "Grove Crystal": 14, "...": 0}}
 ```
 
 ## 5. Check it
@@ -228,7 +229,7 @@ plays the deck yourself.
 
 - **The card does nothing.** The `op` or `fx` name is misspelt, or it is from the wrong
   list (an attack step used as an ability, say). The start-up error names the card.
-- **An Evolution cannot be played.** `evolves` must name a card that exists; in play
+- **An Ascension card cannot be played.** `evolves` must name a card that exists; in play
   it matches on the name before the first ` • ` (the `Lv.` and `Echo` tags are ignored).
 - **The deck is refused.** It is not exactly 60 cards, or has more than 4 of a card.
 - **No picture on the card.** The file name does not match the card's name (see the

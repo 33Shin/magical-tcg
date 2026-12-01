@@ -82,7 +82,7 @@
   "cards": {
    "Grove Crystal": 9,
    "Storm Crystal": 8,
-   "Veil Crystal": 6,
+   "Void Crystal": 6,
    "Acorn Fawn": 2,
    "Amberhart Guardian": 1,
    "Thousand-Ring Stag Prime • Lv. 67": 1,
@@ -119,7 +119,7 @@
   "about": "The Starter Machine · 60 cards, 30 different — 24 Crystal / 28 Summon / 8 Support.",
   "cards": {
    "Stone Crystal": 12,
-   "Veil Crystal": 12,
+   "Void Crystal": 12,
    "Pebble Mole": 2,
    "Vaultbreaker Pack": 1,
    "Rune Mason’s Apprentice": 2,
@@ -251,7 +251,7 @@
   "about": "The Fighting Seal Machine · 60 cards, 16 different — 26 Crystal / 25 Summon / 9 Support.",
   "cards": {
    "Stone Crystal": 24,
-   "Twin Neutral Crystal": 2,
+   "Twin Geode": 2,
    "Clapper Imp": 3,
    "Rune Mason’s Apprentice": 4,
    "Glyphwright Champion": 3,
@@ -319,7 +319,7 @@
   "cards": {
    "Storm Crystal": 8,
    "Stone Crystal": 15,
-   "Twin Neutral Crystal": 2,
+   "Twin Geode": 2,
    "Spark Kit • Lv. 12": 2,
    "Spark Kit • Lv. 14": 2,
    "Stormruff Sentinel • Lv. 40": 1,
@@ -408,7 +408,7 @@
    "High Archivist Oriel": 2,
    "Mira the Copyist": 2,
    "Rite of Coronation": 2,
-   "Sealed Amber Relic": 4
+   "Sealed Amber Fossil": 4
   }
  },
  {
@@ -417,7 +417,7 @@
   "about": "The Rock Seal Machine · 60 cards, 17 different — 26 Crystal / 21 Summon / 13 Support.",
   "cards": {
    "Stone Crystal": 24,
-   "Twin Neutral Crystal": 2,
+   "Twin Geode": 2,
    "Pebble Mole": 4,
    "Vaultbreaker Pack": 2,
    "Cobblekin": 4,
@@ -463,7 +463,7 @@
    "High Archivist Oriel": 1,
    "Mira the Copyist": 2,
    "Familiar Broker": 1,
-   "Sealed Amber Relic": 2,
+   "Sealed Amber Fossil": 2,
    "Prospector’s Compass": 1,
    "Lantern of Calling": 1,
    "Dewglass Phial": 1,
@@ -501,7 +501,7 @@
   "cards": {
    "Grove Crystal": 8,
    "Tide Crystal": 14,
-   "Twin Neutral Crystal": 4,
+   "Twin Geode": 4,
    "Silk Wick": 3,
    "Lantern Chrysalis": 2,
    "Brassbell Page": 3,
@@ -523,8 +523,8 @@
   "about": "The Water Seal Machine · 60 cards, 18 different — 26 Crystal / 26 Summon / 8 Support.",
   "cards": {
    "Tide Crystal": 15,
-   "Veil Crystal": 8,
-   "Twin Neutral Crystal": 3,
+   "Void Crystal": 8,
+   "Twin Geode": 3,
    "Wellwater Novice": 3,
    "Cistern Diviner": 2,
    "Ripple Mote": 4,
@@ -575,7 +575,7 @@
    "Ember Crystal": 4,
    "Tide Crystal": 6,
    "Storm Crystal": 8,
-   "Twin Neutral Crystal": 2,
+   "Twin Geode": 2,
    "Ember Prism Familiar • Lv. 28": 1,
    "Tide Prism Familiar • Lv. 42": 1,
    "Spark Kit • Lv. 12": 1,
@@ -668,7 +668,7 @@
   "about": "The Lightning Seal Machine · 60 cards, 18 different — 25 Crystal / 23 Summon / 12 Support.",
   "cards": {
    "Storm Crystal": 24,
-   "Twin Neutral Crystal": 1,
+   "Twin Geode": 1,
    "Spark Kit • Lv. 14": 2,
    "Spark Kit • Lv. 16": 1,
    "Spark Kit • Echo • Lv. 16": 1,
@@ -693,7 +693,7 @@
   "about": "The Lightning Seal Machine · 60 cards, 15 different — 26 Crystal / 20 Summon / 14 Support.",
   "cards": {
    "Storm Crystal": 24,
-   "Twin Neutral Crystal": 2,
+   "Twin Geode": 2,
    "Lodestone Mote • Lv. 13": 4,
    "Orrery Swarm • Lv. 28": 3,
    "Sparkglass Bead": 4,
@@ -741,7 +741,7 @@
   "about": "The Grass Seal Machine · 60 cards, 26 different — 26 Crystal / 23 Summon / 11 Support.",
   "cards": {
    "Grove Crystal": 25,
-   "Twin Neutral Crystal": 1,
+   "Twin Geode": 1,
    "Ribbon Asp": 2,
    "Brocade Basilisk": 1,
    "Belfry Pip": 2,
@@ -774,7 +774,7 @@
   "about": "The Grass Seal Machine · 60 cards, 20 different — 26 Crystal / 23 Summon / 11 Support.",
   "cards": {
    "Grove Crystal": 24,
-   "Twin Neutral Crystal": 2,
+   "Twin Geode": 2,
    "Acorn Fawn": 3,
    "Amberhart Guardian": 2,
    "Thousand-Ring Stag Prime • Lv. 67": 2,
@@ -804,7 +804,7 @@
    "Ember Crystal": 4,
    "Tide Crystal": 4,
    "Storm Crystal": 4,
-   "Twin Neutral Crystal": 3,
+   "Twin Geode": 3,
    "Inkmoth": 3,
    "Quillwing Enchanter": 2,
    "Ember Prism Familiar • Lv. 22": 1,
@@ -829,7 +829,7 @@
   "about": "The Grass Seal Machine · 60 cards, 16 different — 22 Crystal / 25 Summon / 13 Support.",
   "cards": {
    "Grove Crystal": 18,
-   "Veil Crystal": 4,
+   "Void Crystal": 4,
    "Acorn Fawn": 4,
    "Amberhart Guardian": 3,
    "Thousand-Ring Stag Prime • Lv. 67": 2,
@@ -851,7 +851,7 @@
   "name": "The Grand Veil Invocation",
   "about": "The Psychic Seal Machine · 60 cards, 27 different — 25 Crystal / 25 Summon / 10 Support.",
   "cards": {
-   "Veil Crystal": 25,
+   "Void Crystal": 25,
    "Violet Vesper Novice": 3,
    "Hollow Cantor": 2,
    "Grandmaster of the Silent Choir": 1,
@@ -886,7 +886,7 @@
   "about": "The Psychic Seal Machine · 60 cards, 19 different — 24 Crystal / 23 Summon / 13 Support.",
   "cards": {
    "Grove Crystal": 7,
-   "Veil Crystal": 17,
+   "Void Crystal": 17,
    "Belfry Pip": 3,
    "Gloamwing Reaver": 2,
    "Votive Wisp • Lv. 8": 4,
@@ -911,7 +911,7 @@
   "name": "The Vault Salvage",
   "about": "The Psychic Seal Machine · 60 cards, 15 different — 23 Crystal / 20 Summon / 17 Support.",
   "cards": {
-   "Veil Crystal": 23,
+   "Void Crystal": 23,
    "Drowsy Tide Imp • Lv. 18": 4,
    "Dreamreef Anchorite": 3,
    "Frost Masque Novice": 3,
@@ -933,8 +933,8 @@
   "name": "The Unwritten Sigil",
   "about": "The Psychic Seal Machine · 60 cards, 20 different — 26 Crystal / 22 Summon / 12 Support.",
   "cards": {
-   "Veil Crystal": 25,
-   "Twin Neutral Crystal": 1,
+   "Void Crystal": 25,
+   "Twin Geode": 1,
    "Drowsy Tide Imp • Lv. 9": 3,
    "Dreamreef Anchorite": 2,
    "Pillowshade Novice": 4,
@@ -960,7 +960,7 @@
   "name": "Dissonance at Vespers",
   "about": "The Psychic Seal Machine · 60 cards, 15 different — 22 Crystal / 19 Summon / 19 Support.",
   "cards": {
-   "Veil Crystal": 22,
+   "Void Crystal": 22,
    "Violet Vesper Novice": 4,
    "Hollow Cantor": 3,
    "Grandmaster of the Silent Choir": 2,
@@ -1039,7 +1039,7 @@
   "cards": {
    "Grove Crystal": 13,
    "Storm Crystal": 10,
-   "Twin Neutral Crystal": 2,
+   "Twin Geode": 2,
    "Belfry Pip": 4,
    "Gloamwing Reaver": 3,
    "Kitebound Spark Kit": 2,
@@ -1085,7 +1085,7 @@
   "about": "The Science Seal Machine · 60 cards, 19 different — 23 Crystal / 20 Summon / 17 Support.",
   "cards": {
    "Grove Crystal": 15,
-   "Veil Crystal": 8,
+   "Void Crystal": 8,
    "Gutterwax Ooze": 4,
    "Blackwax Abbot": 3,
    "Soot Bladder": 4,
@@ -1182,7 +1182,7 @@
   "about": "The Fire Seal Machine · 60 cards, 26 different — 26 Crystal / 25 Summon / 9 Support.",
   "cards": {
    "Ember Crystal": 24,
-   "Twin Neutral Crystal": 2,
+   "Twin Geode": 2,
    "Kiln Newt": 3,
    "Cindercrest Drake": 2,
    "Crownfire Wyrm": 1,
@@ -1215,7 +1215,7 @@
   "about": "The Fire Seal Machine · 60 cards, 20 different — 25 Crystal / 18 Summon / 17 Support.",
   "cards": {
    "Ember Crystal": 21,
-   "Twin Neutral Crystal": 4,
+   "Twin Geode": 4,
    "Coalback Pup": 4,
    "Slagmaw Hound • Lv. 45": 3,
    "Crucible Imp • Lv. 24": 2,
@@ -1310,7 +1310,7 @@
   "about": "The Legendary Machine · 60 cards, 19 different — 24 Crystal / 25 Summon / 11 Support.",
   "cards": {
    "Tide Crystal": 20,
-   "Twin Neutral Crystal": 4,
+   "Twin Geode": 4,
    "Kiln Newt": 3,
    "Cindercrest Drake": 2,
    "Crownfire Wyrm": 2,
@@ -1336,7 +1336,7 @@
   "about": "The Legendary Machine · 60 cards, 18 different — 26 Crystal / 25 Summon / 9 Support.",
   "cards": {
    "Grove Crystal": 12,
-   "Veil Crystal": 14,
+   "Void Crystal": 14,
    "Acorn Fawn": 4,
    "Amberhart Guardian": 3,
    "Thousand-Ring Stag Prime • Lv. 64": 2,

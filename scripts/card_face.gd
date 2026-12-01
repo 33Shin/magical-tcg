@@ -108,6 +108,13 @@ static func _label(parent: Node, r: Rect2, text: String, font: Font, fsize: int,
 	return l
 
 
+## The largest font size up to `fsize` at which `text` fits in `w` pixels on one line.
+static func _fit(font: Font, text: String, fsize: int, w: float) -> int:
+	while fsize > 10 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x > w:
+		fsize -= 1
+	return fsize
+
+
 static func placeholder_art(col: Color) -> Texture2D:
 	var g := Gradient.new()
 	g.set_color(0, col.lightened(0.45))
@@ -173,12 +180,12 @@ static func type_line(d: Dictionary) -> String:
 	match d.type:
 		"unit":
 			# The stage itself is on the badge in the card's top left corner.
-			var t := el if int(d.stage) == 0 else ("%s  ·  evolves from %s" % [el, DB.species(d.evolves)])
+			var t := el if int(d.stage) == 0 else ("%s  ·  ascends from %s" % [el, DB.species(d.evolves)])
 			if int(d.get("prize", 1)) > 1:
-				t += "  ·  %d Prizes" % int(d.prize)
+				t += "  ·  %d Sigils" % int(d.prize)
 			return t
 		"energy":
-			return ("Special Energy  ·  %s" % d.text) if d.has("provides") else ("Energy  ·  %s" % el)
+			return ("Crystal  ·  %s" % d.text) if d.has("provides") else ("Crystal  ·  %s" % el)
 		"tactic":
 			# That the card is a Tactic is on the badge in its top left corner; this line
 			# names its kind and how many of that kind a turn allows.
@@ -186,9 +193,9 @@ static func type_line(d: Dictionary) -> String:
 				return "Divine  ·  Play only 1 Divine per turn"
 			return "Cantrip  ·  Play any number per turn"
 		"gear":
-			return "Gear  ·  attach to a creature"
+			return "Relic  ·  bind to a creature"
 		"field":
-			return "Field  ·  stays in play"
+			return "Domain  ·  stays in play"
 	return el
 
 
@@ -413,7 +420,7 @@ static func build(d: Dictionary) -> SubViewport:
 		else:
 			_label(root, Rect2(222, 642, 40, 58), "—", card_title_font(), 19, pale)
 		var rc: int = d.retreat
-		_label(root, Rect2(310, 642, 76, 58), "Retreat", card_title_font(), 18, pale)
+		_label(root, Rect2(310, 642, 76, 58), "Withdraw", card_title_font(), _fit(card_title_font(), "Withdraw", 18, 72.0), pale)
 		if rc == 0:
 			_label(root, Rect2(384, 642, 90, 58), "free", card_title_font(), 19, pale)
 		for i in rc:
@@ -424,16 +431,17 @@ static func build(d: Dictionary) -> SubViewport:
 ## Width of the stage badge in a creature's top left corner.
 const STAGE_W := 92.0
 
-## A creature's top left corner: a badge naming its stage and, on an Evolution, a small
-## window under it with the picture of the creature it evolves from.
+## A creature's top left corner: a badge naming its stage (Base, Ascended, Exalted) and,
+## on an Ascension, a small window under it with the picture of the creature it ascends from.
 static func _stage(root: Control, d: Dictionary, col: Color, trim: Color) -> void:
 	var stage: int = d.stage
 	var evo := stage > 0
-	# Evolutions get a bright badge, Basics a quiet one.
+	# Ascensions get a bright badge, Base creatures a quiet one.
 	var bg := trim.darkened(0.1) if evo else Color(0.07, 0.075, 0.1)
 	var fg := Color(0.06, 0.06, 0.08) if evo else trim.lightened(0.4)
 	_panel(root, Rect2(20, 18, STAGE_W, 48), _box(bg, 12, 2, trim.lightened(0.25) if evo else trim))
-	_label(root, Rect2(20, 18, STAGE_W, 48), "STAGE %d" % stage if evo else "BASIC", card_title_font(), 17, fg, true)
+	var badge: String = ["BASE", "ASCENDED", "EXALTED"][clampi(stage, 0, 2)]
+	_label(root, Rect2(20, 18, STAGE_W, 48), badge, card_title_font(), _fit(card_title_font(), badge, 17, STAGE_W - 10.0), fg, true)
 	if not evo:
 		return
 	var r := Rect2(20, 72, STAGE_W, STAGE_W)
