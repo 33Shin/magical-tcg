@@ -831,8 +831,8 @@ func scry(p: int, q: int, n: int) -> void:
 		top.append(deck.pop_back())
 	var order: Array = []
 	if g.human(p):
-		# All of them are picked in one window, the card to go on top first.
-		var ks := await g.choices.choose_cards(tr("Your deck  ·  choose the cards in order, the top card first") if q == 0 else tr("The opponent's deck  ·  choose the cards in order, the top card first"), top.map(func(d: Dictionary) -> Dictionary: return g.table.tile(d)), top.size())
+		# All of them are put in order in one window, the card to go on top first.
+		var ks := await g.choices.choose_cards(tr("Your deck  ·  choose the cards in order, the top card first") if q == 0 else tr("The opponent's deck  ·  choose the cards in order, the top card first"), top.map(func(d: Dictionary) -> Dictionary: return g.table.tile(d)), top.size(), -1, true)
 		var used := {}
 		for k: int in ks:
 			if k >= 0 and k < top.size() and not used.has(k):
