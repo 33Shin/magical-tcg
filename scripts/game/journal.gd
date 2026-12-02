@@ -134,7 +134,8 @@ func log_hurt(c: Card) -> void:
 
 ## A card as the log keeps it, as it is at this moment: its name and, for a creature
 ## on the table, its HP, the Energy attached to it and what it is under. A name that
-## begins with "#" is a picture that is not a card's face: "#back", "#heads", "#tails".
+## begins with "#" is a picture that is not a card's face: "#back", "#back1" (the
+## opponent's back), "#heads", "#tails".
 func _log_card(x: Variant) -> Dictionary:
 	if x is String:
 		return {"name": x, "unit": false, "energy": [], "status": "", "hp": 0, "max_hp": 0}

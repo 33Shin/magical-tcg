@@ -16,6 +16,7 @@ const OVER_LABELS := 6
 static var _glow_mesh: QuadMesh
 static var _noise: NoiseTexture2D
 static var _back_mat: ShaderMaterial
+static var _opp_back_mat: ShaderMaterial
 static var _edge_mat: ShaderMaterial
 
 var data: Dictionary
@@ -215,6 +216,17 @@ static func back_mat(back: Texture2D) -> ShaderMaterial:
 	return _back_mat
 
 
+## The back of the opponent's cards in an online game: the one they chose. One material
+## for all of them, apart from this player's own, which the settings may change.
+static func opp_back_mat(back: Texture2D) -> ShaderMaterial:
+	if _opp_back_mat == null:
+		_opp_back_mat = ShaderMaterial.new()
+		_opp_back_mat.shader = card_shader()
+		_opp_back_mat.set_shader_parameter("noise_tex", noise())
+	_opp_back_mat.set_shader_parameter("albedo_tex", back)
+	return _opp_back_mat
+
+
 static func edge_mat() -> ShaderMaterial:
 	if _edge_mat == null:
 		_edge_mat = ShaderMaterial.new()
@@ -225,7 +237,7 @@ static func edge_mat() -> ShaderMaterial:
 	return _edge_mat
 
 
-func setup(d: Dictionary, face: Texture2D, back: Texture2D) -> void:
+func setup(d: Dictionary, face: Texture2D, back: ShaderMaterial) -> void:
 	data = d
 	face_tex = face
 	hp = d.get("hp", 0)
@@ -243,7 +255,7 @@ func setup(d: Dictionary, face: Texture2D, back: Texture2D) -> void:
 	fm.set_shader_parameter("albedo_tex", face)
 	fm.set_shader_parameter("noise_tex", noise())
 	mesh_i.set_surface_override_material(0, fm)
-	mesh_i.set_surface_override_material(1, back_mat(back))
+	mesh_i.set_surface_override_material(1, back)
 	mesh_i.set_surface_override_material(2, edge_mat())
 	var col: Color = DB.col(d.elem)
 	mesh_i.set_instance_shader_parameter("burn", Vector3(col.r, col.g, col.b).lerp(Vector3(1.0, 0.5, 0.15), 0.5))

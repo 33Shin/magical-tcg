@@ -447,7 +447,7 @@ func take_prizes(p: int, n: int) -> void:
 		c.set_glow(Color.WHITE, 0.0)
 		g.refresh()
 		# The player sees which card it was; the opponent's stays face down.
-		g.journal.note(tr("P%d breaks a Sigil, %d left") % [p, pl.prizes.size()], c if p == 0 else "#back")
+		g.journal.note(tr("P%d breaks a Sigil, %d left") % [p, pl.prizes.size()], c if p == 0 else "#back1")
 		g.sfx("draw", -4.0, 0.85)
 		c.flash(gold, 0.5)
 		if c.position.y < 1.0:

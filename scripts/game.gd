@@ -100,6 +100,8 @@ var faces := {}
 ## Faces redrawn for creatures an effect has changed, by what they now show.
 var alt_faces := {}
 var back_tex: Texture2D
+## The back the opponent chose, in an online game (null: their cards wear `back_tex`).
+var opp_back_tex: Texture2D
 
 ## Per player: deck (card data, top last), hand, active, bench, prizes, grave (Cards),
 ## plus the once-per-turn flags.
@@ -293,6 +295,8 @@ func _ready() -> void:
 	hud.face_of = func(card: String) -> Texture2D:
 		if card == "#back":
 			return back_tex
+		if card == "#back1":
+			return opp_back_tex if opp_back_tex != null else back_tex
 		if card == "#heads" or card == "#tails":
 			if coin_tex.is_empty():
 				coin_tex = [table.load_image_tex("res://art/coin/heads"), table.load_image_tex("res://art/coin/tails")]
@@ -430,6 +434,13 @@ func _ready() -> void:
 		tester.run()
 	_run()
 
+
+
+## The material on the back of player `p`'s cards: their own chosen back.
+func back_mat(p: int) -> ShaderMaterial:
+	if p == 1 and opp_back_tex != null:
+		return Card.opp_back_mat(opp_back_tex)
+	return Card.back_mat(back_tex)
 
 # ─────────────────────────────────────────────────────────── start-up ──
 

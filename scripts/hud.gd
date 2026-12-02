@@ -851,7 +851,7 @@ func log_add(e: Dictionary) -> void:
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		# A coin is round: it gets a square.
-		pic.custom_minimum_size = Vector2(LOG_CARD.x, LOG_CARD.x) if String(c.name).begins_with("#") and c.name != "#back" else LOG_CARD
+		pic.custom_minimum_size = Vector2(LOG_CARD.x, LOG_CARD.x) if String(c.name).begins_with("#") and not String(c.name).begins_with("#back") else LOG_CARD
 		pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.add_child(pic)

@@ -15,7 +15,7 @@ func _init(game: Game) -> void:
 func make_card(d: Dictionary, p: int) -> Card:
 	var c := Card.new()
 	g.add_child(c)
-	c.setup(d, g.faces[d.name], g.back_tex)
+	c.setup(d, g.faces[d.name], g.back_mat(p))
 	c.owner_id = p
 	# Numbered by seat, in the order each seat's cards appear: the same card bears the
 	# same number in both games of an online match.
