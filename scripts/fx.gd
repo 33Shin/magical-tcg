@@ -78,12 +78,13 @@ func _later(sec: float, n: Node) -> void:
 	get_tree().create_timer(sec).timeout.connect(n.queue_free)
 
 
-## Particle burst. `flat` sprays outwards along the table (dust); otherwise in a sphere.
+## Particle burst. `flat` sprays outwards along the table (dust); otherwise up and out in
+## a dome, never down: a spark thrown down into the table would vanish into it at once.
 func burst(pos: Vector3, col: Color, amount := 24, speed := 3.0, flat := true, life := 0.7, size := 0.28, grav := Vector3.ZERO) -> void:
 	var p := GPUParticles3D.new()
 	var m := ParticleProcessMaterial.new()
-	m.direction = Vector3(1, 0, 0)
-	m.spread = 180.0
+	m.direction = Vector3(1, 0, 0) if flat else Vector3(0, 1, 0)
+	m.spread = 180.0 if flat else 90.0
 	m.flatness = 1.0 if flat else 0.0
 	m.initial_velocity_min = speed * 0.45
 	m.initial_velocity_max = speed
@@ -133,6 +134,9 @@ func flash(pos: Vector3, col: Color, size := 2.0, dur := 0.3) -> void:
 	var mat := _add_mat(false)
 	mat.albedo_color = Color(col.r * 2.0, col.g * 2.0, col.b * 2.0, 1.0)
 	mat.no_depth_test = true
+	# Its lower half reaches below the table: the fade into nearby surfaces would hide
+	# it there all the same, so it is off.
+	mat.proximity_fade_enabled = false
 	mesh.material = mat
 	q.mesh = mesh
 	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -246,6 +250,11 @@ func projectile(from: Vector3, to: Vector3, col: Color, dur := 0.42, arc := 1.6,
 		var mesh := QuadMesh.new()
 		var mat := _add_mat(false)
 		mat.albedo_color = k[1]
+		# It lands on a card lying on the table: drawn over everything, so the table
+		# never cuts it off on the way down.
+		mat.no_depth_test = true
+		mat.proximity_fade_enabled = false
+		mat.render_priority = Card.OVER_LABELS
 		mesh.material = mat
 		mesh.size = Vector2(k[0], k[0])
 		q.mesh = mesh
@@ -283,6 +292,8 @@ func projectile(from: Vector3, to: Vector3, col: Color, dur := 0.42, arc := 1.6,
 	tmat.vertex_color_use_as_albedo = true
 	tmat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	tmat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	tmat.no_depth_test = true
+	tmat.render_priority = Card.OVER_LABELS
 	trail.material_override = tmat
 	trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(trail)

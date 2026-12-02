@@ -556,7 +556,9 @@ func promote(p: int) -> void:
 	# A lone Benched creature steps up by itself: there is nothing to choose. Both
 	# games of an online match skip the choice alike, so no message is sent for it.
 	var c: Card = pl.bench[0]
-	if pl.bench.size() > 1:
+	if pl.bench.size() > 1 and p == 1 and g.tutorial != null:
+		c = g.tutorial.promote_pick(p)
+	elif pl.bench.size() > 1:
 		c = await g.choices.pick_bench(p, tr("Your Vanguard was defeated: click a Reserve creature to take its place"))
 	g.journal.note(tr("P%d promotes %s") % [p, c.data.name], c)
 	pl.bench.erase(c)

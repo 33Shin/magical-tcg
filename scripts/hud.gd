@@ -73,6 +73,19 @@ var pick_need := 1
 ## The fewest cards a pick may settle on (`pick_need` unless the pick is "up to").
 var pick_least := 1
 var pick_sel: Array = []
+## The ordering window's two rows (cards still to place, the new order), or null.
+var _order_top: GridContainer
+var _order_bot: GridContainer
+## The ordering window's cards by item, the stand-ins gliding to them, and that glide.
+var _order_nodes := {}
+var _order_ghosts := {}
+var _order_tw: Tween
+## Counts the ordering window's re-layouts, so a glide waiting on an older one gives up.
+var _order_run := 0
+## Where the cards were seen, while a re-layout waits for its frame.
+var _order_wait := {}
+## How long a card of the ordering window takes to glide to its new place.
+const ORDER_GLIDE := 0.15
 var _pick_frames := {}
 ## A window that asks for a choice can be put away off the right edge of the screen to
 ## look at the table; a tab on that edge brings it back. True while it is put away.
@@ -1204,6 +1217,10 @@ func _toggle_pick(i: int) -> void:
 
 ## Mark the selected cards (numbered in the order selected when several are asked for).
 func _show_pick() -> void:
+	if _order_top != null:
+		_fill_order()
+		pick_changed.emit()
+		return
 	for k: int in _pick_frames:
 		var frame: Panel = _pick_frames[k]
 		var at := pick_sel.find(k)
@@ -1234,7 +1251,11 @@ func _input(event: InputEvent) -> void:
 ## confirm_pick() - the main button - emits cards_picked(indices) (with `least` given,
 ## as few as that many cards will do: an "up to" pick); there is no Close
 ## button. Otherwise it is a viewer the player closes.
-func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1) -> void:
+##
+## With `order` it puts every card in an order instead, in two rows: the cards still to
+## place on top, the new order (first card first, numbered) underneath. A click on a card
+## above moves it to the end of the order; a click on one below sends it back up.
+func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1, order := false) -> void:
 	if viewing():
 		hide_cards()
 	# A viewer opened while the card picker is put away takes its place for now.
@@ -1272,6 +1293,24 @@ func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1)
 		var cb := _mk_button(tr("Close"))
 		cb.pressed.connect(hide_cards)
 		head.add_child(cb)
+	if pick and order:
+		_order_window(vb, cols, rows)
+		var osz := browser.get_combined_minimum_size()
+		browser.position = Vector2(left, maxf((vs.y - osz.y) * 0.5 - 30.0, 50.0))
+		pick_changed.emit()
+		return
+	# A pick from a whole pile (a deck search) shows every card, the ones that cannot be
+	# taken greyed out; a second tab shows just the ones that can.
+	var n_on := items.filter(func(it: Dictionary) -> bool: return it.get("on", true)).size()
+	var tabs: Array[Button] = []
+	if pick and n_on > 0 and n_on < items.size():
+		var tab_row := HBoxContainer.new()
+		tab_row.add_theme_constant_override("separation", 8)
+		vb.add_child(tab_row)
+		for k in 2:
+			var tb := UiKit.button((tr("All cards  ·  %d") % items.size()) if k == 0 else (tr("Can be chosen  ·  %d") % n_on), 17, false, true)
+			tab_row.add_child(tb)
+			tabs.append(tb)
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.custom_minimum_size = Vector2(cols * 158.0 + 14.0, minf(rows * 240.0, vs.y - 230.0))
@@ -1281,12 +1320,15 @@ func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1)
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	sc.add_child(grid)
+	var off_cells: Array[Control] = []
 	for i in items.size():
 		var it: Dictionary = items[i]
 		var on: bool = it.get("on", true)
 		var cell := VBoxContainer.new()
 		cell.add_theme_constant_override("separation", 0)
 		grid.add_child(cell)
+		if not on:
+			off_cells.append(cell)
 		var tb := TextureButton.new()
 		tb.texture_normal = it.tex
 		tb.ignore_texture_size = true
@@ -1328,16 +1370,176 @@ func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1)
 		tag.text = it.get("tag", "")
 		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		tag.custom_minimum_size = Vector2(150, 22)
+	if not tabs.is_empty():
+		# The scroll area keeps the size of the whole pile, so the window does not
+		# change size between the tabs. It opens on the whole pile.
+		var show_all := func(all: bool) -> void:
+			for cell: Control in off_cells:
+				cell.visible = all
+			tabs[0].button_pressed = all
+			tabs[1].button_pressed = not all
+			sc.scroll_vertical = 0
+		tabs[0].pressed.connect(show_all.bind(true))
+		tabs[1].pressed.connect(show_all.bind(false))
+		show_all.call(true)
 	var sz := browser.get_combined_minimum_size()
 	browser.position = Vector2(left, maxf((vs.y - sz.y) * 0.5 - 30.0, 50.0))
 	if pick:
 		pick_changed.emit()
 
 
+## The two rows of the ordering window (see show_cards), each as tall as all the cards,
+## so the window keeps its size while cards move between them.
+func _order_window(vb: VBoxContainer, cols: int, rows: int) -> void:
+	var grids: Array[GridContainer] = []
+	for k in 2:
+		var cap := _mk_label(vb, 17, Color(1.0, 0.85, 0.55) if k == 1 else Color(0.8, 0.88, 1.0))
+		cap.text = tr("To arrange  ·  click a card to put it next in the new order") if k == 0 \
+				else tr("New order, the top card first  ·  click a card to send it back")
+		var box := PanelContainer.new()
+		var st := StyleBoxFlat.new()
+		st.bg_color = Color(1.0, 0.7, 0.2, 0.07) if k == 1 else Color(0.5, 0.7, 1.0, 0.06)
+		st.set_corner_radius_all(10)
+		st.set_content_margin_all(8)
+		box.add_theme_stylebox_override("panel", st)
+		vb.add_child(box)
+		var grid := GridContainer.new()
+		grid.columns = cols
+		grid.add_theme_constant_override("h_separation", 8)
+		grid.add_theme_constant_override("v_separation", 8)
+		grid.custom_minimum_size = Vector2(cols * 158.0 - 8.0, rows * 218.0 - 8.0)
+		box.add_child(grid)
+		grids.append(grid)
+	_order_top = grids[0]
+	_order_bot = grids[1]
+	_fill_order()
+
+
+## Lay the cards out in the ordering window's two rows by the order picked so far. Every
+## card that changes place glides there from where it was seen: a stand-in flies over
+## the window while the card itself waits, hidden, in its new place. A click while they
+## fly lands them at once first, so quick clicks never leave a card behind.
+func _fill_order() -> void:
+	var seen := _order_seen()
+	_order_land()
+	_order_nodes.clear()
+	for grid: GridContainer in [_order_top, _order_bot]:
+		for ch in grid.get_children():
+			grid.remove_child(ch)
+			ch.queue_free()
+	for i in browser_items.size():
+		if not pick_sel.has(i):
+			_order_card(_order_top, i, 0)
+	for at in pick_sel.size():
+		_order_card(_order_bot, pick_sel[at], at + 1)
+	if seen.is_empty():
+		return
+	for i: int in seen:
+		(_order_nodes[i] as Control).modulate.a = 0.0
+	# The rows lay their new cards out by the end of this frame.
+	_order_run += 1
+	var run := _order_run
+	_order_wait = seen
+	await get_tree().process_frame
+	if run != _order_run or _order_top == null:
+		return
+	_order_wait = {}
+	_order_tw = create_tween().set_parallel()
+	var moving := false
+	for i: int in seen:
+		var node: TextureButton = _order_nodes[i]
+		var to := node.global_position
+		if to.distance_to(seen[i]) < 1.0:
+			node.modulate.a = 1.0
+			continue
+		var ghost := TextureRect.new()
+		ghost.texture = node.texture_normal
+		ghost.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ghost.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ghost.size = node.size
+		root.add_child(ghost)
+		ghost.global_position = seen[i]
+		_order_ghosts[i] = ghost
+		_order_tw.tween_property(ghost, "global_position", to, ORDER_GLIDE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		moving = true
+	if moving:
+		_order_tw.chain().tween_callback(_order_land)
+	else:
+		_order_tw.kill()
+
+
+## Where each card of the ordering window is seen now, by item: the stand-in's place
+## while it flies, else the card's own.
+func _order_seen() -> Dictionary:
+	# Not laid out yet (a second click in the same frame): they are still seen where
+	# they were.
+	if not _order_wait.is_empty():
+		return _order_wait
+	var at := {}
+	for i: int in _order_nodes:
+		var ghost: Control = _order_ghosts.get(i)
+		var node: Control = _order_nodes[i]
+		if is_instance_valid(ghost):
+			at[i] = ghost.global_position
+		elif is_instance_valid(node) and node.is_inside_tree():
+			at[i] = node.global_position
+	return at
+
+
+## End the ordering window's glide: every card shows in its place, the stand-ins go.
+func _order_land() -> void:
+	if _order_tw != null and _order_tw.is_valid():
+		_order_tw.kill()
+	_order_tw = null
+	_order_wait = {}
+	for ghost: Control in _order_ghosts.values():
+		if is_instance_valid(ghost):
+			ghost.queue_free()
+	_order_ghosts.clear()
+	for node: Control in _order_nodes.values():
+		if is_instance_valid(node):
+			node.modulate.a = 1.0
+
+
+## One card of the ordering window; `num` (from 1) is its place in the new order, 0 for
+## a card not placed yet.
+func _order_card(grid: GridContainer, i: int, num: int) -> void:
+	var it: Dictionary = browser_items[i]
+	var tb := TextureButton.new()
+	tb.texture_normal = it.tex
+	tb.ignore_texture_size = true
+	tb.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	tb.custom_minimum_size = Vector2(150, 210)
+	tb.focus_mode = Control.FOCUS_NONE
+	var tex: Texture2D = it.tex
+	var note: String = it.get("note", "")
+	tb.mouse_entered.connect(func() -> void: show_preview(tex, -1, 0, note))
+	tb.pressed.connect(func() -> void:
+		if num > 0:
+			pick_sel.erase(i)
+		else:
+			pick_sel.append(i)
+		_show_pick.call_deferred()
+	)
+	if num > 0:
+		var badge := _mk_label(tb, 30, Color(1.0, 0.95, 0.8))
+		badge.text = str(num)
+		badge.position = Vector2(10, 4)
+		badge.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.0))
+		badge.add_theme_constant_override("outline_size", 8)
+	grid.add_child(tb)
+	_order_nodes[i] = tb
+
+
 func hide_cards() -> void:
 	if browser != null:
 		if browser_pick:
 			_tuck_reset()
+			_order_land()
+			_order_nodes.clear()
+			_order_top = null
+			_order_bot = null
 		browser.queue_free()
 		browser = null
 		browser_items = []
