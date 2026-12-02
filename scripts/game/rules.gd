@@ -129,6 +129,8 @@ func can_use_attack(p: int, i: int) -> bool:
 		return false
 	if a.marks.has("disarm") or a.locked.has(i):
 		return false
+	if p == 0 and g.tutorial != null and not g.tutorial.may_attack(i):
+		return false
 	for m: String in ["seal", "spent"]:
 		if a.marks.has(m) and int(a.marks[m].n) == i:
 			return false
@@ -222,6 +224,8 @@ func can_retreat(p: int) -> bool:
 	var a: Card = g.P[p].active
 	if a == null or g.P[p].retreated or g.P[p].bench.is_empty() or g.setup or blocked(a) or a.marks.has("root") or a.data.get("token", false):
 		return false
+	if p == 0 and g.tutorial != null and not g.tutorial.may_retreat():
+		return false
 	return energy_pool(a).size() >= retreat_cost(p)
 
 
@@ -256,8 +260,16 @@ func tactic_aim(c: Card) -> String:
 	return kind if kind != "" else Effects.of("tactic", c.data.fx).aim()
 
 
-## The creatures a hand card may legally be played onto.
+## The creatures a hand card may legally be played onto (in the tutorial, only the one
+## the lesson asks for).
 func targets_for(p: int, c: Card) -> Array:
+	var opts := _targets_for(p, c)
+	if p == 0 and g.tutorial != null:
+		opts = opts.filter(func(u: Card) -> bool: return g.tutorial.may_target(c, u))
+	return opts
+
+
+func _targets_for(p: int, c: Card) -> Array:
 	match c.data.type:
 		"energy":
 			# Once the turn's Energy is attached, only attachments a passive makes free.
@@ -352,7 +364,7 @@ func can_act() -> bool:
 
 
 func playable(c: Card) -> bool:
-	return can_act() and playable_by(0, c)
+	return can_act() and playable_by(0, c) and (g.tutorial == null or g.tutorial.may_play(c))
 
 
 ## Whether a passive makes player `p` play with their hand face up.
