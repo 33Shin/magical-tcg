@@ -47,7 +47,8 @@ func choose_card(title: String, items: Array) -> int:
 
 ## Show the human a window of cards and wait until `need` of them are picked and
 ## confirmed (never more than can be picked). Returns their indices in the order picked.
-func choose_cards(title: String, items: Array, need: int, least := -1) -> Array:
+## With `order`, the window asks for every card in an order (see Hud.show_cards).
+func choose_cards(title: String, items: Array, need: int, least := -1, order := false) -> Array:
 	var open: Array = range(items.size()).filter(func(i: int) -> bool: return items[i].get("on", true))
 	need = mini(need, open.size())
 	var picks: Array = []
@@ -69,7 +70,7 @@ func choose_cards(title: String, items: Array, need: int, least := -1) -> Array:
 	var prev := g.phase
 	g.phase = "choose"
 	g.controls.close_menu()
-	g.hud.show_cards(title, items, true, need, least)
+	g.hud.show_cards(title, items, true, need, least, order)
 	g.refresh()
 	picks = await g.cards_chosen
 	g.hud.hide_cards()
