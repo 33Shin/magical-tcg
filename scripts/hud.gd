@@ -1299,6 +1299,18 @@ func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1,
 		browser.position = Vector2(left, maxf((vs.y - osz.y) * 0.5 - 30.0, 50.0))
 		pick_changed.emit()
 		return
+	# A pick from a whole pile (a deck search) shows every card, the ones that cannot be
+	# taken greyed out; a second tab shows just the ones that can.
+	var n_on := items.filter(func(it: Dictionary) -> bool: return it.get("on", true)).size()
+	var tabs: Array[Button] = []
+	if pick and n_on > 0 and n_on < items.size():
+		var tab_row := HBoxContainer.new()
+		tab_row.add_theme_constant_override("separation", 8)
+		vb.add_child(tab_row)
+		for k in 2:
+			var tb := UiKit.button((tr("All cards  ·  %d") % items.size()) if k == 0 else (tr("Can be chosen  ·  %d") % n_on), 17, false, true)
+			tab_row.add_child(tb)
+			tabs.append(tb)
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.custom_minimum_size = Vector2(cols * 158.0 + 14.0, minf(rows * 240.0, vs.y - 230.0))
@@ -1308,12 +1320,15 @@ func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1,
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	sc.add_child(grid)
+	var off_cells: Array[Control] = []
 	for i in items.size():
 		var it: Dictionary = items[i]
 		var on: bool = it.get("on", true)
 		var cell := VBoxContainer.new()
 		cell.add_theme_constant_override("separation", 0)
 		grid.add_child(cell)
+		if not on:
+			off_cells.append(cell)
 		var tb := TextureButton.new()
 		tb.texture_normal = it.tex
 		tb.ignore_texture_size = true
@@ -1355,6 +1370,18 @@ func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1,
 		tag.text = it.get("tag", "")
 		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		tag.custom_minimum_size = Vector2(150, 22)
+	if not tabs.is_empty():
+		# The scroll area keeps the size of the whole pile, so the window does not
+		# change size between the tabs. It opens on the whole pile.
+		var show_all := func(all: bool) -> void:
+			for cell: Control in off_cells:
+				cell.visible = all
+			tabs[0].button_pressed = all
+			tabs[1].button_pressed = not all
+			sc.scroll_vertical = 0
+		tabs[0].pressed.connect(show_all.bind(true))
+		tabs[1].pressed.connect(show_all.bind(false))
+		show_all.call(true)
 	var sz := browser.get_combined_minimum_size()
 	browser.position = Vector2(left, maxf((vs.y - sz.y) * 0.5 - 30.0, 50.0))
 	if pick:
