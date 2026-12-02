@@ -105,19 +105,45 @@ const ALMENDRA_K := [0.666, 0.505, 0.505]
 const SERIF_K := [0.714, 0.536, 0.714]
 
 
+## How tall the letters of `text` stand above the line in `font`, as a share of its size.
+static func ink_h(font: Font, text: String) -> float:
+	var k: Array = ALMENDRA_K if font is FontFile and (font as FontFile).font_name.begins_with("Almendra") else SERIF_K
+	if text.to_upper() != text:
+		return (k[0] + k[1]) * 0.5
+	if text.strip_edges().is_valid_int():
+		return k[2]
+	return k[0]
+
+
+## A short line drawn centred on `r` by its own letters: its baseline put where they
+## stand in the middle. Unlike a Label, which lines text up by a line box that counts the
+## fallback fonts too (the CJK ones are much taller), so a line as tall as its plate
+## comes out low. The text can be changed later: set_meta("text", ...) and queue_redraw().
+static func centered_text(parent: Node, r: Rect2, text: String, font: Font, fsize: int, col: Color, outline := 0, outline_col := Color.BLACK) -> Control:
+	var c := Control.new()
+	c.position = r.position
+	c.size = r.size
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.set_meta("text", text)
+	c.draw.connect(func() -> void:
+		var t: String = c.get_meta("text")
+		if t == "":
+			return
+		var w := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
+		var at := Vector2(roundf((c.size.x - w) * 0.5), roundf((c.size.y + fsize * ink_h(font, t)) * 0.5))
+		if outline > 0:
+			c.draw_string_outline(font, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, outline, outline_col)
+		c.draw_string(font, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, col))
+	parent.add_child(c)
+	return c
+
+
 ## How far to move a vertically centred line of `text` so that the letters it is made of
 ## are centred, not the font's whole box (whose room above and below differs from font
 ## to font): capitals or digits when that is all there is, else midway between the
 ## capitals and the lowercase, where the eye puts the middle of a line of words.
 static func center_shift(font: Font, fsize: int, text: String) -> float:
-	var k: Array = ALMENDRA_K if font is FontFile and (font as FontFile).font_name.begins_with("Almendra") else SERIF_K
-	var h: float
-	if text.to_upper() != text:
-		h = (k[0] + k[1]) * 0.5
-	elif text.strip_edges().is_valid_int():
-		h = k[2]
-	else:
-		h = k[0]
+	var h := ink_h(font, text)
 	return (font.get_descent(fsize) - font.get_ascent(fsize) + fsize * h) * 0.5
 
 
@@ -255,6 +281,16 @@ static func divine_emblem() -> Texture2D:
 
 ## The dark plate the HP number stands on.
 const HP_PLATE := Color(0.07, 0.075, 0.1)
+## Where that plate is on the face, and the size of the HP number on it, in the attack
+## damage's font: as big as three digits go inside the plate's 2px rim (each digit is
+## 0.565 of the size wide and 0.714 tall: 50 makes "120" 85 x 36 in the 94 x 44 inside).
+const HP_RECT := Rect2(394, 18, 98, 48)
+const HP_FS := 50
+
+
+## The HP number's font: the one attack damage is printed in.
+static func hp_font() -> Font:
+	return card_strong_font()
 
 
 ## A creature card's body is its element's colour darkened by this much where it has no
@@ -397,8 +433,9 @@ static func build(d: Dictionary) -> SubViewport:
 	_label(root, Rect2(name_x + 12.0, 18, name_w - 20.0, 48), d.name, card_title_font(), name_fs, TACTIC_INK if is_tactic else Color(0.97, 0.93, 0.84))
 	if is_unit:
 		# The HP plate matches the name plate beside it: same height, corners and line.
-		_panel(root, Rect2(394, 18, 98, 48), _box(HP_PLATE, 12, 2, trim))
-		_label(root, Rect2(394, 18, 98, 48), str(int(d.get("hp", 0))), card_title_font(), 30, Color.WHITE, true)
+		_panel(root, HP_RECT, _box(HP_PLATE, 12, 2, trim))
+		var hp_s := str(int(d.get("hp", 0)))
+		centered_text(root, HP_RECT, hp_s, hp_font(), _fit(hp_font(), hp_s, HP_FS, HP_RECT.size.x - 8.0), Color.WHITE)
 		_stage(root, d, col, trim)
 	elif is_tactic:
 		# The badge a creature has for its stage, in the Tactic's own pale plate.

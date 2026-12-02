@@ -301,7 +301,7 @@ func build_deck_node(p: int) -> void:
 	var top := MeshInstance3D.new()
 	top.mesh = CardMesh.get_mesh()
 	for s in 2:
-		top.set_surface_override_material(s, Card.back_mat(g.back_tex))
+		top.set_surface_override_material(s, g.back_mat(p))
 	top.set_surface_override_material(2, Card.edge_mat())
 	top.quaternion = Card.FLAT_DOWN
 	top.scale = Vector3.ONE * Game.PILE_S
@@ -325,19 +325,19 @@ func build_deck_node(p: int) -> void:
 
 
 ## A loose face-down card, used by the shuffle animation.
-func _back_card() -> MeshInstance3D:
+func _back_card(p: int) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	m.mesh = CardMesh.get_mesh()
 	for s in 2:
-		m.set_surface_override_material(s, Card.back_mat(g.back_tex))
+		m.set_surface_override_material(s, g.back_mat(p))
 	m.set_surface_override_material(2, Card.edge_mat())
 	m.quaternion = Card.FLAT_DOWN
 	m.scale = Vector3.ONE * Game.PILE_S
 	return m
 
 
-## A stack of face-down cards `h` high: a block with a card back on top.
-func _pile_node(h: float) -> Node3D:
+## A stack of player `p`'s face-down cards `h` high: a block with a card back on top.
+func _pile_node(p: int, h: float) -> Node3D:
 	var root := Node3D.new()
 	var box := MeshInstance3D.new()
 	var bm := BoxMesh.new()
@@ -348,7 +348,7 @@ func _pile_node(h: float) -> Node3D:
 	bm.material = mat
 	box.mesh = bm
 	root.add_child(box)
-	root.add_child(_back_card())
+	root.add_child(_back_card(p))
 	_pile_set(root, h)
 	return root
 
@@ -378,9 +378,9 @@ func shuffle_anim(p: int) -> void:
 	holder.position = Game.DECK_POS[p]
 	var gap := 0.58
 	for pass_i in 1:
-		var left := _pile_node(h * 0.5)
-		var right := _pile_node(h * 0.5)
-		var mid := _pile_node(0.0)
+		var left := _pile_node(p, h * 0.5)
+		var right := _pile_node(p, h * 0.5)
+		var mid := _pile_node(p, 0.0)
 		holder.add_child(left)
 		holder.add_child(right)
 		holder.add_child(mid)
@@ -406,7 +406,7 @@ func shuffle_anim(p: int) -> void:
 		for i in count:
 			var side := -1.0 if i % 2 == 0 else 1.0
 			var f := float(i) / count
-			var m := _back_card()
+			var m := _back_card(p)
 			holder.add_child(m)
 			loose.append(m)
 			m.position = Vector3(side * (gap - 0.26), 0.2 + h * 0.5 * (1.0 - f), 0)

@@ -55,7 +55,7 @@ var preview: TextureRect
 var vignette: ColorRect
 var _banner_tw: Tween
 var _preview_tw: Tween
-var _preview_hp: Label
+var _preview_hp: Control
 var _preview_hp_cover: ColorRect
 var _preview_dmg: Label
 var _preview_note: Label
@@ -478,17 +478,18 @@ func show_preview(tex: Texture2D, hp := -1, dmg := 0, note := "") -> void:
 		# Covers the HP printed on the face; the live number goes on top.
 		_preview_hp_cover = ColorRect.new()
 		_preview_hp_cover.color = CardFace.HP_PLATE
-		_preview_hp_cover.position = Vector2(282, 16)
-		_preview_hp_cover.size = Vector2(44, 25)
+		# The inside of the face's HP plate, at the preview's scale.
+		var k := preview.size.x / CardFace.SZ.x
+		_preview_hp_cover.position = (CardFace.HP_RECT.position + Vector2(2, 2)) * k
+		_preview_hp_cover.size = (CardFace.HP_RECT.size - Vector2(4, 4)) * k
 		_preview_hp_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		preview.add_child(_preview_hp_cover)
-		_preview_hp = _mk_label(preview, 24, Color.WHITE)
-		_preview_hp.position = Vector2(269, 9)
-		_preview_hp.size = Vector2(70, 40)
-		_preview_hp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_preview_hp.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		# Drawn like the number printed under it: same font, size and place.
+		var r := Rect2(CardFace.HP_RECT.position * k, CardFace.HP_RECT.size * k)
+		_preview_hp = CardFace.centered_text(preview, r, "", CardFace.hp_font(), roundi(CardFace.HP_FS * k), Color.WHITE, 6, Color(0, 0, 0, 0.8))
 	if not leaving:
-		_preview_hp.text = str(hp) if hp >= 0 else ""
+		_preview_hp.set_meta("text", str(hp) if hp >= 0 else "")
+		_preview_hp.queue_redraw()
 		_preview_hp_cover.visible = hp >= 0
 	if _preview_dmg == null:
 		_preview_dmg = _mk_label(preview, 30, Color.WHITE)
@@ -851,7 +852,7 @@ func log_add(e: Dictionary) -> void:
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		# A coin is round: it gets a square.
-		pic.custom_minimum_size = Vector2(LOG_CARD.x, LOG_CARD.x) if String(c.name).begins_with("#") and c.name != "#back" else LOG_CARD
+		pic.custom_minimum_size = Vector2(LOG_CARD.x, LOG_CARD.x) if String(c.name).begins_with("#") and not String(c.name).begins_with("#back") else LOG_CARD
 		pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.add_child(pic)

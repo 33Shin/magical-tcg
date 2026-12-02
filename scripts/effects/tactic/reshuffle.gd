@@ -9,7 +9,8 @@ func can_play(g: Game, p: int, _c: Card) -> bool:
 
 func run(g: Game, p: int, c: Card, _target: Card) -> void:
 	var pl: Dictionary = g.P[p]
-	await g.moves.return_to_deck(p, pl.hand.duplicate())
+	# Face down: the whole hand goes, so there is nothing to show is a legal pick.
+	await g.moves.return_to_deck(p, pl.hand.duplicate(), true, false)
 	await g.wait(0.2)
 	var n := int(c.data.n)
 	if c.data.has("tails") and not await g.choices.flip(c):

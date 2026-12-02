@@ -16,6 +16,7 @@ const OVER_LABELS := 6
 static var _glow_mesh: QuadMesh
 static var _noise: NoiseTexture2D
 static var _back_mat: ShaderMaterial
+static var _opp_back_mat: ShaderMaterial
 static var _edge_mat: ShaderMaterial
 
 var data: Dictionary
@@ -215,6 +216,17 @@ static func back_mat(back: Texture2D) -> ShaderMaterial:
 	return _back_mat
 
 
+## The back of the opponent's cards in an online game: the one they chose. One material
+## for all of them, apart from this player's own, which the settings may change.
+static func opp_back_mat(back: Texture2D) -> ShaderMaterial:
+	if _opp_back_mat == null:
+		_opp_back_mat = ShaderMaterial.new()
+		_opp_back_mat.shader = card_shader()
+		_opp_back_mat.set_shader_parameter("noise_tex", noise())
+	_opp_back_mat.set_shader_parameter("albedo_tex", back)
+	return _opp_back_mat
+
+
 static func edge_mat() -> ShaderMaterial:
 	if _edge_mat == null:
 		_edge_mat = ShaderMaterial.new()
@@ -225,7 +237,7 @@ static func edge_mat() -> ShaderMaterial:
 	return _edge_mat
 
 
-func setup(d: Dictionary, face: Texture2D, back: Texture2D) -> void:
+func setup(d: Dictionary, face: Texture2D, back: ShaderMaterial) -> void:
 	data = d
 	face_tex = face
 	hp = d.get("hp", 0)
@@ -243,7 +255,7 @@ func setup(d: Dictionary, face: Texture2D, back: Texture2D) -> void:
 	fm.set_shader_parameter("albedo_tex", face)
 	fm.set_shader_parameter("noise_tex", noise())
 	mesh_i.set_surface_override_material(0, fm)
-	mesh_i.set_surface_override_material(1, back_mat(back))
+	mesh_i.set_surface_override_material(1, back)
 	mesh_i.set_surface_override_material(2, edge_mat())
 	var col: Color = DB.col(d.elem)
 	mesh_i.set_instance_shader_parameter("burn", Vector3(col.r, col.g, col.b).lerp(Vector3(1.0, 0.5, 0.15), 0.5))
@@ -306,7 +318,8 @@ func _make_labels() -> void:
 	# in the card's top-right corner. Damage does not lower it: see the damage counter.
 	hp_cover = MeshInstance3D.new()
 	var qm := QuadMesh.new()
-	qm.size = Vector2(0.158, 0.09)
+	# The inside of the HP plate (CardFace.HP_RECT less its 2px rim), in the card's units.
+	qm.size = (CardFace.HP_RECT.size - Vector2(4, 4)) * CardMesh.W / CardFace.SZ.x
 	var cm := StandardMaterial3D.new()
 	cm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	cm.albedo_color = CardFace.HP_PLATE
@@ -317,9 +330,10 @@ func _make_labels() -> void:
 	hp_cover.position = Vector3(0.460, 0.777, CardMesh.T * 0.5 + 0.002)
 	pivot.add_child(hp_cover)
 	hp_label = Label3D.new()
-	hp_label.font = CardFace.card_title_font()
-	hp_label.font_size = 42
+	hp_label.font = CardFace.hp_font()
+	# As big on the card as the printed number under it.
 	hp_label.pixel_size = 0.0023
+	hp_label.font_size = roundi(CardFace.HP_FS * CardMesh.W / CardFace.SZ.x / hp_label.pixel_size)
 	hp_label.outline_size = 8
 	hp_label.outline_modulate = Color(0, 0, 0, 0.95)
 	hp_label.double_sided = false
@@ -330,8 +344,10 @@ func _make_labels() -> void:
 	# priority of its own, -1 unless set, which put it under those overlays.
 	hp_label.render_priority = 2
 	hp_label.outline_render_priority = 1
-	# On the middle of its cover, its digits centred rather than the font's whole box.
-	hp_label.position = Vector3(0.460, 0.777 - CardFace.center_shift(hp_label.font, hp_label.font_size, "80") * hp_label.pixel_size, CardMesh.T * 0.5 + 0.004)
+	# On the middle of its cover. A Label3D centres a line by the fonts its letters are
+	# drawn in, which already puts these digits in the middle (measured: within a pixel of
+	# the face); CardFace.center_shift is for 2D Labels and would put them 4px low.
+	hp_label.position = Vector3(0.460, 0.777, CardMesh.T * 0.5 + 0.004)
 	pivot.add_child(hp_label)
 	# The damage counter, in the top right of the art.
 	dmg_disc = Node3D.new()

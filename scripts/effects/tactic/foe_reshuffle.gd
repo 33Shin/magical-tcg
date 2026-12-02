@@ -5,7 +5,8 @@ extends Effect
 func run(g: Game, p: int, c: Card, _target: Card) -> void:
 	var q := 1 - p
 	g.fx.projectile(c.position, g.rules.deck_top(q), DB.col(c.data.elem), 0.35, 2.0, 0.6)
-	await g.moves.return_to_deck(q, g.P[q].hand.duplicate())
+	# Face down: the whole hand goes, so there is nothing to show is a legal pick.
+	await g.moves.return_to_deck(q, g.P[q].hand.duplicate(), true, false)
 	for i in int(c.data.n):
 		g.moves.draw_card(q)
 		await g.wait(0.3 / Game.DRAW_SPEED)
