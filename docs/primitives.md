@@ -205,7 +205,7 @@ them and reports which primitives fired and any script errors.
 | `draw` | Draw `n` cards. | Mira the Copyist |
 | `expiring_gear` | A short-lived boost for one of your creatures. `gear` "dmg": its attacks do `n` more damage (added after Weakness and Resistance); "armor": attacks do `n` less damage to it. `expire` "end_own": it goes on your Active and lasts until the end of this turn; "end_foe": it goes on the creature you choose and lasts until the end of the opponent's next turn. The card itself is discarded at once; the creature shows the boost as a mark. | Ruby Spur |
 | `flipdraw` | Flip a coin. If heads, draw `n` cards. If tails, draw 1 card. | lab only |
-| `foe_reshuffle` | The opponent shuffles their hand into their deck, then draws `n` cards. | False Archivist |
+| `foe_reshuffle` | The opponent shuffles their hand into their deck face down (not shown), then draws `n` cards. | False Archivist |
 | `guard` | Until the end of the opponent's next turn, attacks do `n` less damage to one of your creatures (while it stays where it is). | lab only |
 | `gust` | Switch one of the opponent's Benched creatures with their Active. | Summon the West Wind |
 | `heal` | Heal `n` damage from one of your creatures. | Dewglass Phial |
@@ -215,7 +215,7 @@ them and reports which primitives fired and any script errors.
 | `rain` | Do `n` damage to each of the opponent's creatures. | lab only |
 | `reattach` | Attach a basic Energy card from the discard pile to one of your creatures. | lab only |
 | `recover` | Put up to `n` cards of kind `what` from the discard pile into the hand. | Crystal Dowsing |
-| `reshuffle` | Shuffle the hand into the deck, then draw `n` cards. With `tails`, a coin is flipped after the shuffle: heads draws `n` cards, tails draws `tails` cards. | The Dice Witch |
+| `reshuffle` | Shuffle the hand into the deck face down (not shown), then draw `n` cards. With `tails`, a coin is flipped after the shuffle: heads draws `n` cards, tails draws `tails` cards. | The Dice Witch |
 | `revive` | Put a Basic creature from your discard pile onto your Bench, at half HP with "half": true. With "who": "foe" it is the opponent's Basic and the opponent's Bench. | Rekindling Rite |
 | `scoop` | Return one of your creatures to your hand: its Basic card comes back, every other card on it is discarded. With "to": "deck" the creature and everything on it are shuffled into the deck instead. `aim` "bench" limits it to Benched creatures. | Brother Sable |
 | `scry` | Look at the top `n` cards of your deck (the opponent's with "who": "foe") and put them back in any order. | The Gilded Bestiary |

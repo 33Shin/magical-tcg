@@ -596,7 +596,9 @@ func discard_from_hand(p: int, cards: Array) -> void:
 
 
 ## Shuffle cards (from the hand or anywhere else) into their owner's deck. With `show`
-## they are first held up in the middle of the screen for both players.
+## they are first held up in the middle of the screen for both players. Show them only when the
+## effect picks out certain cards (a creature, a Tactic ...), so the other player can
+## see the pick was legal; a whole hand going back unpicked goes face down.
 func return_to_deck(p: int, cards: Array, shuffle := true, show := true) -> void:
 	var pl: Dictionary = g.P[p]
 	if show and not cards.is_empty():
