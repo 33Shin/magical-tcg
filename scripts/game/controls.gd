@@ -31,6 +31,8 @@ func on_main_pressed() -> void:
 		return
 	if not g.rules.can_act() or g.P[0].active == null:
 		return
+	if g.tutorial != null and not g.tutorial.may_end():
+		return
 	close_menu()
 	g.hud.hide_cards()
 	g.turn_done.emit()
@@ -193,7 +195,7 @@ func unhandled_input(e: InputEvent) -> void:
 			var c := g.rules.creature_of(_field_at_mouse())
 			if c != null:
 				g.choices.view_creature(c)
-	elif Settings.pressed(e, "auto") and not g.online:
+	elif Settings.pressed(e, "auto") and not g.online and g.tutorial == null:
 		g.auto = not g.auto
 		close_menu()
 		g.refresh()

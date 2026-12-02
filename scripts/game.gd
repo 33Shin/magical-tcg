@@ -57,6 +57,8 @@ extends Node3D
 ##                                               the run quits when the game ends
 
 signal turn_done
+## Sent at the end of every refresh(): the tutorial watches the table by it.
+signal refreshed
 signal target_chosen(t: Variant)
 ## The human picked card number `i` in a selectable card window.
 signal choice_made(i: int)
@@ -136,6 +138,10 @@ var bot := false
 ## (What is random only to the eye, like a card's wobble, uses the global functions.)
 var rng := RandomNumberGenerator.new()
 var net_cards := {}
+## The tutorial being played (see tutorial.gd), or null.
+var tutorial: Tutorial = null
+## `--tutorial-demo`: the tutorial plays the player's moves too.
+var tutorial_demo := false
 var net_decks: Array = []
 ## The menu screen to open on when the scene is loaded again after a game: "decks" or
 ## "online", the one that game was started from ("" = the title screen).
@@ -234,6 +240,9 @@ func _ready() -> void:
 			want[1] = a.substr(8)
 		elif a == "--decks":
 			list_decks = true
+		elif a == "--tutorial-demo":
+			tutorial_demo = true
+			one_game = true
 		elif a == "--host" or a.begins_with("--host="):
 			net_mode = "host"
 			net_addr = ":" + a.substr(7) if a.length() > 7 else ""
@@ -342,6 +351,8 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--show=online" or arg == "--show=decks":
 			screen = arg.substr(7)
+		elif arg == "--tutorial" or arg == "--tutorial-demo":
+			screen = "tutorial"
 	while true:
 		while pick_ui:
 			if screen == "title":
@@ -350,6 +361,12 @@ func _ready() -> void:
 				screen = await title.chosen
 				title.queue_free()
 				continue
+			if screen == "tutorial":
+				# The tutorial duel, against its own stacked decks on its battleground.
+				tutorial = Tutorial.new(self, tutorial_demo)
+				net_mode = ""
+				table.set_ground(Tutorial.GROUND)
+				break
 			if screen == "online":
 				# A game against a person: "host" on the battleground chosen there, or "join"
 				# at the address typed in, where the host's battleground is played on.
@@ -414,14 +431,15 @@ func _ready() -> void:
 		pick_ui = true
 		screen = "online"
 	if pick_ui:
-		# When this game ends, the player comes back to where it was started.
-		_resume = screen
+		# When this game ends, the player comes back to where it was started (from the
+		# tutorial, to the title).
+		_resume = "" if tutorial != null else screen
 	Settings.in_battle = not online and not auto and not test_mode
 	Engine.time_scale = Settings.time_scale()
 	replay_seed = rng.seed
 	replay_stamp = Time.get_datetime_string_from_system().replace(":", "-").replace("T", "_")
 	for p in 2:
-		var deck: Dictionary = net_decks[p ^ seat] if online else _pick_deck(want[p])
+		var deck: Dictionary = net_decks[p ^ seat] if online else (tutorial.deck(p) if tutorial != null else _pick_deck(want[p]))
 		replay_decks.append(journal.replay_deck(deck))
 		print("P%d plays the deck %s" % [p, deck.name])
 		P.append({
@@ -562,7 +580,7 @@ func refresh() -> void:
 			c.set_glow(col, g)
 	var a: Card = P[0].active
 	var txt := tr("End Turn")
-	var en := act and a != null
+	var en := act and a != null and (tutorial == null or tutorial.may_end())
 	if over:
 		txt = tr("Game Over")
 		en = false
@@ -603,6 +621,7 @@ func refresh() -> void:
 		hud.set_phase("  ·  ".join(bits))
 	else:
 		hud.set_phase(tr("Opponent's turn"))
+	refreshed.emit()
 
 
 func end_game(winner: int, why: String, title := "") -> void:
@@ -629,7 +648,11 @@ func end_game(winner: int, why: String, title := "") -> void:
 	hud.banner(title, Color(1.0, 0.85, 0.4) if winner == 0 else Color(1.0, 0.4, 0.35), 3.2)
 	refresh()
 	turn_done.emit()
-	await wait(4.6)
+	if tutorial != null:
+		await wait(1.5)
+		await tutorial.finish(winner)
+	else:
+		await wait(4.6)
 	if online:
 		# Let the other game reach its own end before the link is closed under it.
 		var held := 0.0
@@ -651,7 +674,14 @@ func end_game(winner: int, why: String, title := "") -> void:
 
 func _run() -> void:
 	await wait(0.5)
-	await first_toss()
+	if tutorial != null:
+		# The lesson is written for the player going first.
+		await tutorial.intro()
+		first_p = 0
+		hud.banner(tr("You go first"), COL_TURN, 1.2)
+		await wait(1.5)
+	else:
+		await first_toss()
 	table.shuffle_anim(1)
 	await table.shuffle_anim(0)
 	await wait(0.3)
@@ -661,7 +691,9 @@ func _run() -> void:
 		moves.draw_card(1)
 		await wait(0.12 / DRAW_SPEED)
 	await wait(1.0)
-	await mulligans()
+	# The tutorial's hands are stacked: no mulligan is ever needed.
+	if tutorial == null:
+		await mulligans()
 	await do_setup()
 	turn_p = first_p
 	while not over:
@@ -768,14 +800,14 @@ func mulligans() -> void:
 
 ## Both players lay out their Prize cards, side by side.
 func deal_prizes() -> void:
-	for i in PRIZES:
+	for i in prize_count():
 		for p in 2:
 			deal_prize(p, i)
 		await wait(0.15 / PRIZE_SPEED)
 	await wait(0.8)
 	# With all twelve down, a gleam runs along both rows.
 	var gold := Color(1.0, 0.85, 0.4)
-	for i in PRIZES:
+	for i in prize_count():
 		for p in 2:
 			if i < P[p].prizes.size():
 				var c: Card = P[p].prizes[i]
@@ -784,6 +816,11 @@ func deal_prizes() -> void:
 		sfx("tap", -12.0, 1.3 + i * 0.09)
 		await wait(0.055)
 	await wait(0.5)
+
+
+## How many Prize cards (Sigils) each player lays out.
+func prize_count() -> int:
+	return Tutorial.PRIZES if tutorial != null else PRIZES
 
 
 func deal_prize(p: int, i: int) -> void:
@@ -823,7 +860,9 @@ func do_setup() -> void:
 	turn_p = 0
 	hud.banner(tr("SET UP"), Color(0.85, 0.9, 1.0))
 	await wait(0.9)
-	if not online:
+	if tutorial != null:
+		await tutorial.opp_setup()
+	elif not online:
 		await ai.setup(1)
 	else:
 		# Each player sets up at their own table, both at once: the opponent's creatures
@@ -836,9 +875,13 @@ func do_setup() -> void:
 	else:
 		phase = "main"
 		refresh()
+		if tutorial != null:
+			tutorial.player_turn(0)
 		await turn_done
 		phase = "anim"
 		refresh()
+		if tutorial != null:
+			await tutorial.settle()
 	if online and not over:
 		net.send(["end", ""])
 		me_set = true
@@ -924,16 +967,22 @@ func take_turn(p: int) -> void:
 		return
 	if online and p == 1:
 		await netplay.remote_turn()
+	elif p == 1 and tutorial != null:
+		await tutorial.opp_turn(pl.turns)
 	elif p == 1 or auto or (online and bot):
 		await ai.turn(p)
 	else:
 		phase = "main"
 		refresh()
+		if tutorial != null:
+			tutorial.player_turn(pl.turns)
 		await turn_done
 		phase = "anim"
 		controls.close_menu()
 		hud.set_hint("")
 		refresh()
+		if tutorial != null:
+			await tutorial.settle()
 	if online and p == 0 and not over:
 		net.send(["end", netplay.state_id()])
 	if not over:

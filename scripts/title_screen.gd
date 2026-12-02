@@ -11,8 +11,8 @@ extends CanvasLayer
 ## piece_*_on.png the same option chosen) and fx_*.png (what drifts through the scenes).
 ## While the scenes are being chosen, a bar at the top right steps through them.
 
-## Where the player is going: "online" (the Online Multiplayer screen) or "decks" (deck
-## selection, for a battle against the computer).
+## Where the player is going: "online" (the Online Multiplayer screen), "decks" (deck
+## selection, for a battle against the computer) or "tutorial" (the tutorial duel).
 signal chosen(where: String)
 
 ## The menus: [id, what the button says, the line shown while the mouse is on it, whether
@@ -30,6 +30,8 @@ const MAIN := [
 		"Exit", "Leave the game.", true], #i18n
 ]
 const SINGLE := [
+	["tutorial",
+		"Tutorial", "Learn to duel, step by step, with Oriel of the Archive.", true], #i18n
 	["new",
 		"New Game", "The adventure is not ready yet.", false], #i18n
 	["continue",
@@ -757,7 +759,7 @@ func _press(id: String) -> void:
 	match id:
 		"single", "main":
 			_show(id)
-		"online", "decks":
+		"online", "decks", "tutorial":
 			chosen.emit(id)
 		"settings":
 			_open_settings()
