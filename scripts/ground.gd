@@ -42,9 +42,11 @@ extends Node3D
 ##             height in table units, `glow` a colour for a soft light around it. Or
 ##             placed as in a concept painting: `at` [x, y] is where the bottom middle of
 ##             the picture is on a 1920 x 1080 screen and `px` its height there in pixels.
-##             `shadow` scales the shadow it casts (0: none) and `cast` sets how far it
-##             reaches, in its own heights (see _cast_shadow); `sort` draws it over
-##             (higher) or under (lower) the props around it
+##             `shadow` scales its shadow (0: none): a round patch under its base, the
+##             lowest `foot` of the picture (see _foot_shadow), or for a flat thing
+##             (`contact` 0) its own shape, reaching `cast` of its height (see
+##             _cast_shadow); `sort` draws it over (higher) or under (lower) the props
+##             around it
 ##   decals    sprites lying on the floor [{t, x, z, s, sz, rot, gain, pulse, a}]: `s` is
 ##             the width, `sz` stretches the depth
 ##   rays      shafts of light [{x, z, w, h, rot, a}]
@@ -399,11 +401,15 @@ func _prop(k: Dictionary) -> void:
 	var h := float(k.h)
 	var w := h * tex.get_width() / float(tex.get_height())
 	var base := Vector3(float(k.x), 0.0, float(k.z))
-	# The shadow it casts: its own shape for a prop painted for its spot (`at`) or given a
-	# `cast`, a soft round one for the grass and bushes of the older battlegrounds.
+	# Its shadow, for a prop painted for its spot (`at`) or given a `cast`: a round one under
+	# its foot, or its own shape for a flat thing lying on the floor (`contact` 0). A soft
+	# round one for the grass and bushes of the older battlegrounds.
 	var shade := float(k.get("shadow", 1.0))
-	if shade > 0.0 and (k.has("at") or k.has("cast")):
+	var seated: bool = shade > 0.0 and (k.has("at") or k.has("cast"))
+	if seated and float(k.get("contact", 0.6)) <= 0.0:
 		_cast_shadow(k, tex, base, w, h, shade)
+	elif seated:
+		_foot_shadow(k, tex, base, w, h, shade)
 	elif shade > 0.0:
 		var sh := _quad(Vector2(w * 0.95, w * 0.5), _light_like("res://shaders/ground_sprite.gdshader", "soft", Color(0, 0.02, 0.03, 0.5 * shade)))
 		sh.rotation.x = -PI / 2
@@ -417,7 +423,7 @@ func _prop(k: Dictionary) -> void:
 		mi.scale.x = -1.0
 	mi.basis = _cam_basis * mi.basis
 	mi.position = base + _cam_basis.y * (h * 0.5) + Vector3(0, 0.02, 0)
-	if shade > 0.0 and (k.has("at") or k.has("cast")):
+	if seated:
 		_contact_shadow(k, tex, mi.position, w, h, shade)
 	if k.has("glow"):
 		var g := _quad(Vector2(w, w) * float(k.get("glow_size", 2.2)), _light_like("res://shaders/ground_light.gdshader", "soft", Color.html(k.glow), float(k.get("glow_gain", 0.5)), 0.25))
@@ -425,10 +431,50 @@ func _prop(k: Dictionary) -> void:
 		g.position = base + _cam_basis.y * (h * 0.55) + _cam_basis.z * 0.05
 
 
-## The shadow of a prop standing at `base`, `w` by `h`: its silhouette lying on the floor,
+## The shadow under a standing prop at `base`, `w` by `h`: a soft round patch as wide as its
+## base, which is the lowest `foot` of its picture (0.2: the pot of a plant, not its leaves).
+## `foot_size` scales the patch; it leans a little the way the table's shadow falls.
+func _foot_shadow(k: Dictionary, tex: Texture2D, base: Vector3, w: float, h: float, shade: float) -> void:
+	# The picture's solid part, and how wide it is over its lowest rows.
+	var img := tex.get_image()
+	var box := img.get_used_rect()
+	if box.size.x <= 0:
+		return
+	var rows := maxi(int(box.size.y * float(k.get("foot", 0.2))), 1)
+	var x0 := box.end.x
+	var x1 := box.position.x
+	for y in range(box.end.y - rows, box.end.y):
+		for x in range(box.position.x, box.end.x):
+			if img.get_pixel(x, y).a > 0.5:
+				x0 = mini(x0, x)
+				x1 = maxi(x1, x)
+	if x1 <= x0:
+		return
+	var iw := float(img.get_width())
+	var wide := (x1 - x0 + 1) / iw * w
+	var off := ((x0 + x1 + 1) * 0.5 / iw - 0.5) * w * (-1.0 if k.get("flip", false) else 1.0)
+	# The base is round: on the floor, a circle whose near edge is the picture's lowest solid
+	# row. The picture stands facing the camera, so a height on it is a longer way along the
+	# floor.
+	var away := Vector3(_cam_basis.y.x, 0.0, _cam_basis.y.z)
+	var lean := away.length()
+	away /= lean
+	var gap := (img.get_height() - box.end.y) / float(img.get_height()) * h / lean
+	var dir: Array = def.get("shadow_dir", [0.08, 0.14])
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/prop_foot.gdshader")
+	m.set_shader_parameter("strength", minf(0.75 * shade, 1.0))
+	var size := wide * float(k.get("foot_size", 1.5))
+	var mi := _quad(Vector2(size, size), m)
+	mi.rotation.x = -PI / 2
+	mi.position = base + _cam_basis.x * off + away * (gap + wide * 0.5) 			+ Vector3(float(dir[0]), 0.0, float(dir[1])).normalized() * (wide * 0.12) + Vector3(0, 0.013 + 0.00002 * _n, 0)
+	_n += 1
+
+
+## The shadow of a flat prop lying at `base`, `w` by `h`: its silhouette on the floor,
 ## falling from its foot the way the table's own shadow falls (`shadow_dir` on the
-## battleground: x, z), the top of the picture `cast` of its height away. A flat map hardly
-## lifts off the floor and casts a sliver; a tall plant reaches far.
+## battleground: x, z), the top of the picture `cast` of its height away. A map hardly
+## lifts off the floor and casts a sliver.
 func _cast_shadow(k: Dictionary, tex: Texture2D, base: Vector3, w: float, h: float, shade: float) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/prop_shadow.gdshader")
