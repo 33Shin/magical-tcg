@@ -1,3 +1,39 @@
-Prompt for ground.png in this folder (ChatGPT, one image in a new chat):
+The Molten Forge is built from separate pieces (data/grounds/forge.json, "board" and "props"),
+each made in ChatGPT in its own new chat. Every prompt ended with the style line:
+  Style: AAA fantasy digital card game art, hand-painted and highly polished, like the game board
+  of a premium modern card game: rich painterly texture, crisp clean detail. Not photorealistic,
+  no grain. No text, no letters, no numbers, no watermark.
 
-Create one image in 3:2 landscape format: the playing board of a fantasy card game set on the floor of a volcanic forge, seen straight down from directly above (perfectly top-down, no perspective). Layout: (1) A thick ornate decorative border runs around all four edges of the image and reaches right to the edges of the image with no empty margin: about one eighth of the image wide on the left and right sides and about one fifth of the image tall along the top and bottom, richer in the four corners: cracked black basalt with glowing orange lava seams, obsidian shards, iron chains, brass gears, anvils, small embers and red crystals in black, orange and deep red, with a carved ornament at the middle of the top edge and of the bottom edge. ALL of the decoration is in this border. (2) Inside the border is the playfield: two large, calm, empty areas of plain dark basalt, an upper half and a lower half of equal height. The playfield is almost a single flat colour, dark charcoal with a faint red tint, with only very faint, soft, large tonal variation. The playfield has NO objects, NO cracks, NO pebbles, NO patterns and NO marks of any kind: it is clean empty ground for cards to lie on. The upper half is tinted very slightly cooler, the lower half very slightly warmer. (3) One straight, thin horizontal dividing line crosses the exact vertical middle of the image from the left border to the right border: a narrow channel of glowing molten lava edged with flat iron plates bearing small glowing orange rune marks, with one round forged iron medallion bearing a flame emblem in the exact centre of the image. Style: polished anime-style game background art, clean dark outlines, flat cel shading with crisp shadow shapes, smooth clean colour areas, rich but dark colours. NOT photorealistic, no grain, no noise, no speckles, no gritty or rough texture. Flat even lighting. No animals, no characters, no cards, no card slots, no text, no letters, no numbers, no watermark.
+floor_bottom.png / floor_top.png (seamless tiles, repeated every 7 table units):
+  Create one square image (1:1): a seamless tileable texture. Its left edge continues exactly into
+  its right edge and its top edge exactly into its bottom edge, so copies laid side by side show no
+  join. Seen perfectly straight down from directly above: flat, no perspective, evenly lit, no light
+  falloff, no vignette, no bright spots. The floor of a volcanic forge: small fitted flagstones of
+  dark basalt, about seven stones across the image, separated by narrow dark seams; only a few of
+  the seams carry a faint, thin glow of deep orange heat. The stone is dark charcoal-brown with a
+  slight warm tint. [top: dim crimson heat; dark charcoal with a slight cool slate-violet tint.]
+  The surface is muted and low in contrast, a calm floor for game cards to lie on, so nothing on
+  it draws the eye. No objects, no border, no frame.
+
+divider.png and medallion.png (one sheet; the divider is one 382 px repeat cut from the strip,
+its seam cross-faded):
+  Create one image in 3:2 landscape format on a fully transparent background. Two separate pieces
+  for the board of a fantasy card game set in a volcanic forge, both seen straight down from
+  directly above, lying flat: (1) across the top, the full width: a long straight horizontal
+  divider, about one tenth of the image tall: a narrow channel of glowing molten lava set between
+  two forged dark-iron rails with rivets and small glowing orange rune marks, ends cut straight so
+  copies join seamlessly. (2) Below it, in the middle: a large round forged medallion, about half
+  of the image tall: a ring of dark iron and brass with rivets and glowing engraved runes, a molten
+  core with a stylised flame emblem, edged with a thin rim of cracked basalt.
+
+pillar, brazier, anvil, crystals, gears, fountain .png (one sheet, cut with tools/slice_ui.py):
+  Create one image in 3:2 landscape format on a fully transparent background. Six separate
+  standing scenery objects to stand along the left and right edges of a fantasy card game board
+  set in a volcanic forge, two rows of three with clear empty space around each. Each stands
+  upright, seen from the front and somewhat above, base at the bottom, nothing cut off: (1) a tall
+  jagged black basalt pillar with glowing lava cracks and molten drips, (2) a heavy iron brazier on
+  a carved stone pedestal with roaring fire, (3) a blacksmith anvil on a basalt block with a hammer
+  and a red-hot blade, (4) a cluster of glowing red-orange fire crystals growing out of black rock,
+  (5) a pile of great forged iron gears and heavy chains on a basalt slab, (6) a small lava
+  fountain bubbling up out of a ring of rocks. Same scale, lit from the upper left, warm orange
+  rim light from the lava.

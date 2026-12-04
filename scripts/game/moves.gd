@@ -475,7 +475,7 @@ func restack_grave(p: int) -> void:
 	var pile: Array = g.P[p].grave
 	for i in pile.size():
 		var c: Card = pile[i]
-		var base: Vector3 = Game.GRAVE_POS[p]
+		var base: Vector3 = g.grave_pos[p]
 		c.settle(base + Vector3(0, i * Game.CARD_STEP + 0.02, 0), Card.FLAT_UP, Game.PILE_S, 0.2)
 
 

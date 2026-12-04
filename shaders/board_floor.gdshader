@@ -1,0 +1,54 @@
+// One half of a battleground's floor, or the table top lying on it (Ground._floor_half,
+// Ground._table_top): a painted picture on the table in the camera's perspective, lit by
+// the table's light so cards cast their shadows onto it. The floor darkens into the table's
+// shadow around `tab_rect`.
+shader_type spatial;
+
+uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+// Table units one copy of a tileable picture covers (0: the picture is stretched, see uv_scale).
+uniform float tile = 0.0;
+// The plane's UV (0..1) to the picture's: uv * uv_scale + uv_offset (a "cover" crop).
+uniform vec2 uv_scale = vec2(1.0);
+uniform vec2 uv_offset = vec2(0.0);
+uniform vec3 tint : source_color = vec3(1.0);
+uniform float gain = 1.0;
+// The light along the line between the two sides, and its colour.
+uniform float mid_glow = 0.0;
+uniform vec3 mid_color : source_color = vec3(1.0, 0.55, 0.25);
+// How much darker the floor grows towards the outer edges of the view.
+uniform float edge_dark = 0.35;
+// Cut away the picture's see-through parts (a table top lying over the floor).
+uniform bool cut = false;
+// A table top lying on this floor: its middle (x, z) and half size, in table units; how
+// dark its shadow is and how far (table units) it fades out.
+uniform vec4 tab_rect = vec4(0.0);
+uniform float tab_shadow = 0.0;
+uniform float tab_blur = 0.5;
+
+varying vec3 world;
+
+void vertex() {
+	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	vec2 uv = tile > 0.0 ? world.xz / tile : UV * uv_scale + uv_offset;
+	vec4 t = texture(tex, uv);
+	vec3 c = t.rgb * tint * gain;
+	if (tab_shadow > 0.0) {
+		// The table's shadow, falling a little towards the viewer and to the right.
+		vec2 d = max(abs(world.xz - tab_rect.xy - vec2(0.08, 0.14)) - tab_rect.zw, 0.0);
+		c *= 1.0 - tab_shadow * (1.0 - smoothstep(0.0, tab_blur, length(d)));
+	}
+	// Darker towards the edges of the view, so the eye stays on the cards.
+	float r = length(world.xz * vec2(1.0 / 11.0, 1.0 / 7.5));
+	c *= mix(1.0, 1.0 - edge_dark, smoothstep(0.55, 1.25, r));
+	float mid = exp(-abs(world.z) * 3.2) * smoothstep(11.0, 5.0, abs(world.x));
+	float pulse = 0.8 + 0.2 * sin(TIME * 1.3);
+	ALBEDO = c;
+	EMISSION = mid_color * mid * mid_glow * pulse;
+	ALPHA = cut ? t.a : 1.0;
+	ALPHA_SCISSOR_THRESHOLD = 0.5;
+	ROUGHNESS = 0.9;
+	SPECULAR = 0.15;
+}
