@@ -1,0 +1,101 @@
+{
+ "id": "hall04",
+ "name": "Guild Hall 04",
+ "shade": "#f2ebe4",
+ "sky": "#0b0a12",
+ "sun": "#fff1de",
+ "ambient": "#c6c0d6",
+ "deck": [
+  -5.94,
+  2.65
+ ],
+ "prize_x": 5.27,
+ "board": {
+  "top": "floor",
+  "bottom": "floor",
+  "floor_gain": 1.0,
+  "edge_dark": 0.12,
+  "table": {
+   "t": "table",
+   "w": 15.8,
+   "d": 10.87,
+   "mid": 0.4779,
+   "gain": 0.9
+  },
+  "tile": 20.74,
+  "floor_tint": "#ffffff"
+ },
+ "props": [
+  {
+   "t": "dais_l",
+   "px": 540,
+   "shadow": 0.0,
+   "gain": 0.92,
+   "at": [
+    82,
+    676
+   ]
+  },
+  {
+   "t": "dais_l",
+   "px": 540,
+   "shadow": 0.0,
+   "gain": 0.92,
+   "at": [
+    1838,
+    676
+   ],
+   "flip": true
+  },
+  {
+   "t": "lamp",
+   "at": [
+    126,
+    215
+   ],
+   "px": 153,
+   "glow": "#ffb35a",
+   "glow_gain": 0.13,
+   "glow_size": 1.5,
+   "shadow": 1.4
+  },
+  {
+   "t": "lamp",
+   "at": [
+    1779,
+    232
+   ],
+   "px": 153,
+   "glow": "#ffb35a",
+   "glow_gain": 0.13,
+   "glow_size": 1.5,
+   "shadow": 1.4,
+   "flip": true
+  },
+  {
+   "t": "lamp",
+   "at": [
+    26,
+    840
+   ],
+   "px": 163,
+   "glow": "#ffb35a",
+   "glow_gain": 0.13,
+   "glow_size": 1.5,
+   "shadow": 1.4
+  },
+  {
+   "t": "lamp",
+   "at": [
+    1890,
+    823
+   ],
+   "px": 150,
+   "glow": "#ffb35a",
+   "glow_gain": 0.13,
+   "glow_size": 1.5,
+   "shadow": 1.4,
+   "flip": true
+  }
+ ]
+}
