@@ -68,10 +68,10 @@ var coin_tex: Array = []
 signal cards_chosen(picks: Array)
 ## The human pressed Confirm on their choice of Prize cards.
 signal prize_confirmed
-const BENCH_Z := [3.3, -3.3]
+const BENCH_Z := [3.5, -3.5]
 const BENCH_MAX := 5
-const DECK_POS := [Vector3(-7.0, 0, 3.35), Vector3(-7.0, 0, -3.35)]
-const GRAVE_POS := [Vector3(-5.75, 0, 3.35), Vector3(-5.75, 0, -3.35)]
+const DECK_POS := [Vector3(-6.25, 0, 2.65), Vector3(-6.25, 0, -2.65)]
+const GRAVE_POS := [Vector3(-5.1, 0, 2.65), Vector3(-5.1, 0, -2.65)]
 const PRIZES := 6
 const PRIZE_S := 0.5
 const PILE_S := 0.72
@@ -185,6 +185,11 @@ var ground_id := ""
 var ground_want := ""
 ## How far the Benches lie from the centre line (see GameTable.active_z).
 var bench_z := BENCH_Z[0]
+## Where the decks, the discard piles and the prize cards lie on this battleground (a
+## battleground may move them in to keep them on its table; see Table.set_ground).
+var deck_pos: Array = DECK_POS.duplicate()
+var grave_pos: Array = GRAVE_POS.duplicate()
+var prize_x := 5.55
 var shot_dir := ""
 var shot_dt := 0.5
 var shot_end := 20.0
@@ -289,6 +294,12 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	shot_next = shot_start
+	if shot_dir != "":
+		# Shots are saved 16:9 to be compared with each other: take them in a 16:9 window of
+		# their own, whatever the screen (a portrait one would stretch them) and the settings.
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		DisplayServer.window_set_size(Vector2i(1600, 900))
+		DisplayServer.window_set_position(Vector2i.ZERO)
 	ground_id = ground_want
 	table.build_world()
 	hud = Hud.new()

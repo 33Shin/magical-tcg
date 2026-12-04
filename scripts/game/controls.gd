@@ -471,9 +471,9 @@ func process(dt: float) -> void:
 		_fx_t += dt
 		var sw := sin(_fx_t * 0.8)
 		if fmod(_fx_t, 6.0) < 3.0:
-			g.fx.arrow_show(Vector3(0, 0.3, 1.2), Vector3(5.5 * sw, 0.3, -3.3), Color(1.0, 0.4, 0.2))
+			g.fx.arrow_show(Vector3(0, 0.3, g.table.active_z), Vector3(5.5 * sw, 0.3, -g.bench_z), Color(1.0, 0.4, 0.2))
 		else:
-			g.fx.arrow_show(Vector3(-4.4, 0.3, 3.3), Vector3(4.0 + sw, 0.3, 3.3), Color(0.3, 0.7, 1.0))
+			g.fx.arrow_show(Vector3(-4.4, 0.3, g.bench_z), Vector3(4.0 + sw, 0.3, g.bench_z), Color(0.3, 0.7, 1.0))
 		if _fx_t >= _fx_next:
 			_fx_next = _fx_t + 1.6
 			g.table.fx_draw()

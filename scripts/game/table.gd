@@ -5,7 +5,7 @@ extends RefCounted
 
 var g: Game
 
-const ACTIVE_Z := [1.3, -1.3]
+const ACTIVE_Z := [1.5, -1.5]
 const BENCH_X := 0.0
 ## Where the board's centre is in art/grounds/stone/table.png, as a fraction of the picture.
 const TABLE_MID := Vector2(0.5, 498.5 / 1024.0)
@@ -17,6 +17,11 @@ const HAND_D := 6.0
 const HAND_GAP := 0.022
 ## Attached Energy is drawn at this fraction of its creature's size.
 const ENERGY_K := 0.62
+## How high a creature lies over the table, below the cards stacked under it.
+const STACK_TOP := 0.04
+## How far below where the camera aims the picture sits, as a share of the screen's
+## height: 5 px on a 1080 px screen.
+const VIEW_DOWN := 5.0 / 1080.0
 ## Counts the times the faces are redrawn for a new language: a redraw that a later one
 ## has overtaken drops its pictures.
 var _face_lang := 0
@@ -24,7 +29,9 @@ var deck_nodes: Array = []
 var ground: Ground = null
 ## How far the Active spots and the Benches lie from the centre line, and the size an
 ## Active creature is drawn at. A battleground may set its own (`active_z`, `bench_z`,
-## `active_s`) to keep the cards off what is painted along its centre line.
+## `active_s`) to keep the cards off what is painted along its centre line, and move the
+## piles in to keep them on its table: `deck` [x, z] for the decks (the discard piles lie
+## `grave_gap` to their right), `prize_x` for the prize cards' inner column.
 var active_z := ACTIVE_Z[0]
 var active_s := ACTIVE_S
 var _table: Node3D = null
@@ -45,6 +52,14 @@ func build_world() -> void:
 	g.add_child(g.cam)
 	g.cam.position = Vector3(0, 12.9, 5.7)
 	g.cam.look_at(Vector3(0, 0, 1.0), Vector3.UP)
+	# The whole picture sits VIEW_DOWN of the screen's height lower than the camera aims:
+	# a frustum shifted up shows the same view moved down, every part by the same amount
+	# (moving or tilting the camera would move the near side more than the far side).
+	# The frustum is the 40 degree one `fov` describes, which the code that lays things
+	# out by the camera's angle still reads.
+	g.cam.projection = Camera3D.PROJECTION_FRUSTUM
+	g.cam.size = 2.0 * g.cam.near * tan(deg_to_rad(g.cam.fov) * 0.5)
+	g.cam.frustum_offset = Vector2(0.0, g.cam.size * VIEW_DOWN)
 	g.cam.current = true
 	g.cam_xf = g.cam.global_transform
 	g.cam_q = g.cam_xf.basis.get_rotation_quaternion()
@@ -119,12 +134,17 @@ func set_ground(id: String) -> void:
 	_env.adjustment_enabled = false
 	_sun.light_color = Color(1.0, 0.96, 0.9)
 	_floor_mat.albedo_color = Color(0.02, 0.022, 0.03)
-	var gdef := {} if g.ground_id == Ground.HALL else Ground.load_def(g.ground_id)
+	var gdef := Ground.load_def(g.ground_id)
 	g.turn_col = Color.html(gdef.mid_color) if gdef.has("mid_color") else Game.COL_TURN
 	active_z = float(gdef.get("active_z", ACTIVE_Z[0]))
 	g.bench_z = float(gdef.get("bench_z", Game.BENCH_Z[0]))
 	active_s = float(gdef.get("active_s", ACTIVE_S))
-	if g.ground_id != Ground.HALL:
+	var dk: Array = gdef.get("deck", [Game.DECK_POS[0].x, Game.DECK_POS[0].z])
+	var gap := float(gdef.get("grave_gap", Game.GRAVE_POS[0].x - Game.DECK_POS[0].x))
+	g.deck_pos = [Vector3(float(dk[0]), 0, float(dk[1])), Vector3(float(dk[0]), 0, -float(dk[1]))]
+	g.grave_pos = [g.deck_pos[0] + Vector3(gap, 0, 0), g.deck_pos[1] + Vector3(gap, 0, 0)]
+	g.prize_x = float(gdef.get("prize_x", 5.55))
+	if not gdef.is_empty():
 		ground = Ground.new()
 		g.add_child(ground)
 		ground.setup(gdef, g.cam)
@@ -139,7 +159,7 @@ func set_ground(id: String) -> void:
 			_env.adjustment_saturation = float(gr.get("saturation", 1.0))
 			_env.adjustment_contrast = float(gr.get("contrast", 1.0))
 	# The stone table lies under every battleground that has no floor of its own.
-	if not gdef.has("terrain"):
+	if not gdef.has("terrain") and not gdef.has("board"):
 		# A battleground may bring its own picture for the table (`floor`).
 		var own: bool = gdef.has("floor")
 		var ttex := load_image_tex("%s/%s/%s" % [Ground.ART, g.ground_id, gdef.floor] if own else "res://art/grounds/stone/table")
@@ -288,7 +308,7 @@ func _cards_out(n: Node, found: Array) -> Array:
 func build_deck_node(p: int) -> void:
 	var root := Node3D.new()
 	g.add_child(root)
-	root.position = Game.DECK_POS[p]
+	root.position = g.deck_pos[p]
 	var box := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = Vector3(CardMesh.W * Game.PILE_S * 0.985, 1.0, CardMesh.H * Game.PILE_S * 0.985)
@@ -375,7 +395,7 @@ func shuffle_anim(p: int) -> void:
 	dn.top.visible = false
 	var holder := Node3D.new()
 	g.add_child(holder)
-	holder.position = Game.DECK_POS[p]
+	holder.position = g.deck_pos[p]
 	var gap := 0.58
 	for pass_i in 1:
 		var left := _pile_node(p, h * 0.5)
@@ -475,7 +495,7 @@ func prize_pos(p: int, i: int) -> Vector3:
 	# Each set sits the same distance from the line between the two sides (the far
 	# one a touch more in table units, since it looks smaller from the camera).
 	var row := (i >> 1) * 0.95
-	return Vector3(6.2 + (i % 2) * 0.8, 0.02, 1.15 + row if p == 0 else -1.2 - row)
+	return Vector3(g.prize_x + (i % 2) * 0.8, 0.02, 1.15 + row if p == 0 else -1.2 - row)
 
 
 func stack_slot() -> Array:
@@ -541,7 +561,9 @@ func layout_field(p: int, dur := 0.3, skip: Card = null) -> void:
 
 
 ## Lay out one creature with everything tucked beneath it: attached Energy fans out
-## from under its right edge, Gear peeks out on the left, earlier stages above its top.
+## from under its right edge, Gear peeks out on the left, earlier stages out to the left
+## and past the edge away from the centre line (above the opponent's creatures, below
+## the player's), so they never reach over the middle of the table.
 func _place_stack(c: Card, base: Vector3, s: float, dur: float, skip: Card) -> void:
 	var na := c.attached.size()
 	var nu := c.under.size()
@@ -551,14 +573,21 @@ func _place_stack(c: Card, base: Vector3, s: float, dur: float, skip: Card) -> v
 		_send(e, pos, s * ENERGY_K, dur, skip)
 	if c.tool != null:
 		_send(c.tool, base + Vector3(-0.52 * s, 0.012, 0.12 * s), s * ENERGY_K, dur, skip)
+	var away := 1.0 if base.z > 0.0 else -1.0
 	for j in nu:
 		var u: Card = c.under[j]
-		var pos := base + Vector3(0, 0.012 + (na + j) * Game.CARD_STEP, -0.07 * s * (nu - j))
+		var pos := base + Vector3(-0.06 * s * (nu - j), 0.012 + (na + j) * Game.CARD_STEP, 0.06 * s * (nu - j) * away)
 		_send(u, pos, s, dur, skip)
-	var top := base + Vector3(0, 0.02 + (na + nu) * Game.CARD_STEP, 0)
+	# The creature rests a little above what is tucked under it: its aura is a sheet just
+	# beneath it (Card.glow) and must clear the tops of the Energy and earlier stages, or
+	# they cut it off once the creature is back down from an attack.
+	var top := base + Vector3(0, STACK_TOP + (na + nu) * Game.CARD_STEP, 0)
 	if c.armed:
-		top += Vector3(0, 0.33, -0.3 if c.owner_id == 0 else 0.3)
+		# Lifted, a card slides up the screen: the far one leans in to match the near
+		# one, which then stops as far short of the centre line on screen.
+		top += Vector3(0, 0.33, 0.0 if c.owner_id == 0 else 0.3)
 	_send(c, top, s, dur, skip)
+
 
 
 func _send(c: Card, pos: Vector3, s: float, dur: float, skip: Card) -> void:
