@@ -484,6 +484,21 @@ the design's own pixels, ChatGPT's only where cards and buttons were) is cut int
   itself (a star on a rail) is cut with stubs of the line at its two ends, which show as
   a step once it is shown smaller or moved. That share of its half width is taken off
   each end, the last third of it fading, so only its body lies on the line under it.
+- A design whose only clean copy is a full repaint (hall02: `h2_clean.png` differs from the
+  design along every gold line) gets a true card-free picture first:
+  `python tools/cards_out.py OUTDIR GROUND design_with_cards.png repaint.png "x0,y0,x1,y1;..."`
+  keeps the design's own pixels and takes the repaint only inside the boxes drawn round the
+  cards, its tone brought to the design's table around each box. Hand cards at the bottom
+  edge were painted over with the marble just above them, turned over. The design as it
+  was is kept as `flat/concept_with_cards.png`.
+- `--table-gain=0.1` (hall02): a very dark table (navy felt) leaves the game's light at
+  values of 5 of 255 or so, where one step is a fifth of the colour, and red and green
+  can no longer differ. The picture is stored ten times brighter and the table's `gain`
+  in the data turns it back down.
+- Dark colours: the measured tone curve (`light_lut.npy`) has nothing below screen value
+  33 or so, only a staircase, which made dark colours come out far too dark. The tool now
+  carries the measured line on down to black (below 36). This is not yet checked in the
+  game; grounds cut before hall02 used the staircase for their darkest shadows.
 - `--light-r=40` (forest02): how wide the wood is smoothed to find the patches (70). Smaller
   leaves a wide soft glow on the table and takes only the dapples.
 - `--debug` writes `assets/split_wood.png`, the wood found, to lay over the design.
