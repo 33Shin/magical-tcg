@@ -467,6 +467,16 @@ the design's own pixels, ChatGPT's only where cards and buttons were) is cut int
   wedges on the frame. With `--bridge` the growth steps over lines up to that many pixels
   wide (odd number). It stays inside the hollows of the wood first found, plus 12 px, so it
   cannot step over a rail into bark of the table's colour.
+- `--grow-deep` with `--grow` (frost05): a table that turns a deeper shade of its own colour
+  in places (cracked, glowing ice in the corners of an ice sheet) loses those places to the
+  frame. With this the table also grows into what has its hue but more of it. It does not
+  grow between the two halves, so a centre line of that colour (a frozen stream) stays the
+  line, and a grey rail wider than a crack stops it, so it cannot step over the rail into
+  water or ice outside.
+- `--center-silver` with `--center` (frost05): the ornament is silver, not gold: what is
+  grey around the line's thickest place is taken, with whatever it encloses (a gem).
+  `--center-r=1.3` lets it reach further from its middle than 0.75 of the line's
+  thickness, for an ornament with long arms along the line.
 - `--light-r=40` (forest02): how wide the wood is smoothed to find the patches (70). Smaller
   leaves a wide soft glow on the table and takes only the dapples.
 - `--debug` writes `assets/split_wood.png`, the wood found, to lay over the design.
