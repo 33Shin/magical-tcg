@@ -410,11 +410,27 @@ the design's own pixels, ChatGPT's only where cards and buttons were) is cut int
   `board.divider` and `board.center`.
 - The design's centre line is brought to the table's centre line (z = 0); the parts above and
   below are stretched to fit (forest08: x0.966 and x1.025).
+- The game shows its whole view 5 px (of 1080) lower than the camera aims (`VIEW_DOWN` in
+  `scripts/game/table.gd`). The tool counts that in; without it a strip above the design's top
+  edge shows at the top of the screen.
 - All three lie on the ground through the camera backwards, each source pixel resampled once,
-  so the game shows the design edge to edge at 16:9. Past that the frame is mirrored for 7% and
-  fades out.
+  so the game shows the design edge to edge at 16:9. Past that the frame goes on a little so no
+  edge shows at other window shapes: below, it is mirrored for 7%; above and at the sides its
+  last pixels are carried outward, blurred, and fade out (4% and 5%). A mirror there showed as a
+  reflection.
+- The opening's outline is made a smooth line: parts of the wood that leak out through a neck
+  under 24 px go back to the frame, and small teeth are rounded off (`--smooth=5`).
 - `--colour` takes the game's light out of each piece (see above). `--edge=` sets how hard an
   edge ends the wood (8).
+- `--center=0.8` (forest01): the ornament in the middle of the line becomes its own piece
+  `center.png`, shown no deeper than 0.8 table units. The two Active cards lie 0.89 apart, so a
+  bigger ornament sits under them. The line under it is carried on by mirroring its neighbours.
+- `--light` (forest01): patches of light on the table, such as sun through leaves, become their
+  own piece `light.png`, so they can move. The table keeps its fine grain where they were. The
+  piece is an additive decal (`"add": true, "tint": "#ffffff"`); `"over": true` lets it fall on
+  the cards lying on the table too; `"drift": 0.06` lets it wander
+  slowly, that many table units (0 keeps it still). `ASSETS/split_light.png` shows the design
+  without its patches and the patches alone.
 - It prints the card places' share of open board and writes `ASSETS/split_check.png` (with
   the card places) and `split_check_plain.png`. Compare these with the design before any render.
 

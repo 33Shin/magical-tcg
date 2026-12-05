@@ -57,9 +57,12 @@ extends Node3D
 ##             its foot's own shape that many pixels (of 1080) straight under it in place
 ##             of both (see _drop_shadow); `sort` draws it over (higher)
 ##             or under (lower) the props around it
-##   decals    sprites lying on the floor [{t, x, z, s, sz, rot, gain, pulse, a, glow, under}]:
+##   decals    sprites lying on the floor [{t, x, z, s, sz, rot, gain, pulse, a, glow, under, add, over, drift}]:
 ##             `s` is the width, `sz` stretches the depth, `glow` a colour lighting the floor
-##             around it, `under` keeps it (and its glow) below a board's table top
+##             around it, `under` keeps it (and its glow) below a board's table top; `add`
+##             makes it a picture of light added to what lies under it (give it `tint`
+##             "#ffffff"), `over` lets that light fall on the cards on the table too, and
+##             `drift` lets it wander slowly, that many table units
 ##   rays      shafts of light [{x, z, w, h, rot, a}]
 ##   fireflies {n, color, area: [x, z half-sizes]}
 ##   flyers    creatures circling [{t, x, z, r, s, speed}]
@@ -585,7 +588,17 @@ func _decal(k: Dictionary) -> void:
 	if tex == null:
 		return
 	var s := float(k.get("s", 1.0))
-	var mi := _quad(Vector2(s, s * float(k.get("sz", 1.0)) * tex.get_height() / float(tex.get_width())), _sprite_mat(k, "res://shaders/ground_sprite.gdshader"))
+	var size := Vector2(s, s * float(k.get("sz", 1.0)) * tex.get_height() / float(tex.get_width()))
+	# `add`: a picture of light, added to what lies under it (sun through leaves on a table).
+	# `over`: that light falls on the cards lying on the table too. It is drawn after them
+	# (priority 1) and before their numbers and the effects (2 and up).
+	var over: bool = k.get("add", false) and k.get("over", false)
+	var mat := _sprite_mat(k, ("res://shaders/ground_light_over.gdshader" if over else "res://shaders/ground_light.gdshader") if k.get("add", false) else "res://shaders/ground_sprite.gdshader")
+	if over:
+		mat.render_priority = 1
+	if k.has("drift"):
+		mat.set_shader_parameter("drift", Vector2(float(k.drift) / size.x, float(k.drift) / size.y))
+	var mi := _quad(size, mat)
 	mi.rotation = Vector3(-PI / 2, deg_to_rad(float(k.get("rot", 0.0))), 0)
 	# `under`: between the floor and the table top (y 0.002), so the table covers it.
 	var under: bool = k.get("under", false)

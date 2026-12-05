@@ -20,135 +20,48 @@
   "edge_dark": 0.0,
   "table": {
    "t": "table",
-   "w": 14.04,
-   "d": 9.865,
-   "mid": 0.5018,
+   "w": 16.1562,
+   "d": 11.1797,
+   "mid": 0.47772,
    "gain": 1.0,
    "shadow": 0.4,
-   "blur": 0.3
-  },
-  "divider": {
-   "t": "divider",
-   "h": 1.0,
-   "w": 13.37,
-   "gain": 1.0,
-   "glow_gain": 0.0
-  },
-  "center": {
-   "t": "medallion",
-   "s": 0.94,
-   "gain": 1.0,
-   "pulse": 0.06
+   "blur": 0.3,
+   "edge_dark": 0.0
   }
  },
- "props": [
-  {
-   "t": "wl0",
-   "at": [
-    106.9,
-    324.8
-   ],
-   "px": 329.1,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8
-  },
-  {
-   "t": "wl1",
-   "at": [
-    115.9,
-    555.5
-   ],
-   "px": 269.3,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8,
-   "glow": "#fcf6c4",
-   "glow_floor": true,
-   "glow_gain": 0.2,
-   "glow_size": 1.2
-  },
-  {
-   "t": "wl2",
-   "at": [
-    49.7,
-    760.1
-   ],
-   "px": 194.1,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8
-  },
-  {
-   "t": "wl3",
-   "at": [
-    61.8,
-    893.0
-   ],
-   "px": 135.0,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8,
-   "glow": "#eaf6f4",
-   "glow_floor": true,
-   "glow_gain": 0.2,
-   "glow_size": 1.2
-  },
-  {
-   "t": "wl4",
-   "at": [
-    -20.5,
-    1039.2
-   ],
-   "px": 139.2,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8,
-   "glow": "#d7f7fc",
-   "glow_floor": true,
-   "glow_gain": 0.2,
-   "glow_size": 1.2
-  },
-  {
-   "t": "wr0",
-   "at": [
-    1716.2,
-    45.0
-   ],
-   "px": 49.2,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8
-  },
-  {
-   "t": "wr1",
-   "at": [
-    1799.9,
-    731.2
-   ],
-   "px": 735.5,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8
-  },
-  {
-   "t": "wr2",
-   "at": [
-    1849.6,
-    870.5
-   ],
-   "px": 151.2,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8,
-   "glow": "#fcf3be",
-   "glow_floor": true,
-   "glow_gain": 0.2,
-   "glow_size": 1.2
-  }
- ],
+ "props": [],
  "shadow_dir": [
   0,
   0.12
+ ],
+ "decals": [
+  {
+   "t": "light",
+   "x": 0,
+   "z": 0.2539,
+   "s": 16.1562,
+   "add": true,
+   "over": true,
+   "tint": "#ffffff",
+   "drift": 0.06
+  },
+  {
+   "t": "frame",
+   "x": 0,
+   "z": 0.1875,
+   "s": 23.0
+  },
+  {
+   "t": "line",
+   "x": 0.0078,
+   "z": -0.3867,
+   "s": 15.2812
+  },
+  {
+   "t": "center",
+   "x": 0.0273,
+   "z": -0.0352,
+   "s": 0.8671
+  }
  ]
 }
