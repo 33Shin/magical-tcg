@@ -431,6 +431,18 @@ the design's own pixels, ChatGPT's only where cards and buttons were) is cut int
   touch the frame or the line otherwise stay on the frame as flat chunks of table. The wood is
   grown into whatever beside it has the wood's own colour, lit or not. Gold of the wood's colour
   is taken too (forest02's near rim spike), so limit it to the half that has such patches.
+- `--weave --edge=6` (forest07): a table with a texture of its own (a woven mat) has edges
+  all over, so the search by smoothness stops at once. With `--weave` the edges are looked
+  for on a softer copy (3 px), and whatever is much redder than green (a rope, bark, gold)
+  counts as frame as well.
+- `--center-bright=0.7` with `--center` (forest07): on a line that is itself gold-brown (a
+  rope) the ornament's cut takes strands of the line along. This keeps only what is at
+  least that bright against the ornament's own gold. At 0.8 a shaded petal is lost.
+- The centre piece stays where the design has it, unless that brings it within 0.05 of an
+  Active card; then it is moved towards the middle until it is clear (forest07's flower
+  sat 0.11 above the rope and touched the far card).
+- Near its two ends the line is only what lies between the two halves, so no sliver of a
+  side rail comes along where the table's corners are round.
 - `--bridge=9` with `--grow` (forest05): fine gold lines inlaid in the table (corner
   flourishes) fence off pockets of table against the frame, which then come out as ragged
   wedges on the frame. With `--bridge` the growth steps over lines up to that many pixels
