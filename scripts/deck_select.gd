@@ -661,14 +661,12 @@ func _go(action: String) -> void:
 	var gf := FileAccess.open(LAST_GROUND, FileAccess.WRITE)
 	if gf != null:
 		gf.store_string(ground_id)
-	# The screen fades away and the table shows through it.
+	# The screen stays as it is: the loading screen fades in over it, and it goes
+	# once covered (fading it here showed the bare table for a moment).
 	if _leaving:
 		return
 	_leaving = true
-	var id: String = deck.id
-	var tw := create_tween()
-	tw.tween_property(_root, "modulate:a", 0.0, 0.3).set_trans(Tween.TRANS_SINE)
-	tw.tween_callback(func() -> void: chosen.emit(action, id, foe_id))
+	chosen.emit(action, deck.id, foe_id)
 
 
 ## Back to the title screen.

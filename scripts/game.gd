@@ -386,6 +386,8 @@ func _ready() -> void:
 				var title := TitleScreen.new()
 				add_child(title)
 				screen = await title.chosen
+				if screen == "tutorial":
+					await _cover()
 				title.queue_free()
 				continue
 			if screen == "tutorial":
@@ -429,6 +431,10 @@ func _ready() -> void:
 				sel.demo(visit)
 			visit += 1
 			var picked: Array = await sel.chosen
+			if picked[0] != "back" and picked[0] != "edit":
+				# A battle: the loading screen covers the menu before it goes, while the
+				# battleground is loaded and the decks are laid out.
+				await _cover()
 			ground_sel = sel.ground_id
 			sel.queue_free()
 			want[0] = picked[1]
@@ -475,6 +481,13 @@ func _ready() -> void:
 		})
 		table.build_deck_node(p)
 		table.update_deck(p)
+	if LoadingScreen.is_up():
+		# A few frames for the battleground's pictures to reach the screen, then the
+		# painting finishes and fades away as the duel begins.
+		LoadingScreen.progress(0.5)
+		for i in 3:
+			await get_tree().process_frame
+		await LoadingScreen.close()
 	if test_mode:
 		tester.run()
 	_run()
@@ -694,15 +707,20 @@ func end_game(winner: int, why: String, title := "") -> void:
 		return
 	Settings.in_battle = false
 	Engine.time_scale = Settings.time_scale()
-	if _loading_wanted():
-		# Cover the table before the scene is loaded again, so it never shows empty.
-		await LoadingScreen.open(get_tree(), true).shown
+	# Cover the table before the scene is loaded again, so it never shows empty.
+	await _cover()
 	get_tree().reload_current_scene()
 
 
 ## Whether this run shows the loading screen: not in AI or screenshot runs.
 func _loading_wanted() -> bool:
 	return not auto and shot_dir == ""
+
+
+## Fade the loading screen in over what is showing, and return once it covers it all.
+func _cover() -> void:
+	if _loading_wanted():
+		await LoadingScreen.cover(get_tree())
 
 
 # ─────────────────────────────────────────────────────────── game flow ──

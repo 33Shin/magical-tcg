@@ -72,6 +72,8 @@ var _target := 0.0
 var _shown := 0.0
 var _closing := false
 var _fading := false
+## Whether it has come to cover the whole screen (`shown` has been emitted).
+var _covers := false
 var _last_ms := 0
 
 
@@ -89,6 +91,14 @@ static func open(tree: SceneTree, fade := false) -> LoadingScreen:
 	# The game scene may be setting itself up under the root right now: join it after.
 	tree.root.add_child.call_deferred(ls)
 	return ls
+
+
+## Fade the loading screen in over what is showing (or keep the one up) and return once
+## it covers everything.
+static func cover(tree: SceneTree) -> void:
+	var ls := open(tree, true)
+	if not ls._covers:
+		await ls.shown
 
 
 static func progress(f: float) -> void:
@@ -132,9 +142,14 @@ func _ready() -> void:
 		_root.modulate.a = 0.0
 		var tw := create_tween()
 		tw.tween_property(_root, "modulate:a", 1.0, FADE)
-		tw.finished.connect(func() -> void: shown.emit())
+		tw.finished.connect(_now_covers)
 	else:
-		shown.emit.call_deferred()
+		_now_covers.call_deferred()
+
+
+func _now_covers() -> void:
+	_covers = true
+	shown.emit()
 
 
 func _exit_tree() -> void:
@@ -279,6 +294,8 @@ func _process(_dt: float) -> void:
 		_show(minf(_target, _shown + CATCH_UP * dt))
 	if _closing and not _fading and _shown >= 1.0:
 		_fading = true
+		# While it fades, what is under it can already be used.
+		_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		painted.emit()
 		# A frame for what is put up when `painted` comes to be drawn under the screen.
 		await get_tree().process_frame
