@@ -1,0 +1,180 @@
+{
+ "id": "forest05",
+ "name": "Enchanted Forest 05",
+ "shade": "#f2ebe4",
+ "sky": "#0b0a12",
+ "sun": "#fff1de",
+ "ambient": "#c6c0d6",
+ "light": {
+  "dir": [
+   -62,
+   180
+  ],
+  "shadow": 0.35
+ },
+ "board": {
+  "top": "floor",
+  "bottom": "floor",
+  "tile": 5.0,
+  "floor_gain": 1.0,
+  "edge_dark": 0.0,
+  "table": {
+   "t": "table",
+   "w": 14.258,
+   "d": 9.899,
+   "mid": 0.5001,
+   "gain": 1.0,
+   "shadow": 0.4,
+   "blur": 0.3
+  },
+  "divider": {
+   "t": "divider",
+   "h": 0.35,
+   "w": 13.39,
+   "gain": 1.0,
+   "glow_gain": 0.0
+  },
+  "center": {
+   "t": "medallion",
+   "s": 2.1,
+   "gain": 1.0,
+   "pulse": 0.06
+  }
+ },
+ "props": [
+  {
+   "t": "wl0",
+   "at": [
+    110.1,
+    510.5
+   ],
+   "px": 514.7,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8
+  },
+  {
+   "t": "wl1",
+   "at": [
+    126.5,
+    524.5
+   ],
+   "px": 190.5,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8,
+   "glow": "#fae6ea",
+   "glow_floor": true,
+   "glow_gain": 0.2,
+   "glow_size": 1.2
+  },
+  {
+   "t": "wl2",
+   "at": [
+    104.7,
+    623.7
+   ],
+   "px": 102.7,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8
+  },
+  {
+   "t": "wl3",
+   "at": [
+    53.4,
+    814.9
+   ],
+   "px": 284.1,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8,
+   "glow": "#dbd8fa",
+   "glow_floor": true,
+   "glow_gain": 0.2,
+   "glow_size": 1.2
+  },
+  {
+   "t": "wl4",
+   "at": [
+    70.9,
+    792.4
+   ],
+   "px": 130.1,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8
+  },
+  {
+   "t": "wl5",
+   "at": [
+    -29.4,
+    1084.2
+   ],
+   "px": 268.6,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8
+  },
+  {
+   "t": "wr0",
+   "at": [
+    1816.0,
+    458.4
+   ],
+   "px": 369.8,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8,
+   "glow": "#fcedda",
+   "glow_floor": true,
+   "glow_gain": 0.2,
+   "glow_size": 1.2
+  },
+  {
+   "t": "wr1",
+   "at": [
+    1896.6,
+    642.0
+   ],
+   "px": 201.1,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8
+  },
+  {
+   "t": "wr2",
+   "at": [
+    1849.0,
+    758.0
+   ],
+   "px": 134.3,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8,
+   "glow": "#fad8e6",
+   "glow_floor": true,
+   "glow_gain": 0.2,
+   "glow_size": 1.2
+  },
+  {
+   "t": "wr3",
+   "at": [
+    1888.8,
+    908.4
+   ],
+   "px": 156.1,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8,
+   "glow": "#f1e4e4",
+   "glow_floor": true,
+   "glow_gain": 0.2,
+   "glow_size": 1.2
+  }
+ ],
+ "shadow_dir": [
+  0,
+  0.12
+ ]
+}

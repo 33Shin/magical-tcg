@@ -49,7 +49,7 @@ extends Node3D
 ##                                               root,bond,attune
 ##                             --lang=<code>     show the interface in this language for this run
 ##                                               (en, ja, fr, de, it, es), not saved
-##                             --ground=<id>     the battleground: hall, forest, forge, reef, spire, sanctum, frost (default: random)
+##                             --ground=<id>     the battleground: an id from data/grounds, e.g. hall, forge05 (default: random)
 ##                             --lab             add the mechanics-lab test cards (data/lab);
 ##                                               their decks are --deck=lab-a .. lab-h
 ##                             --seed=<n>        roll everything from this seed, so an
@@ -191,6 +191,10 @@ var deck_pos: Array = DECK_POS.duplicate()
 var grave_pos: Array = GRAVE_POS.duplicate()
 var prize_x := 5.55
 var shot_dir := ""
+## The window size for shots (--shot-size=WxH), to see the game on other screen shapes.
+var shot_size := Vector2i(1600, 900)
+## The monitor the shot window opens on (--shot-screen=N, from 0).
+var shot_screen := 0
 var shot_dt := 0.5
 var shot_end := 20.0
 var shot_start := 0.0
@@ -274,6 +278,11 @@ func _ready() -> void:
 			DB.only_set = a.substr(6)
 		elif a.begins_with("--shots="):
 			shot_dir = a.substr(8)
+		elif a.begins_with("--shot-screen="):
+			shot_screen = int(a.get_slice("=", 1))
+		elif a.begins_with("--shot-size="):
+			var wh := a.substr(12).split("x")
+			shot_size = Vector2i(int(wh[0]), int(wh[1]))
 		elif a.begins_with("--shot-dt="):
 			shot_dt = float(a.substr(10))
 		elif a.begins_with("--shot-end="):
@@ -295,11 +304,12 @@ func _ready() -> void:
 		return
 	shot_next = shot_start
 	if shot_dir != "":
-		# Shots are saved 16:9 to be compared with each other: take them in a 16:9 window of
-		# their own, whatever the screen (a portrait one would stretch them) and the settings.
+		# Shots are saved 16:9 (or --shot-size's shape) to be compared with each other: take them
+		# in a window of their own, whatever the screen (a portrait one would stretch them) and the settings.
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-		DisplayServer.window_set_size(Vector2i(1600, 900))
-		DisplayServer.window_set_position(Vector2i.ZERO)
+		DisplayServer.window_set_size(shot_size)
+		var scr := clampi(shot_screen, 0, DisplayServer.get_screen_count() - 1)
+		DisplayServer.window_set_position(DisplayServer.screen_get_position(scr))
 	ground_id = ground_want
 	table.build_world()
 	hud = Hud.new()

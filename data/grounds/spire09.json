@@ -1,0 +1,121 @@
+{
+ "id": "spire09",
+ "name": "Stormspire Terrace 09",
+ "shade": "#f2ebe4",
+ "sky": "#0b0a12",
+ "sun": "#fff1de",
+ "ambient": "#c6c0d6",
+ "light": {
+  "dir": [
+   -62,
+   180
+  ],
+  "shadow": 0.35
+ },
+ "board": {
+  "top": "floor",
+  "bottom": "floor",
+  "tile": 5.0,
+  "floor_gain": 1.0,
+  "edge_dark": 0.0,
+  "table": {
+   "t": "table",
+   "w": 14.532,
+   "d": 9.81,
+   "mid": 0.5046,
+   "gain": 1.0,
+   "shadow": 0.4,
+   "blur": 0.3
+  },
+  "divider": {
+   "t": "divider",
+   "h": 0.15,
+   "w": 13.42,
+   "gain": 1.0,
+   "glow_gain": 0.0
+  },
+  "center": {
+   "t": "medallion",
+   "s": 1.14,
+   "gain": 1.0,
+   "pulse": 0.06
+  }
+ },
+ "props": [
+  {
+   "t": "wl0",
+   "at": [
+    103.9,
+    441.6
+   ],
+   "px": 435.9,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8,
+   "glow": "#829cc1",
+   "glow_floor": true,
+   "glow_gain": 0.2,
+   "glow_size": 1.2
+  },
+  {
+   "t": "wl1",
+   "at": [
+    -1.0,
+    900.0
+   ],
+   "px": 376.2,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8,
+   "glow": "#8098c2",
+   "glow_floor": true,
+   "glow_gain": 0.2,
+   "glow_size": 1.2
+  },
+  {
+   "t": "wr0",
+   "at": [
+    1800.8,
+    348.8
+   ],
+   "px": 285.5,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8,
+   "glow": "#7485ce",
+   "glow_floor": true,
+   "glow_gain": 0.2,
+   "glow_size": 1.2
+  },
+  {
+   "t": "wr1",
+   "at": [
+    1819.2,
+    528.0
+   ],
+   "px": 184.2,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8
+  },
+  {
+   "t": "wr2",
+   "at": [
+    1891.4,
+    863.4
+   ],
+   "px": 319.9,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8,
+   "glow": "#6a82d7",
+   "glow_floor": true,
+   "glow_gain": 0.2,
+   "glow_size": 1.2
+  }
+ ],
+ "shadow_dir": [
+  0,
+  0.12
+ ]
+}

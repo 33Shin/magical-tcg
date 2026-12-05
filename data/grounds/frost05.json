@@ -1,0 +1,176 @@
+{
+ "id": "frost05",
+ "name": "Frostglass Lake 05",
+ "shade": "#f2ebe4",
+ "sky": "#0b0a12",
+ "sun": "#fff1de",
+ "ambient": "#c6c0d6",
+ "light": {
+  "dir": [
+   -62,
+   180
+  ],
+  "shadow": 0.35
+ },
+ "board": {
+  "top": "floor",
+  "bottom": "floor",
+  "tile": 5.0,
+  "floor_gain": 1.0,
+  "edge_dark": 0.0,
+  "table": {
+   "t": "table",
+   "w": 14.26,
+   "d": 9.832,
+   "mid": 0.5034,
+   "gain": 1.0,
+   "shadow": 0.4,
+   "blur": 0.3
+  },
+  "divider": {
+   "t": "divider",
+   "h": 0.3,
+   "w": 13.16,
+   "gain": 1.0,
+   "glow_gain": 0.0
+  },
+  "center": {
+   "t": "medallion",
+   "s": 1.05,
+   "gain": 1.0,
+   "pulse": 0.06
+  }
+ },
+ "props": [
+  {
+   "t": "wl0",
+   "at": [
+    150.0,
+    505.5
+   ],
+   "px": 491.5,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8
+  },
+  {
+   "t": "wl1",
+   "at": [
+    204.7,
+    374.8
+   ],
+   "px": 141.3,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8,
+   "glow": "#1db4e9",
+   "glow_floor": true,
+   "glow_gain": 0.2,
+   "glow_size": 1.2
+  },
+  {
+   "t": "wl2",
+   "at": [
+    192.2,
+    525.2
+   ],
+   "px": 151.9,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8
+  },
+  {
+   "t": "wl3",
+   "at": [
+    119.1,
+    734.1
+   ],
+   "px": 204.6,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8,
+   "glow": "#1bcef3",
+   "glow_floor": true,
+   "glow_gain": 0.2,
+   "glow_size": 1.2
+  },
+  {
+   "t": "wl4",
+   "at": [
+    89.5,
+    979.5
+   ],
+   "px": 234.8,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8
+  },
+  {
+   "t": "wr0",
+   "at": [
+    2091.2,
+    87.9
+   ],
+   "px": 54.1,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8
+  },
+  {
+   "t": "wr1",
+   "at": [
+    1770.2,
+    372.0
+   ],
+   "px": 284.1,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8
+  },
+  {
+   "t": "wr2",
+   "at": [
+    1806.0,
+    564.6
+   ],
+   "px": 178.6,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8,
+   "glow": "#20a7ec",
+   "glow_floor": true,
+   "glow_gain": 0.2,
+   "glow_size": 1.2
+  },
+  {
+   "t": "wr3",
+   "at": [
+    1788.1,
+    739.7
+   ],
+   "px": 164.5,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8,
+   "glow": "#189ff8",
+   "glow_floor": true,
+   "glow_gain": 0.2,
+   "glow_size": 1.2
+  },
+  {
+   "t": "wr4",
+   "at": [
+    1841.8,
+    909.8
+   ],
+   "px": 155.4,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8
+  }
+ ],
+ "shadow_dir": [
+  0,
+  0.12
+ ]
+}

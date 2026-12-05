@@ -1,0 +1,116 @@
+{
+ "id": "sanctum03",
+ "name": "Moonlit Sanctum 03",
+ "shade": "#f2ebe4",
+ "sky": "#0b0a12",
+ "sun": "#fff1de",
+ "ambient": "#c6c0d6",
+ "light": {
+  "dir": [
+   -62,
+   180
+  ],
+  "shadow": 0.35
+ },
+ "board": {
+  "top": "floor",
+  "bottom": "floor",
+  "tile": 5.0,
+  "floor_gain": 1.0,
+  "edge_dark": 0.0,
+  "table": {
+   "t": "table",
+   "w": 14.481,
+   "d": 9.831,
+   "mid": 0.5035,
+   "gain": 1.0,
+   "shadow": 0.4,
+   "blur": 0.3
+  },
+  "divider": {
+   "t": "divider",
+   "h": 1.03,
+   "w": 13.63,
+   "gain": 1.0,
+   "glow_gain": 0.0
+  },
+  "center": {
+   "t": "medallion",
+   "s": 1.72,
+   "gain": 1.0,
+   "pulse": 0.06
+  }
+ },
+ "props": [
+  {
+   "t": "wl0",
+   "at": [
+    95.3,
+    400.1
+   ],
+   "px": 404.3,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8
+  },
+  {
+   "t": "wl1",
+   "at": [
+    41.3,
+    757.3
+   ],
+   "px": 225.7,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8
+  },
+  {
+   "t": "wl2",
+   "at": [
+    -1.5,
+    1035.0
+   ],
+   "px": 260.9,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8
+  },
+  {
+   "t": "wr2",
+   "at": [
+    1813.9,
+    424.7
+   ],
+   "px": 336.1,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8
+  },
+  {
+   "t": "wr3",
+   "at": [
+    1873.6,
+    700.3
+   ],
+   "px": 255.2,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8
+  },
+  {
+   "t": "wr4",
+   "at": [
+    1926.0,
+    909.8
+   ],
+   "px": 197.6,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8
+  }
+ ],
+ "shadow_dir": [
+  0,
+  0.12
+ ]
+}

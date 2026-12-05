@@ -1,0 +1,420 @@
+# Making a battleground
+
+A battleground is the scenery the cards are played on: one JSON file in `data/grounds/`
+plus a folder of pictures in `art/grounds/<id>/`. `scripts/ground.gd` draws it; its header
+lists every field of the JSON file. This page is how to make one that looks like its design
+and still works as a game board.
+
+## The short version
+
+1. **Design first.** Have ChatGPT paint concepts over the plain layout reference, then pick one.
+2. **Plan the pieces.** List the floor, the table (play halves and border), the divider, the
+   centre piece and every prop, light, water and lava in the design.
+3. **Make each piece on its own**: the table and floor painted straight down, and the props
+   at the camera's angle on magenta, cut out.
+4. **Assemble** them in the JSON file: board, table, divider, centre piece, props, glows.
+5. **Compare with the design at every step.** Put the design and the game side by side,
+   zoom in, and measure the same spots in both.
+
+## Rules
+
+**Build from pieces, never from one picture of the design.** Do not lay the whole concept
+painting on the floor as one big image (tried for Guild Hall 02 and 04, rejected). A baked
+picture is static: nothing can be animated (fire, water, lava, light), the layout cannot
+change, and the concept's mistakes are stuck in it. Every prop, light, water and lava area
+is its own asset, so it can sway, pulse, glow or be moved.
+
+**The design sets the look; positions may move.** Theme, materials and colours must match
+the design. Positions and sizes may change to fit the game.
+
+**The centre line is the middle.** The divider lies on the game's centre line (z = 0), where
+the two players' sides meet, and both halves of the table are equally deep. Every round-3
+concept has its divider above the board's middle (the near half is about 12% deeper on
+the table), so this has to be fixed when building, not copied.
+
+**One camera, one perspective.** The game camera sits at (0, 12.9, 5.7) and looks at
+(0, 0, 1) with a 40° field of view. That is about 20° off straight down, and the whole view
+is shifted 5 px (of 1080) down. Everything must be drawn for that view:
+- Flat things (floor, table, mats, maps) are painted straight down and laid on the table plane.
+- Standing things are painted "seen from high above, looking almost straight down, only
+  about 20 degrees away from straight down, like a camera hanging above a table". A round
+  base then shows as an almost perfect circle, and we see its top with a thin sliver of side.
+  "Seen at 70 degrees" gives side views; never use it.
+- No walls, sky, horizon or windows facing the viewer.
+
+**A calm play surface.** The two halves stay quiet, with no busy texture under the cards.
+Decoration goes beside the table, made of the same place and materials. Nothing stands on
+the table.
+
+**Card layout** (the same for every battleground):
+
+| Piece | Position |
+|---|---|
+| Active spots | z ±1.45 |
+| Benches | z ±3.45 |
+| Decks | (−6.25, 2.65); the opponent's mirrored |
+| Discard piles | 1.15 right of the decks |
+| Prize cards | inner column at x 5.55 |
+
+The screen shows roughly x −9..9 and z −5.2..5.7. The centre piece must fit in the gap
+between the two Active cards, or be left out.
+
+**The table** reaches the screen's sides at its near edge, and is at most 9.9 deep: the
+screen's top is at z −5.2, so a deeper table runs off the top and loses its far rim. Scale a
+table down evenly (`w` and `d` together, so the frame keeps its shape), never by squeezing
+`d`. `art/sheets/grounds/tools/fit_table.py 9.9 GROUND...` does this. The divider and the
+floor inlays shrink with the table, and the props move in by as much as the table's side did,
+so the gaps stay the same. `install_flat.py` applies the same limit.
+
+**The table is whole and clean on all four sides.** Never count on the screen's edge to hide
+a cut: ChatGPT often paints the table running off its picture, with the frame cut straight at
+the edges, and a table that fits the screen shows those cuts. Finish every frame:
+1. `whole_src.py GROUND... [--green]` puts the table on a 3:2 key-coloured canvas with room
+   all round (`assets/src_whole.png`). Use `--green` for silver, blue or purple frames:
+   magenta reflects in them and its key eats pink and lilac paint. On gold, wood, white or
+   coral frames use magenta: on green, ChatGPT adds green leaves and vines.
+2. Send it with the `cg_table_whole` prompt (`cg_table_whole_g` for green), saved as
+   `GROUND__cg_whole.png`.
+3. `whole_install.py GROUND...` installs it:
+   - ChatGPT's whole picture is used as it is. It repaints the table a little smaller or
+     shifted, so pasting the cut original back would bring the cut corners back.
+   - The original is found in it (edge cross-correlation over scales) for the seam row
+     (`mid`) and the scale.
+   - Only background joined to the border is keyed. The table is the one shape holding the
+     centre. Key-coloured spill inside is repainted from around it, and green spill is
+     removed when the original has no green.
+   - The table, divider, inlays and props are scaled so the whole frame shows (top at
+     z −4.95 or lower, bottom above 5.45).
+   - It always starts from `assets/table_cut.png` and `whole_before.json`, so it can be rerun.
+4. Check every corner zoomed on grey: no flat cuts, no fringe, no stray specks, no new colours.
+
+**Basic layout** (table units; the centre line is z 0, x 0 is the middle; Molten Forge 5 is
+the model):
+
+| Piece | Where | Size |
+|---|---|---|
+| Screen | x −9..9, z −5.2 (top) .. 5.7 (bottom) | |
+| Table (forge05) | centred on x 0, seam on z 0 (`mid` 0.5) | `w` 14.69, `d` 9.9: z −4.95..4.95; picture 1425 x 960 |
+| Divider | on z 0 | `w` 14.3 (just inside the table's sides), `h` 0.2; picture 1536 x 51, repeats |
+| Centre piece | x 0, z 0, between the Active cards | `s` 1.1 wide, at most 0.85 deep; picture 420 x 295 |
+| Active cards | x 0, z ±1.5 | 1.51 x 2.11 (card 1.26 x 1.76 at 1.2) |
+| Bench | z ±3.5, x 0, ±2, ±4 | 1.13 x 1.58 each (0.9): x −4.57..4.57, z 2.71..4.29 |
+| Deck | x −6.25, z ±2.65 | 0.91 x 1.27 (0.72): reaches x −6.71 |
+| Discard | x −5.1, z ±2.65 | same as the deck |
+| Prizes | columns x 5.55 and 6.35; rows z 1.15, 2.1, 3.05 (far side −1.2, −2.15, −3.1) | 0.63 x 0.88 each (0.5): reaches x 6.67 |
+
+**The open board:** x −6.95..6.95, z −4.4..4.4 (corners rounded at most 0.9) holds every card
+place. Nothing of the table's frame (roots, ornaments, corner pieces) may reach into it, or
+it lies under the deck and the Prize cards. The frame lives in the band between the open
+board and z −4.95 at the top (0.55 thick), 5.45 at the bottom (1.05), and about x ±7.9 at the
+sides. `art/sheets/grounds/tools/frame_guide.py` draws this as a guide picture.
+
+**A frame with detail is its own picture**, apart from the board: the board is a plain
+surface, the frame a closed ring painted on the guide's band, laid over the board as a decal
+(`frame`). `frame_install.py GROUND` cuts both, fits the board under the ring, puts the seam
+on the centre line and reports how much of each card place is on open board (all must be
+100%).
+
+**Shadows** are weak and fall straight down, all in one direction:
+- `light` {dir [-62, 180], shadow 0.35}.
+- `shadow_dir` [0, 0.12].
+- Props: `shadow` about 0.5, `rim` 0 (the contact rim shows as a dark square on bright floors).
+- Check the shadows of the card piles too.
+
+## Steps in detail
+
+### 1. Concepts
+
+Render the game on a temporary plain ground (sky #5c5e64, white sun and ambient,
+`board: {}`). Pick a frame where every card is whole and at rest, then paint out the turn
+chevrons. ChatGPT paints concepts over that reference (prompts in
+`art/preview/concepts/grounds/prompts_v3.js`), 10 per battleground, published in an
+artifact for the user to pick from. The picked concept is the design:
+`art/preview/concepts/grounds/raw3/gc3_<ground>_<n>.png`.
+
+### 2. Table and floor
+
+1. Rectify the concept onto the table plane with the game camera:
+   `art/sheets/grounds/hall04/tools/rectify.py src.png out.png x0 x1 z0 z1 ppu`.
+   The 5 px view shift must be in the projection.
+2. Crop the table from it, with the near half squeezed to the far half's depth, and have
+   ChatGPT repaint it as a clean asset on magenta: no cards, and no divider bar or emblem
+   (those are separate pieces), the two halves meeting at a plain seam halfway down.
+   Measure the seam after keying and stretch the halves so it sits exactly at the middle;
+   with `mid` 0.5 it then lies on the game's centre line.
+3. Key the magenta out. `art/sheets/grounds/tools/flat_pieces.py ASSETS PREFIX OUT` does
+   steps 2-4 in one go: it keys `PREFIX_table.png` and `PREFIX_divider.png`, trims the table,
+   finds its seam and stretches the halves equal, and cuts the bar and the emblem. It also
+   straightens the bar's edges (each row gets its median alpha, so no notches show).
+4. Keep the divider and the centre emblem as their own pieces (`board.divider`,
+   `board.center`), so they can glow and pulse. One ChatGPT picture on magenta can hold
+   both: a seamless bar across the full width, and the emblem below it. Give the divider
+   `w` (the table's inner width) so it stops at the table's sides.
+5. The floor beside the table is a plain tile (`tile`): ask for "a seamless, tileable square
+   texture of just that floor, no props, no lines". Copy it in as it is (do not run the magenta
+   key on it: pinkish marble gets keyed). Lines inlaid in the floor (gold inlay, runes) are
+   their own decals on magenta, laid with `under`. Asking ChatGPT for a whole floor with
+   things on it moves and doubles them; make those things props instead.
+6. Lava, water and glowing cracks are their own layers (decals or props with `pulse`/`glow`),
+   not painted into the floor. Paint glowing things on black, not magenta (the glow would
+   mix with the key): alpha from the brightest channel, colour divided by it. Give floor
+   decals `under` so they lie below the table top (cracks run under its edge instead of
+   over it), and a warm `glow` so the ground around them is lit. Be generous with lava:
+   cracks all along the visible floor, also by the top and bottom edges.
+
+### 3. Props
+
+Make them after the table is done, from the finished table:
+
+1. Render the ground in game with no props and a magenta floor (temporary JSON: sky
+   #ff00ff, no floor halves), at 21:9 (`--shot-size=2100x900`, a 1470 x 630 shot), so the
+   props are painted whole past the 16:9 frame's sides.
+2. Crop each side as a 2:3 piece (420 x 630 of the shot, from its edge), scaled to 1024 x 1536.
+   Give the design's strip beside it, placed where it sits in that wide frame (grey past the
+   design's edge).
+3. Give ChatGPT a crop and the concept's strip of that side. It paints the props on the
+   magenta beside the table.
+4. Cut each prop where it was painted. Its screen spot and height become `at` / `px`.
+
+   `art/sheets/grounds/tools/cut_props.py` does this: it finds the props top to bottom
+   (outside the table and cards of the render) and prints each one's `at` / `px`. For a
+   21:9 reference set `SHOTW=1470 CROPW=420`; `GROW=5` keeps feet near the table.
+   Run it from the repo root with `PYTHONPATH=tools`.
+5. ChatGPT paints the props out in the extra room of the wide frame, too far from the table:
+   at 16:9 they are then off-screen. Move them to the design's spots with
+   `art/sheets/grounds/tools/place_props.py GROUND WIDE_MAGENTA_SHOT PLACES.json`: it puts
+   each left prop's foot where the design has it, pushes it left until it clears the table,
+   and mirrors the `flip` copies on the right. Near the bottom the table reaches the screen's
+   side, so props there end up half off a 16:9 screen (whole on wider ones); keep the
+   design's bottom props high enough to show.
+6. Split what should move into its own layer, the same size and spot as the prop and drawn
+   over it (`sort` 1): the fire of a furnace (`gain` above 1, `pulse`), the water in a
+   barrel (small `pulse`). Cut the layer from the prop's own picture by colour.
+7. Lights: a prop's `glow` is a light in front of it and washes the prop out; for a light
+   that falls on the floor around it (a furnace, a brazier) add `glow_floor`.
+8. Match the props' colours with `art/sheets/grounds/tools/prop_light.py`: a prop placed by
+   `at` / `px` shows its picture as a plain rectangle, so the render and the picture can be
+   compared pixel by pixel; it fits the game's per-channel response and pre-corrects the
+   pictures. Leave glowing layers and water out (their highlights clip).
+
+Notes:
+- Every prop is whole at the left and right. The camera keeps the screen's height, so a wider
+  screen shows more at the sides: a prop cut by the 16:9 frame's side shows its cut there.
+  Only the top and bottom edges of the screen never move, so a prop may run off those.
+  When a prop comes out cut at a side, have ChatGPT complete it on magenta with room on that
+  side, then paste the original back over its part:
+  `art/sheets/grounds/tools/complete_prop.py` (it also gives the new `at` / `px`).
+- Big pieces of the design stay big: a furnace that fills a corner is painted filling that
+  corner, running off the screen's top (keep that edge solid when cutting, not padded).
+- The render shows an FPS counter at the top left. ChatGPT paints over it, so don't exclude it
+  from the cut-out as part of the table.
+- Keep every prop whole (feet, posts): leave a gap between it and the table in the prompt and
+  check the cut-out, since the cutter removes whatever overlaps the table.
+- Symmetric designs: paint one side and mirror it (`flip`, x → 1920 − x).
+- Each prop that should move or glow is its own picture.
+- Pad prop pictures with a few transparent pixels. A picture that touches its own edge shows
+  a thin line at the opposite edge in game.
+- Glass and orbs let the magenta through and come out pink:
+  `art/sheets/grounds/tools/despill_glass.py PICTURE...` turns it back to warm gold. Use it only
+  on glass and lamps (it yellows white marble and greys navy).
+
+### 4. Cut-out edges
+
+`tools/key_magenta.py` repaints every edge pixel from the solid colour just inside it
+(`defringe`), and fills fully transparent pixels with the object's colour. Without this, a
+green or pink line shows round the object in game. Before installing any cut-out, check a
+zoomed edge on grey.
+
+### 5. Colours
+
+The game's light changes colours: wood can come out 1.4–2x brighter, and the bluish fill
+light shifts darks and brights differently. Fix it this way:
+
+1. Render, then measure the same spots in the render and the design.
+2. Correct per region: `art/sheets/grounds/tools/region_match.py SPEC.json render.png`
+   scales each piece's texels, per channel and per brightness, so its region of the render
+   matches the same region of the design (pick spots free of cards in both). Run, render,
+   run again; two passes bring the medians within 1–2 of 255. For a picture made from
+   the concept itself there is also the per-channel response
+   (`art/sheets/grounds/hall02/tools/match_light.py render.png flat_dir out_dir [shown_dir]`),
+   twice.
+3. Use `gain` on the table, floor and props for small differences.
+
+Don't lower everything at once with a single gain or curve: the scene turns red.
+
+### 6. Render and compare
+
+Re-import after new art:
+```
+../Godot_v4.7.2-stable_win64.exe --headless --path . --import
+```
+
+Render a shot of the game at rest:
+```
+mkdir -p OUT
+../Godot_v4.7.2-stable_win64.exe --always-on-top --path . -- --auto --ground=<id> --seed=7 --shots=OUT --shot-start=60 --shot-dt=6 --shot-end=62
+```
+
+Check other screen shapes with `--shot-size=WxH` (the shot keeps that shape):
+`--shot-size=2100x900` (21:9) and `--shot-size=1440x900` (16:10).
+
+Notes on the render:
+- Give the shots folder with forward slashes. A backslash before a letter such as `r` or `f`
+  is read as an escape, and no shot is written.
+- Run it in the foreground; a background run writes nothing.
+- `--always-on-top` keeps it from crawling at 1 FPS behind other windows.
+- The shot is 1120 x 630.
+
+Put the design on top and the game below, then zoom in on each prop, the divider, the table
+corners and the floor.
+
+## Many grounds at once
+
+The scripts in `art/sheets/grounds/tools/` run the steps above for a list of grounds. Run
+them from the repo root. Each ground's design bounds are in `grounds.json`: the table's
+left and right edge `L`/`R` and the divider's thickness `band`, in table units.
+
+1. `prep_flat.py GROUND...` makes ChatGPT's sources from the rectified design (`rect.png`):
+   - `src_table.jpg`: the table, halves squeezed equal, on magenta.
+   - `src_divider.jpg` and `src_floor.jpg`.
+   - `design.jpg`.
+2. ChatGPT paints the table, the divider with its emblem, and the floor tile. Name each
+   download `GROUND__cg_table.png` (and so on). `collect.sh` files them into
+   `art/sheets/grounds/GROUND/assets/`.
+3. `install_flat.py GROUND...` installs the pieces and writes the board into the JSON file.
+   - The table is trimmed round its rim. Ornaments sticking out past the rim (lanterns, side
+     medallions) are kept, and `w` is widened so the rim itself matches the design.
+   - The bar is not keyed: its mostly-painted rows are kept whole. The key would eat purple
+     and bluish-white paint and leave specks.
+4. Check the pieces on grey next to the design:
+   - **Missing frame:** redo the table with the frame prompt.
+   - **Props on the frame, reflections on the surface, holes at the seam:** redo.
+   - **Card back left at the top middle:** ChatGPT sometimes leaves the opponent's hand there.
+     `patch_top.py GROUND FRAC` fills it from both sides with soft edges. Options for an
+     ornamented rim, whose scrolls ghost when cross-faded:
+     - `--left`: copy from one side only.
+     - `--half=0.08`: the strip's half width.
+     - `--rim=0.045`: fill the rim rows with each row's colour from beside the card.
+   - **Divider:** the strip repeats `round(w / (h · aspect))` times. For a bar that must not
+     repeat (a stream, a vine), set `h = w / aspect`.
+5. `magenta_refs.sh GROUND...` (env `S`, `SCREEN`) renders a temporary magenta copy at 21:9.
+   It writes `ref_wl/ref_wr.png` and the design strips `concept_wl/wr.jpg`.
+6. ChatGPT paints the props of each side on its reference, given the design's strip of that
+   side. Save them as `props_wl.png` and `props_wr.png`.
+7. `props_stage.py GROUND...` cuts the props and writes them into the JSON file.
+   - **Cutting:** props are found as connected parts. The FPS label and the painted Log/Menu
+     and Auto-play buttons on the right are ignored.
+   - **Slivers:** pieces that hug the table are dropped. They are its edge, repainted a little
+     differently.
+   - **Placing:** each prop is pulled in toward the table until it is 18 px clear of it. Some
+     tables nearly fill the 16:9 width, and their props would then sit off-screen. Give those
+     grounds a negative `gap` in `grounds.json` (e.g. −70): their props may then overlap the
+     table's outer rim, as in the design.
+   - **Check the cut:** `props_sheet.py OUT.png GROUND...` makes a contact sheet of the cut
+     props with their names. Junk such as repainted UI buttons goes in the ground's `drop`
+     list, then run `props_stage.py` again; it cuts the same way every time.
+   - **Lights:** they are picked by eye and listed in `glow`. Snow, marble and coral
+     highlights fool any colour test. Listed props get `glow_floor` in their own bright,
+     saturated colour.
+8. `match_grounds.sh GROUND...` (env `S`, `SCREEN`, `PASSES` default 3) runs the colour passes:
+   - Each pass renders a prop-free copy and matches each table half and the floor tile to
+     card-free spots of the design (`auto_match.py`).
+   - Props are left out of the render because they pollute the floor's spots.
+   - The floor gets one even gain per channel (percentiles 45–55): a per-brightness curve turns
+     a textured floor into coloured speckles.
+9. `shots.sh GROUND...` renders 16:9 and 21:9 shots and a sheet with the design on top.
+
+Run one Godot at a time: two runs importing at once break each other. Temporary copies
+(`GROUNDm`, `GROUNDc`) are deleted after each render. A copy left in `data/grounds/` would
+show up as a random battleground.
+
+## Where things are
+
+| What | Where |
+|---|---|
+| Battleground files | `data/grounds/<id>.json` |
+| Battleground pictures | `art/grounds/<id>/` |
+| Field reference | `scripts/ground.gd` (header) |
+| Sources and work files (not committed) | `art/sheets/grounds/<id>/` |
+| Concepts | `art/preview/concepts/grounds/` |
+| Magenta key | `tools/key_magenta.py` |
+
+## A surround that fills the screen (forest08)
+
+When the frame of the design is scenery (roots, vines, rock), paint it as one picture that
+reaches every edge of the screen, and paint the board alone.
+
+1. `python tools/frame_guide.py ASSETS/frame_guide_full.png --full` makes the guide: grey
+   everywhere, the white opening where the open board must stay.
+2. In ChatGPT attach the design and the guide. Ask for the surround alone, in the design's
+   style and light, filling the picture to all four edges, with a transparent background in the
+   opening. Ask for transparent PNGs, not pink. ChatGPT sometimes returns an opaque picture with a
+   painted checkerboard in the opening; the installer cuts that out too. Save as
+   `ASSETS/cg_frame.png`.
+3. Ask for the board alone, filling its picture, grain as in the design, the far half and the
+   near half as in the design. Save as `ASSETS/cg_board.png`.
+4. `python tools/frame_install.py GROUND --open-w=14.6`
+   - `--open-w` is the opening's width in table units (the open board needs 13.9; 14.6 leaves room).
+   - `--sx=` and `--sb=` stretch a frame whose opening was painted too small or too round.
+   - A surround that fills its picture gets no props, a 0.4 fade at its sides, and its far rows
+     are stretched sideways so they cover the top corners of a 16:9 screen (the camera sees
+     10.26 to each side at the top row and 7.84 at the bottom).
+   - It prints how much of each card place lies on open board. All must be 100%.
+5. Colour: `python tools/frame_match.py GROUND RENDER PASS`, three passes, a fresh 16:9 render
+   before each. It matches the board's halves and the surround to card-free spots of the design.
+
+Test renders on another monitor: `--screen 1` places the window, and `--shot-screen=1` keeps
+shot mode from moving it back to the first monitor.
+
+## A surround painted as the screen shows it (superseded: repainting drifts)
+
+The rectangle guide above gives a stiff opening and cuts the design's ornaments. Better: let
+ChatGPT take the table out of the design and keep everything else.
+
+1. In a new chat attach only the design. Ask for the same picture with the table, centre line,
+   cards and buttons removed, the middle left naturally empty and transparent, no gold border
+   line along the roots, and the two pointer ornaments at the sides kept whole, at the same
+   height. Save as `ASSETS/cg_natural.png`. (Prompt: `cg_f8_natural`.)
+2. `python tools/surround_install.py GROUND --colour`
+   - Finds the two pointer tips and slides the picture until they sit on the screen row of the
+     table's centre line (z = 0). The gold line runs from tip to tip.
+   - Lays the picture on the ground through the camera backwards, so the game shows it as
+     painted, edge to edge at 16:9. Past that it is mirrored and fades out.
+   - The wood is made the same way: in another new chat attach the design and ask for only
+     the table's wood, cards and surround removed, wood to all four edges, the same spread of
+     light and colour, the two halves meeting in a straight dark seam at the design's height.
+     Save as `ASSETS/cg_tabletop.png` (prompt: `cg_f8_tabletop`). Its seam is brought to the
+     centre line, and it is cut to the opening plus 0.45 under the roots. A separately painted
+     plain board loses the design's spread of colour: do not use one.
+   - The roots cast a shadow on the wood along their inner edge: a dark line right at the edge
+     and a soft one further in. It is baked into `frame.png`. `--shadow=1.3` makes it stronger.
+   - Prints how much of each card place is on open board and writes
+     `ASSETS/surround_check.png`: board, roots, line and card places as the screen shows them.
+     Look at this before any game render.
+   - `--colour` matches each picture to the design at the same screen spots, then takes the
+     game's light out again (tone curve from `tools/light_lut.npy`, light from the ground's sun,
+     ambient and shade), without a render. The check picture has that light put back on.
+
+## Pieces cut straight out of the design (forest08, the current way)
+
+Every repaint in ChatGPT drifts: grainier bark and wood, a lost gold inner line, a different
+centre line. So nothing is repainted. The card-free design (`GROUND/flat/concept_clean.png`:
+the design's own pixels, ChatGPT's only where cards and buttons were) is cut into pieces.
+
+`python tools/design_split.py GROUND --colour`
+
+- `table.png`: the wood, found by its smoothness, carried on a little under the other pieces.
+  It keeps the design's own light, colour spread and the roots' shadow.
+- `frame.png`: everything round the wood: roots, plants, the gold inner line, the pointers.
+- `line.png`: the centre line with its ornament, from pointer to pointer. It replaces
+  `board.divider` and `board.center`.
+- The design's centre line is brought to the table's centre line (z = 0); the parts above and
+  below are stretched to fit (forest08: x0.966 and x1.025).
+- All three lie on the ground through the camera backwards, each source pixel resampled once,
+  so the game shows the design edge to edge at 16:9. Past that the frame is mirrored for 7% and
+  fades out.
+- `--colour` takes the game's light out of each piece (see above). `--edge=` sets how hard an
+  edge ends the wood (8).
+- It prints the card places' share of open board and writes `ASSETS/split_check.png` (with
+  the card places) and `split_check_plain.png`. Compare these with the design before any render.
+

@@ -33,8 +33,9 @@ extends Node3D
 ##             {top, bottom: the floor picture of the opponent's half and of the player's
 ##              (each is cropped to cover all of that half the camera sees, so nothing is
 ##              cut off at the top of the screen); floor_tint, floor_gain, floor_curve (above 1: deeper darks), edge_dark;
-##              divider: {t, h, gain, pulse, glow, glow_h, glow_gain}: a strip lying
-##              across the centre line, `h` tall, its picture repeated along it;
+##              divider: {t, h, w, gain, pulse, glow, glow_h, glow_gain}: a strip lying
+##              across the centre line, `h` tall, its picture repeated along it, `w` long
+##              (default: the whole view);
 ##              center: {t, s, gain, pulse, glow, glow_size, glow_gain, lift}: a piece
 ##              lying on the middle of the divider; table, below}. The side decorations
 ##              are `props`.
@@ -44,7 +45,8 @@ extends Node3D
 ##             the picture (0..1 from the top), set between the two Active creatures; the
 ##             floor darkens into its shadow (`shadow` how dark, `blur` how far it fades).
 ##   props     standing sprites [{t, x, z, h, sway, gain, curve, pulse, flip, glow}]: `h` is the
-##             height in table units, `glow` a colour for a soft light around it. Or
+##             height in table units, `glow` a colour for a soft light around it (with
+##             `glow_floor` lying on the floor around its foot instead of over it). Or
 ##             placed as in a concept painting: `at` [x, y] is where the bottom middle of
 ##             the picture is on a 1920 x 1080 screen and `px` its height there in pixels.
 ##             `shadow` scales its shadow (0: none): a round patch under its base, the
@@ -55,8 +57,9 @@ extends Node3D
 ##             its foot's own shape that many pixels (of 1080) straight under it in place
 ##             of both (see _drop_shadow); `sort` draws it over (higher)
 ##             or under (lower) the props around it
-##   decals    sprites lying on the floor [{t, x, z, s, sz, rot, gain, pulse, a}]: `s` is
-##             the width, `sz` stretches the depth
+##   decals    sprites lying on the floor [{t, x, z, s, sz, rot, gain, pulse, a, glow, under}]:
+##             `s` is the width, `sz` stretches the depth, `glow` a colour lighting the floor
+##             around it, `under` keeps it (and its glow) below a board's table top
 ##   rays      shafts of light [{x, z, w, h, rot, a}]
 ##   fireflies {n, color, area: [x, z half-sizes]}
 ##   flyers    creatures circling [{t, x, z, r, s, speed}]
@@ -345,7 +348,7 @@ func _divider(k: Dictionary, left: Vector3, glow: Color) -> void:
 	if tex == null:
 		return
 	var h := float(k.get("h", 0.5))
-	var w := absf(left.x) * 2.0 + 2.0
+	var w := float(k.w) if k.has("w") else absf(left.x) * 2.0 + 2.0
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/board_strip.gdshader")
 	m.set_shader_parameter("tex", tex)
@@ -449,8 +452,15 @@ func _prop(k: Dictionary) -> void:
 		_contact_shadow(k, tex, mi.position, w, h, shade * float(k.get("rim", 1.0)))
 	if k.has("glow"):
 		var g := _quad(Vector2(w, w) * float(k.get("glow_size", 2.2)), _light_like("res://shaders/ground_light.gdshader", "soft", Color.html(k.glow), float(k.get("glow_gain", 0.5)), 0.25))
-		g.basis = _cam_basis
-		g.position = base + _cam_basis.y * (h * 0.55) + _cam_basis.z * 0.05
+		if k.get("glow_floor", false):
+			# Light pooled on the floor around its foot, under the picture and under a
+			# board's table top (y 0.002), not over them.
+			g.rotation.x = -PI / 2
+			g.position = base + Vector3(0.0, 0.0015, 0.0)
+			g.sorting_offset = -1.0
+		else:
+			g.basis = _cam_basis
+			g.position = base + _cam_basis.y * (h * 0.55) + _cam_basis.z * 0.05
 
 
 ## The shadow under a standing prop at `base`, `w` by `h`: a soft round patch as wide as its
@@ -577,11 +587,14 @@ func _decal(k: Dictionary) -> void:
 	var s := float(k.get("s", 1.0))
 	var mi := _quad(Vector2(s, s * float(k.get("sz", 1.0)) * tex.get_height() / float(tex.get_width())), _sprite_mat(k, "res://shaders/ground_sprite.gdshader"))
 	mi.rotation = Vector3(-PI / 2, deg_to_rad(float(k.get("rot", 0.0))), 0)
-	mi.position = Vector3(float(k.x), 0.004 + 0.00004 * _n + float(k.get("lift", 0.0)), float(k.z))
+	# `under`: between the floor and the table top (y 0.002), so the table covers it.
+	var under: bool = k.get("under", false)
+	var y := 0.0008 + 0.000004 * _n if under else 0.004 + 0.00004 * _n + float(k.get("lift", 0.0))
+	mi.position = Vector3(float(k.x), y, float(k.z))
 	if k.has("glow"):
 		var g := _quad(Vector2(s, s) * float(k.get("glow_size", 2.4)), _light_like("res://shaders/ground_light.gdshader", "soft", Color.html(k.glow), float(k.get("glow_gain", 0.5)), 0.25))
 		g.rotation.x = -PI / 2
-		g.position = mi.position + Vector3(0, 0.01, 0)
+		g.position = mi.position + Vector3(0, 0.0006 if under else 0.01, 0)
 
 
 ## A shaft of light slanting across the table.

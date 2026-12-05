@@ -33,7 +33,7 @@ extends RefCounted
 ## Sigils each side lays out (a full duel has Game.PRIZES).
 const PRIZES := 4
 ## The battleground the lesson is played on.
-const GROUND := "forest"
+const GROUND := "hall"
 ## Whose picture the teacher's window shows.
 const PROFESSOR := "High Archivist Oriel"
 

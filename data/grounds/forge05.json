@@ -1,0 +1,370 @@
+{
+ "id": "forge05",
+ "name": "Molten Forge 05",
+ "shade": "#e8dcd6",
+ "sky": "#10070e",
+ "sun": "#ffdcc0",
+ "ambient": "#d8a898",
+ "mid_color": "#ff8a3a",
+ "light": {
+  "dir": [
+   -62,
+   180
+  ],
+  "shadow": 0.35
+ },
+ "shadow_dir": [
+  0,
+  0.12
+ ],
+ "board": {
+  "top": "floor",
+  "bottom": "floor",
+  "tile": 5.0,
+  "floor_gain": 1.0,
+  "edge_dark": 0.0,
+  "table": {
+   "t": "table",
+   "w": 14.69,
+   "d": 9.9,
+   "mid": 0.5,
+   "gain": 1.0,
+   "shadow": 0.5,
+   "blur": 0.3
+  },
+  "divider": {
+   "t": "divider",
+   "h": 0.2,
+   "w": 14.3,
+   "gain": 0.8,
+   "glow_gain": 0.0
+  },
+  "center": {
+   "t": "medallion",
+   "s": 1.1,
+   "gain": 1.0,
+   "pulse": 0.12,
+   "glow": "#ff7a2a",
+   "glow_size": 1.0,
+   "glow_gain": 0.12
+  }
+ },
+ "decals": [
+  {
+   "t": "lava0",
+   "x": -8.6,
+   "z": -0.9,
+   "s": 1.3,
+   "rot": 30,
+   "gain": 1.4,
+   "pulse": 0.25,
+   "under": true,
+   "glow": "#ff5a1a",
+   "glow_gain": 0.18,
+   "glow_size": 1.4
+  },
+  {
+   "t": "lava2",
+   "x": -9.3,
+   "z": 1.9,
+   "s": 1.2,
+   "rot": 0,
+   "gain": 1.4,
+   "pulse": 0.25,
+   "under": true,
+   "glow": "#ff5a1a",
+   "glow_gain": 0.18,
+   "glow_size": 1.4
+  },
+  {
+   "t": "lava5",
+   "x": -8.5,
+   "z": 4.3,
+   "s": 1.7,
+   "rot": 75,
+   "gain": 1.4,
+   "pulse": 0.25,
+   "under": true,
+   "glow": "#ff5a1a",
+   "glow_gain": 0.18,
+   "glow_size": 1.4
+  },
+  {
+   "t": "lava3",
+   "x": -8.3,
+   "z": -4.3,
+   "s": 1.6,
+   "rot": 0,
+   "gain": 1.4,
+   "pulse": 0.25,
+   "under": true,
+   "glow": "#ff5a1a",
+   "glow_gain": 0.18,
+   "glow_size": 1.4
+  },
+  {
+   "t": "lava5",
+   "x": -4.6,
+   "z": 5.3,
+   "s": 2.4,
+   "rot": 0,
+   "gain": 1.4,
+   "pulse": 0.25,
+   "under": true,
+   "glow": "#ff5a1a",
+   "glow_gain": 0.18,
+   "glow_size": 1.4
+  },
+  {
+   "t": "lava4",
+   "x": 0.8,
+   "z": 5.45,
+   "s": 2.2,
+   "rot": 8,
+   "gain": 1.4,
+   "pulse": 0.25,
+   "under": true,
+   "glow": "#ff5a1a",
+   "glow_gain": 0.18,
+   "glow_size": 1.4
+  },
+  {
+   "t": "lava3",
+   "x": -1.9,
+   "z": 5.65,
+   "s": 1.4,
+   "rot": 0,
+   "gain": 1.4,
+   "pulse": 0.25,
+   "under": true,
+   "glow": "#ff5a1a",
+   "glow_gain": 0.18,
+   "glow_size": 1.4
+  },
+  {
+   "t": "lava6",
+   "x": 5.4,
+   "z": 5.35,
+   "s": 2.0,
+   "rot": 0,
+   "gain": 1.4,
+   "pulse": 0.25,
+   "under": true,
+   "glow": "#ff5a1a",
+   "glow_gain": 0.18,
+   "glow_size": 1.4
+  },
+  {
+   "t": "lava5",
+   "x": -3.6,
+   "z": -5.15,
+   "s": 2.0,
+   "rot": 180,
+   "gain": 1.4,
+   "pulse": 0.25,
+   "under": true,
+   "glow": "#ff5a1a",
+   "glow_gain": 0.18,
+   "glow_size": 1.4
+  },
+  {
+   "t": "lava4",
+   "x": 2.6,
+   "z": -5.1,
+   "s": 1.8,
+   "rot": 175,
+   "gain": 1.4,
+   "pulse": 0.25,
+   "under": true,
+   "glow": "#ff5a1a",
+   "glow_gain": 0.18,
+   "glow_size": 1.4
+  },
+  {
+   "t": "lava1",
+   "x": 6.4,
+   "z": -5.05,
+   "s": 1.3,
+   "rot": 0,
+   "gain": 1.4,
+   "pulse": 0.25,
+   "under": true,
+   "glow": "#ff5a1a",
+   "glow_gain": 0.18,
+   "glow_size": 1.4
+  },
+  {
+   "t": "lava7",
+   "x": 8.6,
+   "z": -4.0,
+   "s": 1.8,
+   "rot": 0,
+   "gain": 1.4,
+   "pulse": 0.25,
+   "under": true,
+   "glow": "#ff5a1a",
+   "glow_gain": 0.18,
+   "glow_size": 1.4
+  },
+  {
+   "t": "lava6",
+   "x": 8.1,
+   "z": -0.5,
+   "s": 1.4,
+   "rot": 90,
+   "gain": 1.4,
+   "pulse": 0.25,
+   "under": true,
+   "glow": "#ff5a1a",
+   "glow_gain": 0.18,
+   "glow_size": 1.4
+  },
+  {
+   "t": "lava0",
+   "x": 8.7,
+   "z": 2.0,
+   "s": 1.2,
+   "rot": -30,
+   "gain": 1.4,
+   "pulse": 0.25,
+   "under": true,
+   "glow": "#ff5a1a",
+   "glow_gain": 0.18,
+   "glow_size": 1.4
+  },
+  {
+   "t": "lava4",
+   "x": 8.3,
+   "z": 4.4,
+   "s": 1.6,
+   "rot": 100,
+   "gain": 1.4,
+   "pulse": 0.25,
+   "under": true,
+   "glow": "#ff5a1a",
+   "glow_gain": 0.18,
+   "glow_size": 1.4
+  },
+  {
+   "t": "lava2",
+   "x": 9.4,
+   "z": -2.3,
+   "s": 1.3,
+   "rot": 0,
+   "gain": 1.4,
+   "pulse": 0.25,
+   "under": true,
+   "glow": "#ff5a1a",
+   "glow_gain": 0.18,
+   "glow_size": 1.4
+  }
+ ],
+ "props": [
+  {
+   "t": "furnace",
+   "at": [
+    36.2,
+    389.5
+   ],
+   "px": 398.7,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8,
+   "glow": "#ff7a2a",
+   "glow_gain": 0.3,
+   "glow_size": 1.2,
+   "glow_floor": true
+  },
+  {
+   "t": "furnace_fire",
+   "at": [
+    36.2,
+    389.5
+   ],
+   "px": 398.7,
+   "shadow": 0.0,
+   "gain": 1.25,
+   "pulse": 0.18,
+   "sort": 1
+  },
+  {
+   "t": "tongs",
+   "at": [
+    88.9,
+    606.1
+   ],
+   "px": 241.9,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8
+  },
+  {
+   "t": "barrel",
+   "at": [
+    63.6,
+    762.2
+   ],
+   "px": 161.0,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8
+  },
+  {
+   "t": "barrel_water",
+   "at": [
+    63.6,
+    762.2
+   ],
+   "px": 161.0,
+   "shadow": 0.0,
+   "pulse": 0.08,
+   "sort": 1,
+   "gain": 0.85
+  },
+  {
+   "t": "anvil",
+   "at": [
+    1823.0,
+    331.9
+   ],
+   "px": 208.1,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8
+  },
+  {
+   "t": "hammer",
+   "at": [
+    1824.4,
+    553.4
+   ],
+   "px": 208.1,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8
+  },
+  {
+   "t": "barrel_r",
+   "at": [
+    1855.0,
+    753.8
+   ],
+   "px": 174.4,
+   "shadow": 0.5,
+   "rim": 0.0,
+   "foot_core": 0.8
+  },
+  {
+   "t": "barrel_r_water",
+   "at": [
+    1855.0,
+    753.8
+   ],
+   "px": 174.4,
+   "shadow": 0.0,
+   "pulse": 0.08,
+   "sort": 1,
+   "gain": 0.85
+  }
+ ]
+}

@@ -485,7 +485,7 @@ func process(dt: float) -> void:
 		if _shot_t >= g.shot_next:
 			g.shot_next += g.shot_dt
 			var img := g.get_viewport().get_texture().get_image()
-			img.resize(1120, 630, Image.INTERPOLATE_BILINEAR)
+			img.resize(roundi(630.0 * img.get_width() / img.get_height()), 630, Image.INTERPOLATE_BILINEAR)
 			img.save_png("%s/shot_%03d.png" % [g.shot_dir, _shot_i])
 			_shot_i += 1
 		if _shot_t >= g.shot_end:
