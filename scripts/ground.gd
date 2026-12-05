@@ -12,8 +12,9 @@ extends Node3D
 ##   sky       colour behind everything            ambient   colour of the fill light
 ##   sun       colour of the sun
 ##   light     {dir: [pitch, yaw] in degrees, shadow: 0 to 1}: where the sun stands (default
-##             [-58, 28]: the cards' shadows fall away up the screen; [-62, 180] straight
-##             down it) and how dark the shadows of the cards are (1 full)
+##             [-58, 28]: the cards' shadows fall away up the screen; [-80, 201] down it,
+##             a little to the right, and short, as a full deck stands tall) and how dark the shadows of
+##             the cards are (1 full)
 ##   shadow_dir which way the table's and the props' shadows fall [x, z] (default
 ##             [0.08, 0.14]); for the table also how far, in table units
 ##   floor     a picture (3:2) to lie on the table in place of the stone one, with

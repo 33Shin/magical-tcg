@@ -116,7 +116,12 @@ on the centre line and reports how much of each card place is on open board (all
 100%).
 
 **Shadows** are weak and fall straight down, all in one direction:
-- `light` {dir [-62, 180], shadow 0.35}.
+- `light` {dir [-80, 201], shadow 0.35}. The sun stands high so that a deck's shadow stays
+  short: a full deck is 0.72 high, and its shadow is 0.13 long at 80° (0.39 at 62°). It is
+  turned 21° off straight down the screen, so the shadow leans right: a full deck shows 5%
+  of its width in shadow on its right side. The table
+  and floor are lit by it, so their `gain` and `floor_gain` are 0.92 where they were 1 at 62°;
+  `design_split.py` moves a ground set up for a lower sun by itself.
 - `shadow_dir` [0, 0.12].
 - Props: `shadow` about 0.5, `rim` 0 (the contact rim shows as a dark square on bright floors).
 - Check the shadows of the card piles too.
@@ -426,6 +431,11 @@ the design's own pixels, ChatGPT's only where cards and buttons were) is cut int
   touch the frame or the line otherwise stay on the frame as flat chunks of table. The wood is
   grown into whatever beside it has the wood's own colour, lit or not. Gold of the wood's colour
   is taken too (forest02's near rim spike), so limit it to the half that has such patches.
+- `--bridge=9` with `--grow` (forest05): fine gold lines inlaid in the table (corner
+  flourishes) fence off pockets of table against the frame, which then come out as ragged
+  wedges on the frame. With `--bridge` the growth steps over lines up to that many pixels
+  wide (odd number). It stays inside the hollows of the wood first found, plus 12 px, so it
+  cannot step over a rail into bark of the table's colour.
 - `--light-r=40` (forest02): how wide the wood is smoothed to find the patches (70). Smaller
   leaves a wide soft glow on the table and takes only the dapples.
 - `--debug` writes `assets/split_wood.png`, the wood found, to lay over the design.

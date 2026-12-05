@@ -7,8 +7,8 @@
  "ambient": "#c6c0d6",
  "light": {
   "dir": [
-   -62,
-   180
+   -80,
+   201
   ],
   "shadow": 0.35
  },
@@ -16,14 +16,14 @@
   "top": "floor",
   "bottom": "floor",
   "tile": 5.0,
-  "floor_gain": 1.0,
+  "floor_gain": 0.9199,
   "edge_dark": 0.0,
   "table": {
    "t": "table",
    "w": 14.831,
    "d": 9.875,
    "mid": 0.5012,
-   "gain": 1.0,
+   "gain": 0.9199,
    "shadow": 0.4,
    "blur": 0.3
   },
