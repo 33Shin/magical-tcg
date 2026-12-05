@@ -454,6 +454,14 @@ the design's own pixels, ChatGPT's only where cards and buttons were) is cut int
   own colour, comes along with the ornament where no hard edge parts them. What can be
   reached from outside without crossing an edge that strong is peeled off. Too high and
   the ornament itself breaks up (forest09: wings lost at 26, the star at 32).
+- `--glow` (forge05): what glows in the frame (lava, a furnace's fire, embers) breathes.
+  40% of its light is taken off the frame and put in `glow.png`, a picture of light the
+  game adds back (`add`) and lets swell and sink (`pulse` 0.45). At rest the two together
+  are the design. Only with `--colour`. Orange far redder than green counts, and yellow
+  as bright as the picture goes; lit copper and red wood are too dull to count.
+- A leftover of the design's own buttons in `flat/concept_clean.png` (forge05 had the
+  ghost of one in the top right corner) is painted over with floor from beside it before
+  cutting; the picture as it was is kept next to it (`concept_clean_with_button.png`).
 - `--bridge=9` with `--grow` (forest05): fine gold lines inlaid in the table (corner
   flourishes) fence off pockets of table against the frame, which then come out as ragged
   wedges on the frame. With `--bridge` the growth steps over lines up to that many pixels
