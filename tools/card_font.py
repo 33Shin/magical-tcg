@@ -5,13 +5,15 @@
 Titles (names, stage, HP, type line, footer) are in Almendra Bold, used as it is. The
 rules, attack names and flavour text are in Noto Serif, which comes as one variable font
 of several MB: this cuts the three styles the cards use (Regular, SemiBold, Italic) out
-of it as plain fonts, keeping the Latin characters (with accents, for when card text is
-translated) and punctuation, and writes
+of it as plain fonts (and SemiBold Italic, for card names in rules text), keeping the
+Latin characters (with accents, for when card text is translated) and punctuation, and
+writes
 
     art/fonts/Almendra-Bold.ttf
     art/fonts/NotoSerif-Card-Regular.ttf
     art/fonts/NotoSerif-Card-SemiBold.ttf
     art/fonts/NotoSerif-Card-Italic.ttf
+    art/fonts/NotoSerif-Card-SemiBoldItalic.ttf
 
 The source fonts are downloaded into art/fonts/src/ the first time (ignored by git and by
 Godot). Both are under the SIL Open Font License 1.1: art/fonts/OFL-Almendra.txt and
@@ -36,6 +38,7 @@ STYLES = {
     "NotoSerif-Card-Regular.ttf": ("NotoSerif-VF.ttf", 400),
     "NotoSerif-Card-SemiBold.ttf": ("NotoSerif-VF.ttf", 600),
     "NotoSerif-Card-Italic.ttf": ("NotoSerif-Italic-VF.ttf", 400),
+    "NotoSerif-Card-SemiBoldItalic.ttf": ("NotoSerif-Italic-VF.ttf", 600),
 }
 # Latin with every accent, combining marks, and the general punctuation and symbol blocks.
 KEEP = [(0x20, 0x24F), (0x300, 0x36F), (0x1E00, 0x1EFF), (0x2000, 0x2BFF)]

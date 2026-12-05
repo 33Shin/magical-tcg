@@ -108,15 +108,25 @@ func open_menu(c: Card) -> void:
 	# The ability first, then the attacks: the order they are printed on the card.
 	for i in g.rules.attacks_of(c).size():
 		items.append(_attack_entry(c, i, is_active))
-	var cost := g.rules.retreat_cost(0)
-	var pay := tr("free") if cost == 0 else tr("pay %d Aether") % cost
-	if is_active:
-		items.append({"id": "retreat", "kind": "action", "name": tr("Withdraw"), "text": pay, "on": g.rules.can_retreat(0)})
-	else:
-		items.append({"id": "swap", "kind": "action", "name": tr("Promote"), "text": tr("withdraw, %s") % pay, "on": g.rules.can_retreat(0)})
+	# Every card bound to it, shown small beside the button that lists them.
+	var bound: Array = []
+	for u: Card in c.under:
+		bound.append(g.faces[u.data.name])
+	if c.tool != null:
+		bound.append(g.faces[c.tool.data.name])
+	for e: Card in c.attached + c.charms:
+		bound.append(g.faces[e.data.name])
+	items.append({"id": "view", "kind": "action", "name": tr("Bound cards"), "text": "", "on": true, "cards": bound})
 	if c.data.get("token", false):
 		items.append({"id": "discard", "kind": "action", "name": tr("Discard from play"), "text": "", "on": g.rules.can_act() and g.rules.creatures(0).size() > 1})
-	items.append({"id": "view", "kind": "action", "name": tr("Bound cards"), "text": "", "on": true})
+	# Only the Vanguard withdraws; the Reserve creature to send in is picked after.
+	if is_active:
+		var cost := g.rules.retreat_cost(0)
+		var pay := tr("free") if cost == 0 else tr("pay %d Aether") % cost
+		var pips: Array = []
+		pips.resize(cost)
+		pips.fill("any")
+		items.append({"id": "retreat", "kind": "action", "name": tr("Withdraw"), "text": pay, "on": g.rules.can_retreat(0), "cost": pips})
 	var at: Vector2 = g.cam.unproject_position(c.home[0]) + Vector2(110, -240)
 	g.hud.show_actions(c.data.name, tr("%d / %d HP") % [c.hp, c.max_hp], items, at, DB.col(c.data.elem))
 	g.refresh()

@@ -40,6 +40,9 @@ var under: Array = []
 var host: Card = null
 ## Gear card attached to this creature.
 var tool: Card = null
+## Short-lived Tactic cards bound to this creature (Ruby Spur, Aegis Brooch ...). Each
+## is discarded at the end of the turn of the player its `ends` meta names.
+var charms: Array = []
 ## HP when undamaged (the printed HP plus any Gear bonus).
 var max_hp := 0
 ## Special Conditions. Poison and burn stack with anything; `cond` holds the one of

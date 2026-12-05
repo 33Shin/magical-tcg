@@ -53,6 +53,7 @@ func field_cards() -> Array:
 			out.append(c)
 			out.append_array(c.attached)
 			out.append_array(c.under)
+			out.append_array(c.charms)
 			if c.tool != null:
 				out.append(c.tool)
 	return out

@@ -625,6 +625,10 @@ func _place_stack(c: Card, base: Vector3, s: float, dur: float, skip: Card) -> v
 		_send(e, pos, s * ENERGY_K, dur, skip)
 	if c.tool != null:
 		_send(c.tool, base + Vector3(-0.52 * s, 0.012, 0.12 * s), s * ENERGY_K, dur, skip)
+	# Short-lived Tactic cards bound to it fan out further left, past the Gear.
+	var k0 := 1 if c.tool != null else 0
+	for i in c.charms.size():
+		_send(c.charms[i], base + Vector3(-(0.52 + 0.17 * (k0 + i)) * s, 0.012 + i * Game.CARD_STEP, 0.12 * s), s * ENERGY_K, dur, skip)
 	var away := 1.0 if base.z > 0.0 else -1.0
 	for j in nu:
 		var u: Card = c.under[j]

@@ -219,12 +219,14 @@ func evolve(p: int, c: Card, t: Card) -> void:
 	c.under.append(t)
 	c.attached = t.attached
 	c.tool = t.tool
+	c.charms = t.charms
 	c.shield = t.shield
 	var taken: int = t.max_hp - t.hp
 	t.attached = []
 	t.under = []
+	t.charms = []
 	reset_unit(t)
-	for e: Card in c.attached:
+	for e: Card in c.attached + c.charms:
 		e.host = c
 	if c.tool != null:
 		c.tool.host = c
@@ -687,8 +689,10 @@ func devolve(c: Card, to := "hand") -> Card:
 	t.under = c.under.slice(0, c.under.size() - 1)
 	t.attached = c.attached
 	var gear: Card = c.tool
+	t.charms = c.charms
 	c.attached = []
 	c.under = []
+	c.charms = []
 	if pl.active == c:
 		pl.active = t
 		t.zone = "active"
@@ -699,7 +703,7 @@ func devolve(c: Card, to := "hand") -> Card:
 	reset_unit(t)
 	t.host = null
 	t.set_labels(true)
-	for e: Card in t.attached:
+	for e: Card in t.attached + t.charms:
 		e.host = t
 	for u: Card in t.under:
 		u.host = t
@@ -730,7 +734,7 @@ func scoop(c: Card, to := "hand") -> void:
 	var p := c.owner_id
 	var pl: Dictionary = g.P[p]
 	var basic: Card = c.under[0] if not c.under.is_empty() else c
-	var loose: Array = c.attached + c.under
+	var loose: Array = c.attached + c.under + c.charms
 	if c.tool != null:
 		loose.append(c.tool)
 	if basic != c:
@@ -742,6 +746,7 @@ func scoop(c: Card, to := "hand") -> void:
 		pl.bench.erase(c)
 	c.attached = []
 	c.under = []
+	c.charms = []
 	g.journal.note(tr("%s leaves play") % c.data.name, c)
 	g.sfx("swing", -6.0, 0.8)
 	for e: Card in loose + [basic]:
@@ -772,7 +777,7 @@ func discard_token(c: Card) -> void:
 	g.busy += 1
 	if g.online and p == 0:
 		g.net.send(["toss", c.net_id])
-	var loose: Array = c.attached.duplicate()
+	var loose: Array = c.attached + c.charms
 	if c.tool != null:
 		loose.append(c.tool)
 	if pl.active == c:
@@ -780,6 +785,7 @@ func discard_token(c: Card) -> void:
 	else:
 		pl.bench.erase(c)
 	c.attached = []
+	c.charms = []
 	g.journal.note(tr("P%d discards %s from play") % [p, c.data.name], c)
 	g.sfx("tap", -6.0, 0.9)
 	for e: Card in loose:

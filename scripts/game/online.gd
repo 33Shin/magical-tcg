@@ -217,7 +217,7 @@ func state_id() -> String:
 			return []
 		var marks: Array = c.marks.keys()
 		marks.sort()
-		return [c.net_id, c.data.name, c.hp, c.max_hp, c.poison, c.burn, c.cond, c.shield, marks, ids.call(c.attached), ids.call(c.under), c.tool.net_id if c.tool != null else ""]
+		return [c.net_id, c.data.name, c.hp, c.max_hp, c.poison, c.burn, c.cond, c.shield, marks, ids.call(c.attached), ids.call(c.under), c.tool.net_id if c.tool != null else "", ids.call(c.charms)]
 	var all: Array = [str(g.rng.state), g.field.net_id if g.field != null else ""]
 	for p: int in g.seats():
 		var pl: Dictionary = g.P[p]
