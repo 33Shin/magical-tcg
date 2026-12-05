@@ -1,0 +1,293 @@
+class_name LoadingScreen
+extends CanvasLayer
+## The screen shown while the game loads: a card being painted on an artist's desk, the
+## paint front crossing its picture as loading goes on (the painting is the progress: there
+## is no bar), and a tip note beside it. Built from separate pieces in art/ui/loading (the design is
+## art/preview/concepts/loading/tips/tip_A_note_on_desk_1.png without its logo and bar; the
+## sources and the script that cut them are in art/sheets/ui_loading).
+##
+## It lives under the tree's root, not in the game scene, so it stays up while the scene
+## is loaded again after a game:
+##     LoadingScreen.open(get_tree())          show it (at once, or fading in with `fade`)
+##     LoadingScreen.progress(0.4)             how far loading has got, 0..1
+##     await LoadingScreen.close()             finish the painting; returns when it is
+##                                             done, and the screen fades out a frame later,
+##                                             over whatever was put up in that frame
+
+## Emitted when the screen covers everything (at once, or after fading in).
+signal shown
+## Emitted when, after close(), the painting is finished; the fade out starts a frame later.
+signal painted
+
+## The size the design is laid out in; the whole screen is scaled to cover the window.
+const SIZE := Vector2(1672, 941)
+const LAYER := 120
+## Each piece: its centre in the design, its width there and its tilt in degrees.
+const CARD_AT := [Vector2(606, 465), 585.0, -9.12]
+const NOTE_AT := [Vector2(1282, 470), 681.0, 3.25]
+## Where a shadow falls from its piece, in design pixels, and how dark it is.
+const SHADOW_OFF := Vector2(7, 13)
+const SHADOW_A := 0.6
+## The shadow pictures are this many pixels larger than their piece on every side.
+const SHADOW_PAD := 57.0
+## In the pieces' own pixels: the card's art window, the note's title strip and text box.
+const ART_BOX := Rect2(43, 40, 775, 681)
+const STRIP_BOX := Rect2(320, 33, 1025, 147)
+const TEXT_BOX := Rect2(150, 232, 1277, 590)
+const GOLD := Color(0.96, 0.82, 0.47)
+const INK := Color(0.14, 0.11, 0.09)
+## How fast the shown progress may catch up with the real one, per second: a whole
+## painting takes at least this long to fill.
+const CATCH_UP := 1.6
+const FADE := 0.35
+
+## The tips, one shown at random each time.
+const TIPS := [
+	"Once per turn, you may swap your Vanguard with a Reserve creature by paying its withdraw cost.", #i18n
+	"You may bind one Crystal each turn. It stays with that creature and gives it Aether.", #i18n
+	"Attacking ends your turn, so play your Tactics and bind your Crystal first.", #i18n
+	"Play as many Cantrips as you like, but only one Divine each turn.", #i18n
+	"Each creature you defeat breaks a Sigil. Break your last one to win.", #i18n
+	"A Prime creature is stronger, but gives up 2 Sigils when it is defeated.", #i18n
+	"A creature takes double damage from the element it is weak to.", #i18n
+	"A creature cannot ascend on the turn it was summoned.", #i18n
+	"The Duelist who goes first cannot attack on their first turn.", #i18n
+	"If you have no creatures left in play, you lose. Keep one or two in your Reserve.", #i18n
+	"An ascended creature keeps its damage, its Crystals and its Relic.", #i18n
+	"If you must draw at the start of your turn and your deck is empty, you lose.", #i18n
+	"Native creatures have no element: most pay for their attacks with Raw Aether, which any Crystal gives.", #i18n
+	"Anyone may look through the Ashes, where spent and defeated cards go.", #i18n
+]
+
+static var _live: LoadingScreen = null
+
+var _root: Control
+var _stage: Control
+var _art_mat: ShaderMaterial
+## The card's picture and the tip's text (tools/loading_shot.gd sets them for its pictures).
+var art_rect: TextureRect
+var tip_label: Label
+## The real progress, and the one shown (which follows it at CATCH_UP).
+var _target := 0.0
+var _shown := 0.0
+var _closing := false
+var _fading := false
+var _last_ms := 0
+
+
+## Show the loading screen (or keep the one already up). With `fade` it fades in over
+## what is on screen; otherwise it covers the screen from its first frame.
+static func open(tree: SceneTree, fade := false) -> LoadingScreen:
+	if is_instance_valid(_live) and not _live._fading:
+		_live._closing = false
+		return _live
+	if is_instance_valid(_live):
+		_live.queue_free()
+	var ls := LoadingScreen.new()
+	ls.set_meta("fade", fade)
+	_live = ls
+	# The game scene may be setting itself up under the root right now: join it after.
+	tree.root.add_child.call_deferred(ls)
+	return ls
+
+
+static func progress(f: float) -> void:
+	if is_instance_valid(_live):
+		_live._target = maxf(_live._target, clampf(f, 0.0, 1.0))
+
+
+## Loading is done: the painting finishes (await the signal returned to know when), then
+## the screen fades away. Only while is_up().
+static func close() -> Signal:
+	_live._target = 1.0
+	_live._closing = true
+	return _live.painted
+
+
+static func is_up() -> bool:
+	return is_instance_valid(_live)
+
+
+func _ready() -> void:
+	layer = LAYER
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_root = Control.new()
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_root)
+	var under := ColorRect.new()
+	under.color = Color(0.1, 0.05, 0.02)
+	under.set_anchors_preset(Control.PRESET_FULL_RECT)
+	under.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(under)
+	_stage = Control.new()
+	_stage.size = SIZE
+	_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_stage)
+	get_viewport().size_changed.connect(_fit)
+	_fit()
+	_build()
+	_last_ms = Time.get_ticks_msec()
+	if get_meta("fade", false):
+		_root.modulate.a = 0.0
+		var tw := create_tween()
+		tw.tween_property(_root, "modulate:a", 1.0, FADE)
+		tw.finished.connect(func() -> void: shown.emit())
+	else:
+		shown.emit.call_deferred()
+
+
+func _exit_tree() -> void:
+	if _live == self:
+		_live = null
+
+
+## Scale the design to cover the window, centred, whatever the window's shape.
+func _fit() -> void:
+	var vs := get_viewport().get_visible_rect().size
+	var s := maxf(vs.x / SIZE.x, vs.y / SIZE.y)
+	_stage.scale = Vector2(s, s)
+	_stage.position = (vs - SIZE * s) / 2.0
+
+
+func _build() -> void:
+	var desk := _picture(_stage, "loading/desk", Vector2.ZERO)
+	desk.size = SIZE
+	_shadow("loading/card_shadow", CARD_AT)
+	_shadow("loading/note_shadow", NOTE_AT)
+	# The card: a creature's own picture, half painted, under the frame.
+	var card := _piece("loading/card", CARD_AT)
+	var art := TextureRect.new()
+	art.texture = _some_art()
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	art.position = ART_BOX.position
+	art.size = ART_BOX.size
+	art.clip_contents = true
+	_art_mat = ShaderMaterial.new()
+	_art_mat.shader = load("res://shaders/sketch_reveal.gdshader")
+	art.material = _art_mat
+	card.add_child(art)
+	art_rect = art
+	_picture(card, "loading/card", Vector2.ZERO)
+	# The tip note.
+	var note := _piece("loading/note", NOTE_AT)
+	_picture(note, "loading/note", Vector2.ZERO)
+	var head := Label.new()
+	head.text = tr("Tip")
+	head.position = STRIP_BOX.position
+	head.size = STRIP_BOX.size
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	head.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	head.add_theme_font_override("font", CardFace.card_title_font())
+	head.add_theme_font_size_override("font_size", 120)
+	head.add_theme_color_override("font_color", GOLD)
+	note.add_child(head)
+	var body := Label.new()
+	body.text = tr(TIPS.pick_random())
+	body.position = TEXT_BOX.position
+	body.size = TEXT_BOX.size
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	body.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var f := CardFace.card_strong_font()
+	body.add_theme_font_override("font", f)
+	body.add_theme_font_size_override("font_size", _fit_size(f, body.text, 90, 48))
+	body.add_theme_constant_override("line_spacing", -6)
+	body.add_theme_color_override("font_color", INK)
+	note.add_child(body)
+	tip_label = body
+	_show(0.0)
+
+
+## Show tip `text` (already translated), at the largest size that fits the note.
+func set_tip(text: String) -> void:
+	tip_label.text = text
+	tip_label.add_theme_font_size_override("font_size", _fit_size(tip_label.get_theme_font("font"), text, 90, 48))
+
+
+## The largest font size from `big` down to `least` at which `text` fits the text box.
+func _fit_size(f: Font, text: String, big: int, least: int) -> int:
+	var sz := big
+	while sz > least:
+		var need := f.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, TEXT_BOX.size.x, sz,
+				-1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND)
+		if need.y <= TEXT_BOX.size.y and need.x <= TEXT_BOX.size.x:
+			break
+		sz -= 4
+	return sz
+
+
+## A picture from art/ui at its own size, added to `parent` at `at`.
+func _picture(parent: Control, name: String, at: Vector2) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = UiKit.tex(name)
+	t.position = at
+	if t.texture != null:
+		t.size = t.texture.get_size()
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(t)
+	return t
+
+
+## A holder for a piece, in that piece's own pixels, placed and tilted as the design has it.
+func _piece(name: String, at: Array) -> Control:
+	var t := UiKit.tex(name)
+	var sz := t.get_size() if t != null else Vector2(100, 100)
+	var c := Control.new()
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.size = sz
+	c.pivot_offset = sz / 2.0
+	var s: float = at[1] / sz.x
+	c.scale = Vector2(s, s)
+	c.position = (at[0] as Vector2) - sz / 2.0
+	c.rotation_degrees = at[2]
+	_stage.add_child(c)
+	return c
+
+
+## A soft shadow under a piece, from its shadow picture (SHADOW_PAD larger on every side).
+func _shadow(name: String, at: Array) -> void:
+	var t := UiKit.tex(name)
+	if t == null:
+		return
+	var piece := UiKit.tex(name.trim_suffix("_shadow"))
+	var s: float = at[1] / piece.get_width()
+	var c := _piece(name, [at[0] + SHADOW_OFF, t.get_width() * s, at[2]])
+	c.modulate.a = SHADOW_A
+	_picture(c, name, Vector2.ZERO)
+
+
+## The picture of a creature that has one: a different one each time.
+func _some_art() -> Texture2D:
+	var pool := DB.CARDS.filter(func(d: Dictionary) -> bool: return d.get("type", "") == "unit")
+	pool.shuffle()
+	for d: Dictionary in pool.slice(0, 12):
+		var t := UiKit.art(d)
+		if t != null:
+			return t
+	return CardFace.placeholder_art(Color(0.3, 0.55, 1.0))
+
+
+func _process(_dt: float) -> void:
+	# Real time: the battle speed setting changes the engine's time scale.
+	var now := Time.get_ticks_msec()
+	var dt := minf((now - _last_ms) / 1000.0, 0.1)
+	_last_ms = now
+	if _shown < _target:
+		_show(minf(_target, _shown + CATCH_UP * dt))
+	if _closing and not _fading and _shown >= 1.0:
+		_fading = true
+		painted.emit()
+		# A frame for what is put up when `painted` comes to be drawn under the screen.
+		await get_tree().process_frame
+		var tw := create_tween()
+		tw.tween_property(_root, "modulate:a", 0.0, FADE)
+		tw.finished.connect(queue_free)
+
+
+func _show(f: float) -> void:
+	_shown = f
+	if _art_mat != null:
+		_art_mat.set_shader_parameter("reveal", f)

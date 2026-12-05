@@ -238,26 +238,52 @@ func _bake(vp: SubViewport) -> Texture2D:
 	return ImageTexture.create_from_image(img)
 
 
-func bake_faces() -> void:
-	var vps := {}
-	for d: Dictionary in DB.CARDS:
-		var vp := CardFace.build(d)
-		g.add_child(vp)
-		vps[d.name] = vp
+## The faces baked last, kept while the game runs: the scene is loaded again after every
+## game, and drawing every face again each time is what made the wait after a game.
+## `_kept_lang` is the language they are drawn in; `_kept_back` the back drawn when no
+## back picture could be found.
+static var _kept := {}
+static var _kept_lang := ""
+static var _kept_back: Texture2D = null
+## How many faces are drawn at once: between batches the loading screen gets a frame.
+const BAKE_BATCH := 24
+
+
+## Draw every card's face (or take the ones drawn before, in this language), calling
+## `report` with the share done after each batch.
+func bake_faces(report := Callable()) -> void:
 	# The back the player chose last time; the first one if that picture has gone.
 	g.back_tex = Card.load_back(Hud.card_back())
 	if g.back_tex == null:
 		g.back_tex = Card.load_back(Card.BACK_DEFAULT)
+	if g.back_tex == null:
+		g.back_tex = _kept_back
+	if _kept.size() == DB.CARDS.size() and _kept_lang == I18n.lang() and g.back_tex != null:
+		g.faces = _kept
+		if report.is_valid():
+			report.call(1.0)
+		return
 	var bvp: SubViewport = null
 	if g.back_tex == null:
 		bvp = _back_viewport()
 		g.add_child(bvp)
-	await g.get_tree().process_frame
-	await g.get_tree().process_frame
-	await RenderingServer.frame_post_draw
-	for k: String in vps:
-		g.faces[k] = _bake(vps[k])
-		vps[k].queue_free()
+	var n := DB.CARDS.size()
+	for i in range(0, n, BAKE_BATCH):
+		var vps := {}
+		for d: Dictionary in DB.CARDS.slice(i, i + BAKE_BATCH):
+			var vp := CardFace.build(d)
+			g.add_child(vp)
+			vps[d.name] = vp
+		await g.get_tree().process_frame
+		await g.get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		for k: String in vps:
+			g.faces[k] = _bake(vps[k])
+			vps[k].queue_free()
+		if report.is_valid():
+			report.call(float(mini(i + BAKE_BATCH, n)) / n)
+	_kept = g.faces
+	_kept_lang = I18n.lang()
 	# `--faces=<dir>` saves every baked card face as a PNG, for checking card layout.
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--faces="):
@@ -267,6 +293,7 @@ func bake_faces() -> void:
 				(g.faces[k] as Texture2D).get_image().save_png(dir.path_join(DB.slug(k) + ".png"))
 	if bvp != null:
 		g.back_tex = _bake(bvp)
+		_kept_back = g.back_tex
 		bvp.queue_free()
 
 
@@ -291,6 +318,8 @@ func relocalize_faces() -> void:
 	if mine == _face_lang:
 		for k: String in vps:
 			g.faces[k] = _bake(vps[k])
+		if is_same(g.faces, _kept):
+			_kept_lang = I18n.lang()
 	for k: String in vps:
 		vps[k].queue_free()
 	if mine != _face_lang:

@@ -311,6 +311,10 @@ func _ready() -> void:
 		var scr := clampi(shot_screen, 0, DisplayServer.get_screen_count() - 1)
 		DisplayServer.window_set_position(DisplayServer.screen_get_position(scr))
 	ground_id = ground_want
+	# The loading screen covers the table until the first screen is up (not in the AI
+	# and screenshot runs, which want the table at once).
+	if _loading_wanted():
+		LoadingScreen.open(get_tree())
 	table.build_world()
 	hud = Hud.new()
 	add_child(hud)
@@ -351,7 +355,9 @@ func _ready() -> void:
 	add_child(fx)
 	hud.set_hint("")
 	hud.set_button("", false)
-	await table.bake_faces()
+	await table.bake_faces(func(f: float) -> void: LoadingScreen.progress(f))
+	if LoadingScreen.is_up():
+		await LoadingScreen.close()
 	# A person at the table chooses the decks first, and can go to the deck editor and
 	# back; `--deck=` and the AI modes skip that.
 	var pick_ui: bool = want[0] == "" and not auto and DB.only_set == ""
@@ -688,7 +694,15 @@ func end_game(winner: int, why: String, title := "") -> void:
 		return
 	Settings.in_battle = false
 	Engine.time_scale = Settings.time_scale()
+	if _loading_wanted():
+		# Cover the table before the scene is loaded again, so it never shows empty.
+		await LoadingScreen.open(get_tree(), true).shown
 	get_tree().reload_current_scene()
+
+
+## Whether this run shows the loading screen: not in AI or screenshot runs.
+func _loading_wanted() -> bool:
+	return not auto and shot_dir == ""
 
 
 # ─────────────────────────────────────────────────────────── game flow ──
