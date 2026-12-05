@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dpboj4r2n4mlb"
-path="res://.godot/imported/dais_l.png-10065d8f6381840fb743f18eb0f1009c.ctex"
+uid="uid://bb4if4jsvug1"
+path="res://.godot/imported/floor_top.png-ed429a62d1a3fdf666a9d3a951f7d244.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/grounds/hall04/dais_l.png"
-dest_files=["res://.godot/imported/dais_l.png-10065d8f6381840fb743f18eb0f1009c.ctex"]
+source_file="res://art/grounds/hall02/floor_top.png"
+dest_files=["res://.godot/imported/floor_top.png-ed429a62d1a3fdf666a9d3a951f7d244.ctex"]
 
 [params]
 

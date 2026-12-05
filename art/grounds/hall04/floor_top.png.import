@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://4er6jk1cbe8u"
-path="res://.godot/imported/lamp_b.png-e3d5a052ec8543e7bd53c546e71ae9d7.ctex"
+uid="uid://c2ynftqdr6wm5"
+path="res://.godot/imported/floor_top.png-53db1c91877d21272d8e080901fcf56c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/grounds/hall02/lamp_b.png"
-dest_files=["res://.godot/imported/lamp_b.png-e3d5a052ec8543e7bd53c546e71ae9d7.ctex"]
+source_file="res://art/grounds/hall04/floor_top.png"
+dest_files=["res://.godot/imported/floor_top.png-53db1c91877d21272d8e080901fcf56c.ctex"]
 
 [params]
 

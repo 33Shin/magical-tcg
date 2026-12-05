@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cmqsqhr0qr2ek"
-path="res://.godot/imported/floor.png-ff4abfae6aa5d4456bf854e09e4f02b8.ctex"
+uid="uid://xclllscg63tm"
+path="res://.godot/imported/floor_bottom.png-b80089b6985f457bf9062a15c4b8d419.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/grounds/hall02/floor.png"
-dest_files=["res://.godot/imported/floor.png-ff4abfae6aa5d4456bf854e09e4f02b8.ctex"]
+source_file="res://art/grounds/hall04/floor_bottom.png"
+dest_files=["res://.godot/imported/floor_bottom.png-b80089b6985f457bf9062a15c4b8d419.ctex"]
 
 [params]
 

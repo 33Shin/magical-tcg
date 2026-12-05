@@ -11,6 +11,11 @@ extends Node3D
 ##   grade     {saturation, contrast} for the whole picture
 ##   sky       colour behind everything            ambient   colour of the fill light
 ##   sun       colour of the sun
+##   light     {dir: [pitch, yaw] in degrees, shadow: 0 to 1}: where the sun stands (default
+##             [-58, 28]: the cards' shadows fall away up the screen; [-62, 180] straight
+##             down it) and how dark the shadows of the cards are (1 full)
+##   shadow_dir which way the table's and the props' shadows fall [x, z] (default
+##             [0.08, 0.14]); for the table also how far, in table units
 ##   floor     a picture (3:2) to lie on the table in place of the stone one, with
 ##             floor_size [width, depth] in table units, floor_mid [x, y] where the
 ##             board's centre is in the picture (0..1), and mid_glow / mid_color for a
@@ -27,26 +32,29 @@ extends Node3D
 ##   board     the battleground built from separate pieces instead of one `floor` picture:
 ##             {top, bottom: the floor picture of the opponent's half and of the player's
 ##              (each is cropped to cover all of that half the camera sees, so nothing is
-##              cut off at the top of the screen); floor_tint, floor_gain, edge_dark;
+##              cut off at the top of the screen); floor_tint, floor_gain, floor_curve (above 1: deeper darks), edge_dark;
 ##              divider: {t, h, gain, pulse, glow, glow_h, glow_gain}: a strip lying
 ##              across the centre line, `h` tall, its picture repeated along it;
 ##              center: {t, s, gain, pulse, glow, glow_size, glow_gain, lift}: a piece
 ##              lying on the middle of the divider; table, below}. The side decorations
 ##              are `props`.
-##             table: {t, w, d, mid, gain, edge_dark, shadow, blur}: a table top `w` by
+##             table: {t, w, d, mid, gain, tint, curve, edge_dark, shadow, blur}: a table top `w` by
 ##             `d` table units lying over the floor, lit like it (cards cast their shadows
 ##             on it), its see-through parts cut away; `mid` is where its centre line is in
 ##             the picture (0..1 from the top), set between the two Active creatures; the
 ##             floor darkens into its shadow (`shadow` how dark, `blur` how far it fades).
-##   props     standing sprites [{t, x, z, h, sway, gain, pulse, flip, glow}]: `h` is the
+##   props     standing sprites [{t, x, z, h, sway, gain, curve, pulse, flip, glow}]: `h` is the
 ##             height in table units, `glow` a colour for a soft light around it. Or
 ##             placed as in a concept painting: `at` [x, y] is where the bottom middle of
 ##             the picture is on a 1920 x 1080 screen and `px` its height there in pixels.
 ##             `shadow` scales its shadow (0: none): a round patch under its base, the
 ##             lowest `foot` of the picture (see _foot_shadow), or for a flat thing
 ##             (`contact` 0) its own shape, reaching `cast` of its height (see
-##             _cast_shadow); `sort` draws it over (higher) or under (lower) the props
-##             around it
+##             _cast_shadow), with a dark rim along its foot scaled by `rim` (0: none, for a
+##             bright floor where it shows as a dark patch), or with `drop` a sharp edge of
+##             its foot's own shape that many pixels (of 1080) straight under it in place
+##             of both (see _drop_shadow); `sort` draws it over (higher)
+##             or under (lower) the props around it
 ##   decals    sprites lying on the floor [{t, x, z, s, sz, rot, gain, pulse, a}]: `s` is
 ##             the width, `sz` stretches the depth
 ##   rays      shafts of light [{x, z, w, h, rot, a}]
@@ -175,6 +183,10 @@ func sun() -> Color:
 	return _col(def.get("sun"), Color(1.0, 0.96, 0.9))
 
 
+func light() -> Dictionary:
+	return def.get("light", {})
+
+
 func _terrain(t: Dictionary) -> void:
 	var mi := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
@@ -288,6 +300,7 @@ func _floor_half(b: Dictionary, tname: String, r: Rect2, glow: Color, tab: Rect2
 	m.set_shader_parameter("tile", float(b.get("tile", 0.0)))
 	m.set_shader_parameter("tint", _col(b.get("floor_tint"), Color.WHITE))
 	m.set_shader_parameter("gain", float(b.get("floor_gain", 1.0)))
+	m.set_shader_parameter("curve", float(b.get("floor_curve", 1.0)))
 	m.set_shader_parameter("edge_dark", float(b.get("edge_dark", 0.35)))
 	m.set_shader_parameter("mid_glow", float(def.get("mid_glow", 0.0)))
 	m.set_shader_parameter("mid_color", glow)
@@ -296,6 +309,8 @@ func _floor_half(b: Dictionary, tname: String, r: Rect2, glow: Color, tab: Rect2
 		m.set_shader_parameter("tab_rect", Vector4(tab.get_center().x, tab.get_center().y, tab.size.x * 0.5, tab.size.y * 0.5))
 		m.set_shader_parameter("tab_shadow", float(k.get("shadow", 0.6)))
 		m.set_shader_parameter("tab_blur", float(k.get("blur", 0.5)))
+		var off: Array = def.get("shadow_dir", [0.08, 0.14])
+		m.set_shader_parameter("tab_off", Vector2(float(off[0]), float(off[1])))
 	mi.material_override = m
 	add_child(mi)
 
@@ -318,6 +333,7 @@ func _table_top(k: Dictionary, r: Rect2) -> void:
 	m.set_shader_parameter("gain", float(k.get("gain", 1.0)))
 	m.set_shader_parameter("edge_dark", float(k.get("edge_dark", 0.15)))
 	m.set_shader_parameter("tint", _col(k.get("tint"), Color.WHITE))
+	m.set_shader_parameter("curve", float(k.get("curve", 1.0)))
 	mi.material_override = m
 	add_child(mi)
 
@@ -359,6 +375,7 @@ func _sprite_mat(k: Dictionary, shader: String) -> ShaderMaterial:
 	c.a = float(k.get("a", 1.0))
 	m.set_shader_parameter("tint", c)
 	m.set_shader_parameter("gain", float(k.get("gain", 1.0)))
+	m.set_shader_parameter("curve", float(k.get("curve", 1.0)))
 	m.set_shader_parameter("pulse", float(k.get("pulse", 0.0)))
 	_n += 1
 	m.set_shader_parameter("phase", float(_n) * 1.71)
@@ -403,14 +420,17 @@ func _prop(k: Dictionary) -> void:
 	var base := Vector3(float(k.x), 0.0, float(k.z))
 	# Its shadow, for a prop painted for its spot (`at`) or given a `cast`: a round one under
 	# its foot, or its own shape for a flat thing lying on the floor (`contact` 0). A soft
-	# round one for the grass and bushes of the older battlegrounds.
+	# round one for the grass and bushes of the older battlegrounds. With a `drop` only a thin
+	# edge straight under it, drawn with the picture below.
 	var shade := float(k.get("shadow", 1.0))
 	var seated: bool = shade > 0.0 and (k.has("at") or k.has("cast"))
-	if seated and float(k.get("contact", 0.6)) <= 0.0:
+	var drop := float(k.get("drop", 0.0))
+	var on_floor := seated and drop <= 0.0
+	if on_floor and float(k.get("contact", 0.6)) <= 0.0:
 		_cast_shadow(k, tex, base, w, h, shade)
-	elif seated:
+	elif on_floor:
 		_foot_shadow(k, tex, base, w, h, shade)
-	elif shade > 0.0:
+	elif not seated and shade > 0.0:
 		var sh := _quad(Vector2(w * 0.95, w * 0.5), _light_like("res://shaders/ground_sprite.gdshader", "soft", Color(0, 0.02, 0.03, 0.5 * shade)))
 		sh.rotation.x = -PI / 2
 		sh.position = base + Vector3(0.06 * h, 0.013 + 0.00002 * _n, -0.03 * h)
@@ -423,8 +443,10 @@ func _prop(k: Dictionary) -> void:
 		mi.scale.x = -1.0
 	mi.basis = _cam_basis * mi.basis
 	mi.position = base + _cam_basis.y * (h * 0.5) + Vector3(0, 0.02, 0)
-	if seated:
-		_contact_shadow(k, tex, mi.position, w, h, shade)
+	if seated and drop > 0.0:
+		_drop_shadow(k, tex, mi.position, w, h, shade, drop)
+	elif seated and float(k.get("rim", 1.0)) > 0.0:
+		_contact_shadow(k, tex, mi.position, w, h, shade * float(k.get("rim", 1.0)))
 	if k.has("glow"):
 		var g := _quad(Vector2(w, w) * float(k.get("glow_size", 2.2)), _light_like("res://shaders/ground_light.gdshader", "soft", Color.html(k.glow), float(k.get("glow_gain", 0.5)), 0.25))
 		g.basis = _cam_basis
@@ -433,7 +455,9 @@ func _prop(k: Dictionary) -> void:
 
 ## The shadow under a standing prop at `base`, `w` by `h`: a soft round patch as wide as its
 ## base, which is the lowest `foot` of its picture (0.2: the pot of a plant, not its leaves).
-## `foot_size` scales the patch; it leans a little the way the table's shadow falls.
+## `foot_size` scales the patch; it leans the way the table's shadow falls, `foot_lean` of
+## the base's width (0.12), stretched `foot_stretch` times that way (1: round); `foot_core`
+## is how far out its edge stays dark before it fades (0.5 soft, 0.9 hard).
 func _foot_shadow(k: Dictionary, tex: Texture2D, base: Vector3, w: float, h: float, shade: float) -> void:
 	# The picture's solid part, and how wide it is over its lowest rows.
 	var img := tex.get_image()
@@ -452,7 +476,16 @@ func _foot_shadow(k: Dictionary, tex: Texture2D, base: Vector3, w: float, h: flo
 		return
 	var iw := float(img.get_width())
 	var wide := (x1 - x0 + 1) / iw * w
-	var off := ((x0 + x1 + 1) * 0.5 / iw - 0.5) * w * (-1.0 if k.get("flip", false) else 1.0)
+	# The front of the base, its lowest rows, may sit a little to one side of its widest
+	# row (a picture drawn from a little to one side): the shadow is centred under it.
+	var f0 := box.end.x
+	var f1 := box.position.x
+	for y in range(box.end.y - maxi(rows / 4, 1), box.end.y):
+		for x in range(box.position.x, box.end.x):
+			if img.get_pixel(x, y).a > 0.5:
+				f0 = mini(f0, x)
+				f1 = maxi(f1, x)
+	var front := ((f0 + f1 + 1) * 0.5 / iw - 0.5) * w * (-1.0 if k.get("flip", false) else 1.0)
 	# The base is round: on the floor, a circle whose near edge is the picture's lowest solid
 	# row. The picture stands facing the camera, so a height on it is a longer way along the
 	# floor.
@@ -461,13 +494,19 @@ func _foot_shadow(k: Dictionary, tex: Texture2D, base: Vector3, w: float, h: flo
 	away /= lean
 	var gap := (img.get_height() - box.end.y) / float(img.get_height()) * h / lean
 	var dir: Array = def.get("shadow_dir", [0.08, 0.14])
+	var fall := Vector3(float(dir[0]), 0.0, float(dir[1])).normalized()
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/prop_foot.gdshader")
 	m.set_shader_parameter("strength", minf(0.75 * shade, 1.0))
+	m.set_shader_parameter("core", float(k.get("foot_core", 0.5)))
 	var size := wide * float(k.get("foot_size", 1.5))
+	# Stretched `foot_stretch` times the way the shadow falls (below 1: flattened to the
+	# painted base's oval), its back edge staying put, then moved on `foot_lean` of the width.
+	var stretch := float(k.get("foot_stretch", 1.0))
 	var mi := _quad(Vector2(size, size), m)
-	mi.rotation.x = -PI / 2
-	mi.position = base + _cam_basis.x * off + away * (gap + wide * 0.5) 			+ Vector3(float(dir[0]), 0.0, float(dir[1])).normalized() * (wide * 0.12) + Vector3(0, 0.013 + 0.00002 * _n, 0)
+	mi.basis = Basis(fall * stretch, Vector3(-fall.z, 0.0, fall.x), Vector3.UP)
+	var push := wide * float(k.get("foot_lean", 0.12)) + size * (stretch - 1.0) * 0.5
+	mi.position = base + _cam_basis.x * front + away * (gap + wide * 0.5) + fall * push + Vector3(0, 0.013 + 0.00002 * _n, 0)
 	_n += 1
 
 
@@ -491,6 +530,24 @@ func _cast_shadow(k: Dictionary, tex: Texture2D, base: Vector3, w: float, h: flo
 	mi.basis = Basis(Vector3(w, 0, 0), reach, Vector3(0, 1, 0))
 	mi.position = foot + reach * 0.5 + Vector3(0, 0.013 + 0.00002 * _n, 0)
 	_n += 1
+
+
+## A thin sharp shadow straight under a prop standing at `mid` (the middle of its picture):
+## the lowest `drop_from` of its silhouette (0.8: its base), drawn just behind it and `drop`
+## pixels (of a 1080 high screen) lower, so an edge that thin shows under its foot, the
+## same shape as the foot.
+func _drop_shadow(k: Dictionary, tex: Texture2D, mid: Vector3, w: float, h: float, shade: float, drop: float) -> void:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/prop_contact.gdshader")
+	m.set_shader_parameter("tex", tex)
+	m.set_shader_parameter("strength", minf(0.5 * shade, 1.0))
+	m.set_shader_parameter("blur", 0.0)
+	m.set_shader_parameter("from", float(k.get("drop_from", 0.8)))
+	m.set_shader_parameter("fade", 0.04)
+	m.set_shader_parameter("flip", bool(k.get("flip", false)))
+	var mi := _quad(Vector2(w, h), m)
+	mi.basis = _cam_basis
+	mi.position = mid - _cam_basis.y * (drop * h / float(k.get("px", 1080.0))) - _cam_basis.z * 0.04
 
 
 ## The dark rim where a prop standing at `mid` (the middle of its picture) meets the floor:

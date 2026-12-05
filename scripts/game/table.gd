@@ -6,6 +6,8 @@ extends RefCounted
 var g: Game
 
 const ACTIVE_Z := [1.5, -1.5]
+## Where the sun stands (pitch, yaw), unless the battleground places it.
+const SUN_DIR := Vector3(-58, 28, 0)
 const BENCH_X := 0.0
 ## Where the board's centre is in art/grounds/stone/table.png, as a fraction of the picture.
 const TABLE_MID := Vector2(0.5, 498.5 / 1024.0)
@@ -81,7 +83,7 @@ func build_world() -> void:
 	g.add_child(we)
 
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-58, 28, 0)
+	sun.rotation_degrees = SUN_DIR
 	sun.light_energy = 1.15
 	sun.light_color = Color(1.0, 0.96, 0.9)
 	sun.shadow_enabled = true
@@ -133,6 +135,8 @@ func set_ground(id: String) -> void:
 	_env.ambient_light_color = Color(0.75, 0.8, 0.95)
 	_env.adjustment_enabled = false
 	_sun.light_color = Color(1.0, 0.96, 0.9)
+	_sun.rotation_degrees = SUN_DIR
+	_sun.shadow_opacity = 1.0
 	_floor_mat.albedo_color = Color(0.02, 0.022, 0.03)
 	var gdef := Ground.load_def(g.ground_id)
 	g.turn_col = Color.html(gdef.mid_color) if gdef.has("mid_color") else Game.COL_TURN
@@ -153,6 +157,10 @@ func set_ground(id: String) -> void:
 			_floor_mat.albedo_color = ground.sky()
 		_env.ambient_light_color = ground.ambient()
 		_sun.light_color = ground.sun()
+		var lt := ground.light()
+		if lt.has("dir"):
+			_sun.rotation_degrees = Vector3(float(lt.dir[0]), float(lt.dir[1]), 0.0)
+		_sun.shadow_opacity = float(lt.get("shadow", 1.0))
 		var gr := ground.grade()
 		if not gr.is_empty():
 			_env.adjustment_enabled = true
