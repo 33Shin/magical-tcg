@@ -499,6 +499,14 @@ the design's own pixels, ChatGPT's only where cards and buttons were) is cut int
   33 or so, only a staircase, which made dark colours come out far too dark. The tool now
   carries the measured line on down to black (below 36). This is not yet checked in the
   game; grounds cut before hall02 used the staircase for their darkest shadows.
+- `--prune-green` (reef02): like `--prune`, for what is much greener or yellower than a
+  blue-green table (a seaweed frond lying over sea-green stone). `--prune` itself took a
+  whole half there, because the ripples of light on the stone are "redder" than the stone.
+  The frond is taken 10 px wider, so its shaded foot does not leave it an island.
+- `--center-pearl --center-thin --center-r=1.15` with `--center` (reef02): a shell with a
+  pearl in the middle of the line. The pearl (pale lilac) counts as part of the ornament;
+  without it nothing is found, since the middle of the ornament is not gold. `--center-thin`
+  keeps the ornament's own fine parts (gold twigs), which are otherwise taken for moss.
 - `--light-r=40` (forest02): how wide the wood is smoothed to find the patches (70). Smaller
   leaves a wide soft glow on the table and takes only the dapples.
 - `--debug` writes `assets/split_wood.png`, the wood found, to lay over the design.
