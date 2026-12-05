@@ -477,6 +477,13 @@ the design's own pixels, ChatGPT's only where cards and buttons were) is cut int
   grey around the line's thickest place is taken, with whatever it encloses (a gem).
   `--center-r=1.3` lets it reach further from its middle than 0.75 of the line's
   thickness, for an ornament with long arms along the line.
+- `--edge=14` (frost07): soft shapes painted on the table (frosted arcs on ice) end the
+  search early, well short of the rail. A harder edge test lets the table pass them and
+  stop at the rail. At 22 it leaked over the rail; check `assets/split_wood.png` (`--debug`).
+- `--center-fade=0.45` with `--center` (frost07): an ornament that grows out of the line
+  itself (a star on a rail) is cut with stubs of the line at its two ends, which show as
+  a step once it is shown smaller or moved. That share of its half width is taken off
+  each end, the last third of it fading, so only its body lies on the line under it.
 - `--light-r=40` (forest02): how wide the wood is smoothed to find the patches (70). Smaller
   leaves a wide soft glow on the table and takes only the dapples.
 - `--debug` writes `assets/split_wood.png`, the wood found, to lay over the design.
