@@ -450,7 +450,7 @@ the design's own pixels, ChatGPT's only where cards and buttons were) is cut int
   is taken for a patch of light when it is wide. A patch must reach that many pixels into
   the table to count (10 unless given). The light also fades out over the last 8 px before
   the frame and the line, so no bright thread runs along a bank.
-- `--center-peel=22` with `--center` (forest09): a soft glow, or a table of the ornament's
+- `--center-peel=22` with `--center` (forest09 before its medallion was redrawn; not used now): a soft glow, or a table of the ornament's
   own colour, comes along with the ornament where no hard edge parts them. What can be
   reached from outside without crossing an edge that strong is peeled off. Too high and
   the ornament itself breaks up (forest09: wings lost at 26, the star at 32).
@@ -536,6 +536,115 @@ the design's own pixels, ChatGPT's only where cards and buttons were) is cut int
   only the gem to the colour search). `--water-keep=x0,y0,x1,y1;...` (design pixels)
   keeps things painted on the table that are as bright and thin as a ripple, here two
   schools of small fish, out of the light piece.
+- The sanctums and spires (every one with `--colour --debug`):
+  - sanctum03: no options. Its round medallion sat on the upper rail of a water channel,
+    where the far Active card covers it, with a star on the lower rail and two small
+    diamonds on the upper one. The design itself was changed first
+    (`assets/edit_centre.py`): the medallion slid down onto the middle of the channel
+    (its own pixels, 33 px lower), the star and the two diamonds taken away (rail,
+    marble and water from beside them). The medallion ends on a circle fitted to its
+    ring's outer edge, where the pale marble begins above it, so no marble and no arm
+    of the rail comes along; its outermost pixel takes the ring's gold from just inside.
+    It is taken from the design as it was: painting the diamonds out reaches over the
+    ring's two sides. (A first try drew the ring again and sampled the dark groove
+    inside it: a dull ring that "faded out" into the water.) The design as it was
+    is `flat/concept_medallion_on_rail.png`. The channel with the medallion is all
+    `line.png`.
+  - sanctum04: `--center=0.8 --center-warm --center-mask --center-on-line --center-shadow`,
+    after `star_mask.py sanctum04 835 76 --close=5`. Its medallion stands on the line,
+    the line through its lower third, two arms lying just above the line. Cut by colour
+    with `--center-noline` the arms lost their lower halves and "faded out"; traced, it
+    is whole and stands on the line as designed, a little smaller (0.62 deep).
+    The telescope in the top left corner stood with its foot under the table's rail. In
+    the design it was moved 32 px to the left (`assets/edit_telescope.py`): cut out by
+    colour inside a rough outline, its foot a slab drawn by hand; the floor it left
+    filled softly from the floor around; the part of the foot the rail had hidden made
+    from the foot's left edge, mirrored; the crystal in front of it kept in front. The
+    design as it was is `flat/concept_telescope_on_rail.png`.
+  - sanctum05: `--center=0.8 --center-silver --center-shadow --center-fade=0.3`
+  - sanctum07: `--center=0.8 --center-silver --center-shadow --center-fade=0.45`
+  - sanctum09: `--center=0.8 --center-silver --center-shadow --center-fade=0.35`
+  - sanctum10: `--center=0.8 --center-silver --center-thin --center-r=0.95 --center-tips
+    --center-fade=0.35 --center-shadow --grow --bridge=9 --fill-bays`
+  - spire03: `--center=0.8 --center-whole --center-mask --center-on-line --center-shadow`,
+    after `star_mask.py spire03 836 52`. Its ornament was redesigned (the star of rays,
+    wire loops and a drop "looked weird"): a ChatGPT edit of the design, one take each of
+    three ideas (`redesign/sp3_medal_a|b|c.png`: sapphire in a ring, lightning crest,
+    diamond mount); b, the crest, was put into the design with `assets/edit_ornament.py`,
+    which takes only what changed inside a circle round the ornament, lined up on the
+    divider line. The design as it was is `flat/concept_star_ornament.png`.
+  - spire05: `--center=0.8 --center-mask --center-on-line --center-shadow --grow
+    --bridge=9`, after `star_mask.py spire05 834 46`. Its divider (a channel of blue
+    lightning) and star were redesigned the same way (`redesign/sp5_redesign_a|b|c.png`:
+    gold rail with a sapphire, lapis band with a winged bolt, marble scrolls with a
+    compass); a was put into the design with `assets/edit_divider.py` (only what changed
+    in the band of the divider). The design as it was is
+    `flat/concept_lightning_line.png`.
+  - spire08: `--center=0.8 --center-mask --center-on-line --center-shadow`, after
+    `star_mask.py spire08 835 51 --thin=3`
+  - spire09: `--center=0.8 --center-mask --center-on-line --center-shadow --fill-bays`,
+    after `star_mask.py spire09 836 54`
+- forest09: `--grow --prune --center=0.8 --center-mask --light --light-in=24`. Its star
+  sat on a boss growing out of the far bank, two wings melting into the bank's rim: no
+  outline of its own. Lifted off the bank its wings ended in rags ("fading out") and the
+  bank kept two humps. The design was changed with `assets/edit_stream.py` from two
+  ChatGPT edits, one take each (`redesign/`): one with the ornament removed and the
+  brook running on level (the brook is taken from it, where it changed), one with a
+  round medallion, gold ring, carved wood and the star (the medallion alone is taken, an
+  ellipse on its ring, and set on the brook's middle; that edit also made the whole
+  brook a straight gold channel, which is not taken). The script writes
+  `assets/center_mask.png` as well. The design as it was is
+  `flat/concept_star_on_bank.png`.
+- `--center-warm` (sanctum04): gold in blue or violet light is bronze, hardly greener than
+  it is blue, so the gold test finds nothing. With this, whatever is nearly as red as it
+  is blue counts (a blue or violet table has half as much red as blue).
+- `--center-noline` (not used now; sanctum04 is traced instead): an ornament that sits above the line, the line running
+  through its foot, is cut with that stretch of line, which shows as a second line beside
+  the real one once the ornament lies on the middle. The line's own rows go, except in
+  the columns of the ornament's body.
+- `--center-tips` (sanctum10): a long thin ray straight up or down reaches past the
+  circle the ornament is looked for in, and a soft ray lying on the table is taken for
+  table: its tip stays behind as a tick. A strip 13 px wide through the middle, 1.6 times
+  as far, counts as well, and a ray one pixel wide stays in one piece.
+- `--center-mask` with `tools/star_mask.py GROUND CX REACH [PREVIEW.png] [--thin=3]
+  [--close=5]` (the four spires, sanctum04; `--close` where an arm lies just above the
+  line with a dark groove between, which would stay behind as a slit): a star or compass whose side arms taper to points on the line. By
+  colour the arms are the line, so every cut by colour brought stretches of line along
+  (a box of line with `--center-whole`, stubs with `--center-fade`); shown smaller they
+  no longer meet the real line, and the line repaired under a wide ornament took in the
+  ends of whatever lies beside it (spire08: a step in the rail). `star_mask.py` writes
+  the ornament's own shape to `assets/center_mask.png`: off the line whatever is warmer
+  than the table and hangs together with the middle, across the line's rows the body and
+  a wedge to each arm's tip. CX is the ornament's middle column and REACH its arms'
+  tips, read off the design. The table must be cooler than gold. `--center-whole` goes
+  with it where the gold test alone finds nothing (spire03).
+- `--center-on-line` (the four spires, sanctum04): an ornament with arms on the line is not as deep
+  above the line as below it; set on the middle by its box, its arms lie beside the
+  line. With this it is set by the line's own row, and shown no deeper than half of
+  `--center` on either side of the line.
+- `--center-pad=8` with `--center-whole`: how far past the thick part the piece reaches
+  along the line (not used now; `--center-mask` does it better).
+- A stray hairline in a design, left by the card clean-up (spire08: a vertical gold line
+  in the near half; spire09: a horizontal one right across it):
+  `python tools/line_out.py GROUND v|h POS FROM TO [HALF] [SHIFT]` paints it out with the
+  mean of the table SHIFT px to either side, so the marble's grain stays. The design as
+  it was is kept as `flat/concept_clean_with_line.png`.
+- A part of a design redrawn by ChatGPT (spire03's ornament, spire05's divider): attach
+  the design alone, say what changes and that all else stays, one take per idea in its
+  own chat. The edit redraws the whole picture a little, so only what changed
+  (difference over 26, grown 13 px, soft edge) goes into the design, inside the part
+  that was asked for; the rest keeps the design's own pixels.
+- The floor at the sides on a wide screen. Past 16:9 the frame fades out and the tiled
+  `floor.png` shows; with its first gain it can be far from the frame's own edge (the
+  four spires: near white beside a dark blue edge). Take one 21:9 shot of each ground
+  (`--shot-size=2100x900`, into `SHOTS/f_GROUND_21/`) and run
+  `python tools/margin_match.py SHOTS GROUND...`: it measures the floor in the side bands
+  and the frame's edge just inside the 16:9 picture, and sets `floor_tint` and
+  `floor_gain` by their ratio in light. It writes them to the ground's data and to
+  `assets/floor.json`, which `design_split.py` carries over at every later cut. Take the
+  shot again and run it again until the ratios it prints are near 1 (a very bright floor
+  needs two steps, as bright tones sit on the flat top of the game's tone curve). The
+  tint is a screen colour that the game turns into light: a ratio goes onto it in light.
 - `--center-shadow` with `--center` (reef06): an ornament shown smaller leaves the shadow
   it had in the design behind on the table, as a ring round it. This clears the table
   12 px round the old ornament as well.

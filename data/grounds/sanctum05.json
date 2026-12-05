@@ -16,120 +16,43 @@
   "top": "floor",
   "bottom": "floor",
   "tile": 5.0,
-  "floor_gain": 0.9199,
+  "floor_gain": 0.8555,
   "edge_dark": 0.0,
   "table": {
    "t": "table",
-   "w": 14.519,
-   "d": 9.9,
-   "mid": 0.5,
+   "w": 16.5,
+   "d": 11.1016,
+   "mid": 0.4853,
    "gain": 0.9199,
    "shadow": 0.4,
-   "blur": 0.3
+   "blur": 0.3,
+   "edge_dark": 0.0
   },
-  "divider": {
-   "t": "divider",
-   "h": 0.12,
-   "w": 13.47,
-   "gain": 1.0,
-   "glow_gain": 0.0
-  },
-  "center": {
-   "t": "medallion",
-   "s": 0.92,
-   "gain": 1.0,
-   "pulse": 0.06
-  }
+  "floor_tint": "#ffe7fe"
  },
- "props": [
-  {
-   "t": "wl0",
-   "at": [
-    99.8,
-    624.4
-   ],
-   "px": 628.6,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8,
-   "glow": "#ea8d81",
-   "glow_floor": true,
-   "glow_gain": 0.2,
-   "glow_size": 1.2
-  },
-  {
-   "t": "wl1",
-   "at": [
-    104.3,
-    717.9
-   ],
-   "px": 50.6,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8
-  },
-  {
-   "t": "wl2",
-   "at": [
-    86.3,
-    831.8
-   ],
-   "px": 52.7,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8
-  },
-  {
-   "t": "wr0",
-   "at": [
-    1815.6,
-    752.3
-   ],
-   "px": 756.6,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8,
-   "glow": "#ed9c6a",
-   "glow_floor": true,
-   "glow_gain": 0.2,
-   "glow_size": 1.2
-  },
-  {
-   "t": "wr1",
-   "at": [
-    1784.6,
-    544.9
-   ],
-   "px": 47.1,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8
-  },
-  {
-   "t": "wr2",
-   "at": [
-    1831.2,
-    803.0
-   ],
-   "px": 48.5,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8
-  },
-  {
-   "t": "wr3",
-   "at": [
-    1897.5,
-    909.8
-   ],
-   "px": 138.5,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8
-  }
- ],
+ "props": [],
  "shadow_dir": [
   0,
   0.12
+ ],
+ "decals": [
+  {
+   "t": "frame",
+   "x": 0,
+   "z": 0.1875,
+   "s": 23.0
+  },
+  {
+   "t": "line",
+   "x": 0.0078,
+   "z": -0.0664,
+   "s": 14.5
+  },
+  {
+   "t": "center",
+   "x": -0.0039,
+   "z": 0.005,
+   "s": 0.8491
+  }
  ]
 }

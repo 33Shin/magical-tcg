@@ -16,131 +16,43 @@
   "top": "floor",
   "bottom": "floor",
   "tile": 5.0,
-  "floor_gain": 0.9199,
+  "floor_gain": 0.8555,
   "edge_dark": 0.0,
   "table": {
    "t": "table",
-   "w": 14.204,
-   "d": 9.809,
-   "mid": 0.5047,
+   "w": 16.3125,
+   "d": 11.1406,
+   "mid": 0.4822,
    "gain": 0.9199,
    "shadow": 0.4,
-   "blur": 0.3
+   "blur": 0.3,
+   "edge_dark": 0.0
   },
-  "divider": {
-   "t": "divider",
-   "h": 0.4,
-   "w": 13.46,
-   "gain": 1.0,
-   "glow_gain": 0.0
-  },
-  "center": {
-   "t": "medallion",
-   "s": 0.96,
-   "gain": 1.0,
-   "pulse": 0.06
-  }
+  "floor_tint": "#faf8ff"
  },
- "props": [
-  {
-   "t": "wl0",
-   "at": [
-    98.9,
-    234.1
-   ],
-   "px": 229.9,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8
-  },
-  {
-   "t": "wl1",
-   "at": [
-    146.7,
-    412.0
-   ],
-   "px": 179.3,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8,
-   "glow": "#eebb86",
-   "glow_floor": true,
-   "glow_gain": 0.2,
-   "glow_size": 1.2
-  },
-  {
-   "t": "wl2",
-   "at": [
-    72.9,
-    572.3
-   ],
-   "px": 161.7,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8
-  },
-  {
-   "t": "wl3",
-   "at": [
-    39.4,
-    826.9
-   ],
-   "px": 248.9,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8
-  },
-  {
-   "t": "wr0",
-   "at": [
-    1821.3,
-    321.3
-   ],
-   "px": 232.0,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8
-  },
-  {
-   "t": "wr1",
-   "at": [
-    1801.5,
-    544.9
-   ],
-   "px": 217.3,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8,
-   "glow": "#f3c587",
-   "glow_floor": true,
-   "glow_gain": 0.2,
-   "glow_size": 1.2
-  },
-  {
-   "t": "wr2",
-   "at": [
-    1853.7,
-    716.5
-   ],
-   "px": 152.6,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8
-  },
-  {
-   "t": "wr3",
-   "at": [
-    1920.4,
-    909.8
-   ],
-   "px": 183.5,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8
-  }
- ],
+ "props": [],
  "shadow_dir": [
   0,
   0.12
+ ],
+ "decals": [
+  {
+   "t": "frame",
+   "x": 0,
+   "z": 0.1875,
+   "s": 23.0
+  },
+  {
+   "t": "line",
+   "x": -0.0859,
+   "z": -0.1562,
+   "s": 15.0625
+  },
+  {
+   "t": "center",
+   "x": -0.0352,
+   "z": 0.005,
+   "s": 0.9324
+  }
  ]
 }

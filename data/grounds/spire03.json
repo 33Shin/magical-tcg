@@ -16,57 +16,43 @@
   "top": "floor",
   "bottom": "floor",
   "tile": 5.0,
-  "floor_gain": 0.9199,
+  "floor_gain": 0.2154,
   "edge_dark": 0.0,
   "table": {
    "t": "table",
-   "w": 14.409,
-   "d": 9.829,
-   "mid": 0.5036,
+   "w": 16.2656,
+   "d": 11.1172,
+   "mid": 0.48532,
    "gain": 0.9199,
    "shadow": 0.4,
-   "blur": 0.3
+   "blur": 0.3,
+   "edge_dark": 0.0
   },
-  "divider": {
-   "t": "divider",
-   "h": 0.12,
-   "w": 12.37,
-   "gain": 1.0,
-   "glow_gain": 0.0
-  },
-  "center": {
-   "t": "medallion",
-   "s": 0.86,
-   "gain": 1.0,
-   "pulse": 0.06
-  }
+  "floor_tint": "#b2bfff"
  },
- "props": [
-  {
-   "t": "wl0",
-   "at": [
-    122.6,
-    1008.3
-   ],
-   "px": 1012.5,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8
-  },
-  {
-   "t": "wr0",
-   "at": [
-    1767.9,
-    904.2
-   ],
-   "px": 777.0,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8
-  }
- ],
+ "props": [],
  "shadow_dir": [
   0,
   0.12
+ ],
+ "decals": [
+  {
+   "t": "frame",
+   "x": 0,
+   "z": 0.1875,
+   "s": 23.0
+  },
+  {
+   "t": "line",
+   "x": 0.0117,
+   "z": -0.0273,
+   "s": 15.2109
+  },
+  {
+   "t": "center",
+   "x": 0.0039,
+   "z": 0.0098,
+   "s": 0.8818
+  }
  ]
 }

@@ -20,146 +20,39 @@
   "edge_dark": 0.0,
   "table": {
    "t": "table",
-   "w": 14.484,
-   "d": 9.77,
-   "mid": 0.5067,
+   "w": 16.1406,
+   "d": 10.8906,
+   "mid": 0.49255,
    "gain": 0.9199,
    "shadow": 0.4,
-   "blur": 0.3
+   "blur": 0.3,
+   "edge_dark": 0.0
   },
-  "divider": {
-   "t": "divider",
-   "h": 0.12,
-   "w": 13.86,
-   "gain": 1.0,
-   "glow_gain": 0.0
-  },
-  "center": {
-   "t": "medallion",
-   "s": 1.57,
-   "gain": 1.0,
-   "pulse": 0.06
-  }
+  "floor_tint": "#fcfff9"
  },
- "props": [
-  {
-   "t": "wl0",
-   "at": [
-    82.4,
-    389.5
-   ],
-   "px": 382.5,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8
-  },
-  {
-   "t": "wl1",
-   "at": [
-    97.2,
-    542.1
-   ],
-   "px": 168.0,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8,
-   "glow": "#8c70ee",
-   "glow_floor": true,
-   "glow_gain": 0.2,
-   "glow_size": 1.2
-  },
-  {
-   "t": "wl2",
-   "at": [
-    59.2,
-    796.6
-   ],
-   "px": 216.6,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8,
-   "glow": "#f2b772",
-   "glow_floor": true,
-   "glow_gain": 0.2,
-   "glow_size": 1.2
-  },
-  {
-   "t": "wl3",
-   "at": [
-    28.2,
-    997.7
-   ],
-   "px": 180.0,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8,
-   "glow": "#956be6",
-   "glow_floor": true,
-   "glow_gain": 0.2,
-   "glow_size": 1.2
-  },
-  {
-   "t": "wr0",
-   "at": [
-    1805.8,
-    346.6
-   ],
-   "px": 258.0,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8
-  },
-  {
-   "t": "wr1",
-   "at": [
-    1735.8,
-    260.2
-   ],
-   "px": 92.8,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8,
-   "glow": "#7982f0",
-   "glow_floor": true,
-   "glow_gain": 0.2,
-   "glow_size": 1.2
-  },
-  {
-   "t": "wr2",
-   "at": [
-    1850.1,
-    516.1
-   ],
-   "px": 199.7,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8
-  },
-  {
-   "t": "wr3",
-   "at": [
-    1871.1,
-    709.5
-   ],
-   "px": 178.6,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8
-  },
-  {
-   "t": "wr4",
-   "at": [
-    1888.8,
-    888.8
-   ],
-   "px": 168.8,
-   "shadow": 0.5,
-   "rim": 0.0,
-   "foot_core": 0.8
-  }
- ],
+ "props": [],
  "shadow_dir": [
   0,
   0.12
+ ],
+ "decals": [
+  {
+   "t": "frame",
+   "x": 0,
+   "z": 0.1875,
+   "s": 23.0
+  },
+  {
+   "t": "line",
+   "x": -0.0078,
+   "z": 0.0352,
+   "s": 14.6562
+  },
+  {
+   "t": "center",
+   "x": -0.0117,
+   "z": -0.0859,
+   "s": 1.1265
+  }
  ]
 }
