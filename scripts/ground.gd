@@ -58,13 +58,14 @@ extends Node3D
 ##             its foot's own shape that many pixels (of 1080) straight under it in place
 ##             of both (see _drop_shadow); `sort` draws it over (higher)
 ##             or under (lower) the props around it
-##   decals    sprites lying on the floor [{t, x, z, s, sz, rot, gain, pulse, a, glow, under, add, over, drift}]:
+##   decals    sprites lying on the floor [{t, x, z, s, sz, rot, gain, pulse, a, glow, under, add, over, drift, water}]:
 ##             `s` is the width, `sz` stretches the depth, `glow` a colour lighting the floor
 ##             around it, `under` keeps it (and its glow) below a board's table top; `add`
 ##             makes it a picture of light added to what lies under it (give it `tint`
 ##             "#ffffff"), `over` lets that light fall on the cards lying on the table too (not on
-##             the decks, and under whatever is higher or marks a card), and `drift` lets
-##             it wander slowly, that many table units
+##             the decks, and under whatever is higher or marks a card), `drift` lets
+##             it wander slowly, that many table units, and `water` makes it the ripples
+##             of light under water, bending that many table units (not with `over`)
 ##   rays      shafts of light [{x, z, w, h, rot, a}]
 ##   fireflies {n, color, area: [x, z half-sizes]}
 ##   flyers    creatures circling [{t, x, z, r, s, speed}]
@@ -596,8 +597,17 @@ func _decal(k: Dictionary) -> void:
 	# card picked up, the hand) and not on the two decks. It is drawn before everything else
 	# that is see-through (priority -1), so the marks around a card you can choose, the
 	# numbers and the effects all show over it.
+	# `water`: that light is the ripples water throws on the table; they bend and part as
+	# the water moves, up to that many table units (`water_len`: the length of a wave, 2.5
+	# table units; `water_speed`: 1; `shimmer`: how much the light swells and fades, 0.15).
 	var over: bool = k.get("add", false) and k.get("over", false)
-	var mat := _sprite_mat(k, ("res://shaders/ground_light_over.gdshader" if over else "res://shaders/ground_light.gdshader") if k.get("add", false) else "res://shaders/ground_sprite.gdshader")
+	var water: bool = k.get("add", false) and not over and k.has("water")
+	var mat := _sprite_mat(k, ("res://shaders/ground_light_over.gdshader" if over else "res://shaders/ground_water_light.gdshader" if water else "res://shaders/ground_light.gdshader") if k.get("add", false) else "res://shaders/ground_sprite.gdshader")
+	if water:
+		mat.set_shader_parameter("warp", Vector2(float(k.water) / size.x, float(k.water) / size.y))
+		mat.set_shader_parameter("waves", size / float(k.get("water_len", 2.5)))
+		mat.set_shader_parameter("speed", float(k.get("water_speed", 1.0)))
+		mat.set_shader_parameter("shimmer", float(k.get("shimmer", 0.15)))
 	if over:
 		mat.render_priority = -1
 		var dk: Array = def.get("deck", [Game.DECK_POS[0].x, Game.DECK_POS[0].z])

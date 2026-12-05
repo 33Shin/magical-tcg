@@ -507,6 +507,29 @@ the design's own pixels, ChatGPT's only where cards and buttons were) is cut int
   pearl in the middle of the line. The pearl (pale lilac) counts as part of the ornament;
   without it nothing is found, since the middle of the ornament is not gold. `--center-thin`
   keeps the ornament's own fine parts (gold twigs), which are otherwise taken for moss.
+- `--fill-bays` with `--edge=11 --grow --bridge=9` (reef06): on planks under ripples of
+  light, the bright lines and plank joints fence off bits of the table along its edge,
+  which stay on the frame as ragged bays. Each half is closed over 121 px and what that
+  adds is kept where it has the table's own hue; gold and stone do not. (At `--edge=14`
+  the planks leaked over the thin gold rail in two places; at 8 the far half lost its
+  rows next to the line.)
+- `--water` (reef06; reef02 with `--water=81 --water-min=5 --water-white`): the ripples of
+  light that water throws on the table are taken off it and saved as `light.png`, a picture
+  of light the game adds back just over the table and under the frame, the line, the
+  ornament and the cards (a decal with `add`, first in the list, no `over`). The decal
+  gets `"water": 0.07`: the game draws it with `shaders/ground_water_light.gdshader`, two
+  copies of the picture each pushed about by its own slow waves, so the ripples bend,
+  part and meet again (that many table units; `water_len` 2.5 is the length of a wave,
+  `water_speed` 1, `shimmer` 0.15). Without `water` it is still, and the two together are
+  the design. The number is
+  the widest ripple in pixels, `--water-min` the faintest ripple that counts (levels), and
+  `--water-white` lets ripples with white cores through on a table with no pale chips or
+  sand. The plank grain and the joints stay with the table. With `--fill-bays`, a bay
+  under a near-white ripple is taken into the table too. Look at
+  `assets/split_light.png`: the table without its ripples above, the light below.
+- `--center-shadow` with `--center` (reef06): an ornament shown smaller leaves the shadow
+  it had in the design behind on the table, as a ring round it. This clears the table
+  12 px round the old ornament as well.
 - `--light-r=40` (forest02): how wide the wood is smoothed to find the patches (70). Smaller
   leaves a wide soft glow on the table and takes only the dapples.
 - `--debug` writes `assets/split_wood.png`, the wood found, to lay over the design.
