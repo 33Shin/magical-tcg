@@ -527,6 +527,15 @@ the design's own pixels, ChatGPT's only where cards and buttons were) is cut int
   sand. The plank grain and the joints stay with the table. With `--fill-bays`, a bay
   under a near-white ripple is taken into the table too. Look at
   `assets/split_light.png`: the table without its ripples above, the light below.
+- reef07 (`--edge=14 --prune-gold --center=0.8 --center-whole --center-fade=0.45
+  --center-shadow --water=61 --water-min=6 --water-white --water-keep=...`):
+  `--prune-gold` gives the lit top of a thin gold rail back to the frame (smooth against
+  the table, it came along as a bright thread on the table's edge). `--center-whole`
+  takes the whole thickened middle of the line as the ornament, for one whose gold is
+  too thin to be told by colour (a star of gold wire round a gem; `--center-gem` adds
+  only the gem to the colour search). `--water-keep=x0,y0,x1,y1;...` (design pixels)
+  keeps things painted on the table that are as bright and thin as a ripple, here two
+  schools of small fish, out of the light piece.
 - `--center-shadow` with `--center` (reef06): an ornament shown smaller leaves the shadow
   it had in the design behind on the table, as a ring round it. This clears the table
   12 px round the old ornament as well.
