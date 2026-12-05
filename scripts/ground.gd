@@ -61,8 +61,9 @@ extends Node3D
 ##             `s` is the width, `sz` stretches the depth, `glow` a colour lighting the floor
 ##             around it, `under` keeps it (and its glow) below a board's table top; `add`
 ##             makes it a picture of light added to what lies under it (give it `tint`
-##             "#ffffff"), `over` lets that light fall on the cards on the table too, and
-##             `drift` lets it wander slowly, that many table units
+##             "#ffffff"), `over` lets that light fall on the cards lying on the table too (not on
+##             the decks, and under whatever is higher or marks a card), and `drift` lets
+##             it wander slowly, that many table units
 ##   rays      shafts of light [{x, z, w, h, rot, a}]
 ##   fireflies {n, color, area: [x, z half-sizes]}
 ##   flyers    creatures circling [{t, x, z, r, s, speed}]
@@ -590,12 +591,18 @@ func _decal(k: Dictionary) -> void:
 	var s := float(k.get("s", 1.0))
 	var size := Vector2(s, s * float(k.get("sz", 1.0)) * tex.get_height() / float(tex.get_width()))
 	# `add`: a picture of light, added to what lies under it (sun through leaves on a table).
-	# `over`: that light falls on the cards lying on the table too. It is drawn after them
-	# (priority 1) and before their numbers and the effects (2 and up).
+	# `over`: that light falls on the cards lying on the table too, but on nothing higher (a
+	# card picked up, the hand) and not on the two decks. It is drawn before everything else
+	# that is see-through (priority -1), so the marks around a card you can choose, the
+	# numbers and the effects all show over it.
 	var over: bool = k.get("add", false) and k.get("over", false)
 	var mat := _sprite_mat(k, ("res://shaders/ground_light_over.gdshader" if over else "res://shaders/ground_light.gdshader") if k.get("add", false) else "res://shaders/ground_sprite.gdshader")
 	if over:
-		mat.render_priority = 1
+		mat.render_priority = -1
+		var dk: Array = def.get("deck", [Game.DECK_POS[0].x, Game.DECK_POS[0].z])
+		var hw := CardMesh.W * Game.PILE_S * 0.5 + 0.05
+		var hd := CardMesh.H * Game.PILE_S * 0.5 + 0.05
+		mat.set_shader_parameter("holes", PackedVector4Array([Vector4(float(dk[0]), float(dk[1]), hw, hd), Vector4(float(dk[0]), -float(dk[1]), hw, hd)]))
 	if k.has("drift"):
 		mat.set_shader_parameter("drift", Vector2(float(k.drift) / size.x, float(k.drift) / size.y))
 	var mi := _quad(size, mat)

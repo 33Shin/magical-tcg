@@ -422,13 +422,29 @@ the design's own pixels, ChatGPT's only where cards and buttons were) is cut int
   under 24 px go back to the frame, and small teeth are rounded off (`--smooth=5`).
 - `--colour` takes the game's light out of each piece (see above). `--edge=` sets how hard an
   edge ends the wood (8).
+- `--grow`, `--grow=far`, `--grow=near` (forest02: `--grow=far`): hard-edged patches of light that
+  touch the frame or the line otherwise stay on the frame as flat chunks of table. The wood is
+  grown into whatever beside it has the wood's own colour, lit or not. Gold of the wood's colour
+  is taken too (forest02's near rim spike), so limit it to the half that has such patches.
+- `--light-r=40` (forest02): how wide the wood is smoothed to find the patches (70). Smaller
+  leaves a wide soft glow on the table and takes only the dapples.
+- `--debug` writes `assets/split_wood.png`, the wood found, to lay over the design.
+- `--medallion=med_a.png[:0.72]` (forest02): a newly painted centre medallion takes the place
+  of the design's ornament, for a design whose ornament does not sit centred on its line. Paint
+  it in ChatGPT on flat magenta, symmetric left-right and top-bottom, with the line running
+  through its middle (prompt `cg_f2_medA`), and put it in the ground's `assets`. The tool takes
+  the old ornament out of the line, carries the line and the wood on through, brings the new
+  gold to the design's gold, gives it a soft shadow and lays its middle on the centre line,
+  that many table units deep (0.72; the two Active cards lie 0.89 apart).
 - `--center=0.8` (forest01): the ornament in the middle of the line becomes its own piece
   `center.png`, shown no deeper than 0.8 table units. The two Active cards lie 0.89 apart, so a
   bigger ornament sits under them. The line under it is carried on by mirroring its neighbours.
 - `--light` (forest01): patches of light on the table, such as sun through leaves, become their
   own piece `light.png`, so they can move. The table keeps its fine grain where they were. The
   piece is an additive decal (`"add": true, "tint": "#ffffff"`); `"over": true` lets it fall on
-  the cards lying on the table too; `"drift": 0.06` lets it wander
+  the cards lying on the table too. It reaches 0.08 above the table: a deck, a card picked up
+  and the hand cover it. It stays off the two decks altogether, and it is drawn under the
+  marks around a card you can choose, the numbers and the effects. `"drift": 0.06` lets it wander
   slowly, that many table units (0 keeps it still). `ASSETS/split_light.png` shows the design
   without its patches and the patches alone.
 - It prints the card places' share of open board and writes `ASSETS/split_check.png` (with
