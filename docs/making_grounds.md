@@ -443,6 +443,17 @@ the design's own pixels, ChatGPT's only where cards and buttons were) is cut int
   sat 0.11 above the rope and touched the far card).
 - Near its two ends the line is only what lies between the two halves, so no sliver of a
   side rail comes along where the table's corners are round.
+- `--prune` (forest09): smooth things lying on the table's edge (fallen leaves) have no
+  hard edge against it and come along as table. What is much redder than the table near
+  it and reaches the table's edge goes back to the frame.
+- `--light-in=24` with `--light` (forest09): a lit bank or rim along the frame or the line
+  is taken for a patch of light when it is wide. A patch must reach that many pixels into
+  the table to count (10 unless given). The light also fades out over the last 8 px before
+  the frame and the line, so no bright thread runs along a bank.
+- `--center-peel=22` with `--center` (forest09): a soft glow, or a table of the ornament's
+  own colour, comes along with the ornament where no hard edge parts them. What can be
+  reached from outside without crossing an edge that strong is peeled off. Too high and
+  the ornament itself breaks up (forest09: wings lost at 26, the star at 32).
 - `--bridge=9` with `--grow` (forest05): fine gold lines inlaid in the table (corner
   flourishes) fence off pockets of table against the frame, which then come out as ragged
   wedges on the frame. With `--bridge` the growth steps over lines up to that many pixels
