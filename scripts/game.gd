@@ -313,7 +313,7 @@ func _ready() -> void:
 	ground_id = ground_want
 	# The loading screen covers the table until the first screen is up (not in the AI
 	# and screenshot runs, which want the table at once).
-	if _loading_wanted():
+	if loading_wanted():
 		LoadingScreen.open(get_tree())
 	table.build_world()
 	hud = Hud.new()
@@ -387,7 +387,7 @@ func _ready() -> void:
 				add_child(title)
 				screen = await title.chosen
 				if screen == "tutorial":
-					await _cover()
+					await cover()
 				title.queue_free()
 				continue
 			if screen == "tutorial":
@@ -434,7 +434,7 @@ func _ready() -> void:
 			if picked[0] != "back" and picked[0] != "edit":
 				# A battle: the loading screen covers the menu before it goes, while the
 				# battleground is loaded and the decks are laid out.
-				await _cover()
+				await cover()
 			ground_sel = sel.ground_id
 			sel.queue_free()
 			want[0] = picked[1]
@@ -708,18 +708,18 @@ func end_game(winner: int, why: String, title := "") -> void:
 	Settings.in_battle = false
 	Engine.time_scale = Settings.time_scale()
 	# Cover the table before the scene is loaded again, so it never shows empty.
-	await _cover()
+	await cover()
 	get_tree().reload_current_scene()
 
 
 ## Whether this run shows the loading screen: not in AI or screenshot runs.
-func _loading_wanted() -> bool:
+func loading_wanted() -> bool:
 	return not auto and shot_dir == ""
 
 
 ## Fade the loading screen in over what is showing, and return once it covers it all.
-func _cover() -> void:
-	if _loading_wanted():
+func cover() -> void:
+	if loading_wanted():
 		await LoadingScreen.cover(get_tree())
 
 

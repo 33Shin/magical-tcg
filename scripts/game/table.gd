@@ -245,8 +245,9 @@ func _bake(vp: SubViewport) -> Texture2D:
 static var _kept := {}
 static var _kept_lang := ""
 static var _kept_back: Texture2D = null
-## How many faces are drawn at once: between batches the loading screen gets a frame.
-const BAKE_BATCH := 24
+## How long, in microseconds, each frame may spend setting faces up to be drawn: a face
+## takes about 10 ms, and the loading screen should keep moving while they are drawn.
+const BAKE_BUDGET := 25000
 
 
 ## Draw every card's face (or take the ones drawn before, in this language), calling
@@ -267,21 +268,7 @@ func bake_faces(report := Callable()) -> void:
 	if g.back_tex == null:
 		bvp = _back_viewport()
 		g.add_child(bvp)
-	var n := DB.CARDS.size()
-	for i in range(0, n, BAKE_BATCH):
-		var vps := {}
-		for d: Dictionary in DB.CARDS.slice(i, i + BAKE_BATCH):
-			var vp := CardFace.build(d)
-			g.add_child(vp)
-			vps[d.name] = vp
-		await g.get_tree().process_frame
-		await g.get_tree().process_frame
-		await RenderingServer.frame_post_draw
-		for k: String in vps:
-			g.faces[k] = _bake(vps[k])
-			vps[k].queue_free()
-		if report.is_valid():
-			report.call(float(mini(i + BAKE_BATCH, n)) / n)
+	await _draw_faces(report, Callable())
 	_kept = g.faces
 	_kept_lang = I18n.lang()
 	# `--faces=<dir>` saves every baked card face as a PNG, for checking card layout.
@@ -297,9 +284,45 @@ func bake_faces(report := Callable()) -> void:
 		bvp.queue_free()
 
 
+## Draw the face of every card into `faces`, a few each frame (BAKE_BUDGET) so the
+## screen keeps moving, calling `report` with the share done. Stops, returning false, as
+## soon as `still` (if given) returns false.
+func _draw_faces(report: Callable, still: Callable) -> bool:
+	var n := DB.CARDS.size()
+	var next := 0
+	var done := 0
+	var frame := 0
+	# Faces set up but not yet read: [name, viewport, the frame it was set up in].
+	var drawing: Array = []
+	while done < n:
+		var t0 := Time.get_ticks_usec()
+		while next < n and (Time.get_ticks_usec() - t0 < BAKE_BUDGET or drawing.is_empty()):
+			var d: Dictionary = DB.CARDS[next]
+			next += 1
+			var vp := CardFace.build(d)
+			g.add_child(vp)
+			drawing.append([d.name, vp, frame])
+		await RenderingServer.frame_post_draw
+		frame += 1
+		var ok: bool = not still.is_valid() or still.call()
+		# A face is read once it has been drawn twice (its text laid out, then drawn).
+		while not drawing.is_empty() and (not ok or frame - int(drawing[0][2]) >= 2):
+			var w: Array = drawing.pop_front()
+			if ok:
+				g.faces[w[0]] = _bake(w[1])
+				done += 1
+			(w[1] as Node).queue_free()
+		if not ok:
+			return false
+		if report.is_valid():
+			report.call(float(done) / n)
+	return true
+
+
 ## Draw every face again in the language now in use, into the same `faces` (the deck
 ## screens share it, so they show the new pictures the next time they draw a card), and
-## put the new pictures on the cards already out.
+## put the new pictures on the cards already out. The loading screen covers the redraw
+## (a few seconds).
 func relocalize_faces() -> void:
 	_face_lang += 1
 	var mine := _face_lang
@@ -307,29 +330,21 @@ func relocalize_faces() -> void:
 	await g.get_tree().process_frame
 	if mine != _face_lang:
 		return
-	var vps := {}
-	for d: Dictionary in DB.CARDS:
-		var vp := CardFace.build(d)
-		g.add_child(vp)
-		vps[d.name] = vp
-	await g.get_tree().process_frame
-	await g.get_tree().process_frame
-	await RenderingServer.frame_post_draw
-	if mine == _face_lang:
-		for k: String in vps:
-			g.faces[k] = _bake(vps[k])
-		if is_same(g.faces, _kept):
-			_kept_lang = I18n.lang()
-	for k: String in vps:
-		vps[k].queue_free()
-	if mine != _face_lang:
+	await g.cover()
+	var still := func() -> bool: return mine == _face_lang
+	if not await _draw_faces(func(f: float) -> void: LoadingScreen.progress(f), still):
+		# A newer change of language draws them all again, under the same loading screen.
 		return
+	if is_same(g.faces, _kept):
+		_kept_lang = I18n.lang()
 	g.alt_faces.clear()
 	for c: Card in _cards_out(g, []):
 		if c.data.type == "unit" and not c.data.get("token", false) and (c.zone == "active" or c.zone == "bench"):
 			reface(c)
 		elif g.faces.has(c.data.name):
 			c.set_face(g.faces[c.data.name])
+	if LoadingScreen.is_up():
+		await LoadingScreen.close()
 
 
 ## Every Card under `n`.
