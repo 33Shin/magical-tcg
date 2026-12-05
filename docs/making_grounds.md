@@ -595,6 +595,28 @@ the design's own pixels, ChatGPT's only where cards and buttons were) is cut int
   brook a straight gold channel, which is not taken). The script writes
   `assets/center_mask.png` as well. The design as it was is
   `flat/concept_star_on_bank.png`.
+- spire10 (Stormspire Terrace 10; the concept is "terrace 8b", `raw3/gc3_spire_08_1.png`,
+  `spire_08b` on the concept page; not the concept numbered 10):
+  `--frame-warm --edge=40 --center=0.8 --center-mask --center-shadow`.
+  - Card-free design: one ChatGPT clean-up of the concept (`redesign/spire10_repaint.png`),
+    then `assets/cards_out_auto.py REPAINT OUT PREVIEW`: the design's own pixels, the
+    repaint only where the two differ over an area (cards and buttons, found without
+    boxes: a 9 px median and erosion drop the thin differences along gold lines), its
+    tone brought to the design's from the pixels around that both agree on (float box
+    blur, 70 px; an 8-bit blur bands the ratio). The concept is
+    `flat/concept_with_cards.png`.
+  - Centre: `assets/edit_centre.py` paints the two collars and four studs beside the
+    medallion out of the rail (plain rail from 46 px further out) and writes the
+    medallion's mask, an ellipse on its ring with the finial under it. Cut by colour the
+    medallion took broken halves of the collars along. The design with collars is
+    `flat/concept_clean_with_collars.png`.
+  - `floor.png` is spire08's tile, toned with `margin_match.py`.
+- `--frame-warm[=18]` with a high `--edge` (spire10: 40): a table carved or inlaid all
+  over (a mandala and cloud scrolls in pale relief) has edges as hard as its frame's,
+  and a pale gold rail against pale cloud has hardly any, so no `--edge` fits both: at 8
+  the search stops at the carving, at 20 it runs out through the rail. With this the
+  frame is what is warmer (red over blue) than its surroundings within 30 px by that
+  much: gold, but not a wide warm glow on the table.
 - `--center-warm` (sanctum04): gold in blue or violet light is bronze, hardly greener than
   it is blue, so the gold test finds nothing. With this, whatever is nearly as red as it
   is blue counts (a blue or violet table has half as much red as blue).
