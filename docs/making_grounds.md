@@ -787,6 +787,18 @@ near the bottom, and a round thing lying down should look 0.77 as deep as wide a
 0–25° everywhere, top and bottom alike; round bowls are about right. Mending that means painting
 the props again as separate pieces, each at the angle of its place.
 
+Guild Hall 02 (the worst: four upright lanterns where the bottom ones should lie nearly flat)
+was mended in its design, `flat/concept_clean.png`, before the cut. What worked:
+1. A shape guide: the design with flat gold shapes drawn where each lantern should be (base disc,
+   post, glass box, hex roof) at its lean and length, sent to ChatGPT ("paint a real lantern exactly
+   on each shape"). Shearing the old painted lanterns into place instead came back as lanterns
+   knocked over or bent.
+2. A second ChatGPT take from the untouched design with the lanterns removed and the inlay lines
+   carried through. Patch-copying marble from elsewhere in the picture brought stray gold bars.
+3. The composite keeps the original design everywhere except the old lantern spots (clean floor,
+   colour-matched) and the new lanterns, cut from their take by brass colour inside each guide
+   shape, plus a soft warm glow. Then re-cut with `r4_split.sh` and check with `--ui=table`.
+
 **The centre line.** Check every ground's line and ornament in the game itself, with nothing
 over it: `--ui=table` hides every card, pile, window and button and saves `ui_table.png`
 (`--auto --ground=ID --seed=7 --shot-screen=1 --shot-size=1920x1080 --shots=DIR --shot-start=3
