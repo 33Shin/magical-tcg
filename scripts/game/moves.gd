@@ -160,6 +160,13 @@ func play_card(p: int, c: Card, target: Card = null) -> void:
 			g.refresh()
 			return
 	pl.hand.erase(c)
+	# A seal unwinds back into its card as it goes on its way. A bound Tactic dropped onto a
+	# creature that way goes straight to bind, as an Ascending creature goes straight onto
+	# the one beneath, without first being shown on the stack.
+	if c.is_orb() and c.data.type != "energy":
+		if seal_direct(c):
+			c.set_meta("direct", true)
+		c.set_orb(false)
 	g.table.layout_hand(p, 0.3)
 	g.refresh()
 	match c.data.type:
@@ -275,6 +282,12 @@ func on_enter(p: int, c: Card) -> void:
 	await Effects.of("ability", ab.op).use(g, c, ab, null)
 
 
+## Whether bound card `c`, dropped as its bubble, can go straight to bind: it asks
+## nothing more of the player on the way (no cost to pay, no coin to flip).
+func seal_direct(c: Card) -> bool:
+	return DB.binds(c.data) and (c.data.get("cost", {}) as Dictionary).is_empty() and not c.data.get("flip", false)
+
+
 ## Attach a Gear card to creature `t`.
 func attach_gear(p: int, c: Card, t: Card) -> void:
 	var col: Color = DB.col(c.data.elem)
@@ -367,8 +380,17 @@ func run_tactic(p: int, c: Card, target: Card) -> void:
 	if c.data.kind == "divine" and c.data.fx != "token_summon":
 		pl.divine_played = true
 	g.journal.note(tr("P%d plays %s on %s") % [p, c.data.name, target.data.name] if target != null else tr("P%d plays %s") % [p, c.data.name], c, target)
-	var st := g.table.stack_slot()
 	g.sfx("cast", -5.0)
+	# A bound Tactic dropped onto a creature as its bubble skips the stack: it flies from
+	# where it was let go straight to its place on the creature.
+	if c.get_meta("direct", false):
+		c.remove_meta("direct")
+		await Effects.of("tactic", c.data.fx).run(g, p, c, target)
+		if c.zone == "stack":
+			to_grave(c)
+		await g.combat.check_ko()
+		return
+	var st := g.table.stack_slot()
 	if p == 0:
 		# Released from the hand: keep the throw's momentum and swing onto the stack.
 		c.vel = c.vel.limit_length(10.0)
@@ -590,7 +612,33 @@ func discard_energy(c: Card, n: int, elem: String, by: int) -> void:
 	g.table.layout_field(c.owner_id, 0.25)
 
 
+## How long an opponent's discarded card takes from the hand, through the middle of the
+## screen, to the Ash pile.
+const SHOWN_DISCARD := 1.5
+
+
 func discard_from_hand(p: int, cards: Array) -> void:
+	# The opponent's hand is hidden: each card it throws away flies through the reveal row
+	# in the middle of the screen on its way to the Ash pile, so the player sees what went.
+	if p == 1 and not cards.is_empty():
+		var n := cards.size()
+		var sp := minf(1.1, 5.6 / float(n))
+		var s := 0.8 * minf(1.0, sp / 1.1)
+		g.sfx("draw", -4.0, 0.85)
+		for i in n:
+			var c: Card = cards[i]
+			var gp := g.rules.grave_top(p)
+			g.P[p].hand.erase(c)
+			g.journal.note(tr("P%d discards %s") % [p, c.data.name], c)
+			to_grave(c)
+			var mid := g.cam_xf * Vector3((float(i) - float(n - 1) * 0.5) * sp, 0.25, -5.0 + 0.01 * i)
+			c.pass_through(mid, g.cam_q, s, gp, Card.FLAT_UP, Game.PILE_S, SHOWN_DISCARD)
+			g.get_tree().create_timer(SHOWN_DISCARD - 0.05).timeout.connect(g.sfx.bind("tap", -8.0, 0.9))
+			g.table.layout_hand(p, 0.3)
+			if i < n - 1:
+				await g.wait(0.12)
+		await g.wait(SHOWN_DISCARD + 0.1)
+		return
 	for c: Card in cards:
 		g.P[p].hand.erase(c)
 		g.journal.note(tr("P%d discards %s") % [p, c.data.name], c)

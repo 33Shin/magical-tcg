@@ -441,8 +441,9 @@ func process(dt: float) -> void:
 			g.drag.set_glow(Game.COL_DROP if ready else Game.COL_PLAY, 1.3)
 			g.drag.set_hot(ready)
 			# Over the table an Energy card is drawn through a vortex into an orb of
-			# its element, small enough to see exactly which creature it is held over.
-			if g.drag.data.type == "energy":
+			# its element, small enough to see exactly which creature it is held over;
+			# a card bound to a creature, or Ascending one, into a bigger seal of its art.
+			if g.drag.data.type == "energy" or DB.seals(g.drag.data):
 				g.drag.set_orb(ready)
 				g.sfx("cast", -13.0, 1.7 if ready else 1.3)
 				if ready:
@@ -525,6 +526,48 @@ func _bare() -> void:
 
 ## --ui: open a real window over the game in progress and save it full size (for UI design).
 func _ui_shot() -> void:
+	if g.ui_demo == "discard":
+		# the opponent throws away three cards: frames through their flight to the Ash pile
+		var cards: Array = g.P[1].hand.slice(0, 3)
+		g.moves.discard_from_hand(1, cards)
+		for i in 12:
+			await g.get_tree().create_timer(0.15, true, false, true).timeout
+			g.get_viewport().get_texture().get_image().save_png("%s/ui_discard_%02d.png" % [g.shot_dir, i])
+		g.get_tree().quit()
+		return
+	if g.ui_demo == "bind":
+		# Ruby Spur dropped as its bubble onto your Active creature: frames as it binds
+		var c: Card = g.rules.make_card(DB.by_name("Ruby Spur"), 0)
+		c.zone = "hand"
+		g.P[0].hand.append(c)
+		c.flying = true
+		c.snap(g.P[0].active.position + Vector3(0.6, 1.2, -0.4), g.cam_q, DRAG_S)
+		c.set_orb(true, true)
+		await g.get_tree().create_timer(0.3, true, false, true).timeout
+		g.moves.play_card(0, c, g.P[0].active)
+		for i in 14:
+			g.get_viewport().get_texture().get_image().save_png("%s/ui_bind_%02d.png" % [g.shot_dir, i])
+			await g.get_tree().create_timer(0.1, true, false, true).timeout
+		g.get_tree().quit()
+		return
+	if g.ui_demo == "seal":
+		# cards that go onto a creature, held over the table: a Crystal's orb beside a
+		# bound Tactic's seal and an Ascending creature's seal; frames as they change
+		var cards: Array = []
+		var names := ["Grove Crystal", "Aegis Brooch", "Amberhart Guardian", "Ruby Spur"]
+		for i in names.size():
+			var c: Card = g.rules.make_card(DB.by_name(names[i]), 0)
+			c.flying = true
+			c.snap(g.cam_xf * Vector3((i - 1 if i < 3 else -0.5) * 2.2, -1.1 if i >= 2 else 0.0, -5.0), g.cam_q, DRAG_S)
+			cards.append(c)
+		await g.get_tree().create_timer(0.5, true, false, true).timeout
+		for c: Card in cards:
+			c.set_orb(true)
+		for i in 6:
+			await g.get_tree().create_timer(0.08 if i < 4 else 0.6, true, false, true).timeout
+			g.get_viewport().get_texture().get_image().save_png("%s/ui_seal_%02d.png" % [g.shot_dir, i])
+		g.get_tree().quit()
+		return
 	if g.ui_demo == "table":
 		_bare()
 	elif g.ui_demo == "attack":
