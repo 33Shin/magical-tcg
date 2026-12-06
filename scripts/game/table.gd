@@ -656,21 +656,27 @@ func _place_stack(c: Card, base: Vector3, s: float, dur: float, skip: Card) -> v
 		var e: Card = c.attached[i]
 		var pos := base + Vector3((0.5 + 0.17 * i) * s, 0.012 + (na - 1 - i) * Game.CARD_STEP, 0.12 * s)
 		_send(e, pos, s * ENERGY_K, dur, skip)
+	# Gear peeks out on the left, and short-lived Tactic cards bound to it fan out further
+	# left past the Gear. As with the Energy, each card further out lies a step lower, so
+	# every one shows a strip from under the one before it.
+	var nc: int = c.charms.size()
+	var nl := nc + (1 if c.tool != null else 0)
 	if c.tool != null:
-		_send(c.tool, base + Vector3(-0.52 * s, 0.012, 0.12 * s), s * ENERGY_K, dur, skip)
-	# Short-lived Tactic cards bound to it fan out further left, past the Gear.
+		_send(c.tool, base + Vector3(-0.52 * s, 0.012 + nc * Game.CARD_STEP, 0.12 * s), s * ENERGY_K, dur, skip)
 	var k0 := 1 if c.tool != null else 0
-	for i in c.charms.size():
-		_send(c.charms[i], base + Vector3(-(0.52 + 0.17 * (k0 + i)) * s, 0.012 + i * Game.CARD_STEP, 0.12 * s), s * ENERGY_K, dur, skip)
+	for i in nc:
+		_send(c.charms[i], base + Vector3(-(0.52 + 0.17 * (k0 + i)) * s, 0.012 + (nc - 1 - i) * Game.CARD_STEP, 0.12 * s), s * ENERGY_K, dur, skip)
+	# Earlier stages lie above all of those.
+	var nb := maxi(na, nl)
 	var away := 1.0 if base.z > 0.0 else -1.0
 	for j in nu:
 		var u: Card = c.under[j]
-		var pos := base + Vector3(-0.06 * s * (nu - j), 0.012 + (na + j) * Game.CARD_STEP, 0.06 * s * (nu - j) * away)
+		var pos := base + Vector3(-0.06 * s * (nu - j), 0.012 + (nb + j) * Game.CARD_STEP, 0.06 * s * (nu - j) * away)
 		_send(u, pos, s, dur, skip)
 	# The creature rests a little above what is tucked under it: its aura is a sheet just
 	# beneath it (Card.glow) and must clear the tops of the Energy and earlier stages, or
 	# they cut it off once the creature is back down from an attack.
-	var top := base + Vector3(0, STACK_TOP + (na + nu) * Game.CARD_STEP, 0)
+	var top := base + Vector3(0, STACK_TOP + (nb + nu) * Game.CARD_STEP, 0)
 	if c.armed:
 		# Lifted, a card slides up the screen: the far one leans in to match the near
 		# one, which then stops as far short of the centre line on screen.
