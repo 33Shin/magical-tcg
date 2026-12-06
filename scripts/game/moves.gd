@@ -237,7 +237,9 @@ func evolve(p: int, c: Card, t: Card) -> void:
 		u.set_labels(false)
 		u.set_glow(Color.WHITE, 0.0)
 	g.journal.note(tr("P%d ascends %s into %s") % [p, t.data.name, c.data.name], c)
-	c.hp = c.max_hp - taken
+	# The card falls clean: the damage it inherits shows only once it has landed on the
+	# creature beneath.
+	c.hp = c.max_hp
 	c.refresh_stats()
 	# The conditions were on the card beneath, which has just been reset; clear the new
 	# card too rather than trust that it came into play clean.
@@ -251,6 +253,8 @@ func evolve(p: int, c: Card, t: Card) -> void:
 	g.fx.light(t.position, col, 5.0, 0.7)
 	g.table.layout_field(p, 0.3, c)
 	await slam(c, big)
+	c.hp = c.max_hp - taken
+	c.refresh_stats()
 	c.flash(col.lerp(Color.WHITE, 0.5), 0.5)
 	await on_enter(p, c)
 
