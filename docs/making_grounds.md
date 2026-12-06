@@ -777,9 +777,24 @@ slowly, together:
 - Check in game: two shots 8 s apart (`--shot-start=30 --shot-dt=8 --shot-end=39`) and their
   difference. Light and shadow must show as moved patches on the table and nothing else.
 
-**The centre line.** Check every ground's line and ornament on `split_check_plain.png` (the
-pieces put together as the game shows them): the line must meet the frame at both ends, the
-ornament must be whole, on the line and in the middle.
+**The centre line.** Check every ground's line and ornament in the game itself, with nothing
+over it: `--ui=table` hides every card, pile, window and button and saves `ui_table.png`
+(`--auto --ground=ID --seed=7 --shot-screen=1 --shot-size=1920x1080 --shots=DIR --shot-start=3
+--ui=table`, 16 s a ground). Ordinary shots are no use for this: at every shot time the coin toss
+or a card covers the middle. Put each ground's middle beside the same part of its design
+(`flat/concept_angled.png`): the line must meet the frame at both ends, and the ornament must be
+whole, on the line, in the middle, and joined to the line as in the design.
+
+- A cut-out ornament (`--center`) goes wrong more often than not: it takes a squared-off piece of
+  the rail or stream with it that does not meet the mended line beside it (steps, stubs, boxes),
+  or it loses its ring and keeps only what is inside (storm08, tide09). On 2026-12-06, 21 grounds
+  were cut again without any `--center` option, so their ornament stays in `line.png` exactly as
+  painted: tide08, ember07, ember15, glacier01, grove08, grove10, guild03, guild13, nature03,
+  nature08, nature11, nature19, spire08, stone01, stone02, stone09, stone13, storm04, storm08,
+  tide09, void02. An uncut ornament is shown at its painted size; none of these reaches the Active
+  cards (checked in play on ember15 and stone01, the biggest).
+- For a new ground, cut without `--center` first, and use it only when the ornament as painted
+  is too big for the gap between the two Active cards.
 
 - An ornament cut out of a textured line (lava, a stream, stones, a rope) leaves a box of
   repaired line round it. Such grounds are cut without `--center`: the ornament stays in

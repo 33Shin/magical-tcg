@@ -513,7 +513,17 @@ var _ui_done := false
 
 ## --ui: open a real window over the game in progress and save it full size (for UI design).
 func _ui_shot() -> void:
-	if g.ui_demo == "attack":
+	if g.ui_demo == "table":
+		# --ui=table: the bare battleground, with every card, pile, window and button hidden.
+		for n in g.get_children():
+			if n == g.table.ground or n is Camera3D or n is Light3D or n is WorldEnvironment:
+				continue
+			if n is Node3D or n is CanvasLayer or n is CanvasItem:
+				n.visible = false
+		for n in g.get_tree().root.get_children():
+			if n is CanvasLayer:
+				n.visible = false
+	elif g.ui_demo == "attack":
 		open_menu(g.P[0].active)
 	else:
 		var items: Array = g.P[0].hand.map(func(c: Card) -> Dictionary: return g.table.tile(c.data))
