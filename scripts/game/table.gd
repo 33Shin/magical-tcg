@@ -583,8 +583,41 @@ func prize_pos(p: int, i: int) -> Vector3:
 	return Vector3(g.prize_x + (i % 2) * 0.8, 0.02, 1.15 + row if p == 0 else -1.2 - row)
 
 
+## Where a card being played waits while it resolves: the hover preview's twin on the
+## right of the screen, as tall and as high up, as far in from the right edge as the
+## preview is from the left.
 func stack_slot() -> Array:
-	return [g.cam_xf * Vector3(3.5, 0.75, -8.0), g.cam_q * Quaternion(Vector3.UP, -0.2), 1.0]
+	const D := 8.0
+	var vis := g.get_viewport().get_visible_rect().size
+	var box := g.hud.preview_box()
+	# The card's height inside the preview box (drawn keeping its shape).
+	var tall := minf(box.size.y, box.size.x * float(CardFace.SZ.y) / float(CardFace.SZ.x))
+	# Screen pixels to table units at the stack's depth: the camera's 40 degrees span
+	# the screen's height at every window shape.
+	var u := 2.0 * D * tan(deg_to_rad(g.cam.fov * 0.5)) / vis.y
+	var s := tall * u / CardMesh.H
+	var cx := vis.x - 150.0 - tall * CardMesh.W / CardMesh.H * 0.5
+	var cy := box.get_center().y
+	var at := Vector3((cx - vis.x * 0.5) * u, (vis.y * 0.5 - cy) * u, -D)
+	return [g.cam_xf * at, g.cam_q * Quaternion(Vector3.UP, -0.2), s]
+
+
+## The hover preview's corners on screen (top-left, top-right, bottom-right, bottom-left):
+## the card on the stack seen in a mirror, so the preview turns in towards the middle
+## the same way and floating with it, moved to wherever its flat `box` is (the log may
+## push it right).
+func preview_quad(box: Rect2) -> PackedVector2Array:
+	var st := stack_slot()
+	var xf := Transform3D(Basis(st[1]).scaled(Vector3.ONE * float(st[2])), st[0]) * Card.float_xf(Card.float_t())
+	var w := CardMesh.W * 0.5
+	var h := CardMesh.H * 0.5
+	var vis := g.get_viewport().get_visible_rect().size
+	var out := PackedVector2Array()
+	# The stack card's top-right becomes the preview's top-left, and so on round.
+	for k: Vector2 in [Vector2(w, h), Vector2(-w, h), Vector2(-w, -h), Vector2(w, -h)]:
+		var sp := g.cam.unproject_position(xf * Vector3(k.x, k.y, 0.0))
+		out.append(Vector2(vis.x - sp.x + box.position.x - 150.0, sp.y))
+	return out
 
 
 func hand_slot(p: int, i: int, n: int, hov := -1) -> Array:

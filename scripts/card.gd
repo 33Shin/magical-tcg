@@ -72,6 +72,8 @@ var home: Array = []
 ## it cannot tilt through the cards packed closely either side of it.
 var calm := false
 var _lean_k := 1.0
+## How far the card has eased into the float a card on the stack keeps up (0 to 1).
+var _float_k := 0.0
 
 ## Current velocity. Springs carry it from one move into the next, so nothing ever
 ## restarts from a standstill; game code may set it for recoils.
@@ -305,6 +307,15 @@ func _process(dt: float) -> void:
 		_lean_k = move_toward(_lean_k, 0.0 if calm else 1.0, dt * 10.0)
 		var k := 0.045 * smoothstep(0.1, 1.0, position.y) * _lean_k
 		lean.quaternion = Quaternion(Vector3.UP, clampf(lv.x * k, -0.5, 0.5)) * Quaternion(Vector3.RIGHT, clampf(-lv.y * k, -0.5, 0.5))
+		# A card waiting on the stack floats, easing in as it arrives and out as it leaves.
+		_float_k = move_toward(_float_k, 1.0 if zone == "stack" else 0.0, dt * 1.5)
+		if _float_k > 0.0:
+			var f := float_xf(float_t())
+			var e := smoothstep(0.0, 1.0, _float_k)
+			lean.position = f.origin * e
+			lean.quaternion = Quaternion.IDENTITY.slerp(f.basis.get_rotation_quaternion(), e) * lean.quaternion
+		elif lean.position != Vector3.ZERO:
+			lean.position = Vector3.ZERO
 	# Only a card lying on the table, or lifted just off it, shadows the table. Higher up
 	# (hand, stack, mid-flight) its shadow would land far from it, a dark slab adrift on
 	# the field.
@@ -489,6 +500,19 @@ func set_labels(v: bool) -> void:
 		hp_label.visible = v
 		hp_cover.visible = v
 		dmg_disc.visible = v and max_hp - hp > 0
+
+
+## The slow drift of a card held up in the air, in the card's own frame at time `t`
+## seconds: a gentle rise and fall while it rocks a little about both axes. The card on
+## the stack and the hover preview (GameTable.preview_quad) share it, in step.
+static func float_xf(t: float) -> Transform3D:
+	var q := Quaternion(Vector3.RIGHT, 0.012 * sin(t * 0.62)) * Quaternion(Vector3.UP, 0.01 * sin(t * 0.45 + 1.1))
+	return Transform3D(Basis(q), Vector3(0.0, 0.008 * sin(t * 0.85), 0.0))
+
+
+## The clock the float runs on.
+static func float_t() -> float:
+	return float(Time.get_ticks_msec()) * 0.001
 
 
 func stop() -> void:

@@ -325,6 +325,7 @@ func _ready() -> void:
 	table.build_world()
 	hud = Hud.new()
 	add_child(hud)
+	hud.preview_quad = table.preview_quad
 	hud.main_pressed.connect(controls.on_main_pressed)
 	hud.action_chosen.connect(controls.on_action)
 	hud.prize_pressed.connect(controls.on_prize_pressed)
