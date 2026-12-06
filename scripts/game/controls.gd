@@ -535,6 +535,18 @@ func _ui_shot() -> void:
 			g.get_viewport().get_texture().get_image().save_png("%s/ui_discard_%02d.png" % [g.shot_dir, i])
 		g.get_tree().quit()
 		return
+	if g.ui_demo == "bind2":
+		# The opponent binds two Aegis Brooches to its Vanguard: both should show, fanned.
+		for k in 2:
+			var c: Card = g.rules.make_card(DB.by_name("Aegis Brooch"), 1)
+			c.zone = "hand"
+			g.P[1].hand.append(c)
+			c.snap(g.P[1].active.position + Vector3(0, 1.5, -1.0), g.cam_q, DRAG_S)
+			await g.moves.play_card(1, c, g.P[1].active)
+		await g.get_tree().create_timer(0.4, true, false, true).timeout
+		g.get_viewport().get_texture().get_image().save_png("%s/ui_bind2.png" % g.shot_dir)
+		g.get_tree().quit()
+		return
 	if g.ui_demo == "bind":
 		# Ruby Spur dropped as its bubble onto your Active creature: frames as it binds
 		var c: Card = g.rules.make_card(DB.by_name("Ruby Spur"), 0)
