@@ -532,7 +532,8 @@ func attach_from_grave(e: Card, t: Card) -> void:
 
 
 ## Discard a card onto its owner's pile.
-func to_grave(c: Card) -> void:
+## `dur` is how long the card takes to land on the pile.
+func to_grave(c: Card, dur := 0.5) -> void:
 	var p := c.owner_id
 	var gp := g.rules.grave_top(p)
 	g.P[p].grave.append(c)
@@ -547,7 +548,7 @@ func to_grave(c: Card) -> void:
 	g.table.printed(c)
 	if g.field == c:
 		g.field = null
-	c.move(gp, Card.FLAT_UP, Game.PILE_S, 0.5, Vector3(0, 1.5, 0), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
+	c.move(gp, Card.FLAT_UP, Game.PILE_S, dur, Vector3(0, 1.5, 0), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
 
 
 ## Return a creature card to its printed state when it leaves play.
@@ -612,32 +613,21 @@ func discard_energy(c: Card, n: int, elem: String, by: int) -> void:
 	g.table.layout_field(c.owner_id, 0.25)
 
 
-## How long an opponent's discarded card takes from the hand, through the middle of the
-## screen, to the Ash pile.
-const SHOWN_DISCARD := 1.5
-
-
 func discard_from_hand(p: int, cards: Array) -> void:
-	# The opponent's hand is hidden: each card it throws away flies through the reveal row
-	# in the middle of the screen on its way to the Ash pile, so the player sees what went.
+	# The opponent's hand is hidden: the cards it throws away fly up to the reveal row in
+	# the middle of the screen and straight on to the Ash pile, the same motion as cards
+	# shown on their way back into the deck, without the pause to read them.
 	if p == 1 and not cards.is_empty():
-		var n := cards.size()
-		var sp := minf(1.1, 5.6 / float(n))
-		var s := 0.8 * minf(1.0, sp / 1.1)
-		g.sfx("draw", -4.0, 0.85)
-		for i in n:
-			var c: Card = cards[i]
-			var gp := g.rules.grave_top(p)
+		for c: Card in cards:
 			g.P[p].hand.erase(c)
+		g.table.layout_hand(p, 0.25)
+		await g.choices.show_cards(cards, 0.0)
+		for c: Card in cards:
 			g.journal.note(tr("P%d discards %s") % [p, c.data.name], c)
-			to_grave(c)
-			var mid := g.cam_xf * Vector3((float(i) - float(n - 1) * 0.5) * sp, 0.25, -5.0 + 0.01 * i)
-			c.pass_through(mid, g.cam_q, s, gp, Card.FLAT_UP, Game.PILE_S, SHOWN_DISCARD)
-			g.get_tree().create_timer(SHOWN_DISCARD - 0.05).timeout.connect(g.sfx.bind("tap", -8.0, 0.9))
-			g.table.layout_hand(p, 0.3)
-			if i < n - 1:
-				await g.wait(0.12)
-		await g.wait(SHOWN_DISCARD + 0.1)
+			to_grave(c, 0.35)
+			g.get_tree().create_timer(0.3).timeout.connect(g.sfx.bind("tap", -8.0, 0.9))
+			await g.wait(0.08)
+		await g.wait(0.45)
 		return
 	for c: Card in cards:
 		g.P[p].hand.erase(c)

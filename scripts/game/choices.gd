@@ -155,7 +155,8 @@ func show_cards(cards: Array, hold := 1.2) -> void:
 		c.move(g.cam_xf * Vector3(x, 0.25, -5.0 + 0.01 * i), g.cam_q, s, 0.45, g.cam_xf.basis * Vector3(0, 0.5, 0.8), Tween.TRANS_CUBIC, Tween.EASE_OUT)
 		if i < n - 1:
 			await g.wait(0.07)
-	await g.wait(0.45 + hold + minf(0.15 * (n - 1), 1.2))
+	# A hold of 0 lets the cards fly on as soon as the last one is up, with no time to read.
+	await g.wait(0.45 + (hold + minf(0.15 * (n - 1), 1.2) if hold > 0.0 else 0.0))
 
 
 ## Hold `cards` up for both players, then let them drop into player `p`'s hand. Each
