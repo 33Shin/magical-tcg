@@ -441,7 +441,7 @@ func shuffle_anim(p: int) -> void:
 	if n < 2:
 		return
 	g.journal.note(tr("P%d shuffles their deck") % p)
-	var h := n * Game.CARD_STEP
+	var h := deck_h(p, n)
 	var dn: Dictionary = deck_nodes[p]
 	dn.box.visible = false
 	dn.top.visible = false
@@ -506,9 +506,42 @@ func shuffle_anim(p: int) -> void:
 	update_deck(p)
 
 
+## How much thinner a deck is drawn than its cards would really stack.
+const DECK_THIN := 2.0 / 3.0
+## The far deck's edge band faces the camera and reads thicker than the same height seen from
+## above: a little lower again than the size ratio alone.
+const FAR_TRIM := 0.86
+
+
+## How high player `p`'s deck of `n` cards is drawn. The camera looks at the far deck more from
+## the side, so the band of card edges below its top card shows much taller than the near
+## deck's: it is made lower by the ratio of how far down the screen an upright stick reaches
+## at each deck, so the two bands look equally thick.
+func deck_h(p: int, n: int) -> float:
+	return n * Game.CARD_STEP * DECK_THIN * (_far_deck_k() if p == 1 else 1.0)
+
+
+var _far_k := 0.0
+
+
+func _far_deck_k() -> float:
+	if _far_k > 0.0:
+		return _far_k
+	if g.cam == null or not g.cam.is_inside_tree():
+		return 1.0
+	var tall := func(at: Vector3) -> float:
+		return (g.cam.unproject_position(at + Vector3.UP * 0.3) - g.cam.unproject_position(at)).length()
+	var near: float = tall.call(g.deck_pos[0])
+	var far: float = tall.call(g.deck_pos[1])
+	if far <= 0.0:
+		return 1.0
+	_far_k = clampf(near / far * FAR_TRIM, 0.3, 1.0)
+	return _far_k
+
+
 func update_deck(p: int) -> void:
 	var n: int = g.P[p].deck.size()
-	var h := n * Game.CARD_STEP
+	var h := deck_h(p, n)
 	var dn: Dictionary = deck_nodes[p]
 	dn.box.visible = n > 0
 	dn.top.visible = n > 0

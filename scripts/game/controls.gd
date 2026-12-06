@@ -492,7 +492,7 @@ func process(dt: float) -> void:
 
 	if g.shot_dir != "" and g.ui_demo != "":
 		_shot_t += dt
-		if _shot_t >= g.shot_start and not _ui_done and g.P[0].active != null:
+		if _shot_t >= g.shot_start and not _ui_done and not g.P.is_empty() and g.P[0].active != null:
 			_ui_done = true
 			_ui_shot()
 		return
@@ -511,18 +511,22 @@ func process(dt: float) -> void:
 var _ui_done := false
 
 
+## --ui=table: the bare battleground, with every card, pile, window and button hidden.
+func _bare() -> void:
+	for n in g.get_children():
+		if n == g.table.ground or n is Camera3D or n is Light3D or n is WorldEnvironment:
+			continue
+		if n is Node3D or n is CanvasLayer or n is CanvasItem:
+			n.visible = false
+	for n in g.get_tree().root.get_children():
+		if n is CanvasLayer:
+			n.visible = false
+
+
 ## --ui: open a real window over the game in progress and save it full size (for UI design).
 func _ui_shot() -> void:
 	if g.ui_demo == "table":
-		# --ui=table: the bare battleground, with every card, pile, window and button hidden.
-		for n in g.get_children():
-			if n == g.table.ground or n is Camera3D or n is Light3D or n is WorldEnvironment:
-				continue
-			if n is Node3D or n is CanvasLayer or n is CanvasItem:
-				n.visible = false
-		for n in g.get_tree().root.get_children():
-			if n is CanvasLayer:
-				n.visible = false
+		_bare()
 	elif g.ui_demo == "attack":
 		open_menu(g.P[0].active)
 	else:
@@ -530,4 +534,11 @@ func _ui_shot() -> void:
 		g.hud.show_cards(tr("Choose a card from your hand"), items, true, 1)
 	await g.get_tree().create_timer(0.7, true, false, true).timeout
 	g.get_viewport().get_texture().get_image().save_png("%s/ui_%s.png" % [g.shot_dir, g.ui_demo])
+	if g.ui_demo == "table":
+		# and again 8 s later, to see what moves (leaf light and shadow, water)
+		await g.get_tree().create_timer(8.0, true, false, true).timeout
+		_bare()  # (cards dealt since)
+		await g.get_tree().process_frame
+		await g.get_tree().process_frame
+		g.get_viewport().get_texture().get_image().save_png("%s/ui_table_8s.png" % g.shot_dir)
 	g.get_tree().quit()

@@ -774,8 +774,18 @@ slowly, together:
   cards brown, like stains. `ground_light_over.gdshader` now reads what lies below it: where that
   is the table's colour it adds the light as painted, and where it is another colour (a card) it
   brightens that colour by as much light. The table looks exactly as before.
-- Check in game: two shots 8 s apart (`--shot-start=30 --shot-dt=8 --shot-end=39`) and their
-  difference. Light and shadow must show as moved patches on the table and nothing else.
+- Check in game: `--ui=table` also saves `ui_table_8s.png` 8 s after the first bare shot. Their
+  difference must show moved patches of light and shadow on the table and nothing else (checked on
+  all 15 leaf grounds on 2026-12-06). Check the cards in play too (`--shot-start=70`): the navy
+  prize cards must stay navy where the light falls on them.
+
+**Props and the camera.** Standing props are painted too upright. With the game's camera
+(camera at 0, 12.9, 5.7 looking at 0, 0, 1, 40° fov; `tools/prop_angle.py X,Y` gives both for any pixel of a 1920x1080 shot)
+something upright should lean outward about 40° near the top corners of the screen and 70–80°
+near the bottom, and a round thing lying down should look 0.77 as deep as wide at the top and
+0.83 at the bottom. The designs paint lanterns, candles, standing stones and the like leaning
+0–25° everywhere, top and bottom alike; round bowls are about right. Mending that means painting
+the props again as separate pieces, each at the angle of its place.
 
 **The centre line.** Check every ground's line and ornament in the game itself, with nothing
 over it: `--ui=table` hides every card, pile, window and button and saves `ui_table.png`
