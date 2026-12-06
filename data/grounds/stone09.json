@@ -1,0 +1,58 @@
+{
+ "id": "stone09",
+ "name": "Stone 09",
+ "shade": "#f2ebe4",
+ "sky": "#0b0a12",
+ "sun": "#fff1de",
+ "ambient": "#c6c0d6",
+ "light": {
+  "dir": [
+   -80,
+   201
+  ],
+  "shadow": 0.35
+ },
+ "board": {
+  "top": "floor",
+  "bottom": "floor",
+  "tile": 5.0,
+  "floor_gain": 4.1798,
+  "edge_dark": 0.0,
+  "table": {
+   "t": "table",
+   "w": 14.875,
+   "d": 10.8281,
+   "mid": 0.47375,
+   "gain": 0.9199,
+   "shadow": 0.4,
+   "blur": 0.3,
+   "edge_dark": 0.0
+  },
+  "floor_tint": "#ffb07c"
+ },
+ "props": [],
+ "shadow_dir": [
+  0,
+  0.12
+ ],
+ "decals": [
+  {
+   "t": "frame",
+   "x": 0,
+   "z": 0.1875,
+   "s": 23.0
+  },
+  {
+   "t": "line",
+   "x": 0.0391,
+   "z": -0.3086,
+   "s": 13.9219
+  },
+  {
+   "t": "center",
+   "x": -0.0234,
+   "z": 0.005,
+   "s": 1.024
+  }
+ ]
+}

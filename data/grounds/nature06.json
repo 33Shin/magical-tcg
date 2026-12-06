@@ -1,0 +1,58 @@
+{
+ "id": "nature06",
+ "name": "Nature 06",
+ "shade": "#f2ebe4",
+ "sky": "#0b0a12",
+ "sun": "#fff1de",
+ "ambient": "#c6c0d6",
+ "light": {
+  "dir": [
+   -80,
+   201
+  ],
+  "shadow": 0.35
+ },
+ "board": {
+  "top": "floor",
+  "bottom": "floor",
+  "tile": 5.0,
+  "floor_gain": 25.7725,
+  "edge_dark": 0.0,
+  "table": {
+   "t": "table",
+   "w": 15.9219,
+   "d": 10.6875,
+   "mid": 0.47048,
+   "gain": 0.9199,
+   "shadow": 0.4,
+   "blur": 0.3,
+   "edge_dark": 0.0
+  },
+  "floor_tint": "#7aa5ff"
+ },
+ "props": [],
+ "shadow_dir": [
+  0,
+  0.12
+ ],
+ "decals": [
+  {
+   "t": "frame",
+   "x": 0,
+   "z": 0.1875,
+   "s": 23.0
+  },
+  {
+   "t": "line",
+   "x": 0.043,
+   "z": -0.0977,
+   "s": 14.7266
+  },
+  {
+   "t": "center",
+   "x": 0.0508,
+   "z": 0.005,
+   "s": 1.0895
+  }
+ ]
+}

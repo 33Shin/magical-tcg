@@ -58,7 +58,7 @@ extends Node3D
 ##             its foot's own shape that many pixels (of 1080) straight under it in place
 ##             of both (see _drop_shadow); `sort` draws it over (higher)
 ##             or under (lower) the props around it
-##   decals    sprites lying on the floor [{t, x, z, s, sz, rot, gain, pulse, a, glow, under, add, over, drift, water}]:
+##   decals    sprites lying on the floor [{t, x, z, s, sz, rot, gain, pulse, a, glow, under, add, mul, over, drift, water}]:
 ##             `s` is the width, `sz` stretches the depth, `glow` a colour lighting the floor
 ##             around it, `under` keeps it (and its glow) below a board's table top; `add`
 ##             makes it a picture of light added to what lies under it (give it `tint`
@@ -387,7 +387,7 @@ func _sprite_mat(k: Dictionary, shader: String) -> ShaderMaterial:
 	m.set_shader_parameter("curve", float(k.get("curve", 1.0)))
 	m.set_shader_parameter("pulse", float(k.get("pulse", 0.0)))
 	_n += 1
-	m.set_shader_parameter("phase", float(_n) * 1.71)
+	m.set_shader_parameter("phase", float(k.get("phase", float(_n) * 1.71)))  # (light and the leaves' shadow share one, to move together)
 	return m
 
 
@@ -600,9 +600,12 @@ func _decal(k: Dictionary) -> void:
 	# `water`: that light is the ripples water throws on the table; they bend and part as
 	# the water moves, up to that many table units (`water_len`: the length of a wave, 2.5
 	# table units; `water_speed`: 1; `shimmer`: how much the light swells and fades, 0.15).
-	var over: bool = k.get("add", false) and k.get("over", false)
+	# `mul`: a picture of shadow, multiplied over what lies under it (leaves' shadows on a
+	# table); with `over` it falls on the cards lying on the table too, as the light does.
+	var mul: bool = k.get("mul", false)
+	var over: bool = (k.get("add", false) or mul) and k.get("over", false)
 	var water: bool = k.get("add", false) and not over and k.has("water")
-	var mat := _sprite_mat(k, ("res://shaders/ground_light_over.gdshader" if over else "res://shaders/ground_water_light.gdshader" if water else "res://shaders/ground_light.gdshader") if k.get("add", false) else "res://shaders/ground_sprite.gdshader")
+	var mat := _sprite_mat(k, "res://shaders/ground_shade_over.gdshader" if mul else ("res://shaders/ground_light_over.gdshader" if over else "res://shaders/ground_water_light.gdshader" if water else "res://shaders/ground_light.gdshader") if k.get("add", false) else "res://shaders/ground_sprite.gdshader")
 	if water:
 		mat.set_shader_parameter("warp", Vector2(float(k.water) / size.x, float(k.water) / size.y))
 		mat.set_shader_parameter("waves", size / float(k.get("water_len", 2.5)))

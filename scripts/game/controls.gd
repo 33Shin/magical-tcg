@@ -490,6 +490,12 @@ func process(dt: float) -> void:
 	else:
 		g.fx.arrow_hide()
 
+	if g.shot_dir != "" and g.ui_demo != "":
+		_shot_t += dt
+		if _shot_t >= g.shot_start and not _ui_done and g.P[0].active != null:
+			_ui_done = true
+			_ui_shot()
+		return
 	if g.shot_dir != "":
 		_shot_t += dt
 		if _shot_t >= g.shot_next:
@@ -500,3 +506,18 @@ func process(dt: float) -> void:
 			_shot_i += 1
 		if _shot_t >= g.shot_end:
 			g.get_tree().quit()
+
+
+var _ui_done := false
+
+
+## --ui: open a real window over the game in progress and save it full size (for UI design).
+func _ui_shot() -> void:
+	if g.ui_demo == "attack":
+		open_menu(g.P[0].active)
+	else:
+		var items: Array = g.P[0].hand.map(func(c: Card) -> Dictionary: return g.table.tile(c.data))
+		g.hud.show_cards(tr("Choose a card from your hand"), items, true, 1)
+	await g.get_tree().create_timer(0.7, true, false, true).timeout
+	g.get_viewport().get_texture().get_image().save_png("%s/ui_%s.png" % [g.shot_dir, g.ui_demo])
+	g.get_tree().quit()

@@ -33,6 +33,9 @@ extends Node3D
 ## Command line (after `--`):  --auto            both sides are played by the AI
 ##                             --test            scripted mouse input plays your seat
 ##                             --shots=<dir>     save periodic screenshots, then quit
+##                             --ui=attack|cards with --shots: at --shot-start open your Active's
+##                                               attack window, or a card choice from your hand,
+##                                               save it full size as ui_<name>.png and quit
 ##                             --faces=<dir>     save every card face as a PNG
 ##                             --log             print game events to the console
 ##                             --host[=port]     host an online game straight away, with
@@ -191,6 +194,8 @@ var deck_pos: Array = DECK_POS.duplicate()
 var grave_pos: Array = GRAVE_POS.duplicate()
 var prize_x := 5.55
 var shot_dir := ""
+## --ui: which real window to open for a screenshot of it (attack, cards).
+var ui_demo := ""
 ## The window size for shots (--shot-size=WxH), to see the game on other screen shapes.
 var shot_size := Vector2i(1600, 900)
 ## The monitor the shot window opens on (--shot-screen=N, from 0).
@@ -276,6 +281,8 @@ func _ready() -> void:
 			ground_want = a.substr(9)
 		elif a.begins_with("--set="):
 			DB.only_set = a.substr(6)
+		elif a.begins_with("--ui="):
+			ui_demo = a.substr(5)
 		elif a.begins_with("--shots="):
 			shot_dir = a.substr(8)
 		elif a.begins_with("--shot-screen="):

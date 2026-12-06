@@ -2,6 +2,9 @@
 // leaves on the cards). It lies on the table but is drawn as if it floated `reach` above it:
 // it covers the cards lying flat, and anything higher covers it (a deck, a card picked up or
 // shown large, the hand). It leaves the two decks out altogether (`holes`).
+// The picture holds the light as painted on the table. Where it falls on something of another
+// colour (a navy card back), adding that warm colour would read as a brown stain, so there it
+// brightens what lies below in its own colour instead, by as much light as the picture holds.
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_add, depth_draw_never, shadows_disabled;
 
@@ -17,6 +20,7 @@ uniform vec2 drift = vec2(0.0);
 uniform float reach = 0.08;
 // Places it stays out of, in the world: x, z of the middle, half the width, half the depth.
 uniform vec4 holes[2];
+uniform sampler2D screen : hint_screen_texture, filter_linear;
 
 varying vec3 wpos;
 
@@ -32,7 +36,14 @@ void fragment() {
 		vec2 d = abs(wpos.xz - holes[i].xy) - holes[i].zw;
 		g *= holes[i].z > 0.0 ? smoothstep(0.0, 0.18, max(d.x, d.y)) : 1.0;
 	}
-	ALBEDO = c.rgb * tint.rgb * g * c.a * tint.a;
+	vec3 add = c.rgb * tint.rgb * g * c.a * tint.a;
+	const vec3 LUM = vec3(0.2126, 0.7152, 0.0722);
+	vec3 below = texture(screen, SCREEN_UV).rgb;
+	float la = dot(add, LUM), lb = dot(below, LUM);
+	vec3 lit = below * (la / max(lb, 0.12));
+	// how far the colour below is from the light's own (the table's) colour
+	float off = length(add / max(la, 1e-4) - below / max(lb, 1e-4));
+	ALBEDO = mix(add, lit, smoothstep(0.25, 0.6, off));
 	// its depth, as if it lay `reach` higher
 	vec4 up = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(wpos + vec3(0.0, reach, 0.0), 1.0));
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY

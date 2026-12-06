@@ -694,3 +694,102 @@ the design's own pixels, ChatGPT's only where cards and buttons were) is cut int
 - It prints the card places' share of open board and writes `ASSETS/split_check.png` (with
   the card places) and `split_check_plain.png`. Compare these with the design before any render.
 
+
+## Many grounds cut straight out of their designs (round 4)
+
+The 77 picked round-4 concepts (`art/preview/concepts/grounds/r4_build.json`: id, name,
+concept) were built with the pieces-from-the-design way above, in a batch. The scripts are in
+`art/sheets/grounds/tools/`; run them from the repo root.
+
+1. `r4_setup.py` makes each ground's folders, its design with cards
+   (`flat/concept_with_cards.png`), `assets/whole_before.json` and a floor tile copied from a
+   ground of the same element.
+2. ChatGPT removes the cards and buttons from each design (one picture per chat). The
+   downloads `cl_GROUND.png` are filed by `r4_collect.sh`, which runs `cards_out_auto.py`:
+   - the repaint is lined up on the design (scale and shift) and taken only where the two
+     differ strongly, so the rest stays the design's own pixels;
+   - it is always taken on every card place of the layout picture (24 px round it) and on the
+     Log, Menu and Auto-play buttons: a dark card on a dark board differs too little to be
+     found, and its gold edge would stay behind as an empty slot.
+3. What ChatGPT itself left (the opponent's hand peeking in at the top middle, a card edge
+   just outside the layout's places, button text) is painted over with the design's own
+   pixels from beside it: boxes in `assets/patch.txt`, applied by `r4_patch.py`. The
+   clean-up's own result is kept as `flat/concept_clean_auto.png`. `r4_zoom.py` shows a part
+   of a design with a labelled grid, to read the boxes off.
+   - Some designs step their frame round the Auto-play button (tide02, guild12) or stand a
+     big prop on the corner (ember10's urn). The user wants the board whole there: a line
+     `x0 y0 x1 y1 m SHIFT` rebuilds the corner from the design's own bottom-left corner,
+     mirrored and moved SHIFT px. Read SHIFT off where the frame runs on the two sides (gold
+     at the same row), and check the join where the patch meets the frame above it.
+4. `r4_split.sh GROUND...` runs `design_split.py`. With no `assets/split_opts.txt` it tries the
+   default, then `--center-silver`, `--center-whole`, `--center-warm` and `--edge=6`, and
+   writes what worked. Set by hand: `--frame-warm=18 --edge=40` for planks (nature18),
+   `--weave --edge=6` for raked sand (nature16). The board finder's two seeds move to the
+   smoothest spot near them, so a painted crack under a seed does not stop it.
+5. `r4_floor.sh GROUND...` (env `S`) takes two quick 21:9 shots with `margin_match.py`, then
+   the 21:9 and 16:9 shots at 60 s and `S/v_GROUND.png`. `r4_grid.py` and `r4_sheet.py` put
+   designs and shots side by side for checking.
+
+## The table's angle, leaf light and shadow, the centre line (checks of 2026-12-06)
+
+Every ground cut out of its design goes through these before it is cut. `r4_split.sh` runs
+them all; its options per ground are in `ASSETS/split_opts.txt` (every ground has one now, the
+older ones written from the commands they were last cut with).
+
+**The angle.** The designs are painted with the same narrowing as the game camera, but the eye
+compares the table's edge with the deck, the discard pile and the prize cards beside it, which
+lie nearer the middle and so slant less: the edges looked "very wide". `tools/angle_fix.py`
+re-angles the design before the cut so the table's side edges run parallel to the outermost card
+edges (the deck's at x −6.71 on the left, the prizes' at 6.67 on the right):
+
+- The table's two side edges are fitted as straight lines to the wood found in the design as
+  painted (`ASSETS/angle_wood.png`, kept from the first cut, so a re-cut never measures its own
+  re-angled wood). `tools/angle_measure.py` prints the fit for any ground.
+- The near edge stays as painted; the far corners move out (about 20 px of 1672 each side).
+  The whole design is warped by that one homography, frame and props too, into
+  `flat/concept_angled.png`, which `design_split.py` cuts instead of `concept_clean.png` when
+  it is there. `assets/center_mask.png` is warped with it; `--water-keep` boxes are moved.
+- Where the edges are not straight lines (roots, a lily pad, rocks: fit error over 3 px) the
+  median outline of the 85 designs that fit is used.
+- After `r4_patch.py` or any other change to `concept_clean.png`, cut again with
+  `r4_split.sh` (it re-angles first). To measure the painted wood again, delete
+  `angle_wood.png`.
+
+**Leaf light and shadow.** Sun and shade through leaves on the table are taken off it and move
+slowly, together:
+
+- `--light` (as before): bright patches, `light.png`, added (`add`, `over`).
+- `--shade[=90]`: the leaves' shadows, `shade.png`, multiplied over the table and the cards lying
+  on it (`mul`, `over`; `shaders/ground_shade_over.gdshader`). A shadow is what is clearly
+  darker than the wood smoothed that wide and wider than 11 px. The frame's own shadow along
+  the wood's edge stays on the table: the average darkening at each distance from the edge is
+  divided out first. Only greys count, so moss, stains and painted marks stay. Under a shadow
+  the wood is lifted to the smooth wood with its fine grain.
+- Both decals get `"drift": 0.06, "phase": 0.0`: the same slow wander, so light and shadow move
+  as one canopy. (`phase` is new: decals otherwise each get their own.)
+- Petals are brighter than the table and would be taken as light: grounds with petals on the
+  table get `--shade` only (nature03, nature16, nature20, grove09).
+- Light and shade painted outside the table (on the frame, the ground around) are not moved.
+- The light falls over the cards too. Added as painted, its warm colour turned the navy prize
+  cards brown, like stains. `ground_light_over.gdshader` now reads what lies below it: where that
+  is the table's colour it adds the light as painted, and where it is another colour (a card) it
+  brightens that colour by as much light. The table looks exactly as before.
+- Check in game: two shots 8 s apart (`--shot-start=30 --shot-dt=8 --shot-end=39`) and their
+  difference. Light and shadow must show as moved patches on the table and nothing else.
+
+**The centre line.** Check every ground's line and ornament on `split_check_plain.png` (the
+pieces put together as the game shows them): the line must meet the frame at both ends, the
+ornament must be whole, on the line and in the middle.
+
+- An ornament cut out of a textured line (lava, a stream, stones, a rope) leaves a box of
+  repaired line round it. Such grounds are cut without `--center`: the ornament stays in
+  `line.png` exactly as painted (ember13, ember20, nature10, nature12, nature16, nature17,
+  nature20, stone17, storm07, guild16, tide01).
+- `--center-on-line` also for a medallion that sits on a stream's bank instead of on the
+  stream (forest09, nature02).
+- An ornament painted off the middle is moved in the design itself (nature05:
+  `assets/patch.txt`, a `raw` box copying it to the middle and a box filling its old place
+  with rail from beside it). `--center-mid` lays a cut ornament on the middle instead, but a
+  cut that misses part of the ornament leaves that part behind.
+- tide01's planks stopped the near half's search at a seam, so a band of planks counted as
+  line: `--edge=14`.

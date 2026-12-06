@@ -1,0 +1,58 @@
+{
+ "id": "tide09",
+ "name": "Tide 09",
+ "shade": "#f2ebe4",
+ "sky": "#0b0a12",
+ "sun": "#fff1de",
+ "ambient": "#c6c0d6",
+ "light": {
+  "dir": [
+   -80,
+   201
+  ],
+  "shadow": 0.35
+ },
+ "board": {
+  "top": "floor",
+  "bottom": "floor",
+  "tile": 5.0,
+  "floor_gain": 3.0047,
+  "edge_dark": 0.0,
+  "table": {
+   "t": "table",
+   "w": 15.0156,
+   "d": 10.7656,
+   "mid": 0.48448,
+   "gain": 0.9199,
+   "shadow": 0.4,
+   "blur": 0.3,
+   "edge_dark": 0.0
+  },
+  "floor_tint": "#ffcd9a"
+ },
+ "props": [],
+ "shadow_dir": [
+  0,
+  0.12
+ ],
+ "decals": [
+  {
+   "t": "frame",
+   "x": 0,
+   "z": 0.1875,
+   "s": 23.0
+  },
+  {
+   "t": "line",
+   "x": 0.0117,
+   "z": -0.043,
+   "s": 14.0703
+  },
+  {
+   "t": "center",
+   "x": 0.0312,
+   "z": -0.0625,
+   "s": 0.625
+  }
+ ]
+}

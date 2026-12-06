@@ -1,0 +1,58 @@
+{
+ "id": "stone13",
+ "name": "Stone 13",
+ "shade": "#f2ebe4",
+ "sky": "#0b0a12",
+ "sun": "#fff1de",
+ "ambient": "#c6c0d6",
+ "light": {
+  "dir": [
+   -80,
+   201
+  ],
+  "shadow": 0.35
+ },
+ "board": {
+  "top": "floor",
+  "bottom": "floor",
+  "tile": 5.0,
+  "floor_gain": 5.8393,
+  "edge_dark": 0.0,
+  "table": {
+   "t": "table",
+   "w": 14.7812,
+   "d": 10.5781,
+   "mid": 0.4687,
+   "gain": 0.9199,
+   "shadow": 0.4,
+   "blur": 0.3,
+   "edge_dark": 0.0
+  },
+  "floor_tint": "#ffa978"
+ },
+ "props": [],
+ "shadow_dir": [
+  0,
+  0.12
+ ],
+ "decals": [
+  {
+   "t": "frame",
+   "x": 0,
+   "z": 0.1875,
+   "s": 23.0
+  },
+  {
+   "t": "line",
+   "x": 0.0938,
+   "z": -0.0352,
+   "s": 13.7188
+  },
+  {
+   "t": "center",
+   "x": 0.0352,
+   "z": -0.0469,
+   "s": 0.4766
+  }
+ ]
+}
