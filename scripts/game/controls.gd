@@ -535,6 +535,27 @@ func _ui_shot() -> void:
 			g.get_viewport().get_texture().get_image().save_png("%s/ui_discard_%02d.png" % [g.shot_dir, i])
 		g.get_tree().quit()
 		return
+	if g.ui_demo == "stack":
+		# The opponent plays Mira the Copyist: it waits on the stack beside the hover
+		# preview of the same card; the two should be the same size and float alike.
+		var c: Card = g.rules.make_card(DB.by_name("Mira the Copyist"), 1)
+		c.zone = "hand"
+		g.P[1].hand.append(c)
+		c.snap(g.table.hand_slot(1, 0, 1)[0], g.cam_q, 0.42)
+		g.moves.play_card(1, c)
+		await g.get_tree().create_timer(0.7, true, false, true).timeout
+		# Frames half a second apart, to see both float. The preview is shown at full
+		# strength at once each time: the hover check fades it out again next frame.
+		for i in 8:
+			g.hud.show_preview(c.face_tex)
+			g.hud._preview_tw.kill()
+			g.hud._preview_show.modulate.a = 1.0
+			g.hud._process(0.0)
+			await RenderingServer.frame_post_draw
+			g.get_viewport().get_texture().get_image().save_png("%s/ui_stack_%d.png" % [g.shot_dir, i])
+			await g.get_tree().create_timer(0.5, true, false, true).timeout
+		g.get_tree().quit()
+		return
 	if g.ui_demo == "bind2":
 		# The opponent binds two Aegis Brooches to its Vanguard: both should show, fanned.
 		for k in 2:

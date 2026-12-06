@@ -51,7 +51,23 @@ var banner_lbl: Label
 var hint_lbl: Label
 var _tip: PanelContainer
 var _tip_lbl: Label
+## The hover preview: the large card on the left. It is drawn into `_preview_vp` with
+## what lies over it (live HP, damage, the note), and that picture is put on screen by
+## `_preview_show`, turned in towards the middle like the card on the stack.
 var preview: TextureRect
+## How much larger than 350 x 490 the hover preview is drawn. The card being played on
+## the stack is drawn the same size (GameTable.stack_slot).
+const PREVIEW_K := 1.0
+## Room round the card in its picture: the note hangs below it, a little wider.
+const PREVIEW_PAD := Vector2(48, 8)
+const PREVIEW_PAD_BOTTOM := 80.0
+## The preview's left edge on screen; it moves out from under the open log.
+var preview_x := 150.0
+## Where the preview's corners go on screen (top-left, top-right, bottom-right,
+## bottom-left), given its flat box (preview_box); unset, it is drawn flat in the box.
+var preview_quad: Callable
+var _preview_vp: SubViewport
+var _preview_show: ColorRect
 var vignette: ColorRect
 var _banner_tw: Tween
 var _preview_tw: Tween
@@ -174,15 +190,29 @@ func _ready() -> void:
 	hint_lbl.position = Vector2(20, 14)
 	hint_lbl.size = Vector2(1500, 30)
 
+	_preview_vp = SubViewport.new()
+	_preview_vp.transparent_bg = true
+	_preview_vp.disable_3d = true
+	_preview_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_preview_vp.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	add_child(_preview_vp)
 	preview = TextureRect.new()
 	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	preview.set_anchors_preset(Control.PRESET_CENTER_LEFT)
-	preview.position = Vector2(150, -250)
-	preview.size = Vector2(350, 490)
-	preview.modulate.a = 0.0
+	preview.position = PREVIEW_PAD
+	preview.size = Vector2(350, 490) * PREVIEW_K
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(preview)
+	_preview_vp.add_child(preview)
+	_preview_show = ColorRect.new()
+	_preview_show.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_preview_show.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_preview_show.modulate.a = 0.0
+	_preview_show.visible = false
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://shaders/preview_tilt.gdshader")
+	sm.set_shader_parameter("tex", _preview_vp.get_texture())
+	_preview_show.material = sm
+	root.add_child(_preview_show)
 
 	banner_lbl = Label.new()
 	banner_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -477,9 +507,9 @@ func coin_toss(results: Array, heads_tex: Texture2D, tails_tex: Texture2D, who :
 ## `dmg` the damage on it, shown as a red counter on the art.
 func show_preview(tex: Texture2D, hp := -1, dmg := 0, note := "") -> void:
 	if _preview_note == null:
-		_preview_note = _mk_label(preview, 21, Color(1.0, 0.9, 0.6))
-		_preview_note.position = Vector2(-40, 494)
-		_preview_note.size = Vector2(430, 60)
+		_preview_note = _mk_label(preview, roundi(21 * PREVIEW_K), Color(1.0, 0.9, 0.6))
+		_preview_note.position = Vector2(-40, 494) * PREVIEW_K
+		_preview_note.size = Vector2(430, 60) * PREVIEW_K
 		_preview_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_preview_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# Going away: what lies over the card (the live HP, damage, the note) stays as it
@@ -505,30 +535,96 @@ func show_preview(tex: Texture2D, hp := -1, dmg := 0, note := "") -> void:
 		_preview_hp.queue_redraw()
 		_preview_hp_cover.visible = hp >= 0
 	if _preview_dmg == null:
-		_preview_dmg = _mk_label(preview, 30, Color.WHITE)
-		_preview_dmg.position = Vector2(266, 84)
-		_preview_dmg.size = Vector2(72, 72)
+		_preview_dmg = _mk_label(preview, roundi(30 * PREVIEW_K), Color.WHITE)
+		_preview_dmg.position = Vector2(266, 84) * PREVIEW_K
+		_preview_dmg.size = Vector2(72, 72) * PREVIEW_K
 		_preview_dmg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_preview_dmg.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		var ds := StyleBoxFlat.new()
 		ds.bg_color = Color(0.86, 0.13, 0.12)
 		ds.border_color = Color(0.12, 0.02, 0.02)
-		ds.set_border_width_all(5)
-		ds.set_corner_radius_all(36)
+		ds.set_border_width_all(roundi(5 * PREVIEW_K))
+		ds.set_corner_radius_all(roundi(36 * PREVIEW_K))
 		_preview_dmg.add_theme_stylebox_override("normal", ds)
 	if not leaving:
 		_preview_dmg.text = str(dmg)
 		_preview_dmg.visible = dmg > 0
-	if tex == preview.texture and preview.modulate.a > 0.0:
+	if tex == preview.texture and _preview_show.modulate.a > 0.0:
 		return
 	if _preview_tw != null and _preview_tw.is_valid():
 		_preview_tw.kill()
 	_preview_tw = create_tween()
 	if tex == null:
-		_preview_tw.tween_property(preview, "modulate:a", 0.0, 0.1)
+		_preview_tw.tween_property(_preview_show, "modulate:a", 0.0, 0.1)
 	else:
 		preview.texture = tex
-		_preview_tw.tween_property(preview, "modulate:a", 1.0, 0.12)
+		_preview_tw.tween_property(_preview_show, "modulate:a", 1.0, 0.12)
+
+
+func _process(_dt: float) -> void:
+	var on := _preview_show.modulate.a > 0.0
+	_preview_show.visible = on
+	_preview_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+	if on:
+		_place_preview()
+
+
+## Where the preview would lie flat on screen: on the left, halfway down.
+func preview_box() -> Rect2:
+	var sz := Vector2(350, 490) * PREVIEW_K
+	return Rect2(preview_x, root.size.y * 0.5 - 250 * PREVIEW_K, sz.x, sz.y)
+
+
+## Size the preview's picture to the screen's real pixels, and lay it over its corners.
+func _place_preview() -> void:
+	var base := preview.size + Vector2(PREVIEW_PAD.x * 2.0, PREVIEW_PAD.y + PREVIEW_PAD_BOTTOM)
+	var k := float(get_window().size.y) / maxf(root.size.y, 1.0)
+	var want := Vector2i((base * k).ceil())
+	if _preview_vp.size != want:
+		_preview_vp.size = want
+		_preview_vp.size_2d_override = Vector2i(base)
+		_preview_vp.size_2d_override_stretch = true
+	var box := preview_box()
+	var quad := PackedVector2Array([box.position, box.position + Vector2(box.size.x, 0), box.end, box.position + Vector2(0, box.size.y)])
+	if preview_quad.is_valid():
+		quad = preview_quad.call(box)
+	var card := Rect2(PREVIEW_PAD, preview.size)
+	var h := _homography(quad, PackedVector2Array([card.position, card.position + Vector2(card.size.x, 0), card.end, card.position + Vector2(0, card.size.y)]))
+	var m := _preview_show.material as ShaderMaterial
+	m.set_shader_parameter("h0", h[0])
+	m.set_shader_parameter("h1", h[1])
+	m.set_shader_parameter("h2", h[2])
+	m.set_shader_parameter("screen", root.size)
+	m.set_shader_parameter("base", base)
+
+
+## The projective map taking the four points `a` onto the four points `b`, as its three
+## rows (the last entry of the last row is 1).
+static func _homography(a: PackedVector2Array, b: PackedVector2Array) -> Array:
+	# Eight equations in the eight unknowns, solved by elimination.
+	var rows: Array = []
+	for i in 4:
+		var x := a[i].x
+		var y := a[i].y
+		rows.append([x, y, 1.0, 0.0, 0.0, 0.0, -x * b[i].x, -y * b[i].x, b[i].x])
+		rows.append([0.0, 0.0, 0.0, x, y, 1.0, -x * b[i].y, -y * b[i].y, b[i].y])
+	for c in 8:
+		var piv := c
+		for r in range(c + 1, 8):
+			if absf(rows[r][c]) > absf(rows[piv][c]):
+				piv = r
+		var t: Array = rows[c]
+		rows[c] = rows[piv]
+		rows[piv] = t
+		for r in 8:
+			if r != c and rows[c][c] != 0.0:
+				var f: float = rows[r][c] / rows[c][c]
+				for j in range(c, 9):
+					rows[r][j] -= f * rows[c][j]
+	var v: Array = []
+	for c in 8:
+		v.append(rows[c][8] / rows[c][c] if rows[c][c] != 0.0 else 0.0)
+	return [Vector3(v[0], v[1], v[2]), Vector3(v[3], v[4], v[5]), Vector3(v[6], v[7], 1.0)]
 
 
 ## The settings the table and the deck screens ask for. They are kept by Settings.
@@ -743,7 +839,7 @@ func _build_log() -> void:
 func toggle_log() -> void:
 	log_panel.visible = not log_panel.visible
 	# The large card moves out from under the panel.
-	preview.position.x = LOG_W + 30.0 if log_panel.visible else 150.0
+	preview_x = LOG_W + 30.0 if log_panel.visible else 150.0
 	if log_panel.visible:
 		log_panel.modulate.a = 0.0
 		UiKit.tween(log_panel, "modulate:a", 1.0, 0.15)
