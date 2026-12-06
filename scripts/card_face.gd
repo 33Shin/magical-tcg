@@ -9,6 +9,7 @@ static var fit_notes: Array = []
 static var _title_font: Font
 static var _body_font: Font
 static var _text_font: Font
+static var _text_named_font: Font
 
 
 ## The card faces' own fonts (tools/card_font.py; SIL OFL): a fantasy face for the titles
@@ -18,6 +19,7 @@ const CARD_TITLE := "res://art/fonts/Almendra-Bold.ttf"
 const CARD_TEXT := "res://art/fonts/NotoSerif-Card-Regular.ttf"
 const CARD_STRONG := "res://art/fonts/NotoSerif-Card-SemiBold.ttf"
 const CARD_FLAVOR := "res://art/fonts/NotoSerif-Card-Italic.ttf"
+const CARD_NAMED := "res://art/fonts/NotoSerif-Card-SemiBoldItalic.ttf"
 static var _card_fonts: Dictionary = {}
 
 
@@ -48,6 +50,12 @@ static func card_flavor_font() -> Font:
 	return _card_font(CARD_FLAVOR, false)
 
 
+## Card, attack and ability names inside rules text (game terms there are in
+## card_strong_font(); see Keywords).
+static func card_named_font() -> Font:
+	return _card_font(CARD_NAMED, true)
+
+
 static func _card_font(path: String, bold: bool) -> Font:
 	if not _card_fonts.has(path):
 		var f: Font = load(path) if ResourceLoader.exists(path) else (title_font() if bold else text_font())
@@ -67,6 +75,23 @@ static func title_font() -> Font:
 		_with_fallbacks(f, true)
 		_title_font = f
 	return _title_font
+
+
+## The interface's text_font() in bold, and in bold italic: game terms and names in
+## rules text shown in the interface (see Keywords).
+static func text_bold_font() -> Font:
+	return title_font()
+
+
+static func text_named_font() -> Font:
+	if _text_named_font == null:
+		var f := SystemFont.new()
+		f.font_names = PackedStringArray(["Palatino Linotype", "Book Antiqua", "Georgia", "serif"])
+		f.font_weight = 700
+		f.font_italic = true
+		_with_fallbacks(f, true)
+		_text_named_font = f
+	return _text_named_font
 
 
 static func body_font() -> Font:
@@ -229,11 +254,61 @@ static func _with_fallbacks(f: Font, bold: bool) -> void:
 static func _para(parent: Node, x: float, y: float, w: float, text: String, font: Font, fsize: int, col: Color, per_line: int) -> float:
 	text = _wrap(text, font, fsize, w)
 	var h := _measure(text, font, w, fsize)
-	var l := _label(parent, Rect2(x, y, w, h), text, font, fsize, col)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.clip_text = false
-	l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	var r := Rect2(x, y, w, h)
+	r.position.y += roundf(center_shift(font, fsize, text))
+	rules_text(parent, r, text, fsize, col, false, [font, card_strong_font(), card_named_font()])
 	return h
+
+
+## Wrapped rules text in `r` with its game terms in bold and the names in it in bold
+## italic (Keywords). `fonts` are the plain, bold and name fonts. Text with nothing to
+## set apart is an ordinary Label.
+## With `middle` the lines sit in the middle of `r` rather than at its top.
+static func rules_text(parent: Node, r: Rect2, text: String, fsize: int, col: Color, center: bool, fonts: Array, middle := false) -> Control:
+	var runs := Keywords.runs(text)
+	if runs.size() <= 1 and (runs.is_empty() or runs[0][1] == Keywords.NONE):
+		var l := Label.new()
+		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		l.position = r.position
+		l.size = r.size
+		l.text = text
+		l.add_theme_font_override("font", fonts[0])
+		l.add_theme_font_size_override("font_size", fsize)
+		l.add_theme_color_override("font_color", col)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER if middle else VERTICAL_ALIGNMENT_TOP
+		if center:
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		parent.add_child(l)
+		return l
+	var t := RichTextLabel.new()
+	t.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	t.position = r.position
+	t.size = r.size
+	t.scroll_active = false
+	t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER if middle else VERTICAL_ALIGNMENT_TOP
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	t.add_theme_font_override("normal_font", fonts[0])
+	t.add_theme_font_size_override("normal_font_size", fsize)
+	t.add_theme_color_override("default_color", col)
+	# The gap a Label leaves between its lines, so both kinds of text measure alike.
+	t.add_theme_constant_override("line_separation", 3)
+	if center:
+		t.push_paragraph(HORIZONTAL_ALIGNMENT_CENTER)
+	for run: Array in runs:
+		if run[1] == Keywords.NONE:
+			t.add_text(run[0])
+		else:
+			t.push_font(fonts[2] if run[1] == Keywords.NAME else fonts[1], fsize)
+			t.add_text(run[0])
+			t.pop()
+	if center:
+		t.pop()
+	parent.add_child(t)
+	return t
 
 
 static func type_line(d: Dictionary) -> String:
@@ -371,10 +446,10 @@ static func build(d: Dictionary) -> SubViewport:
 	var by := 6.0
 	if is_unit:
 		# The rules text steps down in size (17 to 12) until it fits under the smallest
-		# art window.
+		# art window; the very longest, with their terms in bold, may go to 11.
 		var rules_fs := 17
 		by = _rules(body, d, trim, rules_fs)
-		while by > 280.0 and rules_fs > 12:
+		while by > 280.0 and rules_fs > 11:
 			rules_fs -= 1
 			body.free()
 			body = Control.new()
@@ -458,13 +533,13 @@ static func build(d: Dictionary) -> SubViewport:
 	if d.type == "tactic" or d.type == "gear" or d.type == "field":
 		var text_top := type_y + 44.0
 		_panel(root, Rect2(24, text_top, 464, 690.0 - text_top), _box(Color(0.9, 0.87, 0.78), 8, 2, trim.darkened(0.3)))
-		var tl := _label(root, Rect2(40, text_top + 6.0, 432, 678.0 - text_top), _wrap(I18n.card(d.text), card_text_font(), text_fs, 432.0), card_text_font(), text_fs, ink)
+		var tt := _wrap(I18n.card(d.text), card_text_font(), text_fs, 432.0)
+		var box := Rect2(40, text_top + 6.0, 432, 678.0 - text_top)
+		box.position.y += roundf(center_shift(card_text_font(), text_fs, tt))
+		rules_text(root, box, tt, text_fs, ink, true, [card_text_font(), card_strong_font(), card_named_font()], true)
 		var over := _text_h(I18n.card(d.text), text_fs) - (678.0 - text_top)
 		if over > 0.0:
 			fit_notes.append("text runs %dpx past its box (size %d)" % [ceili(over), text_fs])
-		tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		tl.clip_text = false
-		tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	if is_unit:
 		var box_top := type_y + 42.0
@@ -475,7 +550,7 @@ static func build(d: Dictionary) -> SubViewport:
 		# The rules end with a 5px gap after the last attack; the text must end above the
 		# box's 2px edge.
 		if y - 5.0 > 634.0:
-			fit_notes.append("rules run %dpx past the box (size 12)" % ceili(y - 5.0 - 634.0))
+			fit_notes.append("rules run %dpx past the box (smallest size)" % ceili(y - 5.0 - 634.0))
 		if y + 46.0 <= 632.0:
 			_panel(root, Rect2(38, y, 436, 2), _box(trim.darkened(0.45), 0))
 			var fl := _label(root, Rect2(38, y + 4.0, 436, 630.0 - y - 4.0), _wrap(I18n.card(d.text), card_flavor_font(), 17, 436.0), card_flavor_font(), 17, Color(0.3, 0.27, 0.24))
@@ -633,7 +708,13 @@ static func _measure(text: String, font: Font, w: float, fs: int) -> float:
 	var para := TextParagraph.new()
 	para.width = w
 	para.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
-	para.add_string(text, font, fs)
+	# Rules text is drawn with its terms and names in heavier fonts (rules_text), which
+	# take more room: measure it the same way.
+	if font == card_text_font():
+		for run: Array in Keywords.runs(text):
+			para.add_string(run[0], font if run[1] == Keywords.NONE else (card_named_font() if run[1] == Keywords.NAME else card_strong_font()), fs)
+	else:
+		para.add_string(text, font, fs)
 	var lines := maxi(para.get_line_count(), 1)
 	return ceilf(lines * font.get_height(fs) + (lines - 1) * 3.0 + 2.0)
 

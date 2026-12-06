@@ -40,6 +40,9 @@ var under: Array = []
 var host: Card = null
 ## Gear card attached to this creature.
 var tool: Card = null
+## Short-lived Tactic cards bound to this creature (Ruby Spur, Aegis Brooch ...). Each
+## is discarded at the end of the turn of the player its `ends` meta names.
+var charms: Array = []
 ## HP when undamaged (the printed HP plus any Gear bonus).
 var max_hp := 0
 ## Special Conditions. Poison and burn stack with anything; `cond` holds the one of
@@ -101,6 +104,8 @@ var _orb_t := 0.0
 var _orb_tw: Tween
 static var _orb_mat: ShaderMaterial
 static var _orb_mesh: QuadMesh
+static var _seal_mesh: QuadMesh
+static var _seal_small_mesh: QuadMesh
 static var _wave_mat: ShaderMaterial
 static var _wave_mesh: QuadMesh
 ## The look of the Special Conditions the creature is under (shaders/ailment.gdshader).
@@ -592,6 +597,36 @@ func move(pos: Vector3, quat: Quaternion, scl: float, dur: float, arc := Vector3
 	_move_tw.tween_callback(_rest)
 
 
+## One unbroken flight to `pos` that passes through `mid` halfway: the card turns to
+## `mid_q` (and grows to `mid_s`) on the way in, slows to under half speed as it crosses
+## `mid` so it can be read there, and never stops until it lands.
+func pass_through(mid: Vector3, mid_q: Quaternion, mid_s: float, pos: Vector3, quat: Quaternion, scl: float, dur: float) -> void:
+	stop()
+	calm = false
+	_aim(pos, quat, scl)
+	var p0 := position
+	var q0 := quaternion
+	var s0 := scale.x
+	# A curve through `mid` at its halfway point.
+	var ctrl := mid * 2.0 - (p0 + pos) * 0.5
+	_move_tw = create_tween()
+	_move_tw.tween_method(func(t: float) -> void:
+		# Slower around the middle (speed 1 - 2π·0.09 ≈ 0.43 there), faster either side.
+		var w := t - 0.09 * sin(TAU * (t - 0.5))
+		var u := 1.0 - w
+		position = u * u * p0 + 2.0 * u * w * ctrl + w * w * pos
+		if w < 0.5:
+			var a := smoothstep(0.0, 0.42, w)
+			quaternion = q0.slerp(mid_q, a)
+			scale = Vector3.ONE * maxf(lerpf(s0, mid_s, a), 0.01)
+		else:
+			var b := smoothstep(0.58, 1.0, w)
+			quaternion = mid_q.slerp(quat, b)
+			scale = Vector3.ONE * maxf(lerpf(mid_s, scl, b), 0.01)
+	, 0.0, 1.0, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_move_tw.tween_callback(_rest)
+
+
 ## Sweep along a cubic curve (p1/p2 are control points) while turning to `quat`.
 ## `swell` adds extra scale mid-flight so the card seems to pass close to the viewer.
 func fly(p1: Vector3, p2: Vector3, p3: Vector3, quat: Quaternion, scl: float, dur: float, swell := 0.0, trans := Tween.TRANS_SINE, ease := Tween.EASE_IN_OUT) -> void:
@@ -671,6 +706,35 @@ func set_orb(on: bool, instant := false) -> void:
 	if on == _orb_on:
 		return
 	_orb_on = on
+	if orb == null and DB.seals(data):
+		# A card that goes onto a creature (bound, or Ascending): a bigger round seal with its own art in the middle.
+		# An Ascending creature's bubble is 1.2 times the Crystal orb and wears an aurora;
+		# a bound card (Gear, Ruby Spur ...) is a cut gem the orb's own size.
+		var big: bool = data.type == "unit"
+		if _seal_mesh == null:
+			_seal_mesh = QuadMesh.new()
+			_seal_mesh.size = Vector2(1.6, 1.6)
+			_seal_small_mesh = QuadMesh.new()
+			_seal_small_mesh.size = Vector2(1.6, 1.6) / 1.2
+		var sm := ShaderMaterial.new()
+		sm.shader = load("res://shaders/seal.gdshader")
+		sm.render_priority = OVER_LABELS
+		sm.set_shader_parameter("noise_tex", noise())
+		var art := CardFace.load_art(data)
+		sm.set_shader_parameter("has_art", art != null)
+		sm.set_shader_parameter("aurora", 1.0 if big else 0.0)
+		sm.set_shader_parameter("gem", not big)
+		if art != null:
+			sm.set_shader_parameter("art_tex", art)
+			sm.set_shader_parameter("art_aspect", float(art.get_width()) / float(art.get_height()))
+		orb = MeshInstance3D.new()
+		orb.mesh = _seal_mesh if big else _seal_small_mesh
+		orb.material_override = sm
+		orb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		orb.position = Vector3(0, 0, CardMesh.T * 0.5 + 0.02)
+		orb.set_instance_shader_parameter("color", DB.col(data.elem) if DB.typed(data.elem) else UiKit.GOLD)
+		orb.visible = false
+		pivot.add_child(orb)
 	if orb == null:
 		if _orb_mesh == null:
 			_orb_mesh = QuadMesh.new()
@@ -690,6 +754,9 @@ func set_orb(on: bool, instant := false) -> void:
 		pivot.add_child(orb)
 	if _orb_tw != null and _orb_tw.is_valid():
 		_orb_tw.kill()
+	# A creature's numbers have no card to sit on while it is a seal.
+	if data.type == "unit":
+		set_labels(not on)
 	if instant:
 		_orb_apply(1.0 if on else 0.0)
 		return

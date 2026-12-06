@@ -43,6 +43,18 @@ const NONE_COL := Color(0.84, 0.74, 0.55)
 
 
 ## The colour of element `elem`; parchment for a card with none ("", a Tactic).
+## Whether card data `d` is played by binding it to a creature, other than a Crystal:
+## Gear, and the Tactics that stay bound for a while (Ruby Spur, Aegis Brooch ...).
+static func binds(d: Dictionary) -> bool:
+	return d.type == "gear" or (d.type == "tactic" and d.get("fx", "") == "expiring_gear")
+
+
+## Whether card data `d`, held over the table, turns into a round seal of its art: the
+## cards that go onto a creature, other than Crystals (bound cards and Ascended creatures).
+static func seals(d: Dictionary) -> bool:
+	return binds(d) or (d.type == "unit" and int(d.get("stage", 0)) > 0)
+
+
 static func col(elem: String) -> Color:
 	return ELEM.get(elem, NONE_COL)
 

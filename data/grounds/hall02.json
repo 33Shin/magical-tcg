@@ -1,0 +1,56 @@
+{
+ "id": "hall02",
+ "name": "Guild Hall 02",
+ "shade": "#f2ebe4",
+ "sky": "#0b0a12",
+ "sun": "#fff1de",
+ "ambient": "#c6c0d6",
+ "deck": [
+  -5.94,
+  2.65
+ ],
+ "prize_x": 5.27,
+ "board": {
+  "top": "floor",
+  "bottom": "floor",
+  "tile": 5.0,
+  "floor_gain": 0.7175,
+  "edge_dark": 0.0,
+  "table": {
+   "t": "table",
+   "w": 14.7188,
+   "d": 9.9453,
+   "mid": 0.50402,
+   "gain": 0.09199,
+   "shadow": 0.4,
+   "blur": 0.3,
+   "edge_dark": 0.0
+  }
+ },
+ "props": [],
+ "light": {
+  "dir": [
+   -80,
+   201
+  ],
+  "shadow": 0.35
+ },
+ "shadow_dir": [
+  0,
+  0.12
+ ],
+ "decals": [
+  {
+   "t": "frame",
+   "x": 0,
+   "z": 0.1875,
+   "s": 23.0
+  },
+  {
+   "t": "line",
+   "x": 0.0039,
+   "z": -0.0156,
+   "s": 13.0391
+  }
+ ]
+}

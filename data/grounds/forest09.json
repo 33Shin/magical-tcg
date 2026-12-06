@@ -1,0 +1,78 @@
+{
+ "id": "forest09",
+ "name": "Enchanted Forest 09",
+ "shade": "#f2ebe4",
+ "sky": "#0b0a12",
+ "sun": "#fff1de",
+ "ambient": "#c6c0d6",
+ "light": {
+  "dir": [
+   -80,
+   201
+  ],
+  "shadow": 0.35
+ },
+ "board": {
+  "top": "floor",
+  "bottom": "floor",
+  "tile": 5.0,
+  "floor_gain": 0.9199,
+  "edge_dark": 0.0,
+  "table": {
+   "t": "table",
+   "w": 17.0312,
+   "d": 11.1016,
+   "mid": 0.47686,
+   "gain": 0.9199,
+   "shadow": 0.4,
+   "blur": 0.3,
+   "edge_dark": 0.0
+  }
+ },
+ "props": [],
+ "shadow_dir": [
+  0,
+  0.12
+ ],
+ "decals": [
+  {
+   "t": "shade",
+   "x": 0,
+   "z": 0.2617,
+   "s": 17.0312,
+   "mul": true,
+   "over": true,
+   "drift": 0.06,
+   "phase": 0.0
+  },
+  {
+   "t": "light",
+   "x": 0,
+   "z": 0.2617,
+   "s": 17.0312,
+   "add": true,
+   "over": true,
+   "tint": "#ffffff",
+   "drift": 0.06,
+   "phase": 0.0
+  },
+  {
+   "t": "frame",
+   "x": 0,
+   "z": 0.1875,
+   "s": 23.0
+  },
+  {
+   "t": "line",
+   "x": 0.1602,
+   "z": -0.3242,
+   "s": 14.5234
+  },
+  {
+   "t": "center",
+   "x": 0.0312,
+   "z": 0.0762,
+   "s": 0.7547
+  }
+ ]
+}

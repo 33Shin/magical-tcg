@@ -1,0 +1,73 @@
+{
+ "id": "grove10",
+ "name": "Grove 10",
+ "shade": "#f2ebe4",
+ "sky": "#0b0a12",
+ "sun": "#fff1de",
+ "ambient": "#c6c0d6",
+ "light": {
+  "dir": [
+   -80,
+   201
+  ],
+  "shadow": 0.35
+ },
+ "board": {
+  "top": "floor",
+  "bottom": "floor",
+  "tile": 5.0,
+  "floor_gain": 0.7125,
+  "edge_dark": 0.0,
+  "table": {
+   "t": "table",
+   "w": 14.2188,
+   "d": 10.7188,
+   "mid": 0.47858,
+   "gain": 0.9199,
+   "shadow": 0.4,
+   "blur": 0.3,
+   "edge_dark": 0.0
+  },
+  "floor_tint": "#f8fff3"
+ },
+ "props": [],
+ "shadow_dir": [
+  0,
+  0.12
+ ],
+ "decals": [
+  {
+   "t": "shade",
+   "x": 0,
+   "z": 0.2344,
+   "s": 14.2188,
+   "mul": true,
+   "over": true,
+   "drift": 0.06,
+   "phase": 0.0
+  },
+  {
+   "t": "light",
+   "x": 0,
+   "z": 0.2344,
+   "s": 14.2188,
+   "add": true,
+   "over": true,
+   "tint": "#ffffff",
+   "drift": 0.06,
+   "phase": 0.0
+  },
+  {
+   "t": "frame",
+   "x": 0,
+   "z": 0.1875,
+   "s": 23.0
+  },
+  {
+   "t": "line",
+   "x": 0.0547,
+   "z": -0.1484,
+   "s": 12.5
+  }
+ ]
+}

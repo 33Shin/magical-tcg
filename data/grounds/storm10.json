@@ -1,0 +1,58 @@
+{
+ "id": "storm10",
+ "name": "Storm 10",
+ "shade": "#f2ebe4",
+ "sky": "#0b0a12",
+ "sun": "#fff1de",
+ "ambient": "#c6c0d6",
+ "light": {
+  "dir": [
+   -80,
+   201
+  ],
+  "shadow": 0.35
+ },
+ "board": {
+  "top": "floor",
+  "bottom": "floor",
+  "tile": 5.0,
+  "floor_gain": 0.1772,
+  "edge_dark": 0.0,
+  "table": {
+   "t": "table",
+   "w": 15.6562,
+   "d": 10.6094,
+   "mid": 0.47321,
+   "gain": 0.9199,
+   "shadow": 0.4,
+   "blur": 0.3,
+   "edge_dark": 0.0
+  },
+  "floor_tint": "#a3bcff"
+ },
+ "props": [],
+ "shadow_dir": [
+  0,
+  0.12
+ ],
+ "decals": [
+  {
+   "t": "frame",
+   "x": 0,
+   "z": 0.1875,
+   "s": 23.0
+  },
+  {
+   "t": "line",
+   "x": 0.0508,
+   "z": -0.1836,
+   "s": 13.3984
+  },
+  {
+   "t": "center",
+   "x": 0.0391,
+   "z": 0.005,
+   "s": 1.2743
+  }
+ ]
+}

@@ -28,7 +28,7 @@ func make_card(d: Dictionary, p: int) -> Card:
 
 func deck_top(p: int) -> Vector3:
 	var base: Vector3 = g.deck_pos[p]
-	return base + Vector3(0, g.P[p].deck.size() * Game.CARD_STEP + 0.03, 0)
+	return base + Vector3(0, g.table.deck_h(p, g.P[p].deck.size()) + 0.03, 0)
 
 
 func grave_top(p: int) -> Vector3:
@@ -53,6 +53,7 @@ func field_cards() -> Array:
 			out.append(c)
 			out.append_array(c.attached)
 			out.append_array(c.under)
+			out.append_array(c.charms)
 			if c.tool != null:
 				out.append(c.tool)
 	return out

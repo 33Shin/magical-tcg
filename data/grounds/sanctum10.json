@@ -1,0 +1,58 @@
+{
+ "id": "sanctum10",
+ "name": "Moonlit Sanctum 10",
+ "shade": "#f2ebe4",
+ "sky": "#0b0a12",
+ "sun": "#fff1de",
+ "ambient": "#c6c0d6",
+ "light": {
+  "dir": [
+   -80,
+   201
+  ],
+  "shadow": 0.35
+ },
+ "board": {
+  "top": "floor",
+  "bottom": "floor",
+  "tile": 5.0,
+  "floor_gain": 0.8463,
+  "edge_dark": 0.0,
+  "table": {
+   "t": "table",
+   "w": 16.5,
+   "d": 11.0547,
+   "mid": 0.48807,
+   "gain": 0.9199,
+   "shadow": 0.4,
+   "blur": 0.3,
+   "edge_dark": 0.0
+  },
+  "floor_tint": "#fffff5"
+ },
+ "props": [],
+ "shadow_dir": [
+  0,
+  0.12
+ ],
+ "decals": [
+  {
+   "t": "frame",
+   "x": 0,
+   "z": 0.1875,
+   "s": 23.0
+  },
+  {
+   "t": "line",
+   "x": 0.0977,
+   "z": -0.2578,
+   "s": 12.7266
+  },
+  {
+   "t": "center",
+   "x": 0.0156,
+   "z": 0.005,
+   "s": 0.7807
+  }
+ ]
+}

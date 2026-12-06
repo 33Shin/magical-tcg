@@ -67,6 +67,12 @@ func choose_cards(title: String, items: Array, need: int, least := -1, order := 
 		for i: int in picks:
 			g.net.send(["c", i])
 		return picks
+	# Every card that can be picked must be: nothing to choose, so they are taken at once.
+	if open.size() == need and (least < 0 or least >= need) and not (order and need > 1):
+		if g.online:
+			for i: int in open:
+				g.net.send(["c", i])
+		return open
 	var prev := g.phase
 	g.phase = "choose"
 	g.controls.close_menu()
@@ -93,6 +99,11 @@ func choose_option(title: String, labels: Array) -> int:
 		var b := randi() % labels.size()
 		g.net.send(["c", b])
 		return b
+	# A single option is taken at once.
+	if labels.size() == 1:
+		if g.online:
+			g.net.send(["c", 0])
+		return 0
 	var prev := g.phase
 	g.phase = "choose"
 	g.controls.close_menu()
@@ -183,6 +194,8 @@ func view_creature(c: Card) -> void:
 		items.append(g.table.tile(c.under[i].data, true, tr("Ascended from")))
 	if c.tool != null:
 		items.append(g.table.tile(c.tool.data, true, tr("Relic")))
+	for t: Card in c.charms:
+		items.append(g.table.tile(t.data, true, tr("Tactic")))
 	for e: Card in c.attached:
 		items.append(g.table.tile(e.data, true, tr("Crystal")))
 	var title := tr("%s  ·  %d Aether") % [c.data.name, g.rules.energy_pool(c).size()]
@@ -249,6 +262,9 @@ func pick_bench(p: int, hint: String) -> Card:
 		var k := int((await g.netplay.take("b"))[1])
 		if k >= 0 and k < pl.bench.size():
 			c = pl.bench[k]
+	elif pl.bench.size() == 1:
+		# Only one to choose from: it is taken at once.
+		c = pl.bench[0]
 	elif not g.auto and p == 0 and not (g.online and g.bot):
 		var prev := g.phase
 		g.phase = "promote"

@@ -1038,19 +1038,14 @@ func show_actions(title: String, sub: String, items: Array, at: Vector2, tint: C
 			vb.add_child(row)
 			UiKit.appear(row, 0.04 * n, 0.2)
 			n += 1
-	var foot := HBoxContainer.new()
+	# The things done with the creature itself: one full-width button each, in the
+	# order given (Withdraw last).
+	var foot := VBoxContainer.new()
 	foot.add_theme_constant_override("separation", 8)
 	vb.add_child(foot)
 	for it: Dictionary in items:
 		if it.kind == "action":
-			var b := UiKit.button(it.name, 17)
-			b.custom_minimum_size.y = 40
-			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			b.tooltip_text = String(it.text).capitalize() if it.text != "" else ""
-			UiKit.enable(b, it.on)
-			var id: String = it.id
-			b.pressed.connect(func() -> void: action_chosen.emit(id))
-			foot.add_child(b)
+			foot.add_child(_action_button(it))
 	# The rows wrap their text, so the window's height is only known once laid out.
 	var place := func() -> void:
 		var vs := get_viewport().get_visible_rect().size
@@ -1063,6 +1058,50 @@ func show_actions(title: String, sub: String, items: Array, at: Vector2, tint: C
 	menu.modulate.a = 0.0
 	UiKit.tween(menu, "scale", Vector2.ONE, 0.18, Tween.TRANS_BACK)
 	UiKit.tween(menu, "modulate:a", 1.0, 0.12)
+
+
+## A full-width button in the action window, its name on the left and, on the right,
+## small pictures of the cards it is about (`cards`) or the Aether it costs (`cost`).
+func _action_button(it: Dictionary) -> Button:
+	var b := UiKit.button(it.name, 17)
+	b.custom_minimum_size.y = 44
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.tooltip_text = String(it.text).capitalize() if it.text != "" else ""
+	UiKit.enable(b, it.on)
+	var id: String = it.id
+	b.pressed.connect(func() -> void: action_chosen.emit(id))
+	var side := HBoxContainer.new()
+	side.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	side.alignment = BoxContainer.ALIGNMENT_END
+	side.set_anchors_preset(Control.PRESET_FULL_RECT)
+	side.offset_left = 18.0
+	side.offset_right = -14.0
+	side.modulate.a = 1.0 if it.on else 0.55
+	b.add_child(side)
+	var cards: Array = it.get("cards", [])
+	if not cards.is_empty():
+		side.add_theme_constant_override("separation", 3)
+		var ch := 32.0
+		for t: Texture2D in cards:
+			var pic := UiKit.icon(t, ch)
+			pic.custom_minimum_size = Vector2(ch * CardMesh.W / CardMesh.H, ch)
+			pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			side.add_child(pic)
+	var cost: Array = it.get("cost", [])
+	if not cost.is_empty():
+		side.add_theme_constant_override("separation", 1)
+		for e: String in cost:
+			var pip := UiKit.icon(CardFace.energy_icon(e, 44), 24)
+			pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			side.add_child(pip)
+	elif it.has("cost"):
+		var free := UiKit.label(side, tr("free"), 15, UiKit.DIM, false)
+		free.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	# Wide enough that the name never runs under the pictures.
+	var words := CardFace.title_font().get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+	b.custom_minimum_size.x = words + side.get_combined_minimum_size().x + 18.0 + 14.0 + 24.0
+	return b
 
 
 ## One attack or ability in the action window: the Energy it costs, its name and the
@@ -1121,9 +1160,12 @@ func _action_row(it: Dictionary) -> Control:
 		for ch: Dictionary in it.chips:
 			chips.add_child(_chip(ch))
 	if it.text != "":
-		var body := UiKit.label(col, it.text, 15, Color(0.16, 0.14, 0.12, ink.a), false)
-		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		# Game terms in bold and names in bold italic, as on the cards.
+		var body := CardFace.rules_text(col, Rect2(0, 0, ACTION_W, 0), it.text, 15, Color(0.16, 0.14, 0.12, ink.a), false,
+			[CardFace.text_font(), CardFace.text_bold_font(), CardFace.text_named_font()])
 		body.custom_minimum_size.x = ACTION_W
+		if body is RichTextLabel:
+			(body as RichTextLabel).fit_content = true
 	if it.why != "":
 		UiKit.label(col, it.why, 15, Color(0.6, 0.08, 0.05), false)
 	if not on:

@@ -1,0 +1,67 @@
+{
+ "id": "forge05",
+ "name": "Molten Forge 05",
+ "shade": "#e8dcd6",
+ "sky": "#10070e",
+ "sun": "#ffdcc0",
+ "ambient": "#d8a898",
+ "mid_color": "#ff8a3a",
+ "light": {
+  "dir": [
+   -80,
+   201
+  ],
+  "shadow": 0.35
+ },
+ "shadow_dir": [
+  0,
+  0.12
+ ],
+ "board": {
+  "top": "floor",
+  "bottom": "floor",
+  "tile": 5.0,
+  "floor_gain": 0.9198,
+  "edge_dark": 0.0,
+  "table": {
+   "t": "table",
+   "w": 15.8281,
+   "d": 10.7969,
+   "mid": 0.47801,
+   "gain": 0.9198,
+   "shadow": 0.5,
+   "blur": 0.3,
+   "edge_dark": 0.0
+  }
+ },
+ "decals": [
+  {
+   "t": "frame",
+   "x": 0,
+   "z": 0.1875,
+   "s": 23.0
+  },
+  {
+   "t": "line",
+   "x": 0.0391,
+   "z": -0.0742,
+   "s": 14.6719
+  },
+  {
+   "t": "glow",
+   "x": 0,
+   "z": 0.1875,
+   "s": 23.0,
+   "add": true,
+   "tint": "#ffffff",
+   "pulse": 0.45
+  },
+  {
+   "t": "center",
+   "x": 0.0273,
+   "z": 0.005,
+   "s": 1.2864
+  }
+ ],
+ "props": []
+}

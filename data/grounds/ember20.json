@@ -1,0 +1,52 @@
+{
+ "id": "ember20",
+ "name": "Ember 20",
+ "shade": "#f2ebe4",
+ "sky": "#0b0a12",
+ "sun": "#fff1de",
+ "ambient": "#c6c0d6",
+ "light": {
+  "dir": [
+   -80,
+   201
+  ],
+  "shadow": 0.35
+ },
+ "board": {
+  "top": "floor",
+  "bottom": "floor",
+  "tile": 5.0,
+  "floor_gain": 2.5285,
+  "edge_dark": 0.0,
+  "table": {
+   "t": "table",
+   "w": 16.6719,
+   "d": 11.1406,
+   "mid": 0.4843,
+   "gain": 0.9199,
+   "shadow": 0.4,
+   "blur": 0.3,
+   "edge_dark": 0.0
+  },
+  "floor_tint": "#ff9255"
+ },
+ "props": [],
+ "shadow_dir": [
+  0,
+  0.12
+ ],
+ "decals": [
+  {
+   "t": "frame",
+   "x": 0,
+   "z": 0.1875,
+   "s": 23.0
+  },
+  {
+   "t": "line",
+   "x": 0.0078,
+   "z": 0.0586,
+   "s": 15.6094
+  }
+ ]
+}

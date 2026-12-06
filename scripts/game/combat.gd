@@ -31,7 +31,7 @@ func calc_damage(a: Card, d: Card, base: int, pierce := false) -> Array:
 		return [0, false, false]
 	var dmg := base + attack_bonus(a) + g.status.marked(a, "charge") - g.status.marked(a, "weaken")
 	if pierce:
-		return [maxi(dmg + (g.status.marked(a, "spur") if dmg > 0 else 0), 0), false, false]
+		return [maxi(dmg + (g.status.marked(a, "spur") + g.status.charm(a, "dmg") if dmg > 0 else 0), 0), false, false]
 	var weak: bool = g.status.weak_of(d) == a.data.elem
 	var res: bool = g.status.resist_of(d) == a.data.elem
 	if weak:
@@ -40,11 +40,11 @@ func calc_damage(a: Card, d: Card, base: int, pierce := false) -> Array:
 		dmg -= 20
 	# Added after Weakness and Resistance, and only to an attack that still does damage.
 	if dmg > 0:
-		dmg += g.status.marked(a, "spur")
+		dmg += g.status.marked(a, "spur") + g.status.charm(a, "dmg")
 	dmg = int(g.rules.ask("damage_taken", {"a": a, "d": d, "n": dmg}).n)
 	if d.marks.has("halve"):
 		dmg = (dmg / 20) * 10
-	dmg -= g.status.marked(d, "brace")
+	dmg -= g.status.marked(d, "brace") + g.status.charm(d, "armor")
 	if dmg <= g.status.marked(d, "harden"):
 		dmg = 0
 	if d.shield or d.marks.has("veil"):
@@ -369,11 +369,12 @@ func knock_out(c: Card) -> void:
 	var col: Color = DB.col(c.data.elem)
 	c.zone = "grave"
 	g.journal.note("KO %s (P%d)" % [c.data.name, p], c)
-	var loose: Array = c.attached + c.under
+	var loose: Array = c.attached + c.under + c.charms
 	if c.tool != null:
 		loose.append(c.tool)
 	c.attached = []
 	c.under = []
+	c.charms = []
 	g.fx.burst(c.position + Vector3(0, 0.15, 0), col.lerp(Color(1.0, 0.6, 0.2), 0.5), 44, 2.4, false, 1.1, 0.18, Vector3(0, 3.5, 0))
 	c.dissolve(0.75)
 	g.sfx("die", -3.0)

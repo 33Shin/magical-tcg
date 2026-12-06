@@ -71,6 +71,9 @@ func status_text(c: Card) -> String:
 		parts.append(tr("Shielded"))
 	for m: String in c.marks:
 		parts.append(tr(MARK_NAME.get(m, m)))
+	for m: String in _charm_marks(c):
+		if not c.marks.has(m):
+			parts.append(tr(MARK_NAME[m]))
 	for s: String in status_list(c):
 		parts.append(tr(DB.STATUS_NAME[s]))
 	return "  ·  ".join(parts)
@@ -83,6 +86,9 @@ func update_status(c: Card) -> void:
 	var looks: Array = ["shield"] if c.shield else []
 	for m: String in c.marks:
 		looks.append(MARK_LOOK.get(m, m))
+	for m: String in _charm_marks(c):
+		if not looks.has(MARK_LOOK[m]):
+			looks.append(MARK_LOOK[m])
 	if not g.show_status.is_empty() and c.zone == "active":
 		list = g.show_status
 		looks = g.show_status
@@ -193,12 +199,43 @@ func marked(c: Card, mname: String) -> int:
 	return int(c.marks[mname].n)
 
 
+## What the short-lived Tactic cards bound to a creature add up to, for `gear` "dmg"
+## (more damage done by its attacks) or "armor" (less damage taken). They stack.
+func charm(c: Card, gear: String) -> int:
+	var n := 0
+	if c != null:
+		for t: Card in c.charms:
+			if t.data.get("gear", "armor") == gear:
+				n += int(t.data.n)
+	return n
+
+
+## The marks the bound Tactic cards of a creature count as, for its looks and its text.
+func _charm_marks(c: Card) -> Array:
+	var out: Array = []
+	for t: Card in c.charms:
+		var m := "spur" if t.data.get("gear", "armor") == "dmg" else "brace"
+		if not out.has(m):
+			out.append(m)
+	return out
+
+
 func expire_marks(p: int) -> void:
 	for u: Card in g.rules.creatures(p):
 		u.last_hit = 0
 		u.last_fx = []
 	for q: int in g.seats():
+		var dropped := false
 		for u: Card in g.rules.creatures(q):
+			# Bound Tactic cards whose time is up are discarded.
+			var done: Array = u.charms.filter(func(t: Card) -> bool: return int(t.get_meta("ends", -1)) == p)
+			for t: Card in done:
+				u.charms.erase(t)
+				g.journal.note(tr("%s is discarded from %s") % [t.data.name, u.data.name], u, t)
+				g.moves.to_grave(t)
+			if not done.is_empty():
+				dropped = true
+				update_status(u)
 			var gone := false
 			for m: String in u.marks.keys():
 				var k: Dictionary = u.marks[m]
@@ -212,6 +249,8 @@ func expire_marks(p: int) -> void:
 			if gone:
 				update_status(u)
 				g.table.reface(u)
+		if dropped:
+			g.table.layout_field(q, 0.3)
 
 
 func weak_of(c: Card) -> String:

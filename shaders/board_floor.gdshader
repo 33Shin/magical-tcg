@@ -12,6 +12,8 @@ uniform vec2 uv_scale = vec2(1.0);
 uniform vec2 uv_offset = vec2(0.0);
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float gain = 1.0;
+// Above 1 darkens the darks more than the lights: deeper veins and shading.
+uniform float curve = 1.0;
 // The light along the line between the two sides, and its colour.
 uniform float mid_glow = 0.0;
 uniform vec3 mid_color : source_color = vec3(1.0, 0.55, 0.25);
@@ -24,6 +26,8 @@ uniform bool cut = false;
 uniform vec4 tab_rect = vec4(0.0);
 uniform float tab_shadow = 0.0;
 uniform float tab_blur = 0.5;
+// Which way it falls, and how far (table units): x, z.
+uniform vec2 tab_off = vec2(0.08, 0.14);
 
 varying vec3 world;
 
@@ -31,13 +35,19 @@ void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
+// Deeper darks with the colours kept: the curve bends the brightness only.
+vec3 bend(vec3 c, float k) {
+	float l = max(dot(c, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
+	return c * (pow(l, k) / l);
+}
+
 void fragment() {
 	vec2 uv = tile > 0.0 ? world.xz / tile : UV * uv_scale + uv_offset;
 	vec4 t = texture(tex, uv);
-	vec3 c = t.rgb * tint * gain;
+	vec3 c = bend(t.rgb, curve) * tint * gain;
 	if (tab_shadow > 0.0) {
-		// The table's shadow, falling a little towards the viewer and to the right.
-		vec2 d = max(abs(world.xz - tab_rect.xy - vec2(0.08, 0.14)) - tab_rect.zw, 0.0);
+		// The table's shadow, falling `tab_off` away (a little towards the viewer and to the right).
+		vec2 d = max(abs(world.xz - tab_rect.xy - tab_off) - tab_rect.zw, 0.0);
 		c *= 1.0 - tab_shadow * (1.0 - smoothstep(0.0, tab_blur, length(d)));
 	}
 	// Darker towards the edges of the view, so the eye stays on the cards.

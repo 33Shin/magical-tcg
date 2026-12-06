@@ -108,15 +108,25 @@ func open_menu(c: Card) -> void:
 	# The ability first, then the attacks: the order they are printed on the card.
 	for i in g.rules.attacks_of(c).size():
 		items.append(_attack_entry(c, i, is_active))
-	var cost := g.rules.retreat_cost(0)
-	var pay := tr("free") if cost == 0 else tr("pay %d Aether") % cost
-	if is_active:
-		items.append({"id": "retreat", "kind": "action", "name": tr("Withdraw"), "text": pay, "on": g.rules.can_retreat(0)})
-	else:
-		items.append({"id": "swap", "kind": "action", "name": tr("Promote"), "text": tr("withdraw, %s") % pay, "on": g.rules.can_retreat(0)})
+	# Every card bound to it, shown small beside the button that lists them.
+	var bound: Array = []
+	for u: Card in c.under:
+		bound.append(g.faces[u.data.name])
+	if c.tool != null:
+		bound.append(g.faces[c.tool.data.name])
+	for e: Card in c.attached + c.charms:
+		bound.append(g.faces[e.data.name])
+	items.append({"id": "view", "kind": "action", "name": tr("Bound cards"), "text": "", "on": true, "cards": bound})
 	if c.data.get("token", false):
 		items.append({"id": "discard", "kind": "action", "name": tr("Discard from play"), "text": "", "on": g.rules.can_act() and g.rules.creatures(0).size() > 1})
-	items.append({"id": "view", "kind": "action", "name": tr("Bound cards"), "text": "", "on": true})
+	# Only the Vanguard withdraws; the Reserve creature to send in is picked after.
+	if is_active:
+		var cost := g.rules.retreat_cost(0)
+		var pay := tr("free") if cost == 0 else tr("pay %d Aether") % cost
+		var pips: Array = []
+		pips.resize(cost)
+		pips.fill("any")
+		items.append({"id": "retreat", "kind": "action", "name": tr("Withdraw"), "text": pay, "on": g.rules.can_retreat(0), "cost": pips})
 	var at: Vector2 = g.cam.unproject_position(c.home[0]) + Vector2(110, -240)
 	g.hud.show_actions(c.data.name, tr("%d / %d HP") % [c.hp, c.max_hp], items, at, DB.col(c.data.elem))
 	g.refresh()
@@ -431,8 +441,9 @@ func process(dt: float) -> void:
 			g.drag.set_glow(Game.COL_DROP if ready else Game.COL_PLAY, 1.3)
 			g.drag.set_hot(ready)
 			# Over the table an Energy card is drawn through a vortex into an orb of
-			# its element, small enough to see exactly which creature it is held over.
-			if g.drag.data.type == "energy":
+			# its element, small enough to see exactly which creature it is held over;
+			# a card bound to a creature, or Ascending one, into a bigger seal of its art.
+			if g.drag.data.type == "energy" or DB.seals(g.drag.data):
 				g.drag.set_orb(ready)
 				g.sfx("cast", -13.0, 1.7 if ready else 1.3)
 				if ready:
@@ -480,13 +491,97 @@ func process(dt: float) -> void:
 	else:
 		g.fx.arrow_hide()
 
+	if g.shot_dir != "" and g.ui_demo != "":
+		_shot_t += dt
+		if _shot_t >= g.shot_start and not _ui_done and not g.P.is_empty() and g.P[0].active != null:
+			_ui_done = true
+			_ui_shot()
+		return
 	if g.shot_dir != "":
 		_shot_t += dt
 		if _shot_t >= g.shot_next:
 			g.shot_next += g.shot_dt
 			var img := g.get_viewport().get_texture().get_image()
-			img.resize(1120, 630, Image.INTERPOLATE_BILINEAR)
+			img.resize(roundi(630.0 * img.get_width() / img.get_height()), 630, Image.INTERPOLATE_BILINEAR)
 			img.save_png("%s/shot_%03d.png" % [g.shot_dir, _shot_i])
 			_shot_i += 1
 		if _shot_t >= g.shot_end:
 			g.get_tree().quit()
+
+
+var _ui_done := false
+
+
+## --ui=table: the bare battleground, with every card, pile, window and button hidden.
+func _bare() -> void:
+	for n in g.get_children():
+		if n == g.table.ground or n is Camera3D or n is Light3D or n is WorldEnvironment:
+			continue
+		if n is Node3D or n is CanvasLayer or n is CanvasItem:
+			n.visible = false
+	for n in g.get_tree().root.get_children():
+		if n is CanvasLayer:
+			n.visible = false
+
+
+## --ui: open a real window over the game in progress and save it full size (for UI design).
+func _ui_shot() -> void:
+	if g.ui_demo == "discard":
+		# the opponent throws away three cards: frames through their flight to the Ash pile
+		var cards: Array = g.P[1].hand.slice(0, 3)
+		g.moves.discard_from_hand(1, cards)
+		for i in 12:
+			await g.get_tree().create_timer(0.15, true, false, true).timeout
+			g.get_viewport().get_texture().get_image().save_png("%s/ui_discard_%02d.png" % [g.shot_dir, i])
+		g.get_tree().quit()
+		return
+	if g.ui_demo == "bind":
+		# Ruby Spur dropped as its bubble onto your Active creature: frames as it binds
+		var c: Card = g.rules.make_card(DB.by_name("Ruby Spur"), 0)
+		c.zone = "hand"
+		g.P[0].hand.append(c)
+		c.flying = true
+		c.snap(g.P[0].active.position + Vector3(0.6, 1.2, -0.4), g.cam_q, DRAG_S)
+		c.set_orb(true, true)
+		await g.get_tree().create_timer(0.3, true, false, true).timeout
+		g.moves.play_card(0, c, g.P[0].active)
+		for i in 14:
+			g.get_viewport().get_texture().get_image().save_png("%s/ui_bind_%02d.png" % [g.shot_dir, i])
+			await g.get_tree().create_timer(0.1, true, false, true).timeout
+		g.get_tree().quit()
+		return
+	if g.ui_demo == "seal":
+		# cards that go onto a creature, held over the table: a Crystal's orb beside a
+		# bound Tactic's seal and an Ascending creature's seal; frames as they change
+		var cards: Array = []
+		var names := ["Grove Crystal", "Aegis Brooch", "Amberhart Guardian", "Ruby Spur"]
+		for i in names.size():
+			var c: Card = g.rules.make_card(DB.by_name(names[i]), 0)
+			c.flying = true
+			c.snap(g.cam_xf * Vector3((i - 1 if i < 3 else -0.5) * 2.2, -1.1 if i >= 2 else 0.0, -5.0), g.cam_q, DRAG_S)
+			cards.append(c)
+		await g.get_tree().create_timer(0.5, true, false, true).timeout
+		for c: Card in cards:
+			c.set_orb(true)
+		for i in 6:
+			await g.get_tree().create_timer(0.08 if i < 4 else 0.6, true, false, true).timeout
+			g.get_viewport().get_texture().get_image().save_png("%s/ui_seal_%02d.png" % [g.shot_dir, i])
+		g.get_tree().quit()
+		return
+	if g.ui_demo == "table":
+		_bare()
+	elif g.ui_demo == "attack":
+		open_menu(g.P[0].active)
+	else:
+		var items: Array = g.P[0].hand.map(func(c: Card) -> Dictionary: return g.table.tile(c.data))
+		g.hud.show_cards(tr("Choose a card from your hand"), items, true, 1)
+	await g.get_tree().create_timer(0.7, true, false, true).timeout
+	g.get_viewport().get_texture().get_image().save_png("%s/ui_%s.png" % [g.shot_dir, g.ui_demo])
+	if g.ui_demo == "table":
+		# and again 8 s later, to see what moves (leaf light and shadow, water)
+		await g.get_tree().create_timer(8.0, true, false, true).timeout
+		_bare()  # (cards dealt since)
+		await g.get_tree().process_frame
+		await g.get_tree().process_frame
+		g.get_viewport().get_texture().get_image().save_png("%s/ui_table_8s.png" % g.shot_dir)
+	g.get_tree().quit()

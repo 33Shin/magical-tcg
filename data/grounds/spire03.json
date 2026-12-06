@@ -1,0 +1,58 @@
+{
+ "id": "spire03",
+ "name": "Stormspire Terrace 03",
+ "shade": "#f2ebe4",
+ "sky": "#0b0a12",
+ "sun": "#fff1de",
+ "ambient": "#c6c0d6",
+ "light": {
+  "dir": [
+   -80,
+   201
+  ],
+  "shadow": 0.35
+ },
+ "board": {
+  "top": "floor",
+  "bottom": "floor",
+  "tile": 5.0,
+  "floor_gain": 0.2154,
+  "edge_dark": 0.0,
+  "table": {
+   "t": "table",
+   "w": 16.4062,
+   "d": 11.1094,
+   "mid": 0.48566,
+   "gain": 0.9199,
+   "shadow": 0.4,
+   "blur": 0.3,
+   "edge_dark": 0.0
+  },
+  "floor_tint": "#b2bfff"
+ },
+ "props": [],
+ "shadow_dir": [
+  0,
+  0.12
+ ],
+ "decals": [
+  {
+   "t": "frame",
+   "x": 0,
+   "z": 0.1875,
+   "s": 23.0
+  },
+  {
+   "t": "line",
+   "x": 0.0195,
+   "z": -0.0195,
+   "s": 15.3047
+  },
+  {
+   "t": "center",
+   "x": 0.0156,
+   "z": 0.0096,
+   "s": 0.9091
+  }
+ ]
+}

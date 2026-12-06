@@ -6,6 +6,8 @@ extends RefCounted
 var g: Game
 
 const ACTIVE_Z := [1.5, -1.5]
+## Where the sun stands (pitch, yaw), unless the battleground places it.
+const SUN_DIR := Vector3(-58, 28, 0)
 const BENCH_X := 0.0
 ## Where the board's centre is in art/grounds/stone/table.png, as a fraction of the picture.
 const TABLE_MID := Vector2(0.5, 498.5 / 1024.0)
@@ -81,7 +83,7 @@ func build_world() -> void:
 	g.add_child(we)
 
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-58, 28, 0)
+	sun.rotation_degrees = SUN_DIR
 	sun.light_energy = 1.15
 	sun.light_color = Color(1.0, 0.96, 0.9)
 	sun.shadow_enabled = true
@@ -133,6 +135,8 @@ func set_ground(id: String) -> void:
 	_env.ambient_light_color = Color(0.75, 0.8, 0.95)
 	_env.adjustment_enabled = false
 	_sun.light_color = Color(1.0, 0.96, 0.9)
+	_sun.rotation_degrees = SUN_DIR
+	_sun.shadow_opacity = 1.0
 	_floor_mat.albedo_color = Color(0.02, 0.022, 0.03)
 	var gdef := Ground.load_def(g.ground_id)
 	g.turn_col = Color.html(gdef.mid_color) if gdef.has("mid_color") else Game.COL_TURN
@@ -153,6 +157,10 @@ func set_ground(id: String) -> void:
 			_floor_mat.albedo_color = ground.sky()
 		_env.ambient_light_color = ground.ambient()
 		_sun.light_color = ground.sun()
+		var lt := ground.light()
+		if lt.has("dir"):
+			_sun.rotation_degrees = Vector3(float(lt.dir[0]), float(lt.dir[1]), 0.0)
+		_sun.shadow_opacity = float(lt.get("shadow", 1.0))
 		var gr := ground.grade()
 		if not gr.is_empty():
 			_env.adjustment_enabled = true
@@ -230,26 +238,39 @@ func _bake(vp: SubViewport) -> Texture2D:
 	return ImageTexture.create_from_image(img)
 
 
-func bake_faces() -> void:
-	var vps := {}
-	for d: Dictionary in DB.CARDS:
-		var vp := CardFace.build(d)
-		g.add_child(vp)
-		vps[d.name] = vp
+## The faces baked last, kept while the game runs: the scene is loaded again after every
+## game, and drawing every face again each time is what made the wait after a game.
+## `_kept_lang` is the language they are drawn in; `_kept_back` the back drawn when no
+## back picture could be found.
+static var _kept := {}
+static var _kept_lang := ""
+static var _kept_back: Texture2D = null
+## How long, in microseconds, each frame may spend setting faces up to be drawn: a face
+## takes about 10 ms, and the loading screen should keep moving while they are drawn.
+const BAKE_BUDGET := 25000
+
+
+## Draw every card's face (or take the ones drawn before, in this language), calling
+## `report` with the share done after each batch.
+func bake_faces(report := Callable()) -> void:
 	# The back the player chose last time; the first one if that picture has gone.
 	g.back_tex = Card.load_back(Hud.card_back())
 	if g.back_tex == null:
 		g.back_tex = Card.load_back(Card.BACK_DEFAULT)
+	if g.back_tex == null:
+		g.back_tex = _kept_back
+	if _kept.size() == DB.CARDS.size() and _kept_lang == I18n.lang() and g.back_tex != null:
+		g.faces = _kept
+		if report.is_valid():
+			report.call(1.0)
+		return
 	var bvp: SubViewport = null
 	if g.back_tex == null:
 		bvp = _back_viewport()
 		g.add_child(bvp)
-	await g.get_tree().process_frame
-	await g.get_tree().process_frame
-	await RenderingServer.frame_post_draw
-	for k: String in vps:
-		g.faces[k] = _bake(vps[k])
-		vps[k].queue_free()
+	await _draw_faces(report, Callable())
+	_kept = g.faces
+	_kept_lang = I18n.lang()
 	# `--faces=<dir>` saves every baked card face as a PNG, for checking card layout.
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--faces="):
@@ -259,12 +280,49 @@ func bake_faces() -> void:
 				(g.faces[k] as Texture2D).get_image().save_png(dir.path_join(DB.slug(k) + ".png"))
 	if bvp != null:
 		g.back_tex = _bake(bvp)
+		_kept_back = g.back_tex
 		bvp.queue_free()
+
+
+## Draw the face of every card into `faces`, a few each frame (BAKE_BUDGET) so the
+## screen keeps moving, calling `report` with the share done. Stops, returning false, as
+## soon as `still` (if given) returns false.
+func _draw_faces(report: Callable, still: Callable) -> bool:
+	var n := DB.CARDS.size()
+	var next := 0
+	var done := 0
+	var frame := 0
+	# Faces set up but not yet read: [name, viewport, the frame it was set up in].
+	var drawing: Array = []
+	while done < n:
+		var t0 := Time.get_ticks_usec()
+		while next < n and (Time.get_ticks_usec() - t0 < BAKE_BUDGET or drawing.is_empty()):
+			var d: Dictionary = DB.CARDS[next]
+			next += 1
+			var vp := CardFace.build(d)
+			g.add_child(vp)
+			drawing.append([d.name, vp, frame])
+		await RenderingServer.frame_post_draw
+		frame += 1
+		var ok: bool = not still.is_valid() or still.call()
+		# A face is read once it has been drawn twice (its text laid out, then drawn).
+		while not drawing.is_empty() and (not ok or frame - int(drawing[0][2]) >= 2):
+			var w: Array = drawing.pop_front()
+			if ok:
+				g.faces[w[0]] = _bake(w[1])
+				done += 1
+			(w[1] as Node).queue_free()
+		if not ok:
+			return false
+		if report.is_valid():
+			report.call(float(done) / n)
+	return true
 
 
 ## Draw every face again in the language now in use, into the same `faces` (the deck
 ## screens share it, so they show the new pictures the next time they draw a card), and
-## put the new pictures on the cards already out.
+## put the new pictures on the cards already out. The loading screen covers the redraw
+## (a few seconds).
 func relocalize_faces() -> void:
 	_face_lang += 1
 	var mine := _face_lang
@@ -272,27 +330,21 @@ func relocalize_faces() -> void:
 	await g.get_tree().process_frame
 	if mine != _face_lang:
 		return
-	var vps := {}
-	for d: Dictionary in DB.CARDS:
-		var vp := CardFace.build(d)
-		g.add_child(vp)
-		vps[d.name] = vp
-	await g.get_tree().process_frame
-	await g.get_tree().process_frame
-	await RenderingServer.frame_post_draw
-	if mine == _face_lang:
-		for k: String in vps:
-			g.faces[k] = _bake(vps[k])
-	for k: String in vps:
-		vps[k].queue_free()
-	if mine != _face_lang:
+	await g.cover()
+	var still := func() -> bool: return mine == _face_lang
+	if not await _draw_faces(func(f: float) -> void: LoadingScreen.progress(f), still):
+		# A newer change of language draws them all again, under the same loading screen.
 		return
+	if is_same(g.faces, _kept):
+		_kept_lang = I18n.lang()
 	g.alt_faces.clear()
 	for c: Card in _cards_out(g, []):
 		if c.data.type == "unit" and not c.data.get("token", false) and (c.zone == "active" or c.zone == "bench"):
 			reface(c)
 		elif g.faces.has(c.data.name):
 			c.set_face(g.faces[c.data.name])
+	if LoadingScreen.is_up():
+		await LoadingScreen.close()
 
 
 ## Every Card under `n`.
@@ -389,7 +441,7 @@ func shuffle_anim(p: int) -> void:
 	if n < 2:
 		return
 	g.journal.note(tr("P%d shuffles their deck") % p)
-	var h := n * Game.CARD_STEP
+	var h := deck_h(p, n)
 	var dn: Dictionary = deck_nodes[p]
 	dn.box.visible = false
 	dn.top.visible = false
@@ -454,9 +506,42 @@ func shuffle_anim(p: int) -> void:
 	update_deck(p)
 
 
+## How much thinner a deck is drawn than its cards would really stack.
+const DECK_THIN := 2.0 / 3.0
+## The far deck's edge band faces the camera and reads thicker than the same height seen from
+## above: a little lower again than the size ratio alone.
+const FAR_TRIM := 0.86
+
+
+## How high player `p`'s deck of `n` cards is drawn. The camera looks at the far deck more from
+## the side, so the band of card edges below its top card shows much taller than the near
+## deck's: it is made lower by the ratio of how far down the screen an upright stick reaches
+## at each deck, so the two bands look equally thick.
+func deck_h(p: int, n: int) -> float:
+	return n * Game.CARD_STEP * DECK_THIN * (_far_deck_k() if p == 1 else 1.0)
+
+
+var _far_k := 0.0
+
+
+func _far_deck_k() -> float:
+	if _far_k > 0.0:
+		return _far_k
+	if g.cam == null or not g.cam.is_inside_tree():
+		return 1.0
+	var tall := func(at: Vector3) -> float:
+		return (g.cam.unproject_position(at + Vector3.UP * 0.3) - g.cam.unproject_position(at)).length()
+	var near: float = tall.call(g.deck_pos[0])
+	var far: float = tall.call(g.deck_pos[1])
+	if far <= 0.0:
+		return 1.0
+	_far_k = clampf(near / far * FAR_TRIM, 0.3, 1.0)
+	return _far_k
+
+
 func update_deck(p: int) -> void:
 	var n: int = g.P[p].deck.size()
-	var h := n * Game.CARD_STEP
+	var h := deck_h(p, n)
 	var dn: Dictionary = deck_nodes[p]
 	dn.box.visible = n > 0
 	dn.top.visible = n > 0
@@ -573,6 +658,10 @@ func _place_stack(c: Card, base: Vector3, s: float, dur: float, skip: Card) -> v
 		_send(e, pos, s * ENERGY_K, dur, skip)
 	if c.tool != null:
 		_send(c.tool, base + Vector3(-0.52 * s, 0.012, 0.12 * s), s * ENERGY_K, dur, skip)
+	# Short-lived Tactic cards bound to it fan out further left, past the Gear.
+	var k0 := 1 if c.tool != null else 0
+	for i in c.charms.size():
+		_send(c.charms[i], base + Vector3(-(0.52 + 0.17 * (k0 + i)) * s, 0.012 + i * Game.CARD_STEP, 0.12 * s), s * ENERGY_K, dur, skip)
 	var away := 1.0 if base.z > 0.0 else -1.0
 	for j in nu:
 		var u: Card = c.under[j]

@@ -33,6 +33,9 @@ extends Node3D
 ## Command line (after `--`):  --auto            both sides are played by the AI
 ##                             --test            scripted mouse input plays your seat
 ##                             --shots=<dir>     save periodic screenshots, then quit
+##                             --ui=attack|cards with --shots: at --shot-start open your Active's
+##                                               attack window, or a card choice from your hand,
+##                                               save it full size as ui_<name>.png and quit
 ##                             --faces=<dir>     save every card face as a PNG
 ##                             --log             print game events to the console
 ##                             --host[=port]     host an online game straight away, with
@@ -49,7 +52,7 @@ extends Node3D
 ##                                               root,bond,attune
 ##                             --lang=<code>     show the interface in this language for this run
 ##                                               (en, ja, fr, de, it, es), not saved
-##                             --ground=<id>     the battleground: hall, forest, forge, reef, spire, sanctum, frost (default: random)
+##                             --ground=<id>     the battleground: an id from data/grounds, e.g. hall, forge05 (default: random)
 ##                             --lab             add the mechanics-lab test cards (data/lab);
 ##                                               their decks are --deck=lab-a .. lab-h
 ##                             --seed=<n>        roll everything from this seed, so an
@@ -191,6 +194,12 @@ var deck_pos: Array = DECK_POS.duplicate()
 var grave_pos: Array = GRAVE_POS.duplicate()
 var prize_x := 5.55
 var shot_dir := ""
+## --ui: which real window to open for a screenshot of it (attack, cards).
+var ui_demo := ""
+## The window size for shots (--shot-size=WxH), to see the game on other screen shapes.
+var shot_size := Vector2i(1600, 900)
+## The monitor the shot window opens on (--shot-screen=N, from 0).
+var shot_screen := 0
 var shot_dt := 0.5
 var shot_end := 20.0
 var shot_start := 0.0
@@ -272,8 +281,15 @@ func _ready() -> void:
 			ground_want = a.substr(9)
 		elif a.begins_with("--set="):
 			DB.only_set = a.substr(6)
+		elif a.begins_with("--ui="):
+			ui_demo = a.substr(5)
 		elif a.begins_with("--shots="):
 			shot_dir = a.substr(8)
+		elif a.begins_with("--shot-screen="):
+			shot_screen = int(a.get_slice("=", 1))
+		elif a.begins_with("--shot-size="):
+			var wh := a.substr(12).split("x")
+			shot_size = Vector2i(int(wh[0]), int(wh[1]))
 		elif a.begins_with("--shot-dt="):
 			shot_dt = float(a.substr(10))
 		elif a.begins_with("--shot-end="):
@@ -295,12 +311,17 @@ func _ready() -> void:
 		return
 	shot_next = shot_start
 	if shot_dir != "":
-		# Shots are saved 16:9 to be compared with each other: take them in a 16:9 window of
-		# their own, whatever the screen (a portrait one would stretch them) and the settings.
+		# Shots are saved 16:9 (or --shot-size's shape) to be compared with each other: take them
+		# in a window of their own, whatever the screen (a portrait one would stretch them) and the settings.
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-		DisplayServer.window_set_size(Vector2i(1600, 900))
-		DisplayServer.window_set_position(Vector2i.ZERO)
+		DisplayServer.window_set_size(shot_size)
+		var scr := clampi(shot_screen, 0, DisplayServer.get_screen_count() - 1)
+		DisplayServer.window_set_position(DisplayServer.screen_get_position(scr))
 	ground_id = ground_want
+	# The loading screen covers the table until the first screen is up (not in the AI
+	# and screenshot runs, which want the table at once).
+	if loading_wanted():
+		LoadingScreen.open(get_tree())
 	table.build_world()
 	hud = Hud.new()
 	add_child(hud)
@@ -341,7 +362,9 @@ func _ready() -> void:
 	add_child(fx)
 	hud.set_hint("")
 	hud.set_button("", false)
-	await table.bake_faces()
+	await table.bake_faces(func(f: float) -> void: LoadingScreen.progress(f))
+	if LoadingScreen.is_up():
+		await LoadingScreen.close()
 	# A person at the table chooses the decks first, and can go to the deck editor and
 	# back; `--deck=` and the AI modes skip that.
 	var pick_ui: bool = want[0] == "" and not auto and DB.only_set == ""
@@ -370,6 +393,8 @@ func _ready() -> void:
 				var title := TitleScreen.new()
 				add_child(title)
 				screen = await title.chosen
+				if screen == "tutorial":
+					await cover()
 				title.queue_free()
 				continue
 			if screen == "tutorial":
@@ -413,6 +438,10 @@ func _ready() -> void:
 				sel.demo(visit)
 			visit += 1
 			var picked: Array = await sel.chosen
+			if picked[0] != "back" and picked[0] != "edit":
+				# A battle: the loading screen covers the menu before it goes, while the
+				# battleground is loaded and the decks are laid out.
+				await cover()
 			ground_sel = sel.ground_id
 			sel.queue_free()
 			want[0] = picked[1]
@@ -459,6 +488,13 @@ func _ready() -> void:
 		})
 		table.build_deck_node(p)
 		table.update_deck(p)
+	if LoadingScreen.is_up():
+		# A few frames for the battleground's pictures to reach the screen, then the
+		# painting finishes and fades away as the duel begins.
+		LoadingScreen.progress(0.5)
+		for i in 3:
+			await get_tree().process_frame
+		await LoadingScreen.close()
 	if test_mode:
 		tester.run()
 	_run()
@@ -678,7 +714,20 @@ func end_game(winner: int, why: String, title := "") -> void:
 		return
 	Settings.in_battle = false
 	Engine.time_scale = Settings.time_scale()
+	# Cover the table before the scene is loaded again, so it never shows empty.
+	await cover()
 	get_tree().reload_current_scene()
+
+
+## Whether this run shows the loading screen: not in AI or screenshot runs.
+func loading_wanted() -> bool:
+	return not auto and shot_dir == ""
+
+
+## Fade the loading screen in over what is showing, and return once it covers it all.
+func cover() -> void:
+	if loading_wanted():
+		await LoadingScreen.cover(get_tree())
 
 
 # ─────────────────────────────────────────────────────────── game flow ──
