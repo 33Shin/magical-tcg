@@ -235,13 +235,16 @@ func _mouse_on_plane(y: float) -> Vector3:
 	return o + d * ((y - o.y) / d.y)
 
 
-## The field card under the mouse (nearest to the camera), or null.
+## The field card under the mouse (nearest to the camera), or null. A card still flying
+## to its place cannot be looked at until it lands there.
 func _field_at_mouse() -> Card:
 	var o := g.cam.project_ray_origin(g.mouse_pos)
 	var d := g.cam.project_ray_normal(g.mouse_pos)
 	var best: Card = null
 	var bt := INF
 	for c: Card in g.rules.field_cards():
+		if c.in_motion():
+			continue
 		var t := _ray_hit(o, d, c.global_transform)
 		if t >= 0.0 and t < bt:
 			bt = t
@@ -256,9 +259,9 @@ func _extra_at_mouse() -> Card:
 	var d := g.cam.project_ray_normal(g.mouse_pos)
 	for p in 2:
 		var pile: Array = g.P[p].grave
-		if not pile.is_empty() and _ray_hit(o, d, pile[-1].global_transform) >= 0.0:
+		if not pile.is_empty() and not pile[-1].in_motion() and _ray_hit(o, d, pile[-1].global_transform) >= 0.0:
 			return pile[-1]
-	if g.field != null and _ray_hit(o, d, g.field.global_transform) >= 0.0:
+	if g.field != null and not g.field.in_motion() and _ray_hit(o, d, g.field.global_transform) >= 0.0:
 		return g.field
 	return null
 
@@ -606,6 +609,13 @@ func _ui_shot() -> void:
 		_bare()
 	elif g.ui_demo == "attack":
 		open_menu(g.P[0].active)
+	elif g.ui_demo == "deck":
+		# A search of the whole deck: every card shown, only the creatures can be taken.
+		var items: Array = g.P[0].deck.map(func(d: Dictionary) -> Dictionary:
+			var it: Dictionary = g.table.tile(d)
+			it.on = d.type == "unit"
+			return it)
+		g.hud.show_cards(tr("Choose a card from your deck"), items, true, 1)
 	else:
 		var items: Array = g.P[0].hand.map(func(c: Card) -> Dictionary: return g.table.tile(c.data))
 		g.hud.show_cards(tr("Choose a card from your hand"), items, true, 1)

@@ -524,6 +524,13 @@ func _tweening() -> bool:
 	return _move_tw != null and _move_tw.is_valid() and _move_tw.is_running()
 
 
+## Whether the card is on its way somewhere: thrown, flown along a curve, or still
+## springing towards a place well away from where it is (a creature lifted to attack only
+## rises a little, and counts as still).
+func in_motion() -> bool:
+	return flying or _tweening() or (_spring and position.distance_squared_to(_tp) > 0.25)
+
+
 func _rest() -> void:
 	vel = Vector3.ZERO
 	_avel = Vector3.ZERO

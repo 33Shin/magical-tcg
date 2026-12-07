@@ -596,6 +596,8 @@ func _place_preview() -> void:
 	m.set_shader_parameter("h2", h[2])
 	m.set_shader_parameter("screen", root.size)
 	m.set_shader_parameter("base", base)
+	m.set_shader_parameter("card", Vector4(card.position.x, card.position.y, card.size.x, card.size.y))
+	m.set_shader_parameter("radius", CardMesh.R / CardMesh.W * card.size.x)
 
 
 ## The projective map taking the four points `a` onto the four points `b`, as its three
@@ -1433,8 +1435,7 @@ func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1,
 		head.add_child(cb)
 	if pick and order:
 		_order_window(vb, cols, rows)
-		var osz := browser.get_combined_minimum_size()
-		browser.position = Vector2(left, maxf((vs.y - osz.y) * 0.5 - 30.0, 50.0))
+		_place_browser(left)
 		pick_changed.emit()
 		return
 	# A pick from a whole pile (a deck search) shows every card, the ones that cannot be
@@ -1520,10 +1521,23 @@ func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1,
 		tabs[0].pressed.connect(show_all.bind(true))
 		tabs[1].pressed.connect(show_all.bind(false))
 		show_all.call(true)
-	var sz := browser.get_combined_minimum_size()
-	browser.position = Vector2(left, maxf((vs.y - sz.y) * 0.5 - 30.0, 50.0))
+	_place_browser(left, sc)
 	if pick:
 		pick_changed.emit()
+
+
+## Put the card window between the Log and Menu buttons above and the main button below
+## it, which confirms a pick and must never be hidden: a window too tall for the space
+## gives up height from its scrolling grid of cards.
+func _place_browser(left: float, sc: ScrollContainer = null) -> void:
+	const TOP := 76.0
+	var vs := get_viewport().get_visible_rect().size
+	var bottom := btn.position.y - 16.0
+	var sz := browser.get_combined_minimum_size()
+	if sc != null and sz.y > bottom - TOP:
+		sc.custom_minimum_size.y = maxf(sc.custom_minimum_size.y - (sz.y - (bottom - TOP)), 240.0)
+		sz = browser.get_combined_minimum_size()
+	browser.position = Vector2(left, maxf(TOP, minf((vs.y - sz.y) * 0.5 - 30.0, bottom - sz.y)))
 
 
 ## The two rows of the ordering window (see show_cards), each as tall as all the cards,
