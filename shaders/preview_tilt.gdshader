@@ -24,9 +24,15 @@ void fragment() {
 	COLOR = texture(tex, v);
 	vec2 half_size = card.zw * 0.5;
 	vec2 rel = abs(b - card.xy - half_size);
-	if (rel.x <= half_size.x && rel.y <= half_size.y) {
-		float d = length(max(rel - (half_size - vec2(radius)), vec2(0.0)));
+	// How far outside the card's rounded shape (negative: inside it).
+	vec2 past = rel - (half_size - vec2(radius));
+	float d = length(max(past, vec2(0.0))) + min(max(past.x, past.y), 0.0) - radius;
+	// The cut takes in a thin margin round the card as well: the picture's edge is soft
+	// (the card's border fades out over a texel just past it), and left alone that
+	// drew the square corners as faint lines outside the round ones. The note under
+	// the card starts beyond the margin.
+	if (rel.x <= half_size.x + 3.0 && rel.y <= half_size.y + 3.0) {
 		float aa = max(fwidth(d), 0.001);
-		COLOR.a *= 1.0 - smoothstep(radius - aa, radius + aa, d);
+		COLOR.a *= 1.0 - smoothstep(-aa, aa, d);
 	}
 }

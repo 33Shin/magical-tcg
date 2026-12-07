@@ -268,6 +268,15 @@ func _extra_at_mouse() -> Card:
 	return null
 
 
+## Where card `c` is on screen: the box round its four corners.
+func _screen_rect(c: Card) -> Rect2:
+	var xf := c.global_transform
+	var r := Rect2(g.cam.unproject_position(xf.origin), Vector2.ZERO)
+	for k: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		r = r.expand(g.cam.unproject_position(xf * Vector3(k.x * CardMesh.W * 0.5, k.y * CardMesh.H * 0.5, 0.0)))
+	return r
+
+
 ## The Sigil in the Prize window under the mouse, or null.
 func _prize_at_mouse() -> Card:
 	var o := g.cam.project_ray_origin(g.mouse_pos)
@@ -328,9 +337,11 @@ func _update_hover() -> void:
 	# is shown large.
 	var shown: Card = g.combat.prize_shown if g.phase == "prize" else null
 	var over: bool = shown != null and _ray_hit(o, d, shown.global_transform) >= 0.0
-	if over != _sigil_over:
-		_sigil_over = over
-		g.hud.show_preview(shown.face_tex if over else null)
+	if over:
+		g.hud.show_preview(shown.face_tex, -1, 0, "", _screen_rect(shown))
+	elif _sigil_over:
+		g.hud.show_preview(null)
+	_sigil_over = over
 	# While a card window is open it drives the preview itself.
 	if not free or g.phase == "prize":
 		return
@@ -340,10 +351,11 @@ func _update_hover() -> void:
 	if g.hand_peek and hh >= 0 and hh < n and g.drag == null:
 		raw = hand[hh]
 		if raw.data.type == "unit":
-			g.hud.show_preview(raw.face_tex, int(raw.data.hp))
+			g.hud.show_preview(raw.face_tex, int(raw.data.hp), 0, "", _screen_rect(raw))
 			return
 	var live: bool = raw != null and raw.data.type == "unit" and (raw.zone == "active" or raw.zone == "bench")
-	g.hud.show_preview(raw.face_tex if raw != null else null, raw.max_hp if live else -1, raw.max_hp - raw.hp if live else 0, g.status.status_text(raw) if live else "")
+	g.hud.show_preview(raw.face_tex if raw != null else null, raw.max_hp if live else -1, raw.max_hp - raw.hp if live else 0, g.status.status_text(raw) if live else "",
+		_screen_rect(raw) if raw != null else Rect2())
 
 
 func _press(twice := false) -> void:
@@ -634,17 +646,19 @@ func _ui_shot() -> void:
 		g.combat.take_prizes(0, 1)
 		await g.get_tree().create_timer(1.3, true, false, true).timeout
 		g.combat.toggle_prize(g.P[0].prizes[2])
-	elif g.ui_demo == "look":
-		# Lift the Veil's window on the opponent's Sigils, one of them chosen.
+	elif g.ui_demo == "look" or g.ui_demo == "look5":
+		# Lift the Veil's window on the opponent's Sigils, one of them chosen: the second,
+		# which the preview would cover (it goes to the right), or with look5 the fifth.
+		var at := 1 if g.ui_demo == "look" else 4
 		g.combat.look_at_sigil(1, tr("One of the opponent's Sigils"), tr("Look at which Sigil?"))
 		await g.get_tree().create_timer(1.3, true, false, true).timeout
 		g.get_viewport().get_texture().get_image().save_png("%s/ui_look_pick.png" % g.shot_dir)
-		g.combat.toggle_prize(g.P[1].prizes[4])
+		g.combat.toggle_prize(g.P[1].prizes[at])
 		g.prize_confirmed.emit()
 		await g.get_tree().create_timer(0.9, true, false, true).timeout
 		g.get_viewport().get_texture().get_image().save_png("%s/ui_look_flip.png" % g.shot_dir)
 		# with the mouse on it, for its preview
-		g.mouse_pos = g.cam.unproject_position(g.P[1].prizes[4].position)
+		g.mouse_pos = g.cam.unproject_position(g.P[1].prizes[at].position)
 		await g.get_tree().create_timer(0.7, true, false, true).timeout
 		g.get_viewport().get_texture().get_image().save_png("%s/ui_look_hover.png" % g.shot_dir)
 		# and after a click outside the window, which closes it

@@ -64,8 +64,13 @@ const PREVIEW_PAD_BOTTOM := 80.0
 ## The preview's left edge on screen; it moves out from under the open log.
 var preview_x := 150.0
 ## Where the preview's corners go on screen (top-left, top-right, bottom-right,
-## bottom-left), given its flat box (preview_box); unset, it is drawn flat in the box.
+## bottom-left), given its flat box (preview_box) and whether it has moved to the right
+## of the screen; unset, it is drawn flat in the box.
 var preview_quad: Callable
+## The card the preview is of, where it is on screen (no area: nowhere to keep clear of),
+## and whether the preview has moved to the right of the screen so as not to cover it.
+var _preview_avoid := Rect2()
+var _preview_right := false
 var _preview_vp: SubViewport
 var _preview_show: ColorRect
 var vignette: ColorRect
@@ -506,8 +511,10 @@ func coin_toss(results: Array, heads_tex: Texture2D, tails_tex: Texture2D, who :
 
 ## `hp` is the creature's current HP, drawn over the card's HP pill (-1 for none).
 ## `hp` is the creature's HP as it stands on the card (-1: leave the printed number);
-## `dmg` the damage on it, shown as a red counter on the art.
-func show_preview(tex: Texture2D, hp := -1, dmg := 0, note := "") -> void:
+## `dmg` the damage on it, shown as a red counter on the art. `avoid` is where the card
+## itself is on screen: a preview that would cover it goes to the right of the screen
+## instead, where the card on the stack waits, turned the way that one is.
+func show_preview(tex: Texture2D, hp := -1, dmg := 0, note := "", avoid := Rect2()) -> void:
 	if _preview_note == null:
 		_preview_note = _mk_label(preview, roundi(21 * PREVIEW_K), Color(1.0, 0.9, 0.6))
 		_preview_note.position = Vector2(-40, 494) * PREVIEW_K
@@ -551,6 +558,12 @@ func show_preview(tex: Texture2D, hp := -1, dmg := 0, note := "") -> void:
 	if not leaving:
 		_preview_dmg.text = str(dmg)
 		_preview_dmg.visible = dmg > 0
+		# Its side is settled when another card comes under the mouse, not while this one
+		# drifts where it lies.
+		if tex != preview.texture or _preview_show.modulate.a <= 0.0 or avoid.has_area() != _preview_avoid.has_area() \
+				or avoid.get_center().distance_to(_preview_avoid.get_center()) > 40.0:
+			_preview_avoid = avoid
+			_preview_right = avoid.has_area() and preview_box().grow(8.0).intersects(avoid)
 	if tex == preview.texture and _preview_show.modulate.a > 0.0:
 		return
 	if _preview_tw != null and _preview_tw.is_valid():
@@ -587,9 +600,12 @@ func _place_preview() -> void:
 		_preview_vp.size_2d_override = Vector2i(base)
 		_preview_vp.size_2d_override_stretch = true
 	var box := preview_box()
+	if _preview_right:
+		# As far in from the right edge as the card on the stack.
+		box.position.x = root.size.x - 150.0 - box.size.x
 	var quad := PackedVector2Array([box.position, box.position + Vector2(box.size.x, 0), box.end, box.position + Vector2(0, box.size.y)])
 	if preview_quad.is_valid():
-		quad = preview_quad.call(box)
+		quad = preview_quad.call(box, _preview_right)
 	var card := Rect2(PREVIEW_PAD, preview.size)
 	var h := _homography(quad, PackedVector2Array([card.position, card.position + Vector2(card.size.x, 0), card.end, card.position + Vector2(0, card.size.y)]))
 	var m := _preview_show.material as ShaderMaterial
