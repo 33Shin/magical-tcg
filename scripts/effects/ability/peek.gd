@@ -39,13 +39,16 @@ func use(g: Game, c: Card, ab: Dictionary, _target: Card) -> void:
 			d = (g.rules.any_of(g.P[q].hand) as Card).data
 		_:
 			var prizes: Array = g.P[q].prizes
-			if g.human(p) and prizes.size() > 1:
-				var at: int = await g.choices.choose_option(I18n.t("Look at which Sigil?"), range(prizes.size()).map(func(i: int) -> String: return I18n.t("Sigil %d") % (i + 1)))
+			if g.human(p):
+				# Picked in the Sigil window, where each Sigil sits on its numbered spot,
+				# and turned over there for the person at this screen.
+				var at: int = await g.combat.look_at_sigil(q, pick[0], I18n.t("Look at which Sigil?"))
 				d = (prizes[clampi(at, 0, prizes.size() - 1)] as Card).data
 			else:
 				d = (g.rules.any_of(prizes) as Card).data
 	g.journal.note(I18n.t("P%d looks at a card: %s") % [p, String(pick[0]).to_lower()])
-	if g.mine(p):
+	# A Sigil has been looked at already, in its window.
+	if g.mine(p) and pick[1] != "prize":
 		g.hud.show_cards(pick[0], [g.table.tile(d)], false)
 
 

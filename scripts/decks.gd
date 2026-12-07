@@ -277,7 +277,7 @@ static func problems(deck: Dictionary) -> Array:
 					out.append(I18n.t("%d cards named %s; the most allowed is %d, whatever their level.") % [all, sp, limit(k)])
 		if d.type == "unit" and d.stage == 0:
 			basics += n
-		if d.has("evolves") and not names.any(func(o: String) -> bool: return DB.species(o) == DB.species(d.evolves) and copies(deck, o) > 0):
+		if d.has("evolves") and not _has_under(deck, d):
 			out.append(I18n.t("%s ascends from %s, which is not in the deck.") % [k, DB.species(d.evolves)])
 	var total := count(deck)
 	if total != SIZE:
@@ -285,6 +285,22 @@ static func problems(deck: Dictionary) -> Array:
 	if basics == 0:
 		out.append(I18n.t("The deck has no Base creature to start with."))
 	return out
+
+
+## Whether the deck holds a creature that Ascension card `d` can go onto: any earlier
+## stage of its line. An Exalted creature does not need its Ascended one, since Rite of
+## Coronation puts it straight onto the Base creature.
+static func _has_under(deck: Dictionary, d: Dictionary) -> bool:
+	var below: String = d.get("evolves", "")
+	for hop in 3:
+		if below == "":
+			break
+		var sp := DB.species(below)
+		for o: String in deck.cards:
+			if DB.species(o) == sp and copies(deck, o) > 0:
+				return true
+		below = DB.by_name(below).get("evolves", "")
+	return false
 
 
 static func legal(deck: Dictionary) -> bool:

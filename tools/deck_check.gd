@@ -61,11 +61,19 @@ func _init() -> void:
 	check(Decks.copies(lv, "Ninewick Vixen • Lv. 35") == 1, "set_count() leaves room for the other levels")
 	lv.cards["Ninewick Vixen • Lv. 35"] = 2
 	check(Decks.problems(lv).any(func(m: String) -> bool: return m.contains("5 cards named Ninewick Vixen")), "problems() reports too many cards of one name")
-	# Take out the creature some evolution in the deck grows from, whichever deck is first.
+	# An Exalted creature needs an earlier stage of its line, but not its Ascended one.
+	var ex: Dictionary = Decks.pool({"type": "unit", "stage": 2})[0]
+	var mid: Dictionary = DB.by_name(ex.evolves)
+	var line := Decks.blank("Deck Check Line")
+	Decks.set_count(line, ex.name, 1)
+	check(Decks.problems(line).any(func(m: String) -> bool: return m.contains("ascends from")), "problems() reports an Exalted creature alone")
+	Decks.set_count(line, mid.evolves, 1)
+	check(not Decks.problems(line).any(func(m: String) -> bool: return m.contains("ascends from")), "an Exalted creature with only its Base creature is allowed")
+	# Take out the Base creature some Ascended one in the deck grows from, whichever deck is first.
 	var under := ""
 	for cname: String in mine.cards:
 		var cd: Dictionary = DB.by_name(cname)
-		if cd.get("type", "") == "unit" and int(cd.get("stage", 0)) > 0 and mine.cards.has(cd.get("evolves", "")):
+		if cd.get("type", "") == "unit" and int(cd.get("stage", 0)) == 1 and mine.cards.has(cd.get("evolves", "")):
 			under = cd.evolves
 			break
 	check(under != "", "the first deck has an evolution line to test with")

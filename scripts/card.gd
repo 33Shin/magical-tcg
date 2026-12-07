@@ -33,6 +33,9 @@ var fresh := false
 var armed := false
 ## Lying face down on the field: the opponent's creatures during set-up.
 var hidden := false
+## A Sigil's place among its owner's, counted from 0 in the order they were dealt (the
+## number it goes by is one more), or -1 for any other card.
+var spot := -1
 ## Energy cards attached to this creature, and the earlier stages beneath it.
 var attached: Array = []
 var under: Array = []

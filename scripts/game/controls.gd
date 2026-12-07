@@ -13,6 +13,8 @@ var _shot_t := 0.0
 var _shot_i := 0
 var _fx_t := 0.0
 var _fx_next := 1.0
+## The mouse is over the Sigil turned face up in the Prize window.
+var _sigil_over := false
 
 
 func _init(game: Game) -> void:
@@ -78,10 +80,10 @@ func _attack_entry(c: Card, i: int, live: bool) -> Dictionary:
 	var printed := ""
 	if pv.printed > 0 and (pv.lo != pv.printed or pv.hi != pv.printed):
 		printed = tr("printed %d") % pv.printed
-	# Only the Active's attacks can be used; on the Bench they are there to be read.
+	# Only the Vanguard attacks: in the Reserve its attacks are greyed, there to be read.
 	var why := g.combat.attack_why(c.owner_id, i) if live else ""
 	return {"id": "atk:%d" % i, "kind": "attack", "name": atk.name, "cost": atk.cost, "text": I18n.card(atk.get("text", "")), "dmg": dmg, "printed": printed,
-		"chips": chips, "on": live and why == "", "why": why, "read_only": not live,
+		"chips": chips, "on": live and why == "", "why": why,
 		"hot": pv.weak, "cold": pv.resist or pv.blocked}
 
 
@@ -104,7 +106,7 @@ func open_menu(c: Card) -> void:
 			why = tr("Already used this turn") if c.ability_used else tr("Cannot be used now")
 		items.append({"id": "abil", "kind": "ability", "name": ab.get("name", tr("Ability")), "cost": [], "text": I18n.card(ab.get("text", "")), "dmg": "", "printed": "",
 			"chips": [{"text": tr("Once a turn"), "col": Color(0.8, 0.9, 1.0)}],
-			"on": g.rules.can_use_ability(c), "why": why, "read_only": false, "hot": false, "cold": false})
+			"on": g.rules.can_use_ability(c), "why": why, "hot": false, "cold": false})
 	# The ability first, then the attacks: the order they are printed on the card.
 	for i in g.rules.attacks_of(c).size():
 		items.append(_attack_entry(c, i, is_active))
@@ -266,11 +268,11 @@ func _extra_at_mouse() -> Card:
 	return null
 
 
-## The human's Prize card under the mouse, or null.
+## The Sigil in the Prize window under the mouse, or null.
 func _prize_at_mouse() -> Card:
 	var o := g.cam.project_ray_origin(g.mouse_pos)
 	var d := g.cam.project_ray_normal(g.mouse_pos)
-	for c: Card in g.P[0].prizes:
+	for c: Card in g.combat.prize_row:
 		if _ray_hit(o, d, c.global_transform) >= 0.0:
 			return c
 	return null
@@ -322,6 +324,13 @@ func _update_hover() -> void:
 				on_foe = true
 				break
 	g.hud.set_tip((tr("Opponent's hand: %d card") if foe_n == 1 else tr("Opponent's hand: %d cards")) % foe_n if on_foe else "", m)
+	# A Sigil turned over in the Prize window is read like any card: under the mouse it
+	# is shown large.
+	var shown: Card = g.combat.prize_shown if g.phase == "prize" else null
+	var over: bool = shown != null and _ray_hit(o, d, shown.global_transform) >= 0.0
+	if over != _sigil_over:
+		_sigil_over = over
+		g.hud.show_preview(shown.face_tex if over else null)
 	# While a card window is open it drives the preview itself.
 	if not free or g.phase == "prize":
 		return
@@ -366,7 +375,11 @@ func _press(twice := false) -> void:
 			g.target_chosen.emit(g.hover)
 	elif g.phase == "prize":
 		var pz := _prize_at_mouse()
-		if pz != null and twice and g.prize_need == 1:
+		if g.combat.prize_shown != null:
+			# A Sigil is turned over to be looked at: a click outside the window closes it.
+			if not g.combat.prize_rect.has_point(g.mouse_pos):
+				g.prize_confirmed.emit()
+		elif pz != null and twice and g.prize_need == 1:
 			# A double-click on the one Prize asked for takes it at once.
 			if not g.prize_sel.has(pz):
 				g.combat.toggle_prize(pz)
@@ -609,6 +622,34 @@ func _ui_shot() -> void:
 		_bare()
 	elif g.ui_demo == "attack":
 		open_menu(g.P[0].active)
+	elif g.ui_demo == "sigils":
+		# The Sigil window with the second and fifth Sigils already broken (their spots
+		# stay empty) and one of the rest chosen.
+		for i: int in [4, 1]:
+			if i < g.P[0].prizes.size():
+				var gone: Card = g.P[0].prizes[i]
+				g.P[0].prizes.erase(gone)
+				gone.visible = false
+		g.auto = false
+		g.combat.take_prizes(0, 1)
+		await g.get_tree().create_timer(1.3, true, false, true).timeout
+		g.combat.toggle_prize(g.P[0].prizes[2])
+	elif g.ui_demo == "look":
+		# Lift the Veil's window on the opponent's Sigils, one of them chosen.
+		g.combat.look_at_sigil(1, tr("One of the opponent's Sigils"), tr("Look at which Sigil?"))
+		await g.get_tree().create_timer(1.3, true, false, true).timeout
+		g.get_viewport().get_texture().get_image().save_png("%s/ui_look_pick.png" % g.shot_dir)
+		g.combat.toggle_prize(g.P[1].prizes[4])
+		g.prize_confirmed.emit()
+		await g.get_tree().create_timer(0.9, true, false, true).timeout
+		g.get_viewport().get_texture().get_image().save_png("%s/ui_look_flip.png" % g.shot_dir)
+		# with the mouse on it, for its preview
+		g.mouse_pos = g.cam.unproject_position(g.P[1].prizes[4].position)
+		await g.get_tree().create_timer(0.7, true, false, true).timeout
+		g.get_viewport().get_texture().get_image().save_png("%s/ui_look_hover.png" % g.shot_dir)
+		# and after a click outside the window, which closes it
+		g.mouse_pos = Vector2(12, g.get_viewport().get_visible_rect().size.y - 12)
+		_press()
 	elif g.ui_demo == "deck":
 		# A search of the whole deck: every card shown, only the creatures can be taken.
 		var items: Array = g.P[0].deck.map(func(d: Dictionary) -> Dictionary:

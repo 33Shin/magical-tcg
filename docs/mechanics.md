@@ -200,8 +200,9 @@ effect happen.
 
 Every deck has exactly 60 cards. It may hold up to 4 cards of one name (any number of
 basic Crystals): the levels and Echo printings of a creature share its name, so
-"Spark Kit • Lv. 12" and "Spark Kit • Lv. 16" count together. It needs at least one Base creature, and every Ascension card in it needs the
-creature it ascends from.
+"Spark Kit • Lv. 12" and "Spark Kit • Lv. 16" count together. It needs at least one Base creature, and every Ascension card in it needs an
+earlier stage of its line: an Ascended creature its Base creature, an Exalted creature
+its Ascended or its Base creature (Rite of Coronation puts it straight onto the Base).
 
 ### Deck lists
 
