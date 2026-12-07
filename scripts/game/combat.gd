@@ -7,10 +7,27 @@ var g: Game
 
 ## The Prize window, in camera space: its panel, the quad it is drawn on (with room
 ## for its shadow) and the height of its centre.
-const PRIZE_PANEL := Vector2(7.5, 2.95)
-const PRIZE_QUAD := Vector2(8.3, 3.7)
+const PRIZE_PANEL := Vector2(7.5, 3.25)
+const PRIZE_QUAD := Vector2(8.3, 4.0)
 const PRIZE_Y := 0.4
+## How far in front of the camera the panel hangs, and the row of Sigils before it.
+const PRIZE_Z := -6.35
+const PRIZE_ROW_Z := -6.0
+## The spots on the panel, one for every Sigil dealt, each with its number beneath: how
+## far apart they are, their size, and how high they and their numbers sit (from the
+## panel's centre). A Sigil is held on the spot it was dealt to, so a broken Sigil's
+## spot stays empty.
+const SPOT_GAP := 1.185
+const SPOT_SIZE := Vector2(0.9, 1.22)
+const SPOT_Y := 0.2
+const SPOT_NUM_Y := -0.57
 var prize_frame: MeshInstance3D
+## The Sigils held in the Prize window while it is open: one player's, either's.
+var prize_row: Array = []
+## The Sigil turned face up in the window to be looked at, or null.
+var prize_shown: Card = null
+## The window's panel on screen: a click outside it closes a Sigil being looked at.
+var prize_rect := Rect2()
 var prize_dim: MeshInstance3D
 
 
@@ -389,8 +406,9 @@ func knock_out(c: Card) -> void:
 
 
 ## Player `p` takes `n` Prize cards into their hand. The AI takes them at random. For
-## the human every Prize card flies up into a row in front of the camera, still face
-## down; they click the ones they want and press Confirm, and the rest fly back.
+## the human every Prize card flies up to its own numbered spot in a window in front of
+## the camera, still face down; they click the ones they want and press Confirm, and the
+## rest fly back.
 func take_prizes(p: int, n: int) -> void:
 	var pl: Dictionary = g.P[p]
 	n = mini(n, pl.prizes.size())
@@ -406,37 +424,7 @@ func take_prizes(p: int, n: int) -> void:
 	elif g.online and g.bot and choose:
 		taken = pl.prizes.slice(0, n)
 	elif not g.auto and p == 0 and choose:
-		var prev := g.phase
-		g.phase = "prize"
-		g.controls.close_menu()
-		g.hud.hide_cards()
-		g.prize_need = n
-		g.prize_sel = []
-		var row: Array = pl.prizes.duplicate()
-		g.sfx("draw", -5.0, 0.85)
-		_prize_window(true)
-		for i in row.size():
-			var c: Card = row[i]
-			var s := _prize_slot(i, row.size(), false)
-			c.flying = true
-			c.move(s[0], s[1], s[2], 0.5, Vector3(0, 1.6, 0), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
-			await g.wait(0.07)
-		await g.wait(0.5)
-		g.hud.set_hint("")
-		g.refresh()
-		await g.prize_confirmed
-		taken = g.prize_sel.duplicate()
-		g.prize_sel = []
-		g.phase = prev
-		_prize_window(false)
-		g.hud.set_hint("")
-		# The ones left behind go back to their places on the table.
-		for c: Card in row:
-			c.set_glow(Color.WHITE, 0.0)
-			if not taken.has(c):
-				c.move(c.home[0], c.home[1], c.home[2], 0.5, Vector3(0, 1.6, 0), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
-				c.flying = false
-				await g.wait(0.05)
+		taken = await _pick_sigils(p, n, tr("Select your Sigil") if n == 1 else tr("Select your Sigils"), true)
 	else:
 		var pool: Array = pl.prizes.duplicate()
 		g.rules.mix(pool)
@@ -457,9 +445,82 @@ func take_prizes(p: int, n: int) -> void:
 		await g.moves.into_hand(p, c, true, 1.0, Game.PRIZE_SPEED)
 
 
+## The person at this screen looks at one of player `q`'s Sigils, in the Prize window:
+## they pick it (`note` asks which), it turns face up on its spot, and the Close button
+## or a click outside the window ends it. Returns its place among `q`'s Sigils. Online
+## it travels as any choice does.
+func look_at_sigil(q: int, title: String, note: String) -> int:
+	var row: Array = g.P[q].prizes
+	if g.online and g.asking == 1:
+		return clampi(int((await g.netplay.take("c"))[1]), 0, row.size() - 1)
+	var at := randi() % row.size()
+	if not (g.online and g.bot):
+		var got: Array = await _pick_sigils(q, 1, title, false, note, true)
+		at = maxi(row.find(got[0]), 0) if not got.is_empty() else 0
+	if g.online:
+		g.net.send(["c", at])
+	return at
+
+
+## Open the Prize window on player `q`'s Sigils: each flies up to its own numbered spot,
+## still face down; the person clicks `n` of them and presses Confirm. Returns the ones
+## chosen. The rest fly back to their places on the table, and so do the chosen ones
+## unless they are to `keep` in the air (to be taken into the hand). `note` goes under
+## the title in place of the count. With `show` the chosen Sigil is then turned face up
+## on its spot, to be looked at until the window is closed.
+func _pick_sigils(q: int, n: int, title: String, keep: bool, note := "", show := false) -> Array:
+	var prev := g.phase
+	g.phase = "prize"
+	g.controls.close_menu()
+	g.hud.hide_cards()
+	g.prize_need = n
+	g.prize_sel = []
+	prize_row = g.P[q].prizes.duplicate()
+	g.sfx("draw", -5.0, 0.85)
+	_prize_window(true, title, note)
+	for c: Card in prize_row:
+		var s := _prize_slot(c.spot)
+		c.flying = true
+		c.move(s[0], s[1], s[2], 0.5, Vector3(0, 1.6, 0), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
+		await g.wait(0.07)
+	await g.wait(0.5)
+	g.hud.set_hint("")
+	g.refresh()
+	if show and prize_row.size() == 1:
+		# Nothing to pick among: the only Sigil is turned over at once.
+		g.prize_sel = [prize_row[0]]
+	else:
+		await g.prize_confirmed
+	var taken: Array = g.prize_sel.duplicate()
+	if show and not taken.is_empty():
+		prize_shown = taken[0]
+		var s := _prize_slot(prize_shown.spot)
+		g.sfx("draw", -6.0, 1.15)
+		prize_shown.move(s[0], g.cam_q, s[2], 0.45, Vector3.ZERO, Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
+		g.hud.prize_looking()
+		g.refresh()
+		await g.prize_confirmed
+		prize_shown = null
+		g.hud.show_preview(null)
+	var row := prize_row
+	prize_row = []
+	g.prize_sel = []
+	g.phase = prev
+	_prize_window(false)
+	g.hud.set_hint("")
+	for c: Card in row:
+		c.set_glow(Color.WHITE, 0.0)
+		if not keep or not taken.has(c):
+			c.move(c.home[0], c.home[1], c.home[2], 0.5, Vector3(0, 1.6, 0), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
+			c.flying = false
+			await g.wait(0.05)
+	return taken
+
+
 ## Show or hide the Prize window: a framed panel hung in front of the camera behind
-## the row of cards, the table dimmed beyond it, and its title and Confirm button.
-func _prize_window(on: bool) -> void:
+## the row of cards, the table dimmed beyond it, and its `title` and Confirm button
+## (`note` under the title, in place of the count of Sigils chosen).
+func _prize_window(on: bool, title := "", note := "") -> void:
 	if prize_frame == null:
 		prize_dim = MeshInstance3D.new()
 		var dm := QuadMesh.new()
@@ -486,13 +547,17 @@ func _prize_window(on: bool) -> void:
 		fmat.shader = load("res://shaders/frame.gdshader")
 		fmat.set_shader_parameter("quad_size", PRIZE_QUAD)
 		fmat.set_shader_parameter("panel_size", PRIZE_PANEL)
+		fmat.set_shader_parameter("spot_gap", SPOT_GAP)
+		fmat.set_shader_parameter("spot_size", SPOT_SIZE)
+		fmat.set_shader_parameter("spot_y", SPOT_Y)
 		prize_frame.mesh = fm
 		prize_frame.material_override = fmat
 		prize_frame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		prize_frame.position = Vector3(0, PRIZE_Y, -6.35)
+		prize_frame.position = Vector3(0, PRIZE_Y, PRIZE_Z)
 		prize_frame.sorting_offset = -1.5
 		g.cam.add_child(prize_frame)
 	prize_frame.visible = true
+	(prize_frame.material_override as ShaderMaterial).set_shader_parameter("spots", g.prize_count())
 	prize_dim.visible = true
 	g.hud.btn.visible = not on
 	# HP and status numbers draw over everything, so put them away while it is open.
@@ -510,8 +575,15 @@ func _prize_window(on: bool) -> void:
 		# (0.62 and 0.74 are the strip heights in frame.gdshader).
 		var ys: Array = []
 		for y: float in [PRIZE_PANEL.y * 0.5, PRIZE_PANEL.y * 0.5 - 0.62, -PRIZE_PANEL.y * 0.5 + 0.74, -PRIZE_PANEL.y * 0.5]:
-			ys.append(g.cam.unproject_position(g.cam_xf * Vector3(0, PRIZE_Y + y, -6.35)).y)
-		g.hud.show_prize_ui(g.prize_need, ys[0], ys[1], ys[2], ys[3])
+			ys.append(g.cam.unproject_position(g.cam_xf * Vector3(0, PRIZE_Y + y, PRIZE_Z)).y)
+		# And where the number under each spot goes.
+		var nums: Array = []
+		for i in g.prize_count():
+			nums.append(g.cam.unproject_position(g.cam_xf * Vector3(_spot_x(i), PRIZE_Y + SPOT_NUM_Y, PRIZE_Z)))
+		g.hud.show_prize_ui(title, note, g.prize_need, ys[0], ys[1], ys[2], ys[3], nums)
+		var a := g.cam.unproject_position(g.cam_xf * Vector3(-PRIZE_PANEL.x * 0.5, PRIZE_Y + PRIZE_PANEL.y * 0.5, PRIZE_Z))
+		var b := g.cam.unproject_position(g.cam_xf * Vector3(PRIZE_PANEL.x * 0.5, PRIZE_Y - PRIZE_PANEL.y * 0.5, PRIZE_Z))
+		prize_rect = Rect2(a, b - a)
 	else:
 		g.hud.hide_prize_ui()
 		tw.chain().tween_callback(func() -> void:
@@ -520,16 +592,20 @@ func _prize_window(on: bool) -> void:
 		)
 
 
-## Where Prize card `i` of `n` is held in the selection row; chosen ones sit forward.
-func _prize_slot(i: int, n: int, chosen: bool) -> Array:
-	var x := (i - (n - 1) * 0.5) * 1.12
-	# A chosen card comes towards the camera; scale its offset so it stays in its column.
-	var k := 5.6 / 6.0 if chosen else 1.0
-	var lp := Vector3(x * k, (PRIZE_Y + (0.1 if chosen else -0.05)) * k, -6.0 * k)
+## How far along the panel spot `i` is from its middle.
+func _spot_x(i: int) -> float:
+	return (i - (g.prize_count() - 1) * 0.5) * SPOT_GAP
+
+
+## Where the Sigil of spot `i` is held in the window: over its spot, chosen or not (a
+## chosen one is told by its glow, and stays inside its spot).
+func _prize_slot(i: int) -> Array:
+	# The spot on the panel, brought forward along the line of sight to the row of cards.
+	var lp := Vector3(_spot_x(i), PRIZE_Y + SPOT_Y, PRIZE_Z) * (PRIZE_ROW_Z / PRIZE_Z)
 	return [g.cam_xf * lp, g.cam_q * Quaternion(Vector3.UP, PI), 0.62]
 
 
-## The human clicked Prize card `c` in the selection row: choose it or put it back.
+## The human clicked Prize card `c` in the window: choose it or put it back.
 func toggle_prize(c: Card) -> void:
 	if g.prize_sel.has(c):
 		g.prize_sel.erase(c)
@@ -541,11 +617,6 @@ func toggle_prize(c: Card) -> void:
 		c.nudge()
 		return
 	g.sfx("hover", -8.0, 1.1)
-	var row: Array = g.P[0].prizes
-	for i in row.size():
-		var x: Card = row[i]
-		var s := _prize_slot(i, row.size(), g.prize_sel.has(x))
-		x.settle(s[0], s[1], s[2], 0.2)
 	g.refresh()
 
 

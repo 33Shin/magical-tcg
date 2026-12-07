@@ -34,8 +34,10 @@ extends Node3D
 ##                             --test            scripted mouse input plays your seat
 ##                             --shots=<dir>     save periodic screenshots, then quit
 ##                             --shot-full       keep shots at the window size (not 630 tall)
-##                             --ui=attack|cards with --shots: at --shot-start open your Active's
-##                                               attack window, or a card choice from your hand,
+##                             --ui=attack|cards|sigils with --shots: at --shot-start open your Active's
+##                                               attack window, a card choice from your hand, or the
+##                                               Sigil window (two Sigils gone, one chosen;
+##                                               --ui=look: the opponent's, one turned over),
 ##                                               save it full size as ui_<name>.png and quit
 ##                             --faces=<dir>     save every card face as a PNG
 ##                             --log             print game events to the console
@@ -609,8 +611,9 @@ func refresh() -> void:
 		if c == drag:
 			continue
 		c.set_glow(COL_PLAY, 1.0 if (act and rules.playable(c)) else 0.0)
-	for c: Card in P[0].prizes:
-		if phase == "prize":
+	for c: Card in P[0].prizes + P[1].prizes:
+		# The Sigils in the window (either player's) are lit: gold once chosen.
+		if phase == "prize" and combat.prize_row.has(c) and (combat.prize_shown == null or c == combat.prize_shown):
 			c.set_glow(COL_DROP if prize_sel.has(c) else COL_PICK, 1.3 if prize_sel.has(c) else 1.0)
 		else:
 			c.set_glow(COL_PICK, 0.0)
@@ -909,6 +912,7 @@ func deal_prize(p: int, i: int) -> void:
 	c.snap(start, Card.FLAT_DOWN, PILE_S)
 	table.update_deck(p)
 	c.zone = "prize"
+	c.spot = i
 	c.home = [table.prize_pos(p, i), Card.FLAT_DOWN, PRIZE_S]
 	pl.prizes.append(c)
 	sfx("draw", -13.0, 1.25 + i * 0.05)

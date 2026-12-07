@@ -63,7 +63,7 @@ func run() -> void:
 				g.hud.prize_pressed.emit()
 				await g.wait(0.5)
 			elif g.prize_need > 0:
-				var left: Array = g.P[0].prizes.filter(func(c: Card) -> bool: return not g.prize_sel.has(c))
+				var left: Array = g.combat.prize_row.filter(func(c: Card) -> bool: return not g.prize_sel.has(c))
 				await g.wait(0.4)
 				await _sim_click(left[randi() % left.size()])
 			continue

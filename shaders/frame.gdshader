@@ -10,6 +10,12 @@ uniform vec2 panel_size = vec2(7.5, 2.95);
 uniform float corner = 0.2;
 uniform float head = 0.62;
 uniform float foot = 0.74;
+// The spots the Prize cards are held on, in a row: how many, how far apart, their size
+// and how high they sit from the panel's centre.
+uniform int spots = 0;
+uniform float spot_gap = 1.185;
+uniform vec2 spot_size = vec2(0.9, 1.22);
+uniform float spot_y = 0.2;
 
 instance uniform float fade = 0.0;
 
@@ -50,6 +56,15 @@ void fragment() {
 	float gem = smoothstep(0.075, 0.055, abs(p.x) + abs(p.y - (hp.y - head)));
 	gem += smoothstep(0.075, 0.055, abs(p.x) + abs(p.y + hp.y - foot));
 	col = mix(col, gold * 0.9, clamp(gem, 0.0, 1.0));
+
+	// The spots: each a shade lighter than the glass, edged in dim gold.
+	if (spots > 0) {
+		float last = float(spots - 1);
+		float i = clamp(round(p.x / spot_gap + last * 0.5), 0.0, last);
+		float ss = rbox(p - vec2((i - last * 0.5) * spot_gap, spot_y), spot_size * 0.5, 0.07);
+		col += vec3(0.02, 0.03, 0.06) * smoothstep(0.0, -0.012, ss);
+		col = mix(col, gold * 0.55, smoothstep(0.014, 0.002, abs(ss)) * 0.85);
+	}
 
 	// Studs on the four corners.
 	vec2 c = abs(p) - (hp - vec2(0.2));

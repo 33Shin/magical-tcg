@@ -118,6 +118,8 @@ var _coin_ui: Control
 var _coin_icon: Texture2D
 var prize_sub: Label
 var prize_btn: Button
+## What the Prize window says under its title, in place of how many Sigils are chosen.
+var _prize_note := ""
 
 
 func _ready() -> void:
@@ -1111,7 +1113,7 @@ const PAPER_INK := Color(0.1, 0.09, 0.08)
 
 ## The window for one of the player's creatures. `items` are its attacks and abilities
 ## in full, {id, kind: "attack" | "ability", name, cost, text, dmg, printed, chips, on,
-## why, read_only, hot, cold}, and the plain things to do with it, {id, kind: "action",
+## why, hot, cold}, and the plain things to do with it, {id, kind: "action",
 ## name, text, on}. A click on one that is `on` emits action_chosen(id). A chip is
 ## {text, col} and shows a coin with `coin`. `sub` goes beside the title.
 func show_actions(title: String, sub: String, items: Array, at: Vector2, tint: Color) -> void:
@@ -1208,7 +1210,7 @@ func _action_button(it: Dictionary) -> Button:
 func _action_row(it: Dictionary) -> Control:
 	var on: bool = it.on
 	# The paper and ink of a card's own rules box; greyer where it cannot be used.
-	var base := PAPER if on or it.read_only else PAPER.darkened(0.38)
+	var base := PAPER if on else PAPER.darkened(0.38)
 	var edge := Color(0.35, 0.3, 0.22, 0.9)
 	var row := PanelContainer.new()
 	var sb := UiKit.flat(base, edge, 8, 2, 12)
@@ -1218,7 +1220,7 @@ func _action_row(it: Dictionary) -> Control:
 	col.add_theme_constant_override("separation", 6)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(col)
-	var ink := PAPER_INK if on or it.read_only else Color(PAPER_INK, 0.62)
+	var ink := PAPER_INK if on else Color(PAPER_INK, 0.62)
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 8)
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1248,7 +1250,7 @@ func _action_row(it: Dictionary) -> Control:
 		was.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if it.dmg != "":
 		var dcol := Color(0.72, 0.1, 0.06) if it.hot else (Color(0.12, 0.28, 0.6) if it.cold else PAPER_INK)
-		UiKit.label(top, it.dmg, 28, dcol if on or it.read_only else ink)
+		UiKit.label(top, it.dmg, 28, dcol if on else ink)
 	if not (it.chips as Array).is_empty():
 		var chips := HFlowContainer.new()
 		chips.add_theme_constant_override("h_separation", 6)
@@ -1707,8 +1709,11 @@ func hide_cards() -> void:
 ## The text and button of the Prize window (its frame is drawn in 3D behind the cards).
 ## `top`..`head` is the frame's title strip on screen and `foot`..`bottom` its button
 ## strip; everything is sized from those so it fits the frame at any window size.
-func show_prize_ui(need: int, top: float, head: float, foot: float, bottom: float) -> void:
+## `spots` are the places on screen of the numbers under the frame's spots, the first
+## Sigil's first. `note`, if any, goes under the heading in place of the count.
+func show_prize_ui(heading: String, note: String, need: int, top: float, head: float, foot: float, bottom: float, spots: Array = []) -> void:
 	hide_prize_ui()
+	_prize_note = note
 	var vs := get_viewport().get_visible_rect().size
 	prize_ui = Control.new()
 	prize_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -1717,7 +1722,7 @@ func show_prize_ui(need: int, top: float, head: float, foot: float, bottom: floa
 	var gold := Color(1.0, 0.86, 0.5)
 	var h := head - top
 	var title := _mk_label(prize_ui, int(h * 0.36), gold)
-	title.text = tr("Select your Sigil") if need == 1 else tr("Select your Sigils")
+	title.text = heading
 	title.position = Vector2(0, top + h * 0.14)
 	title.size = Vector2(vs.x, h * 0.5)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1727,6 +1732,13 @@ func show_prize_ui(need: int, top: float, head: float, foot: float, bottom: floa
 	prize_sub.size = Vector2(vs.x, h * 0.28)
 	prize_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prize_sub.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	for i in spots.size():
+		var num := _mk_label(prize_ui, int(h * 0.3), Color(gold, 0.8))
+		num.text = str(i + 1)
+		num.size = Vector2(h * 1.2, h * 0.44)
+		num.position = (spots[i] as Vector2) - num.size * 0.5
+		num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var bh := (bottom - foot) * 0.56
 	prize_btn = UiKit.button(tr("Confirm"), int(bh * 0.46), true)
 	prize_btn.custom_minimum_size = Vector2.ZERO
@@ -1743,12 +1755,24 @@ func show_prize_ui(need: int, top: float, head: float, foot: float, bottom: floa
 func set_prize_count(chosen: int, need: int) -> void:
 	if prize_ui == null:
 		return
-	prize_sub.text = tr("%d of %d chosen") % [chosen, need]
+	prize_sub.text = _prize_note if _prize_note != "" else tr("%d of %d chosen") % [chosen, need]
 	UiKit.enable(prize_btn, chosen == need)
+
+
+## A Sigil in the Prize window has been turned over to be looked at: nothing is left to
+## choose, and the button closes the window. The hover preview of that Sigil is drawn
+## over the window.
+func prize_looking() -> void:
+	if prize_ui == null:
+		return
+	prize_sub.visible = false
+	prize_btn.text = tr("Close")
+	_preview_show.z_index = 1
 
 
 func hide_prize_ui() -> void:
 	if prize_ui != null:
+		_preview_show.z_index = 0
 		prize_ui.queue_free()
 		prize_ui = null
 		prize_sub = null
