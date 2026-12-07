@@ -195,7 +195,7 @@ func _build() -> void:
 	head.size = STRIP_BOX.size
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	head.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	head.add_theme_font_override("font", CardFace.card_title_font())
+	head.add_theme_font_override("font", CardFace.card_word_font())
 	head.add_theme_font_size_override("font_size", 120)
 	head.add_theme_color_override("font_color", GOLD)
 	note.add_child(head)
