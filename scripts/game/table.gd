@@ -605,18 +605,23 @@ func stack_slot() -> Array:
 ## The hover preview's corners on screen (top-left, top-right, bottom-right, bottom-left):
 ## the card on the stack seen in a mirror, so the preview turns in towards the middle
 ## the same way and floating with it, moved to wherever its flat `box` is (the log may
-## push it right).
-func preview_quad(box: Rect2) -> PackedVector2Array:
+## push it right). On the `right` of the screen (moved there so as not to cover the card
+## it shows) it is the card on the stack itself: in its place, leaning as it leans.
+func preview_quad(box: Rect2, right := false) -> PackedVector2Array:
 	var st := stack_slot()
 	var xf := Transform3D(Basis(st[1]).scaled(Vector3.ONE * float(st[2])), st[0]) * Card.float_xf(Card.float_t())
 	var w := CardMesh.W * 0.5
 	var h := CardMesh.H * 0.5
 	var vis := g.get_viewport().get_visible_rect().size
 	var out := PackedVector2Array()
-	# The stack card's top-right becomes the preview's top-left, and so on round.
+	# The stack card's top-right becomes the preview's top-left, and so on round; on the
+	# right its corners are the preview's own.
 	for k: Vector2 in [Vector2(w, h), Vector2(-w, h), Vector2(-w, -h), Vector2(w, -h)]:
-		var sp := g.cam.unproject_position(xf * Vector3(k.x, k.y, 0.0))
-		out.append(Vector2(vis.x - sp.x + box.position.x - 150.0, sp.y))
+		if right:
+			out.append(g.cam.unproject_position(xf * Vector3(-k.x, k.y, 0.0)))
+		else:
+			var sp := g.cam.unproject_position(xf * Vector3(k.x, k.y, 0.0))
+			out.append(Vector2(vis.x - sp.x + box.position.x - 150.0, sp.y))
 	return out
 
 
