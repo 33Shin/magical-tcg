@@ -44,6 +44,8 @@ const SINGLE := [
 const SIZE := Vector2(1600, 900)
 const CREAM := Color(0.97, 0.94, 0.85)
 const NAVY := Color(0.11, 0.12, 0.25)
+## The midnight navy of scene 29's words and logo (measured from its design).
+const INK29 := Color8(27, 50, 98)
 const WOOD := Color(0.27, 0.13, 0.04)
 const RUST := Color(0.62, 0.22, 0.04)
 
@@ -58,7 +60,23 @@ const RUST := Color(0.62, 0.22, 0.04)
 ## How the option under the mouse is shown: `on` is the picture of a chosen option, laid
 ## over (or behind the words of) that option; `ptr` true for a pointer (one of
 ## PTRS) that glides to it. `loose` scales how far the options lean and stagger (1 when left out).
+## `on_size` sets the lit picture's size outright (centred on the option) and `on_add` draws it
+## as added light; `still` keeps the options from swaying; `face` "text" sets the words in the
+## regular serif; `card` is where the turning card (TitleCard) is drawn; `crystal` lays the
+## great crystal (TitleCrystal) over the stage. `fit` sizes each option to its words, `pad`
+## past them on each side; `pill` draws the chosen option's mark as a rounded bar of that
+## colour, the option's size; `words` is the colour of the line about an option (cream with
+## an outline when left out); `curtain` the colour the scene fades in from.
+## The scene the title shows (by id). The others are kept, switched off; --scene=N shows
+## one of them for screenshots.
+const SCENE_ON := "29"
 const SCENES := [
+	{"id": "29", "wears": "29", "name": "The Great Crystal", "logo": Rect2(394, 617, 814, 80), "flow": "h", "at": Vector2(818, 792),
+		"size": Vector2(0, 75), "gap": 25, "pad": 41, "fit": true, "plate": "", "ink": INK29, "hot": Color(0.953, 0.949, 0.937), "edge": false, "star": false, "font": 37,
+		"hint": Vector2(800, 846), "head": false, "on": "", "pill": INK29, "still": true, "loose": 0.0, "crystal": true, "words": INK29, "curtain": Color(0.996, 0.955, 0.9)},
+	{"id": "26", "wears": "26", "name": "One Card", "logo": Rect2(414, 10, 773, 116), "flow": "v", "at": Vector2(540, 534),
+		"size": Vector2(520, 58), "gap": 7, "plate": "", "ink": CREAM, "hot": Color(1.0, 0.99, 0.95), "edge": false, "star": false, "font": 43, "face": "text",
+		"hint": Vector2(800, 866), "head": false, "on": "piece_glow_on", "on_size": Vector2(730, 104), "on_add": true, "still": true, "loose": 0.0, "card": Rect2(360, 118, 880, 470)},
 	{"id": "06", "wears": "54", "name": "The Champions", "logo": Rect2(50, 16, 620, 300), "flow": "v", "at": Vector2(90, 330),
 		"size": Vector2(360, 64), "gap": 12, "plate": "piece_ribbon", "ink": NAVY, "hot": RUST, "edge": false, "star": false, "font": 26, "hint": Vector2(800, 850), "on": "piece_ribbon_on"},
 	{"id": "07", "wears": "41", "name": "The Rose Window", "logo": Rect2(50, 8, 590, 195), "flow": "v", "at": Vector2(193, 305),
@@ -77,9 +95,9 @@ const SCENES := [
 		"size": Vector2(220, 44), "gap": 6, "plate": "", "ink": NAVY, "hot": UiKit.GOLD, "edge": false, "star": false, "font": 25, "hint": Vector2(790, 700), "head": false, "on": "piece_bar_on", "loose": 0.5},
 ]
 
-## The names: [the picture's number, what the switch bar calls it].
+## The names: [the picture's number, a short description].
 const LOGOS := [
-	["10", "Key Art"], ["15", "Cut Paper"], ["19", "Competitive"], ["24", "Anime Title"],
+	["26", "One Card"], ["29", "Great Crystal"], ["10", "Key Art"], ["15", "Cut Paper"], ["19", "Competitive"], ["24", "Anime Title"],
 	["37", "Flowing Aether"], ["41", "Fox Mascot"], ["44", "Seal, Breaking"], ["48", "Seal, Key Art"],
 	["50", "Seal, Competitive"], ["54", "Seal, Anime (flat)"], ["56", "Seal, Anime"],
 	["60", "Seal, Shattering"], ["62", "Seal, Aether (flat)"], ["64", "Seal, Aether"], ["43", "Seal left, Breaking"], ["47", "Seal left, Key Art"], ["51", "Seal left, Competitive"], ["57", "Seal left, Anime"], ["61", "Seal left, Shattering"],
@@ -172,9 +190,6 @@ var _stage: Control
 var _menu: Control
 var _head: Label
 var _hint: Label
-var _note_scene: Label
-var _note_logo: Label
-var _note_ptr: Label
 var _page := "main"
 var _scene := 0
 var _logo := 0
@@ -197,6 +212,10 @@ var _ptr_w := 80.0
 var _t := 0.0
 ## For screenshots (--hot=N): the option shown as if the mouse were on it, or -1.
 var _held := -1
+## The card faces the turning card of scene 26 shows, and the back it shows between them
+## (set by the game before the screen is added).
+var faces: Array[Texture2D] = []
+var back: Texture2D
 
 
 func _ready() -> void:
@@ -216,7 +235,7 @@ func _ready() -> void:
 	_root.add_child(_stage)
 	get_viewport().size_changed.connect(_fit)
 	_fit()
-	_scene = randi() % SCENES.size()
+	_scene = _find(SCENES, SCENE_ON, 0)
 	var todo := []
 	var asked := {}
 	for arg in OS.get_cmdline_user_args():
@@ -232,7 +251,6 @@ func _ready() -> void:
 			todo.append(_press.bind(arg.substr(7)))
 		elif arg.begins_with("--settings="):
 			todo.append(_open_settings.bind(arg.substr(11)))
-	_switch_bar()
 	_pair()
 	if asked.has("logo"):
 		_logo = _find(LOGOS, asked.logo, _logo)
@@ -289,8 +307,26 @@ func _dress() -> void:
 	_stage.add_child(bg)
 	for d: Dictionary in FX.get(id, []):
 		_drift(d)
+	if sc.has("card"):
+		var where: Rect2 = sc.card
+		var card := TitleCard.new()
+		card.faces = faces
+		card.back = back
+		card.position = where.position
+		card.size = where.size
+		card.pivot_offset = where.size / 2.0
+		card.modulate.a = 0.0
+		card.scale = Vector2.ONE * 0.86
+		_stage.add_child(card)
+		var rise := card.create_tween().set_parallel()
+		rise.tween_property(card, "modulate:a", 1.0, 0.7).set_delay(0.5)
+		rise.tween_property(card, "scale", Vector2.ONE, 0.9).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT).set_delay(0.5)
+	if sc.get("crystal", false):
+		var crystal := TitleCrystal.new()
+		crystal.size = SIZE
+		_stage.add_child(crystal)
 	var dark := ColorRect.new()
-	dark.color = Color(0.02, 0.03, 0.08)
+	dark.color = sc.get("curtain", Color(0.02, 0.03, 0.08))
 	dark.size = SIZE
 	dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stage.add_child(dark)
@@ -370,8 +406,8 @@ func _dress() -> void:
 		_ptr.add_child(_ptr_main)
 	var hint_at: Vector2 = sc.hint
 	var ink: Color = sc.ink
-	_hint = UiKit.label(_stage, "", 20, ink if id == "20" else CREAM, false)
-	_outline(_hint, id != "20")
+	_hint = UiKit.label(_stage, "", 20, sc.get("words", ink if id == "20" else CREAM), false)
+	_outline(_hint, id != "20" and not sc.has("words"))
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.position = Vector2(hint_at.x - 450.0, hint_at.y)
 	_hint.size = Vector2(900, 30)
@@ -379,15 +415,6 @@ func _dress() -> void:
 		# This scene's words are on the card's own text box: the line sits under the row.
 		_hint.position.y = 842
 	_show(_page, 1.0)
-	_word_notes()
-
-
-## The switch bar's words, in the language in use.
-func _word_notes() -> void:
-	var sc: Dictionary = SCENES[_scene]
-	_note_scene.text = tr("Scene %d/%d  %s") % [_scene + 1, SCENES.size(), sc.name]
-	_note_logo.text = tr("Logo %d/%d  %s") % [_logo + 1, LOGOS.size(), LOGOS[_logo][1]]
-	_note_ptr.text = tr("Pointer %d/%d  %s") % [_pointer + 1, PTRS.size(), PTRS[_pointer][1]] if _ptr != null else tr("Pointer: not on this scene")
 
 
 ## Words composed here do not follow a change of language by themselves (the screen
@@ -402,8 +429,6 @@ func _notification(what: int) -> void:
 	_hint.text = ""
 	if _head.text != "":
 		_head.text = tr("Singleplayer")
-	if _note_scene != null:
-		_word_notes()
 
 
 ## Words that sit straight on the painting get a dark outline so they read anywhere.
@@ -522,17 +547,24 @@ func _show(page: String, wait := 0.0) -> void:
 	var flow: String = sc.flow
 	var loose: float = sc.get("loose", 1.0)
 	_hint.text = ""
-	var wide := items.size() * size.x + (items.size() - 1) * gap
+	# Options may be as wide as their words (`fit`), so they are made first, then laid out.
+	var btns: Array[Button] = []
+	var wide := (items.size() - 1) * gap
 	for i in items.size():
-		var b := _option(sc, items[i], i)
+		btns.append(_option(sc, items[i], i))
+		wide += btns[i].size.x
+	var x := -wide / 2.0
+	for i in items.size():
+		var b := btns[i]
 		var home: Vector2
 		var from: Vector2
 		if flow == "v":
 			home = at + Vector2(STEP_V[i % 5] * loose, i * (size.y + gap))
 			from = home + Vector2(-520.0 if at.x < SIZE.x / 2.0 else 520.0, 0)
 		else:
-			home = at + Vector2(-wide / 2.0 + i * (size.x + gap), -size.y / 2.0 + STEP_H[i % 5] * loose)
+			home = at + Vector2(x, -size.y / 2.0 + STEP_H[i % 5] * loose)
 			from = home + Vector2(0, 170)
+		x += b.size.x + gap
 		var lean: float = (TILT_V[i % 5] if flow == "v" else TILT_H[i % 5]) * loose
 		_opts[i].rest = lean
 		b.position = from
@@ -568,10 +600,14 @@ func _option(sc: Dictionary, item: Array, index: int) -> Button:
 	var b := Button.new()
 	b.text = tr(item[1])
 	b.focus_mode = Control.FOCUS_NONE
+	var font: Font = CardFace.text_font() if sc.get("face", "") == "text" else CardFace.title_font()
+	if sc.get("fit", false):
+		var pad: float = sc.get("pad", 20)
+		size.x = ceilf(font.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x + pad * 2.0)
 	b.size = size
 	b.pivot_offset = size / 2.0
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.add_theme_font_override("font", CardFace.title_font())
+	b.add_theme_font_override("font", font)
 	b.add_theme_font_size_override("font_size", fsize)
 	for st: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
@@ -582,14 +618,31 @@ func _option(sc: Dictionary, item: Array, index: int) -> Button:
 	b.add_theme_color_override("font_disabled_color", Color(ink.r, ink.g, ink.b, 0.42))
 	_outline(b, edge)
 	var live: bool = item[3]
-	var lit: TextureRect = null
+	var lit: Control = null
 	if plate_name != "":
 		var plate := _picture(plate_name, size, Vector2.ZERO)
 		if not live:
 			plate.modulate = Color(0.75, 0.75, 0.78, 0.7)
 		b.add_child(plate)
-	if on_name != "" and live:
+	if sc.has("pill") and live:
+		var bar := Panel.new()
+		bar.add_theme_stylebox_override("panel", UiKit.flat(sc.pill, Color(0, 0, 0, 0), int(size.y / 2.0), 0, 0))
+		bar.size = size
+		bar.show_behind_parent = true
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar.modulate.a = 0.0
+		b.add_child(bar)
+		lit = bar
+	elif on_name != "" and live:
 		lit = _picture(on_name, size, ON_GROW)
+		if sc.has("on_size"):
+			var on_size: Vector2 = sc.on_size
+			lit.size = on_size
+			lit.position = (size - on_size) / 2.0
+		if sc.get("on_add", false):
+			var light := CanvasItemMaterial.new()
+			light.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+			lit.material = light
 		lit.modulate.a = 0.0
 		b.add_child(lit)
 	var mark: Polygon2D = null
@@ -655,6 +708,8 @@ func _process(delta: float) -> void:
 		var rest: float = o.rest
 		var chosen_now := i == _hot
 		var lean := deg_to_rad(-rest * 0.35) if chosen_now else deg_to_rad(rest) + sin(_t * 1.4 + i * 1.9) * deg_to_rad(0.9)
+		if sc.get("still", false):
+			lean = 0.0
 		b.rotation = lerpf(b.rotation, lean, quick)
 		# A lit plate already reaches past its option: growing as well would lay it over
 		# the options next to it, so only bare words grow.
@@ -666,7 +721,7 @@ func _process(delta: float) -> void:
 			o["on"] = chosen_now
 			var ink: Color = sc.ink
 			b.add_theme_color_override("font_color", hot_col if chosen_now else ink)
-		var lit: TextureRect = o.lit
+		var lit: Control = o.lit
 		if lit != null:
 			lit.modulate.a = lerpf(lit.modulate.a, 1.0 if chosen_now else 0.0, quick)
 		var mark: Polygon2D = o.mark
@@ -703,56 +758,6 @@ func _process(delta: float) -> void:
 	_ptr_glow.position = Vector2(_ptr_w * 0.42 + beat * 3.0, 0)
 	_ptr_glow.scale = Vector2.ONE * (0.55 + 0.15 * beat + 0.6 * _ptr_pop)
 	_ptr_glow.modulate = Color(hot_col.r, hot_col.g, hot_col.b, 0.55 + 0.4 * _ptr_pop)
-
-
-## The bar at the top right that steps through the scenes and the names, for choosing.
-func _switch_bar() -> void:
-	var pc := PanelContainer.new()
-	pc.add_theme_stylebox_override("panel", UiKit.flat(Color(0.03, 0.05, 0.12, 0.8), Color(0.72, 0.82, 1.0, 0.25), 10, 1, 8))
-	pc.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	pc.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	pc.offset_right = -14
-	pc.offset_top = 12
-	_root.add_child(pc)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 6)
-	pc.add_child(vb)
-	_note_scene = _switch_row(vb, func(step: int) -> void:
-		_scene = posmod(_scene + step, SCENES.size())
-		_pair()
-		_dress())
-	_note_logo = _switch_row(vb, func(step: int) -> void:
-		_logo = posmod(_logo + step, LOGOS.size())
-		_dress())
-	_note_ptr = _switch_row(vb, func(step: int) -> void:
-		_pointer = posmod(_pointer + step, PTRS.size())
-		_dress())
-	var both := UiKit.button(tr("Random"), 15)
-	both.custom_minimum_size = Vector2(0, 32)
-	both.pressed.connect(func() -> void:
-		_scene = randi() % SCENES.size()
-		_pair()
-		_dress())
-	vb.add_child(both)
-
-
-## One row of the switch bar: back, what is showing, forward.
-func _switch_row(parent: Control, step: Callable) -> Label:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	parent.add_child(row)
-	var back := UiKit.button("<", 16)
-	back.custom_minimum_size = Vector2(40, 32)
-	back.pressed.connect(step.bind(-1))
-	row.add_child(back)
-	var note := UiKit.label(row, "", 16, UiKit.INK, false)
-	note.custom_minimum_size.x = 250
-	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var on := UiKit.button(">", 16)
-	on.custom_minimum_size = Vector2(40, 32)
-	on.pressed.connect(step.bind(1))
-	row.add_child(on)
-	return note
 
 
 func _press(id: String) -> void:

@@ -33,6 +33,7 @@ extends Node3D
 ## Command line (after `--`):  --auto            both sides are played by the AI
 ##                             --test            scripted mouse input plays your seat
 ##                             --shots=<dir>     save periodic screenshots, then quit
+##                             --shot-full       keep shots at the window size (not 630 tall)
 ##                             --ui=attack|cards with --shots: at --shot-start open your Active's
 ##                                               attack window, or a card choice from your hand,
 ##                                               save it full size as ui_<name>.png and quit
@@ -201,6 +202,8 @@ var shot_size := Vector2i(1600, 900)
 ## The monitor the shot window opens on (--shot-screen=N, from 0).
 var shot_screen := 0
 var shot_dt := 0.5
+## Save shots at the window's own size (--shot-full), not shrunk to 630 tall.
+var shot_full := false
 var shot_end := 20.0
 var shot_start := 0.0
 var shot_next := 0.0
@@ -290,6 +293,8 @@ func _ready() -> void:
 		elif a.begins_with("--shot-size="):
 			var wh := a.substr(12).split("x")
 			shot_size = Vector2i(int(wh[0]), int(wh[1]))
+		elif a == "--shot-full":
+			shot_full = true
 		elif a.begins_with("--shot-dt="):
 			shot_dt = float(a.substr(10))
 		elif a.begins_with("--shot-end="):
@@ -392,6 +397,8 @@ func _ready() -> void:
 		while pick_ui:
 			if screen == "title":
 				var title := TitleScreen.new()
+				title.faces = _title_faces()
+				title.back = back_tex
 				add_child(title)
 				screen = await title.chosen
 				if screen == "tutorial":
@@ -723,6 +730,15 @@ func end_game(winner: int, why: String, title := "") -> void:
 ## Whether this run shows the loading screen: not in AI or screenshot runs.
 func loading_wanted() -> bool:
 	return not auto and shot_dir == ""
+
+
+## The faces the title's turning card shows: every creature's.
+func _title_faces() -> Array[Texture2D]:
+	var out: Array[Texture2D] = []
+	for d: Dictionary in DB.CARDS:
+		if d.type == "unit" and faces.has(d.name):
+			out.append(faces[d.name])
+	return out
 
 
 ## Fade the loading screen in over what is showing, and return once it covers it all.
