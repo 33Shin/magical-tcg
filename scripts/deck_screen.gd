@@ -49,6 +49,27 @@ const STAGE_NAME := [
 const CELL := Vector2(164, 229)
 const PILL_H := 36.0
 
+## The look (deck editor concept 1, art/preview/concepts/deck_editor): the first title's
+## navy sky with light falling from the top, cream words, navy glass, violet for what is on,
+## and a pale gold Done.
+const CREAM := Color8(255, 243, 214)
+const HEAD := Color8(240, 224, 184)
+const HINT := Color(1.0, 0.953, 0.84, 0.82)
+const GLASS := Color(0.17, 0.19, 0.38, 0.55)
+const GLASS_HOT := Color(0.24, 0.26, 0.48, 0.72)
+const GLASS_DEEP := Color(0.07, 0.09, 0.22, 0.62)
+const EDGE := Color(0.8, 0.82, 1.0, 0.2)
+const EDGE_HOT := Color(0.84, 0.86, 1.0, 0.45)
+const VIOLET := Color(0.36, 0.29, 0.67, 0.92)
+const VIOLET_LINE := Color8(190, 184, 244)
+const PANEL := Color(0.09, 0.1, 0.24, 0.8)
+const STRIP := Color(0.12, 0.13, 0.29)
+const BAR_GREEN := Color8(133, 227, 154)
+const PIP_ON := Color8(248, 228, 131)
+const PIP_OFF := Color(0.55, 0.58, 0.8, 0.35)
+const DONE_LOOK := {"top": Color8(253, 228, 170), "bottom": Color8(232, 188, 124), "rim": Color(1.0, 0.98, 0.9, 0.8), "glow": Color(1.0, 0.8, 0.45, 0.4), "sheen": 1.0}
+const DONE_INK := Color8(96, 60, 40)
+
 ## Card name -> baked face texture, from the game.
 var faces := {}
 ## The deck to open on.
@@ -112,7 +133,14 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(root)
 	_root = root
-	UiKit.background(root, 0.55)
+	# The first title's sky: navy, with light falling from the top.
+	var sky := TextureRect.new()
+	sky.texture = UiKit.tex("title/scene_26")
+	sky.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sky.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	sky.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(sky)
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side: String in ["left", "right", "top", "bottom"]:
@@ -131,9 +159,9 @@ func _ready() -> void:
 	bar.add_theme_constant_override("separation", 6)
 	left.add_child(bar)
 	var glass := UiKit.icon(UiKit.tex("icon_search"), 26)
-	glass.modulate = UiKit.DIM
+	glass.modulate = Color(CREAM, 0.85)
 	bar.add_child(glass)
-	search = UiKit.edit(tr("Search name or rules text"), 18, false)
+	search = _glass_edit(tr("Search name or rules text"), 19)
 	# The search box takes the room the buttons leave, so the bar fits in every language
 	# and the deck list beside it stays on screen.
 	search.custom_minimum_size = Vector2(220, 46)
@@ -146,14 +174,15 @@ func _ready() -> void:
 	var gap1 := Control.new()
 	gap1.custom_minimum_size.x = 10
 	bar.add_child(gap1)
-	all_btn = UiKit.button(tr("All"), 17, false, true)
+	all_btn = _chip(tr("All"), 20, true)
+	all_btn.custom_minimum_size.x = 66
 	all_btn.tooltip_text = tr("Every kind of card")
 	all_btn.pressed.connect(func() -> void:
 		f_type = ""
 		_fill_grid(true))
 	bar.add_child(all_btn)
 	for t: Array in TYPE_TABS:
-		var b := UiKit.icon_toggle(UiKit.tex(t[2]), tr(t[1]))
+		var b := _icon_chip(UiKit.tex(t[2]), tr(t[1]))
 		var id: String = t[0]
 		b.pressed.connect(func() -> void:
 			f_type = "" if f_type == id else id
@@ -164,7 +193,7 @@ func _ready() -> void:
 	gap2.custom_minimum_size.x = 10
 	bar.add_child(gap2)
 	for e: String in Decks.ELEM_ORDER:
-		var b := UiKit.icon_toggle(CardFace.energy_icon(e, 64), tr(DB.elem_name(e)))
+		var b := _icon_chip(CardFace.energy_icon(e, 64), tr(DB.elem_name(e)))
 		b.pressed.connect(func() -> void:
 			f_elem = "" if f_elem == e else e
 			_fill_grid(true))
@@ -177,18 +206,26 @@ func _ready() -> void:
 	# It has a row of its own over the filters: the filter bar has no room left for it
 	# in the longer languages, and it changes what the whole grid shows.
 	var pair := HBoxContainer.new()
-	pair.add_theme_constant_override("separation", 2)
+	pair.add_theme_constant_override("separation", 10)
 	left.add_child(pair)
 	left.move_child(pair, bar.get_index())
-	only_btn = UiKit.button(tr("Your Deck"), 17, false, true)
+	# Back to the decks, as Done does: the deck is saved as it changes.
+	var back := _chip(tr("Back"), 19, false)
+	back.icon = UiKit.tex("icon_back")
+	back.tooltip_text = tr("Back to the decks")
+	back.pressed.connect(_on_play)
+	pair.add_child(back)
+	var gap0 := Control.new()
+	gap0.custom_minimum_size.x = 14
+	pair.add_child(gap0)
+	only_btn = _tab(tr("Your Deck"))
 	only_btn.tooltip_text = tr("Show only the cards this deck has")
 	only_btn.pressed.connect(func() -> void: _set_only(true))
 	pair.add_child(only_btn)
-	lib_btn = UiKit.button(tr("Library"), 17, false, true)
+	lib_btn = _tab(tr("Library"))
 	lib_btn.tooltip_text = tr("Show every card, to choose what goes in the deck")
 	lib_btn.pressed.connect(func() -> void: _set_only(false))
 	pair.add_child(lib_btn)
-	UiKit.divider(left)
 	grid_scroll = ScrollContainer.new()
 	grid_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	grid_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -199,28 +236,40 @@ func _ready() -> void:
 	grid_scroll.add_child(grid)
 	grid_scroll.resized.connect(_fit_grid)
 	_grid_swipe = DragScroll.on(grid_scroll)
-	hint_lbl = UiKit.label(left, "", 16, UiKit.DIM, false)
+	_thin_bar(grid_scroll)
+	hint_lbl = UiKit.label(left, "", 17, HINT, false)
 	hint_lbl.clip_text = true
 
 	# The deck.
-	var right := UiKit.panel(cols, 420, false, 24)
-	right.add_theme_constant_override("separation", 6)
+	var sheet := PanelContainer.new()
+	var sheet_sb := UiKit.flat(PANEL, EDGE, 22, 1, 22)
+	sheet_sb.shadow_color = Color(0, 0, 0, 0.35)
+	sheet_sb.shadow_size = 24
+	sheet_sb.shadow_offset = Vector2(0, 6)
+	sheet.add_theme_stylebox_override("panel", sheet_sb)
+	sheet.custom_minimum_size.x = 430
+	cols.add_child(sheet)
+	var right := VBoxContainer.new()
+	right.add_theme_constant_override("separation", 8)
+	sheet.add_child(right)
 	banner = Control.new()
 	banner.custom_minimum_size = Vector2(0, 104)
 	banner.clip_contents = true
 	right.add_child(banner)
-	about_edit = UiKit.edit(tr("What is this deck about?"), 15, false)
+	about_edit = _glass_edit(tr("What is this deck about?"), 16)
+	about_edit.add_theme_color_override("font_color", Color(CREAM, 0.88))
+	about_edit.add_theme_stylebox_override("normal", UiKit.flat(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 12, 1, 4))
 	about_edit.max_length = 160
 	about_edit.text_changed.connect(func(_t: String) -> void: _on_renamed())
 	right.add_child(about_edit)
-	about_lbl = UiKit.label(right, "", 15, UiKit.INK, false)
+	about_lbl = UiKit.label(right, "", 16, Color(CREAM, 0.88), false)
 	about_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	about_lbl.max_lines_visible = 2
 	var count_row := HBoxContainer.new()
 	count_row.add_theme_constant_override("separation", 10)
 	right.add_child(count_row)
-	count_lbl = UiKit.label(count_row, "", 22, UiKit.INK)
-	count_lbl.custom_minimum_size.x = 86
+	count_lbl = UiKit.label(count_row, "", 26, CREAM, false)
+	count_lbl.custom_minimum_size.x = 96
 	count_bar = ProgressBar.new()
 	count_bar.max_value = Decks.SIZE
 	count_bar.show_percentage = false
@@ -228,7 +277,7 @@ func _ready() -> void:
 	count_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	count_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	count_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	count_bar.add_theme_stylebox_override("background", UiKit.flat(Color(0.02, 0.03, 0.06, 0.8), Color(0.72, 0.82, 1.0, 0.2), 6, 1, 0))
+	count_bar.add_theme_stylebox_override("background", UiKit.flat(GLASS_DEEP, Color(0, 0, 0, 0), 6, 0, 0))
 	count_row.add_child(count_bar)
 	problems_lbl = UiKit.label(right, "", 14, UiKit.BAD, false)
 	problems_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -238,30 +287,34 @@ func _ready() -> void:
 	rows_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(rows_scroll)
 	_list_swipe = DragScroll.on(rows_scroll)
+	_thin_bar(rows_scroll)
 	rows_box = VBoxContainer.new()
 	rows_box.add_theme_constant_override("separation", 3)
 	rows_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows_scroll.add_child(rows_box)
-	UiKit.divider(right)
 	types_row = HBoxContainer.new()
 	types_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	types_row.add_theme_constant_override("separation", 4)
 	right.add_child(types_row)
-	stats_lbl = UiKit.label(right, "", 13, UiKit.DIM, false)
+	stats_lbl = UiKit.label(right, "", 14, Color(CREAM, 0.78), false)
 	stats_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stats_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var ends := HBoxContainer.new()
 	ends.add_theme_constant_override("separation", 8)
 	right.add_child(ends)
-	copy_btn = UiKit.button(tr("Copy"), 19)
+	copy_btn = _chip(tr("Copy"), 19, false)
 	copy_btn.icon = UiKit.tex("icon_copy")
-	copy_btn.custom_minimum_size = Vector2(124, 60)
+	copy_btn.custom_minimum_size = Vector2(124, 62)
 	copy_btn.tooltip_text = tr("Make your own copy of this deck, which you can change")
 	copy_btn.pressed.connect(_on_copy)
 	ends.add_child(copy_btn)
-	play_btn = UiKit.button(tr("Done"), 28, true)
+	play_btn = UiKit.button(tr("Done"), 32, true)
+	# Pale gold, as in the design, not the warmer gold of the other screens.
+	UiKit.paint(play_btn.get_meta("bg"), DONE_LOOK)
+	for st: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		play_btn.add_theme_color_override(st, DONE_INK)
 	play_btn.tooltip_text = tr("Back to the decks")
-	play_btn.custom_minimum_size.y = 60
+	play_btn.custom_minimum_size.y = 62
 	play_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	play_btn.pressed.connect(_on_play)
 	ends.add_child(play_btn)
@@ -276,6 +329,99 @@ func _ready() -> void:
 
 func _fit_grid() -> void:
 	grid.columns = maxi(int((grid_scroll.size.x - 14.0 + 12.0) / (CELL.x + 12.0)), 1)
+
+
+# ── the look ─────────────────────────────────────────────────────────────────
+
+## A tab over the grid: bare cream words, with a slim violet bar under the one that is on.
+func _tab(text: String) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.toggle_mode = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.custom_minimum_size.y = 50
+	b.add_theme_font_override("font", CardFace.text_font())
+	b.add_theme_font_size_override("font_size", 24)
+	var off := UiKit.flat(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, 0, 14)
+	off.content_margin_bottom = 10
+	var on := off.duplicate() as StyleBoxFlat
+	on.border_color = VIOLET_LINE
+	on.border_width_bottom = 3
+	var hot := off.duplicate() as StyleBoxFlat
+	hot.border_color = Color(VIOLET_LINE, 0.35)
+	hot.border_width_bottom = 3
+	b.add_theme_stylebox_override("normal", off)
+	b.add_theme_stylebox_override("hover", hot)
+	b.add_theme_stylebox_override("pressed", on)
+	b.add_theme_stylebox_override("hover_pressed", on)
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.add_theme_color_override("font_color", Color(CREAM, 0.62))
+	b.add_theme_color_override("font_hover_color", Color(CREAM, 0.9))
+	b.add_theme_color_override("font_pressed_color", CREAM)
+	b.add_theme_color_override("font_hover_pressed_color", CREAM)
+	return b
+
+
+## A rounded square of navy glass with a thin light edge, filled violet while on: the
+## filters, the Back and Copy buttons. It brightens under the mouse and gives when pressed.
+func _chip(text: String, fsize: int, toggle: bool) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.toggle_mode = toggle
+	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.custom_minimum_size = Vector2(50, 50)
+	b.add_theme_font_override("font", CardFace.text_font())
+	b.add_theme_font_size_override("font_size", fsize)
+	b.add_theme_constant_override("icon_max_width", 26)
+	b.add_theme_constant_override("h_separation", 8)
+	var pad := 8 if text == "" else 16
+	b.add_theme_stylebox_override("normal", UiKit.flat(GLASS, EDGE, 10, 1, pad))
+	b.add_theme_stylebox_override("hover", UiKit.flat(GLASS_HOT, EDGE_HOT, 10, 1, pad))
+	b.add_theme_stylebox_override("pressed", UiKit.flat(VIOLET, VIOLET_LINE, 10, 1, pad))
+	b.add_theme_stylebox_override("hover_pressed", UiKit.flat(VIOLET.lightened(0.08), VIOLET_LINE, 10, 1, pad))
+	b.add_theme_stylebox_override("disabled", UiKit.flat(GLASS, EDGE, 10, 1, pad))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	for st: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(st, CREAM)
+	UiKit.centre(b)
+	b.mouse_entered.connect(func() -> void: UiKit.tween(b, "scale", Vector2.ONE * 1.04, 0.14, Tween.TRANS_BACK))
+	b.mouse_exited.connect(func() -> void: UiKit.tween(b, "scale", Vector2.ONE, 0.2))
+	b.button_down.connect(func() -> void: UiKit.tween(b, "scale", Vector2.ONE * 0.95, 0.07))
+	b.button_up.connect(func() -> void: UiKit.tween(b, "scale", Vector2.ONE * (1.04 if b.is_hovered() else 1.0), 0.2, Tween.TRANS_BACK))
+	return b
+
+
+func _icon_chip(icon_tex: Texture2D, tip: String) -> Button:
+	var b := _chip("", 16, true)
+	b.icon = icon_tex
+	b.tooltip_text = tip
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return b
+
+
+## A text box of navy glass.
+func _glass_edit(placeholder: String, fsize: int) -> LineEdit:
+	var e := UiKit.edit(placeholder, fsize, false)
+	e.add_theme_color_override("font_color", CREAM)
+	e.add_theme_color_override("font_placeholder_color", Color(CREAM, 0.6))
+	e.add_theme_stylebox_override("normal", UiKit.flat(GLASS_DEEP, EDGE, 12, 1, 12))
+	e.add_theme_stylebox_override("focus", UiKit.flat(GLASS_DEEP, VIOLET_LINE, 12, 1, 12))
+	return e
+
+
+## A slim scroll bar for `sc`.
+func _thin_bar(sc: ScrollContainer) -> void:
+	var bar := sc.get_v_scroll_bar()
+	var track := UiKit.flat(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 4, 0, 0)
+	track.content_margin_left = 3
+	track.content_margin_right = 3
+	bar.add_theme_stylebox_override("scroll", track)
+	bar.add_theme_stylebox_override("scroll_focus", track)
+	bar.add_theme_stylebox_override("grabber", UiKit.flat(Color(EDGE_HOT, 0.5), Color(0, 0, 0, 0), 4, 0, 0))
+	bar.add_theme_stylebox_override("grabber_highlight", UiKit.flat(Color(EDGE_HOT, 0.75), Color(0, 0, 0, 0), 4, 0, 0))
+	bar.add_theme_stylebox_override("grabber_pressed", UiKit.flat(VIOLET_LINE, Color(0, 0, 0, 0), 4, 0, 0))
 
 
 # ── filling in ───────────────────────────────────────────────────────────────
@@ -308,8 +454,11 @@ func _fill_banner() -> void:
 	name_edit.max_length = 40
 	name_edit.text = deck.name
 	name_edit.editable = deck.user
-	name_edit.add_theme_color_override("font_color", UiKit.GOLD)
-	name_edit.add_theme_stylebox_override("normal", UiKit.flat(Color(0, 0, 0, 0.25), Color(1.0, 0.85, 0.5, 0.3), 10, 1, 8))
+	name_edit.add_theme_color_override("font_color", CREAM)
+	name_edit.add_theme_color_override("font_uneditable_color", CREAM)
+	# Plain words over the picture, as in the design; the box shows only while typing.
+	name_edit.add_theme_stylebox_override("normal", UiKit.flat(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 10, 1, 8))
+	name_edit.add_theme_stylebox_override("focus", UiKit.flat(Color(0.05, 0.06, 0.16, 0.45), VIOLET_LINE, 10, 1, 8))
 	name_edit.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	name_edit.offset_left = 6
 	name_edit.offset_right = -6
@@ -337,7 +486,7 @@ func _fill_deck(changed := "", added := true) -> void:
 	_clear(rows_box)
 	_pills = {}
 	for sec: Dictionary in Decks.sections(deck):
-		var head := UiKit.label(rows_box, "%s  ·  %d" % [sec.title, sec.n], 16, UiKit.GOLD)
+		var head := UiKit.label(rows_box, "%s  ·  %d" % [sec.title, sec.n], 19, HEAD, false)
 		head.custom_minimum_size.y = 28
 		head.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		for r: Dictionary in sec.rows:
@@ -353,9 +502,9 @@ func _fill_deck(changed := "", added := true) -> void:
 
 	var n := Decks.count(deck)
 	var probs := Decks.problems(deck)
-	var col := UiKit.GOOD if probs.is_empty() else (UiKit.BAD if n > Decks.SIZE else UiKit.GOLD)
+	var col := BAR_GREEN if probs.is_empty() else (UiKit.BAD if n > Decks.SIZE else UiKit.GOLD)
 	count_lbl.text = "%d / %d" % [n, Decks.SIZE]
-	count_lbl.add_theme_color_override("font_color", col)
+	count_lbl.add_theme_color_override("font_color", UiKit.BAD if n > Decks.SIZE else CREAM)
 	if _count < 0:
 		count_bar.value = 0
 		UiKit.tween(count_bar, "value", float(mini(n, Decks.SIZE)), 0.6, Tween.TRANS_CUBIC, Tween.EASE_OUT, 0.15)
@@ -365,7 +514,7 @@ func _fill_deck(changed := "", added := true) -> void:
 	_count = n
 	if changed != "" and _pills.has(changed):
 		_flash(_pills[changed], added)
-	count_bar.add_theme_stylebox_override("fill", UiKit.flat(col.darkened(0.15), Color(0, 0, 0, 0), 6, 0, 0))
+	count_bar.add_theme_stylebox_override("fill", UiKit.flat(col, Color(0, 0, 0, 0), 6, 0, 0))
 	problems_lbl.text = "\n".join(probs.slice(0, 2)) + ("\n" + tr("… and %d more") % (probs.size() - 2) if probs.size() > 2 else "")
 	problems_lbl.tooltip_text = "\n".join(probs)
 	problems_lbl.visible = not probs.is_empty()
@@ -377,8 +526,8 @@ func _fill_deck(changed := "", added := true) -> void:
 			var ic := UiKit.icon(UiKit.tex(t[2]), 22)
 			ic.tooltip_text = tr(t[1])
 			types_row.add_child(ic)
-			ic.modulate = UiKit.GOLD
-			var c := UiKit.label(types_row, "%d" % s.types[t[0]], 17, UiKit.INK)
+			ic.modulate = CREAM
+			var c := UiKit.label(types_row, "%d" % s.types[t[0]], 19, CREAM, false)
 			c.custom_minimum_size.x = 30
 	# Energy the attacks ask for against the Energy cards that pay for it.
 	var parts: Array = []
@@ -402,7 +551,7 @@ func _pill(d: Dictionary, n: int) -> Control:
 	row.clip_contents = true
 	row.mouse_filter = Control.MOUSE_FILTER_STOP
 	var card_name: String = d.name
-	var base := Color(0.07, 0.085, 0.14)
+	var base := STRIP
 	var art: Control = null
 	var bg := Panel.new()
 	var sb := UiKit.flat(base, col.darkened(0.1), 8, 0, 0)
@@ -429,11 +578,11 @@ func _pill(d: Dictionary, n: int) -> Control:
 	line.add_theme_constant_override("separation", 6)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(line)
-	var cnt := UiKit.label(line, "%d×" % n, 18, UiKit.GOLD)
+	var cnt := UiKit.label(line, "%d×" % n, 18, CREAM, false)
 	cnt.custom_minimum_size.x = 30
 	# A Tactic has no element: it shows the Tactic mark, not an element's crystal.
 	line.add_child(UiKit.icon(UiKit.tex("icon_tactic"), 22) if d.type == "tactic" else UiKit.icon(CardFace.energy_icon(d.elem, 44), 22))
-	var nm := UiKit.label(line, card_name, 17, UiKit.INK if d.type != "?" else UiKit.BAD)
+	var nm := UiKit.label(line, card_name, 18, CREAM if d.type != "?" else UiKit.BAD, false)
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nm.clip_text = true
 	nm.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
@@ -513,7 +662,7 @@ func _fill_grid(deal := false) -> void:
 	_fit_grid()
 	_badge_all()
 	grid_scroll.set_deferred("scroll_vertical", 0 if deal else keep)
-	hint_lbl.add_theme_color_override("font_color", UiKit.DIM)
+	hint_lbl.add_theme_color_override("font_color", HINT)
 	if cards.is_empty():
 		hint_lbl.text = tr("No cards match.") if not only_deck or not deck.cards.is_empty() else tr("Nothing in this deck yet. Open the Library to see every card.")
 	elif deck.user:
@@ -570,7 +719,7 @@ func _cell(d: Dictionary) -> Control:
 		pip.add_theme_stylebox_override("panel", UiKit.flat(Color.WHITE, Color(0, 0, 0, 0), 3, 0, 0))
 		under.add_child(pip)
 		pips.append(pip)
-	var num := UiKit.label(under, "", 16, UiKit.GOLD)
+	var num := UiKit.label(under, "", 16, PIP_ON)
 	_cells[card_name] = [tb, pips, num]
 	return cell
 
@@ -591,13 +740,13 @@ func _badge_all() -> void:
 		for i in pips.size():
 			var pip: Panel = pips[i]
 			pip.visible = not counted and i < maxi(room, n)
-			UiKit.tween(pip, "modulate", UiKit.GOLD if i < n else Color(0.5, 0.56, 0.75, 0.3), 0.15)
+			UiKit.tween(pip, "modulate", PIP_ON if i < n else PIP_OFF, 0.15)
 			# The pip that just lit, or just went out.
 			if i == maxi(n, was) - 1 and n != was:
 				UiKit.pop(pip, 1.8, 0.3)
 		num.visible = counted
 		num.text = "× %d" % n if n > 0 else "—"
-		num.add_theme_color_override("font_color", UiKit.GOLD if n > 0 else UiKit.DIM)
+		num.add_theme_color_override("font_color", PIP_ON if n > 0 else HINT)
 		if counted and n != was:
 			UiKit.pop(num, 1.4, 0.3)
 		_shown[k] = n
@@ -701,7 +850,7 @@ func _say(msg: String, from: Control = null) -> void:
 		UiKit.shake(from)
 	var tw := create_tween()
 	tw.tween_interval(1.6)
-	tw.tween_callback(func() -> void: hint_lbl.add_theme_color_override("font_color", UiKit.DIM))
+	tw.tween_callback(func() -> void: hint_lbl.add_theme_color_override("font_color", HINT))
 
 
 func _on_renamed() -> void:
