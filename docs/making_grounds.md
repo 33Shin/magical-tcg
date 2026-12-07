@@ -813,15 +813,34 @@ whole, on the line, in the middle, and joined to the line as in the design.
   were cut again without any `--center` option, so their ornament stays in `line.png` exactly as
   painted: tide08, ember07, ember15, glacier01, grove08, grove10, guild03, guild13, nature03,
   nature08, nature11, nature19, spire08, stone01, stone02, stone09, stone13, storm04, storm08,
-  tide09, void02. An uncut ornament is shown at its painted size; none of these reaches the Active
-  cards (checked in play on ember15 and stone01, the biggest).
-- For a new ground, cut without `--center` first, and use it only when the ornament as painted
-  is too big for the gap between the two Active cards.
+  tide09, void02. An uncut ornament is shown at its painted size, and on most of these (and of
+  the textured lines below) it reached under the Active cards, whose inner edges lie 0.44 from
+  the centre line: ember15's star by 0.43, stone01's diamond by 0.26. (Ordinary shots did not
+  show it: the coin toss, the turn banner or a card covers the middle.)
+- **Shrinking a painted ornament** (2026-12-07): `art/sheets/grounds/tools/shrink_ornament.py
+  GROUND...` finds the ornament in `line.png` (where it differs from the line mirrored in from
+  both sides), mends its place with that line, and lays it back scaled about its own centre so
+  that it reaches no further than 0.38 from z = 0. `--check` only measures. The picture before
+  is kept in `art/sheets/grounds/GROUND/assets/line_before_shrink.png`; a second run starts
+  from it. After cutting a ground again (`r4_split.sh`), delete that file and shrink again
+  with the same options. Done on 26 grounds, with these options: `ember13:core=0.9` (the cut stops at the
+  card's width, so the outer wing tips stay as painted), `glacier01:top=0.2` (the snow mound,
+  not the bank below it), `guild03:pad=0.5` (the two diamonds shrink with the medallion). The
+  others ran with no options: ember07, ember15, ember20, grove04, grove08, grove10, guild13,
+  nature03, nature10, nature12, nature17, nature19, nature20, spire08, stone01, stone02, stone09,
+  stone13, stone17, storm07, storm08, tide01, void02. nature16 (0.02 under a card) was left as
+  painted: mirroring its stepping stones left a notched stone.
+- Measure every ground with the cards' place, not by eye in a shot: for each `line` and
+  `center` decal, the painted rows (alpha above 100) in the columns under an Active card
+  (|x| < 0.76) must lie within 0.44 of z = 0. The `center.png` pieces all keep to 0.39.
+- For a new ground, cut without `--center` first. If the ornament as painted is too big for
+  the gap between the two Active cards, shrink it with `shrink_ornament.py`, or cut it with
+  `--center`.
 
 - An ornament cut out of a textured line (lava, a stream, stones, a rope) leaves a box of
   repaired line round it. Such grounds are cut without `--center`: the ornament stays in
   `line.png` exactly as painted (ember13, ember20, nature10, nature12, nature16, nature17,
-  nature20, stone17, storm07, guild16, tide01).
+  nature20, stone17, storm07, guild16, tide01), and shrunk there where it is too big (above).
 - `--center-on-line` also for a medallion that sits on a stream's bank instead of on the
   stream (forest09, nature02).
 - An ornament painted off the middle is moved in the design itself (nature05:
