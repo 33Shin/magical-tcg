@@ -29,7 +29,8 @@ func use(g: Game, c: Card, ab: Dictionary, _target: Card) -> void:
 		return
 	var pick: Array = opts[0]
 	if g.human(p):
-		pick = opts[await g.choices.choose_option(ab.name, opts.map(func(o: Array) -> String: return o[0]))]
+		pick = opts[await g.choices.choose_option(ab.name, opts.map(func(o: Array) -> String: return o[0]),
+				opts.map(func(o: Array) -> String: return "sigil" if o[1] == "prize" else String(o[1])))]
 	var q: int = pick[2]
 	var d: Dictionary
 	match pick[1]:

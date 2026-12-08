@@ -91,8 +91,9 @@ func choose_cards(title: String, items: Array, need: int, least := -1, order := 
 
 
 ## Show the human a short list of named options and wait until one is picked. Returns
-## its index.
-func choose_option(title: String, labels: Array) -> int:
+## its index. `icons` names the small picture in front of each option (UiKit.item_icon);
+## an option past its end, or named "", has none.
+func choose_option(title: String, labels: Array, icons: Array = []) -> int:
 	if g.online and g.asking == 1:
 		return clampi(int((await g.netplay.take("c"))[1]), 0, labels.size() - 1)
 	if g.online and g.bot:
@@ -109,7 +110,7 @@ func choose_option(title: String, labels: Array) -> int:
 	g.controls.close_menu()
 	var items: Array = []
 	for i in labels.size():
-		items.append({"id": "opt:%d" % i, "text": String(labels[i]), "on": true})
+		items.append({"id": "opt:%d" % i, "text": String(labels[i]), "on": true, "icon": String(icons[i]) if i < icons.size() else ""})
 	var vs := g.get_viewport().get_visible_rect().size
 	g.hud.show_menu(title, items, Vector2(vs.x * 0.5 - 140.0, vs.y * 0.36), true)
 	g.refresh()

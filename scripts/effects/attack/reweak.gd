@@ -23,7 +23,9 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 		if g.human(x.p):
 			var labels: Array = all.map(func(k: String) -> String: return I18n.t(DB.elem_name(k)))
 			labels.append(I18n.t("Leave its Weakness"))
-			var k: int = await g.choices.choose_option(I18n.t("%s becomes weak to") % d.data.name, labels)
+			var icons: Array = all.map(func(k: String) -> String: return "elem:" + k)
+			icons.append("skip")
+			var k: int = await g.choices.choose_option(I18n.t("%s becomes weak to") % d.data.name, labels, icons)
 			if k >= all.size():
 				return
 			el = all[k]

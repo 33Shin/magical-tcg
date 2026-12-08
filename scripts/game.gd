@@ -126,6 +126,8 @@ var replay_stamp := ""
 var replay_result := {}
 var setup := false
 var over := false
+## The player left the battle from the menu (leave_battle).
+var _leaving := false
 var auto := false
 ## Quit when the game ends instead of starting another (a `--seed` run).
 var one_game := false
@@ -341,6 +343,8 @@ func _ready() -> void:
 			net.send(["quit"])
 		end_game(1, tr("You surrendered."))
 	)
+	hud.leave_pressed.connect(leave_battle.bind(false))
+	hud.exit_pressed.connect(leave_battle.bind(true))
 	hud.face_of = func(card: String) -> Texture2D:
 		if card == "#back":
 			return back_tex
@@ -720,12 +724,40 @@ func end_game(winner: int, why: String, title := "") -> void:
 		if bot:
 			get_tree().quit()
 			return
+	if _leaving:
+		# The player is already on the way out through the menu.
+		return
 	if one_game:
 		get_tree().quit()
 		return
 	Settings.in_battle = false
 	Engine.time_scale = Settings.time_scale()
 	# Cover the table before the scene is loaded again, so it never shows empty.
+	await cover()
+	get_tree().reload_current_scene()
+
+
+## Leave the battle from the menu, without playing it out: back to the title screen, or
+## out of the game altogether (`quit`). An online opponent is told, and wins.
+func leave_battle(quit: bool) -> void:
+	if _leaving:
+		return
+	_leaving = true
+	if online and not over:
+		net.send(["quit"])
+		net.send(["over"])
+	# Nothing more is played, and no end of game is shown.
+	over = true
+	Settings.in_battle = false
+	Engine.time_scale = Settings.time_scale()
+	if quit:
+		# A few frames for the word to reach an online opponent before the link goes.
+		for i in 6:
+			await get_tree().process_frame
+		get_tree().quit()
+		return
+	# The title screen, not the screen this battle was started from.
+	_resume = ""
 	await cover()
 	get_tree().reload_current_scene()
 
@@ -789,7 +821,7 @@ func first_toss() -> void:
 	var caller: int = seats()[rng.randi() % 2]
 	var heads := true
 	if human(caller) and not test_mode:
-		heads = await choices.choose_option(tr("Coin toss for the first turn: call it"), [tr("Heads"), tr("Tails")]) == 0
+		heads = await choices.choose_option(tr("Coin toss for the first turn: call it"), [tr("Heads"), tr("Tails")], ["coin:heads", "coin:tails"]) == 0
 	else:
 		heads = randi() % 2 == 0
 	var call_name := tr("Heads") if heads else tr("Tails")
@@ -859,8 +891,10 @@ func mulligans() -> void:
 	var n := most
 	if human(who):
 		var labels: Array = []
+		var icons: Array = []
 		for k in range(most, -1, -1):
 			labels.append(tr("Draw no extra card") if k == 0 else (tr("Draw 1 extra card") if k == 1 else tr("Draw %d extra cards") % k))
+			icons.append("skip" if k == 0 else "draw")
 		var more: int = took[1 - who] - took[who]
 		var title: String
 		if who == 0:
@@ -868,7 +902,7 @@ func mulligans() -> void:
 		else:
 			title = tr("You took %d more mulligan than the opponent") if more == 1 else tr("You took %d more mulligans than the opponent")
 		title = title % more
-		var skip: int = await choices.choose_option(title, labels)
+		var skip: int = await choices.choose_option(title, labels, icons)
 		n = most - skip
 	journal.note((tr("P%d draws %d extra card for the mulligans") if n == 1 else tr("P%d draws %d extra cards for the mulligans")) % [who, n])
 	for i in n:

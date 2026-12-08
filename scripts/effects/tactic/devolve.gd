@@ -17,7 +17,7 @@ func run(g: Game, p: int, c: Card, target: Card) -> void:
 	await g.wait(g.fx.projectile(c.position, target.position, DB.col(c.data.elem), 0.4, 2.2, 0.8))
 	var n := 1
 	if c.data.get("rank", "") == "choose" and target.under.size() > 1 and g.human(p):
-		var k: int = await g.choices.choose_option(I18n.t("Take off which cards?"), [I18n.t("The top Ascension card only"), I18n.t("Every Ascension card")])
+		var k: int = await g.choices.choose_option(I18n.t("Take off which cards?"), [I18n.t("The top Ascension card only"), I18n.t("Every Ascension card")], ["card", "cards"])
 		n = target.under.size() if k == 1 else 1
 	var to: String = c.data.get("to", "hand")
 	for i in n:
