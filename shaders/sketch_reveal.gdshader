@@ -19,6 +19,14 @@ float at(sampler2D tex, vec2 uv) {
 	return lum(texture(tex, uv).rgb);
 }
 
+// The node's modulate (its own and its parents'), so the picture fades with its screen.
+// Taken here because in fragment() COLOR is already multiplied by the picture itself.
+varying vec4 tint;
+
+void vertex() {
+	tint = COLOR;
+}
+
 void fragment() {
 	vec4 c = texture(TEXTURE, UV);
 	vec2 d = TEXTURE_PIXEL_SIZE * reach;
@@ -40,5 +48,5 @@ void fragment() {
 	float wob = (sin(UV.y * 23.0) * 0.6 + sin(UV.y * 61.0 + 1.3) * 0.4) * 0.006;
 	float front = mix(-2.0 * soft, 1.0 + 2.0 * soft, reveal);
 	float k = smoothstep(front - soft, front + soft, UV.x + wob);
-	COLOR = vec4(mix(c.rgb, sketch, k), c.a);
+	COLOR = vec4(mix(c.rgb, sketch, k), c.a) * tint;
 }

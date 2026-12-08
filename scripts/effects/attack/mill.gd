@@ -29,9 +29,11 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var n: int = have if g.P[q].deck.size() <= have else 0
 	if g.human(x.p):
 		var labels: Array = []
+		var icons: Array = []
 		for k in have + 1:
 			labels.append(str(k))
-		n = await g.choices.choose_option(I18n.t("Discard how many crystals?"), labels)
+			icons.append("skip" if k == 0 else "energy")
+		n = await g.choices.choose_option(I18n.t("Discard how many crystals?"), labels, icons)
 	if n <= 0:
 		return
 	await g.moves.discard_energy(a, n, op.get("elem", ""), x.p)

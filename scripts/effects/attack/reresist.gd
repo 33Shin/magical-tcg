@@ -16,7 +16,8 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	if op.get("elem", "") == "choose":
 		var all: Array = DB.ENERGY.keys().filter(func(k: String) -> bool: return k != "neutral")
 		if g.human(x.p):
-			el = all[await g.choices.choose_option(I18n.t("%s will resist") % a.data.name, all.map(func(k: String) -> String: return I18n.t(DB.elem_name(k))))]
+			el = all[await g.choices.choose_option(I18n.t("%s will resist") % a.data.name, all.map(func(k: String) -> String: return I18n.t(DB.elem_name(k))),
+					all.map(func(k: String) -> String: return "elem:" + k))]
 		elif not all.has(el):
 			return
 	a.resist_as = el

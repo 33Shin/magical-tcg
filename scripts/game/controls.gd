@@ -118,9 +118,9 @@ func open_menu(c: Card) -> void:
 		bound.append(g.faces[c.tool.data.name])
 	for e: Card in c.attached + c.charms:
 		bound.append(g.faces[e.data.name])
-	items.append({"id": "view", "kind": "action", "name": tr("Bound cards"), "text": "", "on": true, "cards": bound})
+	items.append({"id": "view", "kind": "action", "name": tr("View bound cards"), "text": "", "on": true, "cards": bound, "icon": "eye"})
 	if c.data.get("token", false):
-		items.append({"id": "discard", "kind": "action", "name": tr("Discard from play"), "text": "", "on": g.rules.can_act() and g.rules.creatures(0).size() > 1})
+		items.append({"id": "discard", "kind": "action", "name": tr("Discard from play"), "text": "", "on": g.rules.can_act() and g.rules.creatures(0).size() > 1, "icon": "trash"})
 	# Only the Vanguard withdraws; the Reserve creature to send in is picked after.
 	if is_active:
 		var cost := g.rules.retreat_cost(0)
@@ -128,7 +128,7 @@ func open_menu(c: Card) -> void:
 		var pips: Array = []
 		pips.resize(cost)
 		pips.fill("any")
-		items.append({"id": "retreat", "kind": "action", "name": tr("Withdraw"), "text": pay, "on": g.rules.can_retreat(0), "cost": pips})
+		items.append({"id": "retreat", "kind": "action", "name": tr("Withdraw"), "text": pay, "on": g.rules.can_retreat(0), "cost": pips, "icon": "withdraw"})
 	var at: Vector2 = g.cam.unproject_position(c.home[0]) + Vector2(110, -240)
 	g.hud.show_actions(c.data.name, tr("%d / %d HP") % [c.hp, c.max_hp], items, at, DB.col(c.data.elem))
 	g.refresh()

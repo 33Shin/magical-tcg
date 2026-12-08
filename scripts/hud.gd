@@ -15,6 +15,10 @@ signal pick_changed
 signal prize_pressed
 ## Surrender was confirmed in the settings window.
 signal surrender_pressed
+## Main menu was confirmed there: leave the battle for the title screen.
+signal leave_pressed
+## Exit was confirmed there: close the game.
+signal exit_pressed
 ## The language changed: the HUD has rewritten its own words, and the game should write
 ## the ones it gives the HUD (the phase, the main button) again.
 signal language_changed
@@ -25,7 +29,11 @@ const SETTINGS_FILE := "user://settings.cfg"
 var settings_btn: Button
 var settings: PanelContainer
 var _surrender_btn: Button
-var _surrender_armed := false
+var _leave_btn: Button
+var _exit_btn: Button
+## The menu button clicked once, which asks to be clicked again: "surrender", "leave",
+## "exit", or "" for none.
+var _armed := ""
 var _settings_shade: ColorRect
 var _settings_page: SettingsScreen
 var log_btn: Button
@@ -684,8 +692,9 @@ static func set_card_back(id: String) -> void:
 
 
 ## The Menu button in the top right corner and the window it opens: Settings (the same
-## page the title screen has, laid over the battle), and Surrender, which asks once more
-## before it gives the game away. The menu key (Esc) opens and closes it.
+## page the title screen has, laid over the battle), then Surrender, Main menu (leave the
+## battle for the title screen) and Exit (close the game), which each ask once more
+## before they give the game away. The menu key (Esc) opens and closes it.
 func _build_settings() -> void:
 	settings_btn = _mk_button("")
 	_word(settings_btn, "Menu") #i18n
@@ -734,22 +743,45 @@ func _build_settings() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var page_btn := _mk_button("")
 	_word(page_btn, "Settings") #i18n
+	_item_icon(page_btn, "cog")
 	page_btn.pressed.connect(_open_settings_page)
 	box.add_child(page_btn)
-	_surrender_btn = _mk_button("")
-	_surrender_btn.pressed.connect(func() -> void:
-		if not _surrender_armed:
-			_surrender_armed = true
-			_refresh_settings()
-			return
-		toggle_settings()
-		surrender_pressed.emit())
-	box.add_child(_surrender_btn)
+	_surrender_btn = _twice_button(box, "surrender", surrender_pressed, "flag")
+	_leave_btn = _twice_button(box, "leave", leave_pressed, "home")
+	_exit_btn = _twice_button(box, "exit", exit_pressed, "exit")
 	var close := _mk_button("")
 	_word(close, "Back to the game") #i18n
+	_item_icon(close, "play")
 	close.pressed.connect(toggle_settings)
 	box.add_child(close)
 	_refresh_settings()
+
+
+## A menu button that is clicked twice: the first click makes it ask (its words are
+## written by _refresh_settings), the second closes the menu and emits `done`.
+func _twice_button(box: Control, id: String, done: Signal, icon: String) -> Button:
+	var b := _mk_button("")
+	_item_icon(b, icon)
+	b.pressed.connect(func() -> void:
+		if _armed != id:
+			_armed = id
+			_refresh_settings()
+			return
+		toggle_settings()
+		done.emit())
+	box.add_child(b)
+	return b
+
+
+## Put the small picture `icon` (a Texture2D, or a name for UiKit.item_icon) in front
+## of a menu button's words. Nothing for null or "".
+func _item_icon(b: Button, icon: Variant) -> void:
+	var t: Texture2D = UiKit.item_icon(icon) if icon is String else icon
+	if t == null:
+		return
+	b.icon = t
+	b.add_theme_constant_override("icon_max_width", 26)
+	b.add_theme_constant_override("h_separation", 10)
 
 
 ## Write `english` on `node` (its tooltip if `tip`) in the language in use, and again
@@ -772,13 +804,15 @@ func _notification(what: int) -> void:
 
 
 func _refresh_settings() -> void:
-	_surrender_btn.text = tr("Really surrender? Click again") if _surrender_armed else tr("Surrender")
+	_surrender_btn.text = tr("Really surrender? Click again") if _armed == "surrender" else tr("Surrender")
+	_leave_btn.text = tr("Leave the battle? Click again") if _armed == "leave" else tr("Main menu")
+	_exit_btn.text = tr("Exit the game? Click again") if _armed == "exit" else tr("Exit")
 
 
 func toggle_settings() -> void:
 	settings.visible = not settings.visible
 	_settings_shade.visible = settings.visible
-	_surrender_armed = false
+	_armed = ""
 	_refresh_settings()
 
 
@@ -1088,7 +1122,8 @@ func _mk_tuck_button() -> Button:
 	return b
 
 
-## Pop-up list of actions. `items` are {id, text, on}; a click emits action_chosen(id).
+## Pop-up list of actions. `items` are {id, text, on} and may have `icon`, a small
+## picture in front of the words (see _item_icon); a click emits action_chosen(id).
 ## With `tuck` it is a choice the game waits for, and gets a button to put it aside.
 func show_menu(title: String, items: Array, at: Vector2, tuck := false) -> void:
 	hide_menu()
@@ -1111,6 +1146,7 @@ func show_menu(title: String, items: Array, at: Vector2, tuck := false) -> void:
 	for it: Dictionary in items:
 		var b := _mk_button(it.text)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_item_icon(b, it.get("icon"))
 		UiKit.enable(b, it.on)
 		var id: String = it.id
 		b.pressed.connect(func() -> void: action_chosen.emit(id))
@@ -1130,7 +1166,8 @@ const PAPER_INK := Color(0.1, 0.09, 0.08)
 ## The window for one of the player's creatures. `items` are its attacks and abilities
 ## in full, {id, kind: "attack" | "ability", name, cost, text, dmg, printed, chips, on,
 ## why, hot, cold}, and the plain things to do with it, {id, kind: "action",
-## name, text, on}. A click on one that is `on` emits action_chosen(id). A chip is
+## name, text, on}, with `icon` a small picture in front of its name. A click on one
+## that is `on` emits action_chosen(id). A chip is
 ## {text, col} and shows a coin with `coin`. `sub` goes beside the title.
 func show_actions(title: String, sub: String, items: Array, at: Vector2, tint: Color) -> void:
 	hide_menu()
@@ -1183,6 +1220,7 @@ func _action_button(it: Dictionary) -> Button:
 	b.custom_minimum_size.y = 44
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_item_icon(b, it.get("icon"))
 	b.tooltip_text = String(it.text).capitalize() if it.text != "" else ""
 	UiKit.enable(b, it.on)
 	var id: String = it.id
@@ -1216,7 +1254,7 @@ func _action_button(it: Dictionary) -> Button:
 		free.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	# Wide enough that the name never runs under the pictures.
 	var words := CardFace.title_font().get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
-	b.custom_minimum_size.x = words + side.get_combined_minimum_size().x + 18.0 + 14.0 + 24.0
+	b.custom_minimum_size.x = words + side.get_combined_minimum_size().x + 18.0 + 14.0 + 24.0 + (36.0 if b.icon != null else 0.0)
 	return b
 
 

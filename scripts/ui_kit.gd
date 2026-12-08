@@ -25,6 +25,29 @@ static var _art := {}
 static var _shader: Shader
 
 
+## The small picture in front of a menu item, by name: "elem:<element>" is that
+## element's Aether crystal, "coin:heads" and "coin:tails" a side of the coin, and any
+## other name the white icon art/ui/icon_<name>.png. Null for "" or a name with no picture.
+static func item_icon(name: String) -> Texture2D:
+	if name == "":
+		return null
+	if name.begins_with("elem:"):
+		return CardFace.energy_icon(name.substr(5), 52)
+	if name.begins_with("coin:"):
+		var key := "coin " + name
+		if not _tex.has(key):
+			var t: Texture2D = null
+			var gp := DB.disk_path("res://art/coin/%s.png" % name.substr(5))
+			if FileAccess.file_exists(gp):
+				var img := Image.load_from_file(gp)
+				if img != null:
+					img.resize(52, maxi(roundi(52.0 * img.get_height() / img.get_width()), 1), Image.INTERPOLATE_LANCZOS)
+					t = ImageTexture.create_from_image(img)
+			_tex[key] = t
+		return _tex[key]
+	return tex("icon_" + name)
+
+
 ## A picture from art/ui (name.png, or name.jpg for a painting with no see-through parts),
 ## scaled to `width` pixels wide (0 = as painted). Null without one.
 static func tex(name: String, width := 0) -> Texture2D:
