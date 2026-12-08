@@ -156,25 +156,25 @@ when the cards are translated.
 | English | Tiếng Việt |
 |---|---|
 | Ember / Tide / Grove | Hỏa / Thủy / Mộc |
-| Storm / Void / Stone | Lôi / Hư Không / Thạch |
-| Native / Raw | Bản Địa / Thô |
+| Storm / Void / Stone | Lôi / Hỗn Nguyên / Thạch |
+| Native / Raw | Vô Hệ / Thuần |
 | Creature | Linh Thú |
 | Tactic / Cantrip / Divine | Chiến Thuật / Tiểu Thuật / Thần Thuật |
 | Relic | Bảo Vật |
 | Domain | Lãnh Địa |
-| Crystal / Aether | Tinh Thể / Linh Khí |
+| Crystal / Aether | Linh Thạch / Linh Khí |
 | Base / Ascended / Exalted | Cơ Bản / Thăng Cấp / Tối Thượng |
 | Vanguard / Reserve | Tiên Phong / Dự Bị |
 | bind / withdraw | gắn / rút lui |
 | Weakness / Resistance | Điểm Yếu / Kháng Cự |
 | defeated / ascend / descend | bị hạ gục / thăng cấp / giáng cấp |
-| Sigil | Ấn Phù |
+| Sigil | Ấn Ký |
 | Afflictions | Dị Trạng |
 | Poisoned / Burned | Trúng Độc / Bỏng |
-| Asleep / Paralyzed / Confused | Ngủ / Tê Liệt / Hỗn Loạn |
+| Asleep / Paralyzed / Confused | Ngủ Mê / Tê Liệt / Loạn Trí |
 | Ability / Attack | Năng Lực / Đòn Đánh |
 | HP / damage | HP / sát thương |
-| Deck / Hand / the Ashes | Bộ Bài / bài trên tay / Tro Tàn |
+| Deck / Hand / the Ashes | bộ bài / bài trên tay / Tro Tàn |
 | Heads / Tails | Ngửa / Sấp |
 | You / the opponent | bạn / đối thủ |
 
