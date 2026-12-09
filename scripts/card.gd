@@ -78,6 +78,10 @@ var home: Array = []
 ## it cannot tilt through the cards packed closely either side of it.
 var calm := false
 var _lean_k := 1.0
+## Held on the mouse (GameControls): it leans into its movement further than a card
+## flying on its own, so a drag feels like swinging it. Eased, so letting go does not snap.
+var dragged := false
+var _drag_k := 0.0
 ## How far the card has eased into the float a card on the stack keeps up (0 to 1).
 var _float_k := 0.0
 
@@ -315,10 +319,16 @@ func _process(dt: float) -> void:
 		_lean_v = _lean_v.lerp(vel, 1.0 - exp(-dt * 12.0))
 		var lv := quaternion.inverse() * _lean_v
 		_lean_k = move_toward(_lean_k, 0.0 if calm else 1.0, dt * 10.0)
-		var k := 0.045 * smoothstep(0.1, 1.0, position.y) * _lean_k
-		lean.quaternion = Quaternion(Vector3.UP, clampf(lv.x * k, -0.5, 0.5)) * Quaternion(Vector3.RIGHT, clampf(-lv.y * k, -0.5, 0.5))
+		_drag_k = move_toward(_drag_k, 1.0 if dragged else 0.0, dt * 3.0)
+		var k := 0.045 * (1.0 + 1.2 * _drag_k) * smoothstep(0.1, 1.0, position.y) * _lean_k
+		var most := 0.5 + 0.3 * _drag_k
+		lean.quaternion = Quaternion(Vector3.UP, clampf(lv.x * k, -most, most)) * Quaternion(Vector3.RIGHT, clampf(-lv.y * k, -most, most))
 		# A card waiting on the stack floats, easing in as it arrives and out as it leaves.
+		var fk := _float_k
 		_float_k = move_toward(_float_k, 1.0 if zone == "stack" else 0.0, dt * 1.5)
+		# A foil there swings its finish as the hover preview does (shaders/card_foil.gdshader).
+		if finish != "" and _float_k != fk:
+			mesh_i.set_instance_shader_parameter("sway", smoothstep(0.0, 1.0, _float_k))
 		if _float_k > 0.0:
 			var f := float_xf(float_t())
 			var e := smoothstep(0.0, 1.0, _float_k)
