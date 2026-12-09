@@ -424,6 +424,7 @@ func _press(twice := false) -> void:
 		if g.rules.playable(c):
 			g.drag = c
 			c.calm = false
+			c.dragged = true
 			c.set_glow(Game.COL_PLAY, 1.3)
 			g.hover_hand = -1
 			g.table.layout_hand(0, 0.2)
@@ -459,6 +460,7 @@ func _release() -> void:
 		return
 	var c := g.drag
 	g.drag = null
+	c.dragged = false
 	drag_ready = false
 	c.set_hot(false)
 	if g.drop_t != null:

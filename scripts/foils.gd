@@ -202,8 +202,8 @@ static func apply(m: ShaderMaterial, card: String, finish: String, face: Texture
 			m.set_shader_parameter(k, Vector4(r.position.x / sz.x, r.position.y / sz.y, r.size.x / sz.x, r.size.y / sz.y))
 	m.set_shader_parameter("dark_ink", lay.get("dark_ink", d.get("type", "") == "tactic"))
 	m.set_shader_parameter("elem_col", col)
-	# The crest: the element's emblem, or a Divine Tactic's own.
-	var crest: Texture2D = CardFace.energy_icon(elem, 160) if elem != "" else (CardFace.divine_emblem() if d.get("kind", "") == "divine" else null)
+	# The crest: the element's emblem, or on a Divine Tactic the Tactic icon (art/ui/icon_tactic.png).
+	var crest: Texture2D = CardFace.energy_icon(elem, 160) if elem != "" else (UiKit.tex("icon_tactic") if d.get("kind", "") == "divine" else null)
 	m.set_shader_parameter("crest_tex", crest)
 	m.set_shader_parameter("elem_crest", look.elem_crest and crest != null)
 	var star: Array = STAR.get(elem, [6, 2])

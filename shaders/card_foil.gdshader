@@ -20,6 +20,9 @@ instance uniform vec3 burn = vec3(1.0, 0.45, 0.1);
 // strong tilt) and how fast (radians a second: 0.25 goes round in about 25 seconds).
 uniform float drift = 0.12;
 uniform float drift_speed = 0.25;
+// A card waiting on the stack is shown off like the hover preview (hud.gd): 1 swings the
+// eye round it exactly as the preview's `look` swings, so the two finishes move alike.
+instance uniform float sway = 0.0;
 
 varying vec3 mpos;
 varying vec3 cam_m;
@@ -32,6 +35,10 @@ void vertex() {
 	float ph = at.x * 1.7 + at.z * 2.3;
 	float s = TIME * drift_speed;
 	cam_m.xy += vec2(sin(s + ph), sin(s * 0.77 + ph * 1.3 + 1.0)) * drift * length(cam_m);
+	if (sway > 0.0) {
+		vec2 look = vec2(sin(TIME * 0.8) * 0.25, 0.08 + sin(TIME * 0.57) * 0.22);
+		cam_m = mix(cam_m, normalize(vec3(look, 1.0)) * length(cam_m), sway);
+	}
 }
 
 // The scene's tone curve backwards, as in card.gdshader.
