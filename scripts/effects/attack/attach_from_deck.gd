@@ -43,7 +43,7 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var e := g.rules.make_card(d, p)
 	e.snap(g.rules.deck_top(p), Card.FLAT_DOWN, Game.PILE_S)
 	g.table.update_deck(p)
-	g.sfx("draw", -4.0, 0.7)
+	Sfx.play("energy_fetch")
 	# Not the Energy played from the hand this turn.
 	var played: bool = pl.energy_played
 	g.journal.note(I18n.t("P%d binds %s to %s") % [p, d.name, onto.data.name])

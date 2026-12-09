@@ -47,6 +47,7 @@ func _ready() -> void:
 	btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	btn.add_theme_font_override("font", CardFace.title_font())
 	btn.add_theme_font_size_override("font_size", 22)
+	UiKit.sound(btn, "ui_back")
 	btn.pressed.connect(func() -> void: cancelled.emit())
 	vb.add_child(btn)
 
@@ -62,6 +63,7 @@ func _label(parent: Node, fsize: int, col: Color) -> Label:
 
 
 func say(title: String, text: String, button := "") -> void:
+	Sfx.play("net_fail" if button == tr("Back") else "net_status")
 	title_lbl.text = title
 	text_lbl.text = text
 	btn.text = button if button != "" else tr("Cancel")

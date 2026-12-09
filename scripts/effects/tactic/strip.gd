@@ -28,7 +28,7 @@ func run(g: Game, p: int, c: Card, target: Card) -> void:
 			target.attached.erase(e)
 			g.journal.note(I18n.t("%s is discarded from %s") % [e.data.name, target.data.name])
 			g.moves.to_grave(e)
-			g.sfx("tap", -8.0, 0.9)
+			Sfx.play("energy_discard")
 		g.table.layout_field(target.owner_id, 0.25)
 		return
 	await g.moves.discard_energy(target, n, "", p)

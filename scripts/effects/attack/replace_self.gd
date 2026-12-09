@@ -26,7 +26,7 @@ func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 	d.was = a.data.get("was", a.data.name)
 	g.journal.note(I18n.t("%s becomes a copy of %s") % [a.data.name, d.name])
 	var col: Color = DB.col(d.elem)
-	g.sfx("cast", -4.0)
+	Sfx.play("transform")
 	a.flash(Color.WHITE, 0.7)
 	g.fx.shockwave(a.position, col, 1.8, 0.55)
 	a.become(d, g.faces[d.name])

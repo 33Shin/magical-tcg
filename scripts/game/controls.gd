@@ -38,6 +38,7 @@ func on_prize_pressed() -> void:
 
 func on_main_pressed() -> void:
 	if g.phase == "wound":
+		Sfx.play("counters_done")
 		g.wound_done.emit()
 		return
 	if g.phase == "choose":
@@ -49,6 +50,7 @@ func on_main_pressed() -> void:
 		return
 	close_menu()
 	g.hud.hide_cards()
+	Sfx.play("end_turn")
 	g.turn_done.emit()
 
 
@@ -106,7 +108,7 @@ func open_menu(c: Card) -> void:
 	g.sel = c
 	c.armed = true
 	g.table.layout_field(0, 0.22)
-	g.sfx("hover", -8.0, 0.8)
+	Sfx.play("creature_select")
 	var items: Array = []
 	var is_active: bool = c == g.P[0].active
 	var ab: Dictionary = c.data.get("ability", {})
@@ -209,6 +211,7 @@ func unhandled_input(e: InputEvent) -> void:
 		if g.phase == "wound":
 			g.wound_done.emit()
 		elif g.phase == "target":
+			Sfx.play("target_cancel")
 			g.target_chosen.emit(null)
 		elif g.sel != null:
 			close_menu()
@@ -327,7 +330,7 @@ func _update_hover() -> void:
 	if hh != g.hover_hand:
 		g.hover_hand = hh
 		if hh >= 0:
-			g.sfx("hover", -14.0)
+			Sfx.play("hand_hover")
 		else:
 			g.hand_peek = false
 		g.table.layout_hand(0, 0.14)
@@ -402,9 +405,11 @@ func _press(twice := false) -> void:
 	close_menu()
 	if g.phase == "target":
 		if g.hover != null and g.target_opts.has(g.hover):
+			Sfx.play("target_pick")
 			g.target_chosen.emit(g.hover)
 	elif g.phase == "promote":
 		if g.hover != null and g.P[0].bench.has(g.hover):
+			Sfx.play("bench_pick")
 			g.target_chosen.emit(g.hover)
 	elif g.phase == "prize":
 		var pz := _prize_at_mouse()
@@ -425,6 +430,7 @@ func _press(twice := false) -> void:
 			g.drag = c
 			c.calm = false
 			c.dragged = true
+			Sfx.play("card_lift")
 			c.set_glow(Game.COL_PLAY, 1.3)
 			g.hover_hand = -1
 			g.table.layout_hand(0, 0.2)
@@ -472,6 +478,7 @@ func _release() -> void:
 		# Dropping straight onto a creature picks it as the target.
 		g.moves.play_card(0, c, g.rules.creature_of(_field_at_mouse()))
 	else:
+		Sfx.play("card_return")
 		g.table.layout_hand(0, 0.25)
 		g.refresh()
 
@@ -508,7 +515,7 @@ func _wound_take() -> void:
 	_held_dist = d * 0.55
 	_held_s_to = _held_s * 1.25 * 0.55
 	_wound_step(0.0)
-	g.sfx("tap", -8.0, 1.4)
+	Sfx.play("counter_lift")
 	g.refresh()
 
 
@@ -529,7 +536,7 @@ func _wound_step(dt: float) -> void:
 		g.drop_t = aim
 		Card.light_counter(_held, 1.0 if aim != null else 0.0, 1.0)
 		if aim != null:
-			g.sfx("hover", -12.0, 1.2)
+			Sfx.play("counter_aim")
 
 
 ## Let go of the held counter: onto the lit creature under the mouse it moves the
@@ -559,7 +566,7 @@ func wound_drop(back := false) -> void:
 			g.fx.burst(dest.dmg_disc.global_position, Color(1.0, 0.45, 0.3), 16, 2.0, false, 0.45, 0.07)
 			dest.flash(Color(1.0, 0.35, 0.3), 0.35)
 			dest.punch(0.06))
-	g.sfx("tap", -5.0 if ok else -10.0, 1.0 if ok else 0.8)
+	Sfx.play("counter_drop" if ok else "counter_return")
 	if ok:
 		g.wound.moved.call(from, to)
 	g.refresh()
@@ -588,7 +595,7 @@ func process(dt: float) -> void:
 			# a card bound to a creature, or Ascending one, into a bigger seal of its art.
 			if g.drag.data.type == "energy" or DB.seals(g.drag.data):
 				g.drag.set_orb(ready)
-				g.sfx("cast", -13.0, 1.7 if ready else 1.3)
+				Sfx.play("orb_form" if ready else "orb_unform")
 				if ready:
 					g.fx.burst(g.drag.position, DB.col(g.drag.data.elem), 14, 1.4, false, 0.4, 0.05)
 		var m := g.mouse_pos
@@ -606,7 +613,7 @@ func process(dt: float) -> void:
 			g.drop_t = aim
 			if aim != null:
 				aim.set_hot(true)
-				g.sfx("hover", -12.0, 1.2)
+				Sfx.play("drag_aim")
 			g.refresh()
 		# A stiff, critically damped spring: the card trails the cursor slightly and
 		# leans with its speed (see Card._process), then keeps that momentum on release.

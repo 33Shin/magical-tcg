@@ -98,7 +98,7 @@ func swap_active(p: int, b: Card) -> void:
 	a.marks = {}
 	g.status.cure(a)
 	g.table.reface(a)
-	g.sfx("swing", -8.0, 0.8)
+	Sfx.play("switch_active")
 	g.table.layout_field(p, 0.4)
 	g.refresh()
 	await g.wait(0.55)
@@ -165,7 +165,7 @@ func retreat(p: int, b: Card) -> void:
 		a.attached.erase(e)
 		paid += DB.provides(e.data).size()
 		g.moves.to_grave(e)
-		g.sfx("tap", -8.0, 0.9)
+		Sfx.play("retreat_pay")
 		g.table.layout_field(p, 0.2)
 		await g.wait(0.12)
 	g.journal.note(tr("P%d withdraws %s") % [p, a.data.name], a)
@@ -196,7 +196,7 @@ func use_ability(c: Card) -> void:
 	g.busy += 1
 	c.ability_used = not ab.get("repeat", false)
 	g.journal.note(tr("%s uses its ability %s") % [c.data.name, ab.name], c)
-	g.sfx("cast", -6.0, 1.2)
+	Sfx.play("ability_use")
 	c.flash(col.lerp(Color.WHITE, 0.4), 0.5)
 	c.punch(0.14)
 	g.fx.number(c.position + Vector3(0, 0.9, 0), ab.name, col.lightened(0.45))
@@ -204,6 +204,7 @@ func use_ability(c: Card) -> void:
 	g.refresh()
 	await g.wait(0.45)
 	if ab.get("flip", false) and not await g.choices.flip(c):
+		Sfx.play("no_effect")
 		g.fx.number(c.position + Vector3(0, 0.6, 0), tr("No effect"), Color(0.8, 0.8, 0.85))
 	else:
 		await eff.use(g, c, ab, target)
@@ -228,6 +229,7 @@ func attack(p: int, idx: int) -> void:
 	g.controls.close_menu()
 	g.table.layout_field(p, 0.2, a)
 	g.refresh()
+	Sfx.play("attack_declare")
 	g.fx.number(a.position + Vector3(0, 0.9, 0), atk.name, (DB.col(a.data.elem) as Color).lightened(0.45))
 	await g.wait(0.3)
 	var ec: Dictionary = atk.get("extra_cost", {})
@@ -239,7 +241,7 @@ func attack(p: int, idx: int) -> void:
 		var clear := await g.choices.flip(a)
 		if not clear:
 			g.journal.note(tr("%s is confused and hurts itself") % a.data.name, a)
-			g.sfx("hit", -3.0)
+			Sfx.play("confused_self_hit")
 			g.status.deal(a, 30)
 			await g.wait(0.6)
 			await check_ko()
@@ -247,6 +249,7 @@ func attack(p: int, idx: int) -> void:
 			return
 	if a.marks.has("blind") and not await g.choices.flip(a):
 		g.journal.note(tr("%s is blinded and its attack fails") % a.data.name, a)
+		Sfx.play("blinded")
 		g.fx.number(a.position + Vector3(0, 0.6, 0), tr("Blinded"), Color(0.8, 0.8, 0.85))
 		await g.wait(0.6)
 		g.phase = prev
@@ -268,6 +271,7 @@ func attack(p: int, idx: int) -> void:
 	var hit: bool = x.hit
 	if not hit:
 		g.journal.note(tr("%s uses %s, but it fails") % [a.data.name, atk.name], a)
+		Sfx.play("attack_missed")
 		g.fx.number(a.position + Vector3(0, 0.6, 0), tr("Missed"), Color(0.8, 0.8, 0.85))
 		await g.wait(0.6)
 		g.phase = prev
@@ -278,8 +282,10 @@ func attack(p: int, idx: int) -> void:
 	g.journal.note(tr("%s uses %s on %s for %d%s%s (%d hp left)") % [a.data.name, atk.name, d.data.name, dmg, " " + tr("WEAK") if weak else "", " " + tr("RESIST") if r[2] else "", d.hp - dmg], a, d)
 	await strike(a, d, dmg, weak and dmg > 0)
 	if base > 0 and dmg == 0 and not x.pierce and (d.shield or d.marks.has("veil") or d.marks.has("harden")):
+		Sfx.play("blocked")
 		g.fx.number(d.position + Vector3(0, 0.6, 0), tr("Blocked"), Color(0.7, 0.9, 1.0))
 	elif r[2]:
+		Sfx.play("resisted")
 		g.fx.number(d.position + Vector3(0, 0.35, 0), tr("Resisted"), Color(0.8, 0.85, 0.95))
 	x.dmg = dmg
 	d.last_hit = dmg
@@ -288,6 +294,7 @@ func attack(p: int, idx: int) -> void:
 		await g.rules.tell("after_hit", x)
 	if dmg > 0 and d.hp <= 0 and d.marks.has("bond") and a.hp > 0:
 		g.journal.note(tr("%s is dragged down with %s") % [a.data.name, d.data.name], a)
+		Sfx.play("bond_drag")
 		g.fx.number(a.position + Vector3(0, 0.6, 0), tr("Bond"), DB.col(d.data.elem))
 		g.status.deal(a, a.hp, true)
 		await g.wait(0.4)
@@ -322,7 +329,7 @@ func strike(a: Card, d: Card, dmg: int, weak: bool) -> void:
 	# anticipation: rear back and rise
 	a.move(home - dir * 0.65 + Vector3(0, 0.6, 0), q, s * 1.12, 0.24, Vector3.ZERO, Tween.TRANS_CUBIC, Tween.EASE_OUT)
 	await g.wait(0.27)
-	g.sfx("swing", -6.0)
+	Sfx.play("attack_lunge")
 	var hit := tgt - dir * 1.95 + Vector3(0, 0.25, 0)
 	a.move(hit, q, s * 1.12, 0.09, Vector3.ZERO, Tween.TRANS_QUAD, Tween.EASE_IN)
 	await g.wait(0.09)
@@ -333,7 +340,7 @@ func strike(a: Card, d: Card, dmg: int, weak: bool) -> void:
 		g.fx.shockwave(tgt, Color.WHITE, 2.6, 0.5)
 		g.fx.light(tgt, col, 7.0, 0.6)
 	g.table.shake(0.3 + 0.2 * power)
-	g.sfx("blast" if weak else "hit", -1.0)
+	Sfx.play("attack_hit_weak" if weak else "attack_hit")
 	g.status.deal(d, dmg, weak)
 	var shove := dir * (3.0 + 1.5 * power) + Vector3(0, 1.5, 0)
 	d.kick(shove)
@@ -394,7 +401,7 @@ func knock_out(c: Card) -> void:
 	c.charms = []
 	g.fx.burst(c.position + Vector3(0, 0.15, 0), col.lerp(Color(1.0, 0.6, 0.2), 0.5), 44, 2.4, false, 1.1, 0.18, Vector3(0, 3.5, 0))
 	c.dissolve(0.75)
-	g.sfx("die", -3.0)
+	Sfx.play("knock_out")
 	for e: Card in loose:
 		g.moves.to_grave(e)
 	await g.wait(0.8)
@@ -403,6 +410,7 @@ func knock_out(c: Card) -> void:
 	g.table.printed(c)
 	g.P[p].grave.append(c)
 	c.undissolve(0.4)
+	Sfx.play("ko_to_ashes")
 
 
 ## Player `p` takes `n` Prize cards into their hand. The AI takes them at random. For
@@ -437,7 +445,7 @@ func take_prizes(p: int, n: int) -> void:
 		g.refresh()
 		# The player sees which card it was; the opponent's stays face down.
 		g.journal.note(tr("P%d breaks a Sigil, %d left") % [p, pl.prizes.size()], c if p == 0 else "#back1")
-		g.sfx("draw", -4.0, 0.85)
+		Sfx.play("sigil_break")
 		c.flash(gold, 0.5)
 		if c.position.y < 1.0:
 			g.fx.shockwave(c.position, gold, 1.5, 0.55)
@@ -476,7 +484,7 @@ func _pick_sigils(q: int, n: int, title: String, keep: bool, note := "", show :=
 	g.prize_need = n
 	g.prize_sel = []
 	prize_row = g.P[q].prizes.duplicate()
-	g.sfx("draw", -5.0, 0.85)
+	Sfx.play("sigil_window")
 	_prize_window(true, title, note)
 	for c: Card in prize_row:
 		var s := _prize_slot(c.spot)
@@ -495,7 +503,7 @@ func _pick_sigils(q: int, n: int, title: String, keep: bool, note := "", show :=
 	if show and not taken.is_empty():
 		prize_shown = taken[0]
 		var s := _prize_slot(prize_shown.spot)
-		g.sfx("draw", -6.0, 1.15)
+		Sfx.play("sigil_peek")
 		prize_shown.move(s[0], g.cam_q, s[2], 0.45, Vector3.ZERO, Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
 		g.hud.prize_looking()
 		g.refresh()
@@ -616,7 +624,7 @@ func toggle_prize(c: Card) -> void:
 	else:
 		c.nudge()
 		return
-	g.sfx("hover", -8.0, 1.1)
+	Sfx.play("sigil_pick")
 	g.refresh()
 
 
@@ -636,7 +644,7 @@ func promote(p: int) -> void:
 	pl.bench.erase(c)
 	pl.active = c
 	c.zone = "active"
-	g.sfx("land", -5.0)
+	Sfx.play("promote")
 	g.table.layout_field(p, 0.4)
 	g.refresh()
 	await g.wait(0.6)

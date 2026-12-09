@@ -14,7 +14,7 @@ func run(g: Game, p: int, c: Card, _target: Card) -> void:
 		g.fx.projectile(c.position, u.position, col, 0.42, 2.6, 0.6)
 		await g.wait(0.07)
 	await g.wait(0.36)
-	g.sfx("blast", -1.0)
+	Sfx.play("rain_hit")
 	g.table.shake(0.6)
 	for u: Card in foes:
 		g.fx.impact(u.position, col, 0.9)

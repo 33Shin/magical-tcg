@@ -44,7 +44,7 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var c := g.rules.make_card(d, p)
 	c.snap(g.rules.deck_top(p), Card.FLAT_DOWN, Game.PILE_S)
 	g.table.update_deck(p)
-	g.sfx("draw", -4.0, 0.7)
+	Sfx.play("deck_call")
 	await g.moves.place_basic(p, c)
 	await g.table.shuffle_anim(p)
 

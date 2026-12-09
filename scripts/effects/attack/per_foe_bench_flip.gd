@@ -16,6 +16,7 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 			return
 		if res[i]:
 			g.journal.note(I18n.t("%s takes %d in the Reserve") % [u.data.name, int(op.n)])
+			Sfx.play("bench_hit")
 			g.status.bench_hit(u, int(op.n))
 			await g.wait(0.3)
 		else:
@@ -23,7 +24,7 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var back := int(op.get("recoil", 0)) * tails
 	if back > 0 and a.hp > 0:
 		g.journal.note(I18n.t("%s does %d damage to itself") % [a.data.name, back])
-		g.sfx("hit", -6.0)
+		Sfx.play("recoil")
 		g.status.deal(a, back)
 		await g.wait(0.4)
 

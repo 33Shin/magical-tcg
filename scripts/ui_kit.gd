@@ -212,6 +212,7 @@ static func rise(c: Control, delay := 0.0, dy := 22.0, dur := 0.34) -> void:
 static func shake(c: Control) -> void:
 	if not c.is_inside_tree() or (c.has_meta("tw_shake") and is_instance_valid(c.get_meta("tw_shake")) and (c.get_meta("tw_shake") as Tween).is_running()):
 		return
+	Sfx.play("ui_error")
 	var home := c.position.x
 	var tw := c.create_tween()
 	for dx: float in [8.0, -7.0, 5.0, -3.0, 0.0]:
@@ -305,6 +306,7 @@ static func button(text: String, fsize := 19, gold := false, toggle := false) ->
 	fill(b, bg, PAD, true)
 	b.set_meta("bg", bg)
 	centre(b)
+	sound(b)
 	b.mouse_entered.connect(func() -> void:
 		if not b.disabled:
 			glide(bg, {"lit": 1.0})
@@ -319,6 +321,34 @@ static func button(text: String, fsize := 19, gold := false, toggle := false) ->
 	return b
 
 
+## The menu sounds of a button: a soft tick under the mouse, and on a press the cue in
+## its "cue" meta (ui_click, or ui_toggle_on / ui_toggle_off for a toggle). Set the meta
+## to "" where the press plays a sound of its own, or to another cue (ui_back, ui_tab).
+## Only a press by the player sounds: a toggle set from code emits `toggled`, not `pressed`.
+static func sound(b: BaseButton, cue := "ui_click") -> void:
+	if not b.has_meta("cue"):
+		b.set_meta("cue", cue)
+	b.mouse_entered.connect(func() -> void:
+		if not b.disabled:
+			Sfx.play("ui_hover"))
+	b.pressed.connect(func() -> void:
+		var c := String(b.get_meta("cue", ""))
+		if c == "ui_click" and b.toggle_mode:
+			c = "ui_toggle_on" if b.button_pressed else "ui_toggle_off"
+		if c != "":
+			Sfx.play(c))
+
+
+## The sounds of a drop-down: a tick under the mouse, one as its list opens, one as an
+## item is chosen from it.
+static func drop_sound(p: OptionButton) -> void:
+	p.mouse_entered.connect(func() -> void:
+		if not p.disabled:
+			Sfx.play("ui_hover"))
+	p.pressed.connect(func() -> void: Sfx.play("ui_dropdown"))
+	p.get_popup().id_pressed.connect(func(_id: int) -> void: Sfx.play("ui_select"))
+
+
 ## The Back button every screen that can be left has, in its top left corner: an arrow
 ## and "Back". Put it first in the screen's top row.
 static func back_button(on_press: Callable, tip := "") -> Button:
@@ -330,6 +360,7 @@ static func back_button(on_press: Callable, tip := "") -> Button:
 	b.add_theme_color_override("icon_normal_color", INK)
 	b.add_theme_color_override("icon_hover_color", Color.WHITE)
 	b.add_theme_color_override("icon_pressed_color", Color.WHITE)
+	b.set_meta("cue", "ui_back")
 	b.pressed.connect(on_press)
 	return b
 
@@ -381,6 +412,7 @@ static func plate_button(text: String, plate: String, plate_on: String, size: Ve
 		b.toggled.connect(func(now: bool) -> void:
 			on.visible = now
 			bg.visible = not now)
+	sound(b, "ui_tab" if plate_on != "" else "ui_click")
 	b.mouse_entered.connect(func() -> void:
 		if not b.disabled:
 			tween(b, "modulate", Color(1.12, 1.1, 1.04), 0.12))
@@ -415,6 +447,7 @@ static func painted_picker(w: float, fsize := 18) -> OptionButton:
 	pop_up.add_theme_color_override("font_hover_color", Color(0.3, 0.16, 0.02))
 	pop_up.add_theme_stylebox_override("panel", flat(Color(0.97, 0.93, 0.83, 0.99), Color(0.78, 0.58, 0.2), 10, 2, 6))
 	pop_up.add_theme_stylebox_override("hover", flat(Color(0.93, 0.76, 0.38, 0.45), Color(0, 0, 0, 0), 6, 0, 4))
+	drop_sound(p)
 	p.mouse_entered.connect(func() -> void:
 		if not p.disabled:
 			tween(p, "modulate", Color(1.06, 1.05, 1.0), 0.12))
@@ -440,6 +473,7 @@ static func painted_back(on_press: Callable, tip := "") -> Button:
 	for st: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		b.add_theme_stylebox_override(st, room)
 	b.tooltip_text = tip if tip != "" else I18n.t("Go back")
+	b.set_meta("cue", "ui_back")
 	b.pressed.connect(on_press)
 	return b
 
@@ -482,6 +516,7 @@ static func edit(placeholder: String, fsize: int, title := true) -> LineEdit:
 	e.add_theme_stylebox_override("normal", flat(Color(0.02, 0.03, 0.06, 0.7), Color(0.72, 0.82, 1.0, 0.2), 10, 1, 10))
 	e.add_theme_stylebox_override("focus", flat(Color(0.02, 0.03, 0.06, 0.9), GOLD, 10, 1, 10))
 	e.add_theme_stylebox_override("read_only", flat(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 10, 0, 10))
+	e.text_changed.connect(func(_t: String) -> void: Sfx.play("ui_type"))
 	return e
 
 
@@ -504,6 +539,7 @@ static func picker(fsize := 19) -> OptionButton:
 	pop_up.add_theme_font_size_override("font_size", fsize)
 	pop_up.add_theme_stylebox_override("panel", flat(Color(0.035, 0.045, 0.09, 0.98), Color(0.72, 0.82, 1.0, 0.3), 10, 1, 6))
 	pop_up.add_theme_stylebox_override("hover", flat(Color(1.0, 0.85, 0.5, 0.2), Color(0, 0, 0, 0), 6, 0, 4))
+	drop_sound(p)
 	return p
 
 
@@ -715,6 +751,7 @@ static func window(root: Control, width: float, on_miss := Callable()) -> Array:
 	var vb := panel(mid, width, false, 30)
 	vb.add_theme_constant_override("separation", 14)
 	(vb.get_parent() as Control).mouse_filter = Control.MOUSE_FILTER_STOP
+	Sfx.play("ui_popup")
 	appear(dim, 0.0, 0.15)
 	appear(vb.get_parent(), 0.0, 0.15)
 	pop(vb.get_parent(), 0.94, 0.22)

@@ -92,6 +92,7 @@ func _ready() -> void:
 	_deck_btn.pressed.connect(_open_decks)
 	mine.add_child(_deck_btn)
 	var art_btn := Button.new()
+	UiKit.sound(art_btn)
 	art_btn.focus_mode = Control.FOCUS_NONE
 	art_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	art_btn.tooltip_text = tr("Choose another deck")
@@ -147,6 +148,7 @@ func _ready() -> void:
 	ground_pick.item_selected.connect(func(i: int) -> void: ground_id = ground_pick.get_item_metadata(i))
 	host.add_child(ground_pick)
 	var host_btn := _main_button(tr("Host"))
+	host_btn.set_meta("cue", "online_host")
 	host_btn.pressed.connect(func() -> void: _go("host"))
 	host.add_child(host_btn)
 
@@ -175,9 +177,11 @@ func _ready() -> void:
 	_addr.add_theme_stylebox_override("focus", lit)
 	if FileAccess.file_exists(DeckSelect.LAST_HOST):
 		_addr.text = FileAccess.get_file_as_string(DeckSelect.LAST_HOST).strip_edges()
+	_addr.text_changed.connect(func(_t: String) -> void: Sfx.play("ui_type"))
 	_addr.text_submitted.connect(func(_t: String) -> void: _go("join"))
 	join.add_child(_addr)
 	var join_btn := _main_button(tr("Join"))
+	join_btn.set_meta("cue", "online_join")
 	join_btn.pressed.connect(func() -> void: _go("join"))
 	join.add_child(join_btn)
 
@@ -313,6 +317,7 @@ func _go(action: String) -> void:
 	var addr := _addr.text.strip_edges()
 	if action == "join":
 		if addr == "":
+			Sfx.play("ui_error")
 			_addr.grab_focus()
 			return
 		var hf := FileAccess.open(DeckSelect.LAST_HOST, FileAccess.WRITE)

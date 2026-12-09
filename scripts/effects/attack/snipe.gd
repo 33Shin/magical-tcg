@@ -36,7 +36,7 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 			g.status.deal(t, int(op.n))
 		else:
 			g.status.bench_hit(t, int(op.n))
-		g.sfx("hit", -4.0)
+		Sfx.play("snipe_hit")
 		await g.wait(0.3)
 
 

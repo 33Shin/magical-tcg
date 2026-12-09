@@ -6,6 +6,7 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var a: Card = x.a
 	if a.hp > 0 and not await g.choices.flip(a):
 		g.journal.note(I18n.t("%s hurts itself for %d") % [a.data.name, int(op.n)])
+		Sfx.play("recoil")
 		g.status.deal(a, int(op.n))
 		await g.wait(0.3)
 

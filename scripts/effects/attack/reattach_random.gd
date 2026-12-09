@@ -18,7 +18,7 @@ func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 		t.attached.append(e)
 		e.host = t
 	g.journal.note(I18n.t("P%d's %d crystals are scattered at random among their creatures") % [p, all.size()])
-	g.sfx("swing", -6.0, 1.2)
+	Sfx.play("energy_scatter")
 	g.table.layout_field(p, 0.45)
 	for u: Card in us:
 		u.punch(0.1)

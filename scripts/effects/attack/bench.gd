@@ -23,5 +23,5 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	for u: Card in hitlist:
 		g.status.bench_hit(u, int(op.n))
 	if not hitlist.is_empty():
-		g.sfx("hit", -5.0, 1.2)
+		Sfx.play("bench_splash")
 		await g.wait(0.4)

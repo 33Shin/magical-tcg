@@ -109,6 +109,7 @@ func _ready() -> void:
 	title.custom_minimum_size.x = 130
 	for k: Array in [["", tr("All")], ["mine", tr("Yours")], ["made", tr("Ready-made")]]:
 		var b := UiKit.button(k[1], 18, false, true)
+		b.set_meta("cue", "ui_tab")
 		var id: String = k[0]
 		b.pressed.connect(func() -> void:
 			f_kind = id
@@ -142,21 +143,25 @@ func _ready() -> void:
 	edit_btn = UiKit.button(tr("Edit deck"), 20)
 	edit_btn.icon = UiKit.tex("icon_edit")
 	edit_btn.custom_minimum_size.x = 190
+	edit_btn.set_meta("cue", "deck_open")
 	edit_btn.pressed.connect(func() -> void: chosen.emit("edit", deck.id, foe_id))
 	acts.add_child(edit_btn)
 	copy_btn = UiKit.button(tr("Copy"), 20)
 	copy_btn.icon = UiKit.tex("icon_copy")
 	copy_btn.custom_minimum_size.x = 140
 	copy_btn.tooltip_text = tr("Make your own copy of this deck, which you can change")
+	copy_btn.set_meta("cue", "deck_copy")
 	copy_btn.pressed.connect(_on_copy)
 	acts.add_child(copy_btn)
 	del_btn = UiKit.button(tr("Delete"), 20)
 	del_btn.icon = UiKit.tex("icon_trash")
 	del_btn.custom_minimum_size.x = 150
+	del_btn.set_meta("cue", "")
 	del_btn.pressed.connect(_on_delete)
 	acts.add_child(del_btn)
 	active_btn = UiKit.button(tr("Set active"), 20)
 	active_btn.custom_minimum_size.x = 170
+	active_btn.set_meta("cue", "deck_set_active")
 	active_btn.pressed.connect(func() -> void: _make_active(deck))
 	active_btn.visible = not for_online
 	acts.add_child(active_btn)
@@ -242,6 +247,7 @@ func _ready() -> void:
 			UiKit.paint(bx, {"tex": _back_tex}))
 	battle_btn = UiKit.button(tr("Use this deck") if for_online else tr("Battle"), 32 if for_online else 36, true)
 	battle_btn.custom_minimum_size.y = 76
+	battle_btn.set_meta("cue", "deck_confirm" if for_online else "battle_start")
 	battle_btn.pressed.connect(func() -> void:
 		if for_online:
 			if Decks.legal(deck):
@@ -321,6 +327,7 @@ func _fill_tiles() -> void:
 		shown.append(d)
 	_fit_grid()
 	# They are dealt in one after another.
+	Sfx.play("deck_deal")
 	var i := 0
 	for t: Button in tile_grid.get_children():
 		UiKit.rise(t.get_meta("body"), minf(i, 16.0) * 0.03)
@@ -421,6 +428,7 @@ func _tile_button(tip: String) -> Button:
 	b.toggle_mode = true
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = TILE
+	UiKit.sound(b, "deck_pick")
 	b.tooltip_text = tip
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	for st: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
@@ -479,6 +487,7 @@ func _tile(d: Dictionary) -> Button:
 	b.gui_input.connect(func(e: InputEvent) -> void:
 		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed and e.double_click and not _swipe.dragging:
 			_select(picked)
+			Sfx.play("deck_open")
 			chosen.emit("edit", picked.id, foe_id))
 	return b
 
@@ -486,6 +495,7 @@ func _tile(d: Dictionary) -> Button:
 ## The first tile: start an empty deck of your own and open it in the editor.
 func _new_tile() -> Button:
 	var b := _tile_button(tr("Start an empty deck of your own"))
+	b.set_meta("cue", "deck_new")
 	b.toggle_mode = false
 	var top := _stack(b, {"top": Color(0.13, 0.16, 0.27, 0.82), "bottom": Color(0.06, 0.08, 0.14, 0.82), "rim": Color(1.0, 0.86, 0.5, 0.55)})
 	var plus := UiKit.icon(UiKit.tex("icon_plus"), 64)
@@ -649,6 +659,7 @@ func _on_delete() -> void:
 		_select(deck)
 		return
 	_del_armed = false
+	Sfx.play("deck_delete")
 	Decks.delete(deck)
 	deck = {}
 	_fill_tiles()

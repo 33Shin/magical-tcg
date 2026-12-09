@@ -165,6 +165,7 @@ func light(pos: Vector3, col: Color, energy := 6.0, dur := 0.6) -> void:
 ## A deck answering a card that draws from it: a ring on the table and a puff of light
 ## off the top card.
 func deck_pulse(top: Vector3, col: Color) -> void:
+	Sfx.play("deck_pulse")
 	shockwave(top, col, 1.5, 0.5)
 	flash(top + Vector3(0, 0.25, 0), col.lerp(Color.WHITE, 0.5), 0.95, 0.3)
 	burst(top + Vector3(0, 0.15, 0), col.lerp(Color.WHITE, 0.4), 14, 2.4, false, 0.5, 0.1, Vector3(0, 2.0, 0))
@@ -238,6 +239,7 @@ func number(pos: Vector3, text: String, col: Color, big := false, rise := 0.9) -
 ## A comet travelling along an arc: a small bright head, a tapering streak of light
 ## behind it and a few fine sparks. Returns its flight time.
 func projectile(from: Vector3, to: Vector3, col: Color, dur := 0.42, arc := 1.6, size := 0.7) -> float:
+	Sfx.play("projectile")
 	var root := Node3D.new()
 	add_child(root)
 	var hot := Color(col.r * 1.6 + 0.5, col.g * 1.6 + 0.5, col.b * 1.6 + 0.5, 1.0)

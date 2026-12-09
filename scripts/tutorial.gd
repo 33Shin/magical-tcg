@@ -388,6 +388,7 @@ func _creature(n: String) -> Card:
 func _say(text: String, next := true, button := "") -> void:
 	_build()
 	_text.text = text
+	Sfx.play("tutorial_line")
 	_btn.visible = next
 	if next:
 		_btn.text = button if button != "" else I18n.t("Next")
@@ -448,5 +449,6 @@ func _build() -> void:
 	_btn = UiKit.button(I18n.t("Next"), 18, true)
 	_btn.custom_minimum_size = Vector2(140, 42)
 	_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_btn.set_meta("cue", "tutorial_next")
 	_btn.pressed.connect(func() -> void: _next.emit())
 	col.add_child(_btn)

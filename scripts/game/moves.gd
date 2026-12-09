@@ -46,7 +46,7 @@ func draw_card(p: int, present := true) -> void:
 	c.quaternion = Card.FLAT_DOWN
 	c.scale = Vector3.ONE * Game.PILE_S
 	g.table.update_deck(p)
-	g.sfx("draw", -6.0 if p == 0 else -12.0, 1.0 if p == 0 else 1.15)
+	Sfx.play("card_draw" if p == 0 else "card_draw_foe")
 	await into_hand(p, c, present, -1.0, Game.DRAW_SPEED)
 
 
@@ -105,7 +105,7 @@ func slam(c: Card, big: bool) -> void:
 	c.move(pos, q, s, 0.11, Vector3.ZERO, Tween.TRANS_QUART if big else Tween.TRANS_QUAD, Tween.EASE_IN)
 	await g.wait(0.11)
 	c.flying = false
-	g.sfx("slam" if big else "land", 0.0 if big else -5.0)
+	Sfx.play("creature_slam" if big else "creature_land")
 	c.punch(0.22 if big else 0.14)
 	g.table.thump(pos, 3.2 if big else 1.0, c)
 	if big:
@@ -253,7 +253,7 @@ func evolve(p: int, c: Card, t: Card) -> void:
 	g.status.cure(c)
 	c.fresh = true
 	var big: bool = c.data.stage >= 2
-	g.sfx("cast", -4.0)
+	Sfx.play("evolve")
 	t.flash(Color.WHITE, 0.7)
 	g.fx.shockwave(t.position, col, 1.8, 0.55)
 	g.fx.burst(t.position + Vector3(0, 0.15, 0), col.lerp(Color.WHITE, 0.4), 34, 2.6, false, 0.9, 0.18, Vector3(0, 4.5, 0))
@@ -273,9 +273,11 @@ func on_enter(p: int, c: Card) -> void:
 		return
 	var col: Color = DB.col(c.data.elem)
 	g.journal.note("%s: %s" % [c.data.name, ab.name], c)
+	Sfx.play("ability_trigger")
 	g.fx.number(c.position + Vector3(0, 0.9, 0), ab.name, col.lightened(0.45))
 	await g.wait(0.5)
 	if ab.get("flip", false) and not await g.choices.flip(c):
+		Sfx.play("no_effect")
 		g.fx.number(c.position + Vector3(0, 0.6, 0), tr("No effect"), Color(0.8, 0.8, 0.85))
 		await g.wait(0.4)
 		return
@@ -303,7 +305,7 @@ func attach_gear(p: int, c: Card, t: Card) -> void:
 	c.flying = false
 	g.table.layout_field(p, 0.2)
 	await g.wait(0.13)
-	g.sfx("tap", -4.0)
+	Sfx.play("relic_bind")
 	t.flash(col, 0.5)
 	t.punch(0.12)
 	g.fx.shockwave(t.position, col, 1.4, 0.5)
@@ -314,17 +316,18 @@ func attach_gear(p: int, c: Card, t: Card) -> void:
 func play_field(p: int, c: Card) -> void:
 	var col: Color = DB.col(c.data.elem)
 	if g.field != null:
+		Sfx.play("domain_replaced")
 		to_grave(g.field)
 	g.field = c
 	c.zone = "field"
 	g.journal.note(tr("P%d plays the Domain %s") % [p, c.data.name], c)
-	g.sfx("cast", -5.0)
+	Sfx.play("domain_cast")
 	c.flying = true
 	c.move(FIELD_POS, Card.FLAT_UP, FIELD_S, 0.5, Vector3(0, 2.2, 0), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
 	await g.wait(0.55)
 	c.flying = false
 	c.home = [FIELD_POS, Card.FLAT_UP, FIELD_S]
-	g.sfx("land", -4.0)
+	Sfx.play("domain_land")
 	g.fx.shockwave(FIELD_POS, col, 3.2, 0.7)
 	g.fx.light(FIELD_POS, col, 6.0, 0.8)
 	g.table.shake(0.25)
@@ -349,8 +352,8 @@ func attach_energy(p: int, c: Card, t: Card) -> void:
 		# breaks out as the orb reaches the card rather than after it has gone.
 		c.move(t.position + Vector3(0, 0.06, 0), Card.FLAT_UP, 0.03, 0.2, Vector3.ZERO, Tween.TRANS_QUAD, Tween.EASE_OUT)
 		await g.wait(0.11)
-		g.sfx("cast", -5.0, 1.35)
-		g.sfx("tap", -6.0)
+		Sfx.play("orb_sink")
+		Sfx.play("energy_bind")
 		t.wave(col)
 		t.punch(0.1)
 		g.fx.burst(t.position + Vector3(0, 0.15, 0), col, 14, 1.8, false, 0.6, 0.12, Vector3(0, 2.5, 0))
@@ -365,7 +368,7 @@ func attach_energy(p: int, c: Card, t: Card) -> void:
 	c.flying = false
 	g.table.layout_field(p, 0.2)
 	await g.wait(0.13)
-	g.sfx("tap", -4.0)
+	Sfx.play("energy_bind")
 	t.flash(col, 0.5)
 	t.punch(0.12)
 	g.fx.shockwave(t.position, col, 1.4, 0.5)
@@ -380,7 +383,7 @@ func run_tactic(p: int, c: Card, target: Card) -> void:
 	if c.data.kind == "divine" and c.data.fx != "token_summon":
 		pl.divine_played = true
 	g.journal.note(tr("P%d plays %s on %s") % [p, c.data.name, target.data.name] if target != null else tr("P%d plays %s") % [p, c.data.name], c, target)
-	g.sfx("cast", -5.0)
+	Sfx.play("tactic_cast")
 	# A bound Tactic dropped onto a creature as its bubble skips the stack: it flies from
 	# where it was let go straight to its place on the creature.
 	if c.get_meta("direct", false):
@@ -401,6 +404,7 @@ func run_tactic(p: int, c: Card, target: Card) -> void:
 	c.set_glow(col, 1.0)
 	await g.wait(0.4)
 	c.punch(0.1)
+	Sfx.play("tactic_trigger")
 	c.flash(col.lerp(Color.WHITE, 0.5), 0.4)
 	await pay_cost(p, c, target)
 	var ok := true
@@ -409,6 +413,7 @@ func run_tactic(p: int, c: Card, target: Card) -> void:
 	if ok:
 		await Effects.of("tactic", c.data.fx).run(g, p, c, target)
 	else:
+		Sfx.play("no_effect")
 		g.fx.number(c.position + Vector3(0, 0.4, 0), tr("No effect"), Color(0.8, 0.8, 0.85))
 	await g.wait(0.3)
 	c.set_glow(col, 0.0)
@@ -445,6 +450,7 @@ func search_deck(p: int, what: String, shuffle := true) -> Dictionary:
 		var items: Array = []
 		for i: int in order:
 			items.append(g.table.tile(deck[i], DB.matches(deck[i], what)))
+		Sfx.play("deck_search")
 		var k: int = await g.choices.choose_card(tr("Your deck  ·  choose %s") % tr(WHAT_NAME[what]), items)
 		pick = order[k]
 	else:
@@ -523,7 +529,7 @@ func attach_from_grave(e: Card, t: Card) -> void:
 	await g.wait(0.45)
 	e.flying = false
 	g.table.layout_field(t.owner_id, 0.2)
-	g.sfx("tap", -4.0)
+	Sfx.play("energy_rekindle")
 	t.flash(col, 0.5)
 	t.punch(0.12)
 	g.fx.shockwave(t.position, col, 1.4, 0.5)
@@ -608,7 +614,7 @@ func discard_energy(c: Card, n: int, elem: String, by: int) -> void:
 			c.attached.erase(e)
 			g.journal.note(tr("%s is discarded from %s") % [e.data.name, c.data.name], c, e)
 			to_grave(e)
-			g.sfx("tap", -8.0, 0.9)
+			Sfx.play("energy_discard")
 		done += gone.size()
 	g.table.layout_field(c.owner_id, 0.25)
 
@@ -625,7 +631,7 @@ func discard_from_hand(p: int, cards: Array) -> void:
 		for c: Card in cards:
 			g.journal.note(tr("P%d discards %s") % [p, c.data.name], c)
 			to_grave(c, 0.35)
-			g.get_tree().create_timer(0.3).timeout.connect(g.sfx.bind("tap", -8.0, 0.9))
+			g.get_tree().create_timer(0.3).timeout.connect(func() -> void: Sfx.play("hand_discard_foe"))
 			await g.wait(0.08)
 		await g.wait(0.45)
 		return
@@ -633,7 +639,7 @@ func discard_from_hand(p: int, cards: Array) -> void:
 		g.P[p].hand.erase(c)
 		g.journal.note(tr("P%d discards %s") % [p, c.data.name], c)
 		to_grave(c)
-		g.sfx("tap", -8.0, 0.9)
+		Sfx.play("hand_discard")
 		await g.wait(0.12)
 	g.table.layout_hand(p, 0.25)
 	await g.wait(0.3)
@@ -661,6 +667,7 @@ func return_to_deck(p: int, cards: Array, shuffle := true, show := true) -> void
 		c.set_glow(Color.WHITE, 0.0)
 		c.flying = true
 		c.move(g.rules.deck_top(p), Card.FLAT_DOWN, Game.PILE_S, 0.35, Vector3(0, 1.5, 0), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
+		Sfx.play("return_to_deck")
 		g.get_tree().create_timer(0.4).timeout.connect(c.queue_free)
 		await g.wait(0.08)
 	await g.wait(0.45)
@@ -710,7 +717,7 @@ func mill(p: int, n: int) -> void:
 		c.snap(g.rules.deck_top(p), Card.FLAT_DOWN, Game.PILE_S)
 		g.table.update_deck(p)
 		g.journal.note(tr("P%d's %s is discarded from the deck") % [p, d.name], d)
-		g.sfx("draw", -8.0, 0.8)
+		Sfx.play("mill")
 		to_grave(c)
 		await g.wait(0.3)
 	await g.wait(0.3)
@@ -757,7 +764,7 @@ func devolve(c: Card, to := "hand") -> Card:
 	t.fresh = true
 	t.refresh_stats()
 	g.fx.shockwave(t.position, DB.col(t.data.elem), 1.6, 0.5)
-	g.sfx("cast", -6.0, 0.7)
+	Sfx.play("devolve")
 	c.host = null
 	if to == "grave":
 		to_grave(c)
@@ -790,7 +797,7 @@ func scoop(c: Card, to := "hand") -> void:
 	c.under = []
 	c.charms = []
 	g.journal.note(tr("%s leaves play") % c.data.name, c)
-	g.sfx("swing", -6.0, 0.8)
+	Sfx.play("leave_play")
 	for e: Card in loose + [basic]:
 		e.host = null
 		if e.data.type == "unit":
@@ -829,7 +836,7 @@ func discard_token(c: Card) -> void:
 	c.attached = []
 	c.charms = []
 	g.journal.note(tr("P%d discards %s from play") % [p, c.data.name], c)
-	g.sfx("tap", -6.0, 0.9)
+	Sfx.play("token_vanish")
 	for e: Card in loose:
 		to_grave(e)
 	to_grave(c)
@@ -862,6 +869,7 @@ func revive(c: Card, half := false) -> void:
 		c.hp = maxi(ceili(c.max_hp / 20.0) * 10, 10)
 	c.refresh_stats()
 	g.journal.note(tr("%s returns to play") % c.data.name, c)
+	Sfx.play("revive")
 	g.table.layout_field(p, 0.3, c)
 	await slam(c, false)
 
@@ -901,5 +909,5 @@ func scry(p: int, q: int, n: int) -> void:
 	for i in range(order.size() - 1, -1, -1):
 		deck.append(order[i])
 	g.fx.shockwave(g.rules.deck_top(q), Color(0.8, 0.85, 1.0), 1.6, 0.5)
-	g.sfx("draw", -6.0, 0.8)
+	Sfx.play("scry_done")
 	await g.wait(0.5)

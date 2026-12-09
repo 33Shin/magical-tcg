@@ -31,7 +31,7 @@ func strike(g: Game, c: Card, n: int, who := "any", attack := false) -> void:
 		await g.wait(0.3)
 		return
 	g.fx.impact(t.position, col, 1.0)
-	g.sfx("blast", -3.0)
+	Sfx.play("zap_strike")
 	g.journal.note(I18n.t("%s strikes %s for %d") % [c.data.name, t.data.name, n])
 	g.status.deal(t, n)
 	await g.wait(0.3)

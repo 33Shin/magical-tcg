@@ -460,7 +460,7 @@ func shuffle_anim(p: int) -> void:
 		holder.add_child(mid)
 		# Cut: the top half lifts off and both halves part, tilting their inner edges up.
 		right.position = Vector3(0, h * 0.5, 0)
-		g.sfx("draw", -7.0, 0.9)
+		Sfx.play("shuffle_cut")
 		var tw := g.create_tween().set_parallel(true)
 		tw.tween_property(left, "position", Vector3(-gap, 0.1, 0), 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		tw.tween_property(left, "rotation:z", 0.2, 0.2)
@@ -490,7 +490,7 @@ func shuffle_anim(p: int) -> void:
 			ct.tween_property(m, "position", land, 0.11).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			ct.tween_property(m, "quaternion", Quaternion(Vector3.UP, randf_range(-0.07, 0.07)) * Card.FLAT_DOWN, 0.11)
 			if i % 2 == 0:
-				g.sfx("tap", -15.0, 1.5 + f * 0.6)
+				Sfx.play("shuffle_riffle", 1.0 + f * 0.4)
 			await g.wait(dur / count)
 		await g.wait(0.16)
 		# Square up: the ragged pile snaps into a neat block with a small bump.
@@ -499,7 +499,7 @@ func shuffle_anim(p: int) -> void:
 		left.queue_free()
 		right.queue_free()
 		_pile_set(mid, h)
-		g.sfx("land", -9.0, 1.4)
+		Sfx.play("shuffle_square")
 		mid.scale = Vector3(1.07, 0.93, 1.07)
 		g.create_tween().tween_property(mid, "scale", Vector3.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		await g.wait(0.2)
