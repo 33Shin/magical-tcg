@@ -830,12 +830,90 @@ whole, on the line, in the middle, and joined to the line as in the design.
   nature03, nature10, nature12, nature17, nature19, nature20, spire08, stone01, stone02, stone09,
   stone13, stone17, storm07, storm08, tide01, void02. nature16 (0.02 under a card) was left as
   painted: mirroring its stepping stones left a notched stone.
+- ember05 and ember05b (2026-12-07) were still cut with `--center`: each `center.png` carried a
+  squared-off piece of the rail on both sides, boxes in the shot, and on ember05 half-scrolls
+  over the mended line's mirrored scrolls. Cut again with `--colour --debug` and shrunk:
+  ember05b with no options, `ember05:pad=0.75`. With the default pad, the gap between
+  ember05's shrunk medallion and its scrolls was filled from inside the scrolls, so it showed
+  doubled, broken scroll ends. With the wider pad it is filled with plain rail, and the
+  scrolls stay as painted.
+- **Steps, stubs and boxes beside the medallion (2026-12-08).** In bare-table shots of 34
+  grounds the ornament met the line badly, both where it was a cut-out `center.png` and where
+  the first `shrink_ornament.py` had shrunk it: either way a piece of the rail, the channel or
+  the lava beside the ornament was shrunk with it, and that thinner bit of line met the
+  full-size line with a step, a stub or a box. Mended:
+  - The 20 grounds still cut with `--center` were cut again without any `--center*` option
+    (their `split_opts.txt` now lacks them; `center.png` deleted): ember08, ember12, grove09,
+    guild07, guild11, guild12, nature15, reef02, sanctum04, stone03, stone05, stone08, stone10,
+    stone14, stone16, storm03, storm05, storm10, tide02, void09. No ground uses `--center` now
+    except those not on that list.
+  - `shrink_ornament.py` was rewritten so that only the ornament's own body is scaled and laid
+    on the full-size, mended line. Off the line's rows the body is what differs from the line
+    and is not the table's own colour (line.png carries a margin of table); across the line's
+    rows it is a disc as wide as the body is just above and below the line, measured 5 to 30
+    degrees into its caps (at the line's very edge the rail's painted ends stand out too).
+    The rail's ends, collars and the like beside the body are mended away with the line.
+  - Stars and diamonds with points along the line: `arms=A`, a wedge narrowing to a tip A from
+    the middle is part of the body, and the full-size arm is mended away even where it is gold
+    on gold.
+  - An ornament set into a textured line (lava, water, rock, rope), or one that flares into its
+    rail, shows any cut as a box: `warp=L` cuts nothing and draws the whole line in towards the
+    ornament instead, scaled as the ornament within its half-width and widening back to its
+    own size over L. The line narrows smoothly into the ornament.
+  - Ghosts on the table: where the design's ornament reached past the line picture's rows
+    (ember20's diamond tip, stone13's corner, spire08's rays, nature15's petals), that part
+    stayed painted on `table.png`, joined to the full-size ornament; shown smaller, it was left
+    behind as a faint ghost. The tool now also fills, in each row from 0.45 above the line
+    picture to 0.45 below it and within 1.1 of the middle, what differs from that row's table
+    beside the middle, with table mirrored in from past that band (`ghost=0` skips it). The
+    table before is kept in `ASSETS/table_before_shrink.png`; after a re-cut delete it with
+    `line_before_shrink.png`.
+  - The options used are in `art/sheets/grounds/tools/shrink_opts.txt` (one ground a line, as
+    given to the tool). `warp=1.0`: ember13, ember15 (with `stand=20`: the smoke along the
+    lava is not the ornament), ember20, grove09, nature15, reef02, sanctum04, stone03, stone05,
+    stone13, storm05, storm07, storm10, tide02, void09. `arms`: spire08 0.7, void02 0.92.
+    `ember07:grow=-0.02`, `storm04:pad=0.35`. No options: ember05b, ember08, ember12, grove08,
+    guild03, guild07, guild11, guild12, guild13, stone08, stone10, stone14, stone16, storm03,
+    storm08.
+  - The grounds shrunk by the first version and not on that list (ember05, glacier01, grove04,
+    grove10, nature03, nature10, nature12, nature17, nature19, nature20, stone01, stone02,
+    stone09, stone17, tide01) were left as they are.
+- **New medallions painted on their own (2026-12-08).** A bare-table check of all grounds still
+  found 23 whose ornament met the line badly or was itself flawed: cut-outs that carried ragged
+  pieces of table or rail (grove01, grove07, tide07, ember06, storm01, frost05), a ghost of the
+  ornament's old size (tide01), stair-stepped edges (stone07, spire09), lost leaves or collars
+  (nature18, guild07), a stone off the line (nature02) and the like. Each got a new ornament:
+  - The design's centre, cropped and enlarged 4x (`GROUND/redesign/med_ref.png`), is sent to
+    ChatGPT with one prompt (`art/sheets/grounds/_medgen/prompts.json`: a shared rule text plus
+    a line describing that ground's ornament): the ornament alone, seen straight down (a circle
+    stays a circle), centred, the design's materials and colours, on flat magenta, no rail, no
+    table. Takes are `_medgen/med_GROUND_a.png`.
+  - `python art/sheets/grounds/tools/med_install.py GROUND[:DEPTH]...` keys it (only the magenta
+    joined to the border, plus nearly pure magenta pockets: a violet night-sky disc keyed by
+    colour alone turned see-through), writes `ASSETS/med_new.png`, replaces the `--center*`
+    options with `--medallion=med_new.png:DEPTH` (old options kept once in
+    `split_opts_before_med.txt`), drops the ground from `shrink_opts.txt`, deletes its
+    `*_before_shrink.png` and cuts it again. DEPTH is how deep it is shown in table units:
+    0.72 for round medallions, 0.74-0.76 for stars with spikes, 0.6-0.66 for a stone, a lily, a
+    flower. The line under the old ornament is carried through from both sides.
+  - `GROUND:DEPTH:PAD` rebuilds the line further past the old ornament (40 for spire09, ember06,
+    ember08: old star tips and fins tapering along the rail stayed on it as bumps and crossed
+    seams). The tone match of the wood brought in now acts on the wood only: on the rail, a dark
+    red table's faint green and blue turned the gold pink and zigzagged.
+  - The game draws the `line` decal before every other see-through thing but the lights (priority
+    -1; lights -2). Drawn after the centre ornament, it painted over its soft edge and left a hard,
+    stair-stepped outline wherever the ornament lay on the line.
+  - Grounds done this way: grove01, grove07, grove07b, tide01, tide02, tide07, storm01, ember06,
+    ember08, ember09, frost05, nature02, nature18, stone07, stone09, spire09, forest07,
+    sanctum07, sanctum09, void02, void05, guild07, glacier01, and ember05b and ember07 (their
+    ornament had been shrunk inside the line: the rail's gold edges stopped short of the ring and
+    left collar stubs beside it).
 - Measure every ground with the cards' place, not by eye in a shot: for each `line` and
   `center` decal, the painted rows (alpha above 100) in the columns under an Active card
-  (|x| < 0.76) must lie within 0.44 of z = 0. The `center.png` pieces all keep to 0.39.
+  (|x| < 0.76) must lie within 0.44 of z = 0. The shrunk ornaments keep to 0.38.
 - For a new ground, cut without `--center` first. If the ornament as painted is too big for
-  the gap between the two Active cards, shrink it with `shrink_ornament.py`, or cut it with
-  `--center`.
+  the gap between the two Active cards, shrink it with `shrink_ornament.py` (`warp=1.0` if it
+  sits in a textured line), and look at it in a `--ui=table` shot beside the design.
 
 - An ornament cut out of a textured line (lava, a stream, stones, a rope) leaves a box of
   repaired line round it. Such grounds are cut without `--center`: the ornament stays in

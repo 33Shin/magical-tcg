@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cwyy2pa8m1rwx"
-path="res://.godot/imported/center.png-b5a6b98cd3ae1450256a3a66f7d156df.ctex"
+uid="uid://6kjce8d06ugh"
+path="res://.godot/imported/center.png-8f052f0ab15525e550083b6ca533f58f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/grounds/stone10/center.png"
-dest_files=["res://.godot/imported/center.png-b5a6b98cd3ae1450256a3a66f7d156df.ctex"]
+source_file="res://art/grounds/stone09/center.png"
+dest_files=["res://.godot/imported/center.png-8f052f0ab15525e550083b6ca533f58f.ctex"]
 
 [params]
 
