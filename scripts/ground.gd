@@ -595,7 +595,7 @@ func _decal(k: Dictionary) -> void:
 	# `add`: a picture of light, added to what lies under it (sun through leaves on a table).
 	# `over`: that light falls on the cards lying on the table too, but on nothing higher (a
 	# card picked up, the hand) and not on the two decks. It is drawn before everything else
-	# that is see-through (priority -1), so the marks around a card you can choose, the
+	# that is see-through (priority -2), so the marks around a card you can choose, the
 	# numbers and the effects all show over it.
 	# `water`: that light is the ripples water throws on the table; they bend and part as
 	# the water moves, up to that many table units (`water_len`: the length of a wave, 2.5
@@ -611,8 +611,14 @@ func _decal(k: Dictionary) -> void:
 		mat.set_shader_parameter("waves", size / float(k.get("water_len", 2.5)))
 		mat.set_shader_parameter("speed", float(k.get("water_speed", 1.0)))
 		mat.set_shader_parameter("shimmer", float(k.get("shimmer", 0.15)))
-	if over:
+	# The line is drawn after those lights and before everything else see-through: drawn after
+	# the centre ornament lying on it (they sit at the same place, so depth sorting may pick
+	# either), it would paint over the ornament's soft edge, where its depth pre-pass leaves a
+	# hard, stair-stepped outline.
+	if k.t == "line" and not over:
 		mat.render_priority = -1
+	if over:
+		mat.render_priority = -2
 		var dk: Array = def.get("deck", [Game.DECK_POS[0].x, Game.DECK_POS[0].z])
 		var hw := CardMesh.W * Game.PILE_S * 0.5 + 0.05
 		var hd := CardMesh.H * Game.PILE_S * 0.5 + 0.05

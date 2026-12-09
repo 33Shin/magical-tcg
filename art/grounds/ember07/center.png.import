@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bm5f4hh2ge2sp"
-path="res://.godot/imported/center.png-091b3575be9a42414cd1d8c95504b6f2.ctex"
+uid="uid://b3gebrw4m18u5"
+path="res://.godot/imported/center.png-e282450a3d5e5f21647b4ff45816e78e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/grounds/reef02/center.png"
-dest_files=["res://.godot/imported/center.png-091b3575be9a42414cd1d8c95504b6f2.ctex"]
+source_file="res://art/grounds/ember07/center.png"
+dest_files=["res://.godot/imported/center.png-e282450a3d5e5f21647b4ff45816e78e.ctex"]
 
 [params]
 

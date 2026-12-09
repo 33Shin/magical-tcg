@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://yralhnimrmcp"
-path="res://.godot/imported/center.png-67bb130df949831d2d215a305564adde.ctex"
+uid="uid://bb3by12hsuyvj"
+path="res://.godot/imported/center.png-1bcf63d0df1440b841fda686b091a245.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/grounds/sanctum04/center.png"
-dest_files=["res://.godot/imported/center.png-67bb130df949831d2d215a305564adde.ctex"]
+source_file="res://art/grounds/tide01/center.png"
+dest_files=["res://.godot/imported/center.png-1bcf63d0df1440b841fda686b091a245.ctex"]
 
 [params]
 
