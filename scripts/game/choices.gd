@@ -39,6 +39,32 @@ func pick_target(src: Card, opts: Array, share := true) -> Card:
 	return t as Card
 
 
+## Let the human move damage counters between their creatures by hand (Pass the Wound):
+## the counters grow big, and each one dragged off a creature takes `n` damage from it
+## and puts `n` on the creature it is dropped on. As many as they like, until they end
+## it with the main button or a right-click. `take(u)` says whether a counter can be
+## taken from creature u, `put(from, u)` whether one from `from` can go onto u; after
+## each move `moved(from, to)` is called.
+func drag_counters(src: Card, n: int, take: Callable, put: Callable, moved: Callable) -> void:
+	var prev := g.phase
+	g.phase = "wound"
+	g.wound = {"src": src, "n": n, "take": take, "put": put, "moved": moved}
+	for u: Card in g.rules.creatures(0):
+		u.big_counter(true)
+	g.hud.set_hint(tr("Drag damage counters between your creatures   ·   right-click or Done to finish"))
+	g.refresh()
+	await g.wound_done
+	g.controls.wound_drop(true)
+	for u: Card in g.rules.creatures(0):
+		u.big_counter(false)
+	g.wound = {}
+	if g.over:
+		return
+	g.phase = prev
+	g.hud.set_hint("")
+	g.refresh()
+
+
 ## Show the human a window of cards and wait until one is picked. Returns its index.
 func choose_card(title: String, items: Array) -> int:
 	var picks := await choose_cards(title, items, 1)

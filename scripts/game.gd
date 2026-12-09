@@ -38,6 +38,8 @@ extends Node3D
 ##                                               attack window, a card choice from your hand, or the
 ##                                               Sigil window (two Sigils gone, one chosen;
 ##                                               --ui=look: the opponent's, one turned over),
+##                                               --ui=wound: Pass the Wound by hand, frames as a
+##                                               counter is lifted, carried and dropped),
 ##                                               save it full size as ui_<name>.png and quit
 ##                             --faces=<dir>     save every card face as a PNG
 ##                             --log             print game events to the console
@@ -74,6 +76,8 @@ var coin_tex: Array = []
 signal cards_chosen(picks: Array)
 ## The human pressed Confirm on their choice of Prize cards.
 signal prize_confirmed
+## The human ended a turn of moving damage counters (GameChoices.drag_counters).
+signal wound_done
 const BENCH_Z := [3.5, -3.5]
 const BENCH_MAX := 5
 const DECK_POS := [Vector3(-6.25, 0, 2.65), Vector3(-6.25, 0, -2.65)]
@@ -168,6 +172,10 @@ var hand_peek := false
 var drag: Card = null
 ## The creature the dragged card would be played onto if released now.
 var drop_t: Card = null
+## Moving damage counters by hand (phase "wound", GameChoices.drag_counters): the
+## creature whose ability it is (src), the damage one counter holds (n), and the tests
+## for where one can be taken from (take: u) and put down (put: from, u).
+var wound := {}
 ## Prize selection: how many the human must take, and the ones picked so far.
 var prize_need := 0
 var prize_sel: Array = []
@@ -628,7 +636,7 @@ func refresh() -> void:
 			if c.armed:
 				g = 1.0
 				col = COL_ATTACK
-			elif c == drop_t:
+			elif c == drop_t and phase != "wound":
 				g = 1.3
 				col = COL_DROP
 			elif lit.has(c):
@@ -640,6 +648,11 @@ func refresh() -> void:
 				g = 0.4
 				col = COL_PLAY
 			c.set_glow(col, g)
+	# Moving damage counters: those that can be picked up now shine (none while one is
+	# held). The cards themselves are not outlined.
+	if phase == "wound" and not wound.is_empty():
+		for c: Card in rules.creatures(0):
+			c.counter_live(not controls.holding() and wound.take.call(c))
 	var a: Card = P[0].active
 	var txt := tr("End Turn")
 	var en := act and a != null and (tutorial == null or tutorial.may_end())
@@ -652,6 +665,9 @@ func refresh() -> void:
 	elif phase == "target":
 		txt = tr("Choose a Target")
 		en = false
+	elif phase == "wound":
+		txt = tr("Done")
+		en = true
 	elif phase == "prize":
 		txt = tr("Break a Sigil")
 		en = false
@@ -710,6 +726,7 @@ func end_game(winner: int, why: String, title := "") -> void:
 	hud.banner(title, Color(1.0, 0.85, 0.4) if winner == 0 else Color(1.0, 0.4, 0.35), 3.2)
 	refresh()
 	turn_done.emit()
+	wound_done.emit()
 	if tutorial != null:
 		await wait(1.5)
 		await tutorial.finish(winner)

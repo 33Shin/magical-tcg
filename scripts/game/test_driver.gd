@@ -43,6 +43,47 @@ func _sim_click(c: Card) -> void:
 	await g.wait(0.3)
 
 
+## The turn each creature last used its ability (so one usable again and again is
+## not used for ever).
+var _repeated := {}
+
+
+## Pass the Wound: drag one damage counter from a creature that has one onto one that
+## can take it, check the numbers moved, then end with a right-click.
+func _drag_counter() -> void:
+	var from: Card = null
+	for u: Card in g.rules.creatures(0):
+		if g.wound.take.call(u):
+			from = u
+			break
+	if from != null:
+		var to: Card = null
+		for u: Card in g.rules.creatures(0):
+			if g.wound.put.call(from, u):
+				to = u
+		var n: int = g.wound.n
+		var hp_from := from.hp
+		var hp_to := to.hp
+		var a := g.cam.unproject_position(from.position)
+		await _sim_glide(g.mouse_pos, a, 0.25)
+		await g.wait(0.2)
+		_sim_button(a, true)
+		await g.wait(0.2)
+		if from.hp != hp_from + n:
+			push_error("TEST: picking up a damage counter did not take %d damage off" % n)
+		var b := g.cam.unproject_position(to.position)
+		await _sim_glide(a, b, 0.4)
+		await g.wait(0.2)
+		_sim_button(b, false)
+		await g.wait(0.4)
+		if from.hp != hp_from + n or to.hp != hp_to - n:
+			push_error("TEST: dropping a damage counter did not move %d damage" % n)
+	_sim_button(g.mouse_pos, true, MOUSE_BUTTON_RIGHT)
+	await g.wait(0.5)
+	if g.phase == "wound":
+		push_error("TEST: right-click did not end moving damage counters")
+
+
 func run() -> void:
 	g.mouse_pos = Vector2(800, 450)
 	var looked := 0
@@ -52,6 +93,9 @@ func run() -> void:
 		if g.phase == "target":
 			if not g.target_opts.is_empty():
 				await _sim_click(g.target_opts[randi() % g.target_opts.size()])
+			continue
+		if g.phase == "wound":
+			await _drag_counter()
 			continue
 		if g.phase == "promote":
 			if not g.P[0].bench.is_empty():
@@ -137,7 +181,9 @@ func run() -> void:
 			continue
 		var used := false
 		for u: Card in g.rules.creatures(0):
-			if g.rules.can_use_ability(u):
+			# An ability that can be used again and again is used once a turn here.
+			if g.rules.can_use_ability(u) and _repeated.get(u, -1) != g.P[0].turns:
+				_repeated[u] = g.P[0].turns
 				await _sim_click(u)
 				await g.wait(0.5)
 				g.hud.action_chosen.emit("abil")
