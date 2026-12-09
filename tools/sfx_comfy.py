@@ -4,7 +4,8 @@ Run it with ComfyUI's own Python (it has soundfile):
     D:/ComfyUI_windows_portable/python_embeded/python.exe tools/sfx_comfy.py gen [name ...]
     D:/ComfyUI_windows_portable/python_embeded/python.exe tools/sfx_comfy.py install name=variant ...
 
-gen      queues every shared sound (or only the named sounds or cues) on the server at 127.0.0.1:8188,
+gen      queues every shared sound, every cue (`gen cues`), or only the named ones on the server
+         at 127.0.0.1:8188,
          VARIANTS takes each, and writes trimmed, loudness-matched candidates to
          sfx_takes/<name>/<name>_<n>.wav (outside the game, never imported by Godot).
 install  copies the picked takes over sfx/<name>.wav.
@@ -17,7 +18,7 @@ shared sound it borrowed, so the cue's volume in CUES still fits.
 The graph is tools/sfx_workflow_api.json; the same graph for the ComfyUI editor is
 saved as "Magical TCG - SFX (Stable Audio 3)" in ComfyUI's workflows.
 """
-import json, os, sys, time, uuid, urllib.request, urllib.parse, io, shutil
+import json, os, sys, time, uuid, urllib.request, urllib.parse, io, shutil, zlib
 import numpy as np
 import soundfile as sf
 
@@ -47,8 +48,10 @@ SOUNDS = {
     "swing": ("Fast short whoosh of a creature lunging to attack, a quick airy swish cutting through the air, clean and close.", 1, 0.3, 1111),
 }
 
-# cue: (prompt, seconds generated, longest kept, seed). Filled in as cues get sounds.
-CUE_PROMPTS = {}
+# cue: (prompt, seconds generated, longest kept), in sfx_cue_prompts.py. Each cue's seed
+# comes from its name, so a cue's takes come out the same on every run.
+sys.path.insert(0, HERE)
+from sfx_cue_prompts import P as CUE_PROMPTS, MULTI
 
 
 def borrowed(cue):
@@ -128,6 +131,35 @@ def shape(x, keep):
     return x
 
 
+def main_event(x):
+    """Only the loudest sound of a take. Stable Audio often adds a softer hit before or
+    after the one asked for within the second it makes, which for a click or a thud
+    sounds like a double click. Keep the loudest from where it starts to where the next
+    sound would begin, with short fades."""
+    win = int(SR * 0.01)
+    e = np.convolve(np.abs(x), np.ones(win) / win, "same")
+    e /= e.max() + 1e-9
+    pk = int(np.argmax(e))
+    step = int(SR * 0.002)
+    start = pk
+    while start > 0 and e[start] > 0.08:
+        start -= step
+    start = max(0, start - int(SR * 0.004))
+    end, fell = len(x), None
+    for k in range(pk, len(e), step):
+        if fell is None and e[k] < 0.12:
+            fell = k
+        elif fell is not None and e[k] > 0.3:
+            end = max(fell, k - int(SR * 0.006))
+            break
+    y = x[start:end].copy()
+    fi = min(int(SR * 0.002), len(y))
+    y[:fi] *= np.linspace(0, 1, fi)
+    fo = min(int(SR * 0.015), len(y))
+    y[len(y) - fo:] *= np.linspace(1, 0, fo) ** 2
+    return y
+
+
 def match(x, ref):
     """Keep the old placeholder's loudness so the volumes set in code stay right."""
     x = x * (active_rms(ref) / active_rms(x))
@@ -144,7 +176,8 @@ def gen(names):
                 os.makedirs(os.path.dirname(ref_path), exist_ok=True)
                 shutil.copy(os.path.join(SFX, name + ".wav"), ref_path)
         elif name in CUE_PROMPTS:
-            prompt, secs, keep, seed = CUE_PROMPTS[name]
+            prompt, secs, keep = CUE_PROMPTS[name]
+            seed = zlib.crc32(name.encode())
             ref_path = os.path.join(SFX, borrowed(name) + ".wav")
         else:
             raise SystemExit("no prompt for %s: add it to CUE_PROMPTS" % name)
@@ -157,7 +190,10 @@ def gen(names):
             x, sr = sf.read(io.BytesIO(b), always_2d=True)
             if sr != SR:
                 raise RuntimeError("unexpected rate %d" % sr)
-            y = match(shape(x, keep), ref)
+            y = shape(x, keep)
+            if name in CUE_PROMPTS and name not in MULTI:
+                y = main_event(y)
+            y = match(y, ref)
             sf.write(os.path.join(out, "%s_%d.wav" % (name, i)), y, SR, subtype="PCM_16")
         print("%-6s %d takes  %.1fs" % (name, len(blobs), time.time() - t0), flush=True)
 
@@ -173,6 +209,6 @@ def install(picks):
 if __name__ == "__main__":
     cmd, rest = sys.argv[1], sys.argv[2:]
     if cmd == "gen":
-        gen(rest or list(SOUNDS))
+        gen(list(CUE_PROMPTS) if rest == ["cues"] else (rest or list(SOUNDS)))
     elif cmd == "install":
         install(rest)
