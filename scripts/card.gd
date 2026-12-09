@@ -1005,6 +1005,7 @@ func hit_shake(amount := 0.09) -> void:
 
 ## Small "no" wiggle for an illegal click.
 func nudge() -> void:
+	Sfx.play("not_allowed")
 	var tw := _pivot_reset()
 	for a: float in [0.07, -0.06, 0.04, -0.02, 0.0]:
 		tw.tween_property(pivot, "rotation:z", a, 0.045)

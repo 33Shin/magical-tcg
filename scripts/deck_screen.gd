@@ -226,6 +226,7 @@ func _ready() -> void:
 	var back := _chip(tr("Back"), 19, false)
 	back.icon = UiKit.tex("icon_back")
 	back.tooltip_text = tr("Back to the decks")
+	back.set_meta("cue", "ui_back")
 	back.pressed.connect(_on_play)
 	pair.add_child(back)
 	var gap0 := Control.new()
@@ -319,6 +320,7 @@ func _ready() -> void:
 	copy_btn.icon = UiKit.tex("icon_copy")
 	copy_btn.custom_minimum_size = Vector2(124, 62)
 	copy_btn.tooltip_text = tr("Make your own copy of this deck, which you can change")
+	copy_btn.set_meta("cue", "deck_copy")
 	copy_btn.pressed.connect(_on_copy)
 	ends.add_child(copy_btn)
 	play_btn = UiKit.button(tr("Done"), 32, true)
@@ -329,6 +331,7 @@ func _ready() -> void:
 	play_btn.tooltip_text = tr("Back to the decks")
 	play_btn.custom_minimum_size.y = 62
 	play_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	play_btn.set_meta("cue", "deck_save")
 	play_btn.pressed.connect(_on_play)
 	ends.add_child(play_btn)
 	preview = UiKit.make_preview(root)
@@ -349,6 +352,7 @@ func _fit_grid() -> void:
 ## A tab over the grid: bare cream words, with a slim violet bar under the one that is on.
 func _tab(text: String) -> Button:
 	var b := Button.new()
+	UiKit.sound(b, "ui_tab")
 	b.text = text
 	b.toggle_mode = true
 	b.focus_mode = Control.FOCUS_NONE
@@ -382,6 +386,7 @@ func _chip(text: String, fsize: int, toggle: bool) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.toggle_mode = toggle
+	UiKit.sound(b)
 	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.custom_minimum_size = Vector2(50, 50)
@@ -525,6 +530,8 @@ func _fill_deck(changed := "", added := true) -> void:
 	elif n != _count:
 		UiKit.tween(count_bar, "value", float(mini(n, Decks.SIZE)), 0.25, Tween.TRANS_CUBIC)
 		UiKit.pop(count_lbl, 1.18, 0.28)
+		if n == Decks.SIZE and probs.is_empty():
+			Sfx.play("deck_complete")
 	_count = n
 	if changed != "" and _pills.has(changed):
 		_flash(_pills[changed], added)
@@ -651,6 +658,8 @@ func _pill(d: Dictionary, n: int, finish := "") -> Control:
 ## `deal` deals the cards in one after another: when the screen opens or the filters
 ## change, not when a card was only put in or taken out.
 func _fill_grid(deal := false) -> void:
+	if deal:
+		Sfx.play("deck_deal")
 	only_btn.button_pressed = only_deck
 	lib_btn.button_pressed = not only_deck
 	all_btn.button_pressed = f_type == ""
@@ -718,6 +727,7 @@ func _cell(d: Dictionary, finish := "") -> Control:
 		_foil_on(tb, card_name, finish)
 		tb.tooltip_text = tr("%s version: plays as the plain card, and counts towards its %d copies.") % [Foils.title(finish), Decks.limit(card_name)]
 	tb.mouse_entered.connect(func() -> void:
+		Sfx.play("card_hover_foil" if finish != "" else "card_hover")
 		cell.z_index = 2
 		UiKit.tween(tb, "scale", Vector2.ONE * 1.07, 0.14, Tween.TRANS_BACK)
 		_show_preview(card_name, finish, tb))
@@ -882,6 +892,8 @@ func _take(card: String, from: Control = null, finish := "") -> void:
 ## Save the deck and redraw what depends on its cards. `card` is the version changed
 ## (Foils.key()).
 func _changed(card := "", added := true) -> void:
+	if card != "":
+		Sfx.play("deck_card_add" if added else "deck_card_remove")
 	var err := Decks.save(deck)
 	preview.visible = false
 	_fill_deck(card, added)

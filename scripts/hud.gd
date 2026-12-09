@@ -182,6 +182,7 @@ func _ready() -> void:
 	energy_lbl.size = Vector2(220, 40)
 
 	btn = UiKit.button(tr("End Turn"), 26, true)
+	btn.set_meta("cue", "")
 	btn.custom_minimum_size = Vector2(230, 66)
 	btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	btn.position = Vector2(-270, -128)
@@ -288,6 +289,7 @@ func set_button(text: String, enabled: bool) -> void:
 		UiKit.enable(btn, enabled)
 		# It is this player's move again: the button says so.
 		if enabled:
+			Sfx.play("your_move")
 			UiKit.pop(btn, 1.12, 0.35)
 
 
@@ -464,6 +466,8 @@ func coin_toss(results: Array, heads_tex: Texture2D, tails_tex: Texture2D, who :
 		var home := coin.position
 		longest = maxf(longest, fly)
 		settled = maxf(settled, all)
+		tw.tween_callback(func() -> void: Sfx.play("coin_land")).set_delay(fly)
+		tw.tween_callback(func() -> void: Sfx.play("coin_bounce")).set_delay(fly + b1)
 		tw.tween_method(func(t: float) -> void:
 			var up := 0.0   # height above the resting place, in pixels
 			var ang := 0.0  # how far it has turned over
@@ -721,6 +725,7 @@ func _build_settings() -> void:
 	settings_btn.position = Vector2(-112, 12)
 	settings_btn.size = Vector2(100, 40)
 	settings_btn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	settings_btn.set_meta("cue", "")
 	settings_btn.pressed.connect(toggle_settings)
 	root.add_child(settings_btn)
 
@@ -780,9 +785,11 @@ func _build_settings() -> void:
 ## written by _refresh_settings), the second closes the menu and emits `done`.
 func _twice_button(box: Control, id: String, done: Signal, icon: String) -> Button:
 	var b := _mk_button("")
+	b.set_meta("cue", "")
 	_item_icon(b, icon)
 	b.pressed.connect(func() -> void:
 		if _armed != id:
+			Sfx.play("ui_arm")
 			_armed = id
 			_refresh_settings()
 			return
@@ -830,6 +837,7 @@ func _refresh_settings() -> void:
 
 func toggle_settings() -> void:
 	settings.visible = not settings.visible
+	Sfx.play("menu_open" if settings.visible else "menu_close")
 	_settings_shade.visible = settings.visible
 	_armed = ""
 	_refresh_settings()
@@ -881,6 +889,7 @@ func _build_log() -> void:
 	log_btn.position = Vector2(-222, 12)
 	log_btn.size = Vector2(100, 40)
 	log_btn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	log_btn.set_meta("cue", "")
 	log_btn.pressed.connect(toggle_log)
 	root.add_child(log_btn)
 	log_panel = PanelContainer.new()
@@ -911,6 +920,7 @@ func _build_log() -> void:
 
 func toggle_log() -> void:
 	log_panel.visible = not log_panel.visible
+	Sfx.play("journal_open" if log_panel.visible else "journal_close")
 	# The large card moves out from under the panel.
 	preview_x = LOG_W + 30.0 if log_panel.visible else 150.0
 	if log_panel.visible:
@@ -1109,6 +1119,7 @@ func set_tucked(on: bool) -> void:
 	if win == null or on == tucked:
 		return
 	tucked = on
+	Sfx.play("window_tuck" if on else "window_untuck")
 	var vs := get_viewport().get_visible_rect().size
 	if on:
 		_tuck_x = win.position.x
@@ -1118,6 +1129,7 @@ func set_tucked(on: bool) -> void:
 		_tuck_tab.tooltip_text = tr("Back to the choice")
 		_tuck_tab.add_theme_font_size_override("font_size", 34)
 		_tuck_tab.custom_minimum_size = Vector2(52, 130)
+		_tuck_tab.set_meta("cue", "")
 		_tuck_tab.pressed.connect(set_tucked.bind(false))
 		root.add_child(_tuck_tab)
 	_tuck_tab.position = Vector2(vs.x - 58.0, vs.y * 0.5 - 65.0)
@@ -1137,6 +1149,7 @@ func _tuck_reset() -> void:
 func _mk_tuck_button() -> Button:
 	var b := _mk_button(tr("Hide »"))
 	b.tooltip_text = tr("Put this window aside to look at the table")
+	b.set_meta("cue", "")
 	b.pressed.connect(set_tucked.bind(true))
 	return b
 
@@ -1145,6 +1158,7 @@ func _mk_tuck_button() -> Button:
 ## picture in front of the words (see _item_icon); a click emits action_chosen(id).
 ## With `tuck` it is a choice the game waits for, and gets a button to put it aside.
 func show_menu(title: String, items: Array, at: Vector2, tuck := false) -> void:
+	Sfx.play("window_open")
 	hide_menu()
 	menu = PanelContainer.new()
 	menu.add_theme_stylebox_override("panel", _panel_style(Color(1.0, 0.85, 0.5)))
@@ -1348,6 +1362,7 @@ func _action_row(it: Dictionary) -> Control:
 	row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var id: String = it.id
 	row.mouse_entered.connect(func() -> void:
+		Sfx.play("ui_hover")
 		row.create_tween().tween_property(sb, "bg_color", Color(1.0, 0.97, 0.86), 0.1)
 		row.create_tween().tween_property(sb, "border_color", Color(1.0, 0.72, 0.2), 0.1))
 	row.mouse_exited.connect(func() -> void:
@@ -1355,6 +1370,7 @@ func _action_row(it: Dictionary) -> Control:
 		row.create_tween().tween_property(sb, "border_color", edge, 0.18))
 	row.gui_input.connect(func(e: InputEvent) -> void:
 		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and not e.pressed and row.get_global_rect().has_point(e.global_position):
+			Sfx.play("action_pick")
 			action_chosen.emit(id))
 	return row
 
@@ -1407,12 +1423,14 @@ func picking() -> bool:
 ## Settle the card picking window's choice, once it holds enough cards.
 func confirm_pick() -> void:
 	if pick_ready():
+		Sfx.play("pick_confirm")
 		cards_picked.emit(pick_sel.duplicate())
 
 
 ## Let go of every card selected in the card picking window.
 func clear_pick() -> void:
 	if picking() and not pick_sel.is_empty():
+		Sfx.play("pick_clear")
 		pick_sel.clear()
 		_show_pick()
 
@@ -1421,11 +1439,15 @@ func clear_pick() -> void:
 func _toggle_pick(i: int) -> void:
 	if pick_sel.has(i):
 		pick_sel.erase(i)
+		Sfx.play("pick_off")
 	elif pick_need == 1:
 		pick_sel = [i]
+		Sfx.play("pick_on")
 	elif pick_sel.size() < pick_need:
 		pick_sel.append(i)
+		Sfx.play("pick_on")
 	else:
+		Sfx.play("not_allowed")
 		return
 	_show_pick()
 
@@ -1471,6 +1493,7 @@ func _input(event: InputEvent) -> void:
 ## place on top, the new order (first card first, numbered) underneath. A click on a card
 ## above moves it to the end of the order; a click on one below sends it back up.
 func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1, order := false) -> void:
+	Sfx.play("picker_open" if pick else "viewer_open")
 	if viewing():
 		hide_cards()
 	# A viewer opened while the card picker is put away takes its place for now.
@@ -1506,6 +1529,7 @@ func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1,
 		head.add_child(_mk_tuck_button())
 	else:
 		var cb := _mk_button(tr("Close"))
+		cb.set_meta("cue", "viewer_close")
 		cb.pressed.connect(hide_cards)
 		head.add_child(cb)
 	if pick and order:
@@ -1745,8 +1769,10 @@ func _order_card(grid: GridContainer, i: int, num: int) -> void:
 	tb.pressed.connect(func() -> void:
 		if num > 0:
 			pick_sel.erase(i)
+			Sfx.play("order_return")
 		else:
 			pick_sel.append(i)
+			Sfx.play("order_place")
 		_show_pick.call_deferred()
 	)
 	if num > 0:
@@ -1829,6 +1855,8 @@ func set_prize_count(chosen: int, need: int) -> void:
 	if prize_ui == null:
 		return
 	prize_sub.text = _prize_note if _prize_note != "" else tr("%d of %d chosen") % [chosen, need]
+	if chosen == need and prize_btn.disabled:
+		Sfx.play("sigil_ready")
 	UiKit.enable(prize_btn, chosen == need)
 
 

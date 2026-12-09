@@ -16,6 +16,7 @@ func run(g: Game, p: int, c: Card, _target: Card) -> void:
 		g.fx.shockwave(u.position, col, 1.6, 0.5)
 		for e: Card in u.attached.duplicate():
 			u.attached.erase(e)
+			Sfx.play("energy_discard")
 			g.moves.to_grave(e)
 		await g.wait(0.2)
 	g.table.layout_field(p, 0.25)

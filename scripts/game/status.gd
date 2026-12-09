@@ -114,6 +114,7 @@ func afflict(c: Card, s: String, n := 10) -> void:
 	if c == null or c.hp <= 0 or c.zone != "active":
 		return
 	if c.marks.has("veil") or c.data.get("token", false) or not g.rules.ask("can_afflict", {"c": c, "s": s, "ok": true}).ok:
+		Sfx.play("immune")
 		g.fx.number(c.position + Vector3(0, 0.6, 0), tr("Immune"), Color(0.8, 0.9, 1.0))
 		return
 	match s:
@@ -127,7 +128,7 @@ func afflict(c: Card, s: String, n := 10) -> void:
 	g.journal.note(tr("%s is now %s") % [c.data.name, tr(DB.STATUS_NAME[s])], c)
 	var col: Color = DB.STATUS_COL[s]
 	c.flash(col, 0.6)
-	g.sfx("tap", -6.0, 0.7)
+	Sfx.play("status_" + s)
 	g.fx.number(c.position + Vector3(0, 0.45, 0), tr(DB.STATUS_NAME[s]), col)
 	g.fx.burst(c.position + Vector3(0, 0.15, 0), col, 20, 3.0, true, 0.6, 0.16)
 	g.fx.shockwave(c.position, col, 1.2, 0.45)
@@ -152,6 +153,7 @@ func heal(c: Card, n: int) -> int:
 	c.refresh_stats()
 	var got := c.hp - before
 	if got > 0:
+		Sfx.play("heal")
 		var col := Color(0.5, 1.0, 0.6)
 		c.flash(col, 0.5)
 		g.fx.number(c.position + Vector3(0, 0.6, 0), "+%d" % got, col)
@@ -166,6 +168,7 @@ func guarded(p: int) -> bool:
 ## Damage to a Benched creature: no Weakness or Resistance applies.
 func bench_hit(u: Card, n: int) -> void:
 	if guarded(u.owner_id):
+		Sfx.play("guarded")
 		g.fx.number(u.position + Vector3(0, 0.6, 0), tr("Guarded"), Color(0.8, 0.9, 1.0))
 		return
 	g.fx.impact(u.position, Color(1.0, 0.6, 0.4), 0.7)
@@ -189,6 +192,7 @@ func mark(c: Card, mname: String, n := 1, ends := -1, skip := 0) -> void:
 	if c == null or c.hp <= 0:
 		return
 	c.marks[mname] = {"n": n, "ends": (1 - g.turn_p) if ends < 0 else ends, "skip": skip}
+	Sfx.play("mark_" + mname)
 	update_status(c)
 
 
@@ -230,6 +234,7 @@ func expire_marks(p: int) -> void:
 			# Bound Tactic cards whose time is up are discarded.
 			var done: Array = u.charms.filter(func(t: Card) -> bool: return int(t.get_meta("ends", -1)) == p)
 			for t: Card in done:
+				Sfx.play("charm_expire")
 				u.charms.erase(t)
 				g.journal.note(tr("%s is discarded from %s") % [t.data.name, u.data.name], u, t)
 				g.moves.to_grave(t)
@@ -247,6 +252,7 @@ func expire_marks(p: int) -> void:
 					u.marks.erase(m)
 					gone = true
 			if gone:
+				Sfx.play("marks_fade")
 				update_status(u)
 				g.table.reface(u)
 		if dropped:

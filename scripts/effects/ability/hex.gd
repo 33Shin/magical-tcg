@@ -70,5 +70,5 @@ func use(g: Game, c: Card, ab: Dictionary, target: Card) -> void:
 	g.status.heal(target, n)
 	await g.wait(g.fx.projectile(target.position, to.position, DB.col(c.data.elem), 0.3, 1.4, 0.5))
 	g.status.deal(to, n)
-	g.sfx("tap", -5.0)
+	Sfx.play("hex")
 	await g.wait(0.3)

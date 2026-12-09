@@ -31,6 +31,7 @@ func use(g: Game, c: Card, _ab: Dictionary, target: Card) -> void:
 	var col: Color = DB.col(d.elem)
 	g.journal.note(I18n.t("%s is now %s") % [c.data.name, I18n.t(DB.elem_name(d.elem))])
 	c.wave(col)
+	Sfx.play("element_shift")
 	g.fx.number(c.position + Vector3(0, 0.6, 0), I18n.t(DB.elem_name(d.elem)), col)
 	await g.wait(0.4)
 

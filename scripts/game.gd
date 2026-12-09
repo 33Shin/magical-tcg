@@ -191,8 +191,6 @@ var mouse_pos := Vector2(-1000, -1000)
 var _hand_open := false
 var test_mode := false
 var verbose := false
-## Normal game speed (the --time-scale engine option), restored after each hit-stop.
-var _sfx_cache := {}
 
 ## The battleground this game is played on (see scripts/ground.gd); "" picks one at
 ## random.
@@ -432,6 +430,7 @@ func _ready() -> void:
 				lobby.faces = faces
 				lobby.ground_id = online_ground if online_ground != null else ground_sel
 				add_child(lobby)
+				Sfx.play("screen_open")
 				var went: Array = await lobby.chosen
 				lobby.queue_free()
 				online_ground = lobby.ground_id
@@ -456,6 +455,7 @@ func _ready() -> void:
 			sel.ground_id = ground_sel
 			sel.for_online = decks_from == "online"
 			add_child(sel)
+			Sfx.play("screen_open")
 			if test_mode:
 				sel.demo(visit)
 			visit += 1
@@ -477,6 +477,7 @@ func _ready() -> void:
 				editor.faces = faces
 				editor.start_id = want[0]
 				add_child(editor)
+				Sfx.play("screen_open")
 				if test_mode:
 					editor.demo()
 				want[0] = await editor.done
@@ -578,26 +579,6 @@ func wait(t: float) -> void:
 		await tree_entered
 		return
 	await get_tree().create_timer(t).timeout
-
-
-## Play a one-shot sound from res://sfx (silently ignored if the file is missing).
-func sfx(sname: String, vol_db := 0.0, pitch := 1.0) -> void:
-	if not is_inside_tree():
-		return
-	if not _sfx_cache.has(sname):
-		var path := "res://sfx/%s.wav" % sname
-		_sfx_cache[sname] = load(path) if ResourceLoader.exists(path) else null
-	var stream: AudioStream = _sfx_cache[sname]
-	if stream == null:
-		return
-	var pl := AudioStreamPlayer.new()
-	pl.stream = stream
-	pl.bus = Settings.BUS_SFX
-	pl.volume_db = vol_db
-	pl.pitch_scale = pitch * randf_range(0.96, 1.04)
-	add_child(pl)
-	pl.finished.connect(pl.queue_free)
-	pl.play()
 
 
 ## Aims that only ever point at the player's own creatures.
@@ -724,6 +705,7 @@ func end_game(winner: int, why: String, title := "") -> void:
 	fx.arrow_hide()
 	hud.set_hint(why)
 	hud.banner(title, Color(1.0, 0.85, 0.4) if winner == 0 else Color(1.0, 0.4, 0.35), 3.2)
+	Sfx.play("game_win" if winner == 0 else "game_lose")
 	refresh()
 	turn_done.emit()
 	wound_done.emit()
@@ -808,6 +790,7 @@ func _run() -> void:
 		await tutorial.intro()
 		first_p = 0
 		hud.banner(tr("You go first"), COL_TURN, 1.2)
+		Sfx.play("first_player")
 		await wait(1.5)
 	else:
 		await first_toss()
@@ -848,6 +831,7 @@ func first_toss() -> void:
 	journal.note(tr("P%d goes first") % first_p)
 	if not auto:
 		hud.banner(tr("You go first") if first_p == 0 else tr("The opponent goes first"), COL_TURN, 1.2)
+		Sfx.play("first_player")
 		await wait(1.5)
 
 
@@ -869,7 +853,7 @@ func mulligans() -> void:
 		took[p] = 1
 		journal.note(tr("P%d has no Base creature in hand: mulligan") % p)
 		hud.banner(tr("MULLIGAN"), Color(1.0, 0.8, 0.5), 0.9)
-		sfx("tap", -6.0, 0.8)
+		Sfx.play("mulligan")
 		if p == 1 and not auto:
 			# The opponent's hand is shown, as the rule asks.
 			hud.show_cards(tr("The opponent has no Base creature  ·  mulligan"), pl.hand.map(func(c: Card) -> Dictionary: return table.tile(c.data)), false)
@@ -890,7 +874,7 @@ func mulligans() -> void:
 			rules.mix(pl.deck)
 			journal.note(tr("P%d has no Base creature in hand: mulligan %d") % [p, took[p]])
 			hud.banner(tr("MULLIGAN  x%d") % took[p], Color(1.0, 0.8, 0.5), 0.5)
-			sfx("tap", -6.0, 0.8 + 0.05 * took[p])
+			Sfx.play("mulligan", 1.0 + 0.06 * took[p])
 			await wait(0.75)
 		if took[p] > 1:
 			await wait(0.5)
@@ -944,7 +928,7 @@ func deal_prizes() -> void:
 				var c: Card = P[p].prizes[i]
 				c.flash(gold, 0.55)
 				c.punch(0.1)
-		sfx("tap", -12.0, 1.3 + i * 0.09)
+		Sfx.play("sigil_gleam", 1.0 + i * 0.07)
 		await wait(0.055)
 	await wait(0.5)
 
@@ -966,7 +950,7 @@ func deal_prize(p: int, i: int) -> void:
 	c.spot = i
 	c.home = [table.prize_pos(p, i), Card.FLAT_DOWN, PRIZE_S]
 	pl.prizes.append(c)
-	sfx("draw", -13.0, 1.25 + i * 0.05)
+	Sfx.play("sigil_deal", 1.0 + i * 0.04)
 	# Straight from the deck to its spot, rising and falling in one clean arc, and
 	# landing with a ring of gold.
 	var dst := table.prize_pos(p, i)
@@ -976,7 +960,7 @@ func deal_prize(p: int, i: int) -> void:
 	await wait(dur)
 	c.flying = false
 	var gold := Color(1.0, 0.85, 0.4)
-	sfx("land", -11.0, 1.15 + i * 0.07)
+	Sfx.play("sigil_set", 1.0 + i * 0.06)
 	c.punch(0.2)
 	c.flash(gold, 0.35)
 	fx.shockwave(dst, gold, 0.85, 0.42)
@@ -991,6 +975,7 @@ func do_setup() -> void:
 	setup = true
 	turn_p = 0
 	hud.banner(tr("SET UP"), Color(0.85, 0.9, 1.0))
+	Sfx.play("setup_start")
 	await wait(0.9)
 	if tutorial != null:
 		await tutorial.opp_setup()
@@ -1052,7 +1037,7 @@ func reveal_setup() -> void:
 		c.home[1] = Card.FLAT_UP
 		c.flying = true
 		c.move(pos, Card.FLAT_UP, s, 0.42, Vector3(0, 1.3, 0), Tween.TRANS_SINE, Tween.EASE_IN_OUT)
-		sfx("draw", -8.0, 0.9)
+		Sfx.play("setup_flip")
 		await wait(0.42)
 		c.flying = false
 		var col: Color = DB.col(c.data.elem)
@@ -1061,7 +1046,7 @@ func reveal_setup() -> void:
 		c.punch(0.14)
 		c.flash(col.lerp(Color.WHITE, 0.5), 0.45)
 		fx.shockwave(pos, col, 1.5, 0.5)
-		sfx("land", -6.0, 1.1)
+		Sfx.play("setup_land")
 		await wait(0.12)
 	await wait(0.45)
 
@@ -1089,7 +1074,7 @@ func take_turn(p: int) -> void:
 	_show_turn_fx()
 	table.layout_field(p, 0.4)
 	refresh()
-	sfx("turn", -4.0)
+	Sfx.play("turn_start_you" if p == 0 else "turn_start_foe")
 	await wait(0.95)
 	if pl.deck.is_empty():
 		end_game(1 - p, tr("You have no cards left to draw.") if p == 0 else tr("The opponent has no cards left to draw."))
@@ -1130,28 +1115,31 @@ func checkup(p: int) -> void:
 			continue
 		if a.poison:
 			journal.note(tr("%s takes %d from poison") % [a.data.name, a.poison_n], a)
-			sfx("hit", -8.0, 1.3)
+			Sfx.play("poison_tick")
 			a.flash(DB.STATUS_COL.poison, 0.5)
 			status.deal(a, a.poison_n)
 			await wait(0.5)
 		if a.burn and a.hp > 0:
 			journal.note(tr("%s takes 20 from its burn") % a.data.name, a)
-			sfx("hit", -8.0, 0.8)
+			Sfx.play("burn_tick")
 			a.flash(DB.STATUS_COL.burn, 0.5)
 			status.deal(a, 20)
 			await wait(0.4)
 			if await choices.flip(a):
 				a.burn = false
+				Sfx.play("burn_healed")
 				fx.number(a.position + Vector3(0, 0.6, 0), tr("Burn healed"), Color(0.7, 1.0, 0.8))
 				await wait(0.3)
 		if a.cond == "asleep" and a.hp > 0:
 			if await choices.flip(a):
 				a.cond = ""
+				Sfx.play("wake_up")
 				fx.number(a.position + Vector3(0, 0.6, 0), tr("Woke up"), Color(0.7, 1.0, 0.8))
 				await wait(0.3)
 		status.update_status(a)
 	var mine: Card = P[p].active
 	if mine != null and mine.cond == "paralyzed":
+		Sfx.play("paralysis_end")
 		mine.cond = ""
 		status.update_status(mine)
 	await rules.tell("turn_end", {"p": p})
@@ -1160,6 +1148,7 @@ func checkup(p: int) -> void:
 	for u: Card in rules.creatures(1 - p):
 		if u.shield:
 			u.shield = false
+			Sfx.play("shield_down")
 			status.update_status(u)
 	await combat.check_ko()
 

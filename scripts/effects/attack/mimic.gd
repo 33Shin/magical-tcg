@@ -31,6 +31,7 @@ func power(g: Game, x: Dictionary, op: Dictionary) -> void:
 				list.map(func(_k: Dictionary) -> String: return "attack"))]
 	var a: Card = x.a
 	g.journal.note(I18n.t("%s copies %s") % [a.data.name, atk.name])
+	Sfx.play("mimic")
 	g.fx.number(a.position + Vector3(0, 0.6, 0), atk.name, Color(0.9, 0.9, 1.0))
 	await g.wait(0.4)
 	x.base = int(atk.dmg)

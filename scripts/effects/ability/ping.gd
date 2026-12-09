@@ -27,5 +27,5 @@ func use(g: Game, c: Card, ab: Dictionary, target: Card) -> void:
 	var col: Color = DB.col(c.data.elem)
 	await g.wait(g.fx.projectile(c.position, target.position, col, 0.35, 1.6, 0.6))
 	g.fx.impact(target.position, col, 0.8)
-	g.sfx("hit", -4.0)
+	Sfx.play("ping_hit")
 	g.status.deal(target, int(ab.n))

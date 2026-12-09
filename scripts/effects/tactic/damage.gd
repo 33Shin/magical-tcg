@@ -21,7 +21,7 @@ func run(g: Game, _p: int, c: Card, target: Card) -> void:
 		await g.wait(0.3)
 		return
 	g.fx.impact(target.position, col, 1.3)
-	g.sfx("blast", -1.0)
+	Sfx.play("spell_hit")
 	g.table.shake(0.5)
 	g.status.deal(target, int(c.data.n))
 

@@ -1,0 +1,42 @@
+{
+  "25": {
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": {"title": "Stable Audio 3 Medium"},
+    "inputs": {"ckpt_name": "stable_audio_3_medium.safetensors"}
+  },
+  "26": {
+    "class_type": "CLIPLoader",
+    "_meta": {"title": "T5Gemma text encoder"},
+    "inputs": {"clip_name": "t5gemma_b_b_ul2.safetensors", "type": "stable_audio", "device": "default"}
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "_meta": {"title": "Sound prompt"},
+    "inputs": {"text": "", "clip": ["26", 0]}
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "_meta": {"title": "Negative (unused at cfg 1)"},
+    "inputs": {"text": "", "clip": ["26", 0]}
+  },
+  "11": {
+    "class_type": "EmptyLatentAudio",
+    "_meta": {"title": "Length and takes"},
+    "inputs": {"seconds": 1.0, "batch_size": 4}
+  },
+  "3": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 0, "steps": 8, "cfg": 1.0, "sampler_name": "lcm", "scheduler": "simple", "denoise": 1.0,
+      "model": ["25", 0], "positive": ["6", 0], "negative": ["7", 0], "latent_image": ["11", 0]
+    }
+  },
+  "12": {
+    "class_type": "VAEDecodeAudio",
+    "inputs": {"samples": ["3", 0], "vae": ["25", 2]}
+  },
+  "13": {
+    "class_type": "SaveAudio",
+    "inputs": {"filename_prefix": "magical_tcg_sfx/sfx", "audio": ["12", 0]}
+  }
+}

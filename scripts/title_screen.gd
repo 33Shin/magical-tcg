@@ -330,6 +330,7 @@ func _dress() -> void:
 	dark.size = SIZE
 	dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stage.add_child(dark)
+	Sfx.play("title_intro")
 	var up := dark.create_tween()
 	up.tween_property(dark, "modulate:a", 0.0, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	up.tween_callback(dark.queue_free)
@@ -350,6 +351,7 @@ func _dress() -> void:
 	var land := logo.create_tween().set_parallel()
 	land.tween_property(logo, "scale", Vector2.ONE, 0.6).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT).set_delay(0.4)
 	land.tween_property(logo, "modulate:a", 1.0, 0.3).set_delay(0.4)
+	land.tween_callback(func() -> void: Sfx.play("title_logo")).set_delay(0.4)
 	_head = UiKit.label(_stage, "", 28, CREAM)
 	if id == "07":
 		var stone: Color = sc.ink
@@ -575,6 +577,7 @@ func _show(page: String, wait := 0.0) -> void:
 		var after := wait + 0.07 * i
 		tw.tween_property(b, "position", home, 0.36).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(after)
 		tw.tween_property(b, "modulate:a", 1.0, 0.16).set_delay(after)
+	Sfx.play("menu_whoosh")
 	var headed: bool = sc.get("head", true)
 	_head.text = tr("Singleplayer") if page == "single" and headed else ""
 	_head.size = Vector2(size.x if flow == "v" else 600.0, 40)
@@ -662,6 +665,7 @@ func _option(sc: Dictionary, item: Array, index: int) -> Button:
 	b.mouse_entered.connect(func() -> void:
 		_hint.text = tr(about)
 		if live:
+			Sfx.play("ui_hover")
 			_hot = index)
 	b.mouse_exited.connect(func() -> void:
 		if _hint.text == tr(about):
@@ -761,6 +765,8 @@ func _process(delta: float) -> void:
 
 
 func _press(id: String) -> void:
+	if id != "exit":
+		Sfx.play("ui_back" if id == "main" else "title_start" if id in ["online", "decks", "tutorial"] else "ui_click")
 	match id:
 		"single", "main":
 			_show(id)
@@ -804,17 +810,24 @@ func _ask_exit() -> void:
 	var stay := UiKit.button(tr("Stay"), 22)
 	stay.custom_minimum_size = Vector2(0, 54)
 	stay.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stay.set_meta("cue", "")
 	stay.pressed.connect(_close_ask)
 	row.add_child(stay)
 	var leave := UiKit.button(tr("Exit"), 22, true)
 	leave.custom_minimum_size = Vector2(0, 54)
 	leave.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	leave.pressed.connect(func() -> void: get_tree().quit())
+	leave.set_meta("cue", "")
+	leave.pressed.connect(func() -> void:
+		# The farewell is heard before the window goes.
+		Sfx.play("ui_quit")
+		await get_tree().create_timer(0.3).timeout
+		get_tree().quit())
 	row.add_child(leave)
 
 
 func _close_ask() -> void:
 	if _ask != null:
+		Sfx.play("ui_back")
 		_ask.queue_free()
 		_ask = null
 

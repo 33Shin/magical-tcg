@@ -140,6 +140,7 @@ func _ready() -> void:
 	_last_ms = Time.get_ticks_msec()
 	if get_meta("fade", false):
 		_root.modulate.a = 0.0
+		Sfx.play("loading_in")
 		var tw := create_tween()
 		tw.tween_property(_root, "modulate:a", 1.0, FADE)
 		tw.finished.connect(_now_covers)
@@ -296,6 +297,7 @@ func _process(_dt: float) -> void:
 		_fading = true
 		# While it fades, what is under it can already be used.
 		_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		Sfx.play("loading_done")
 		painted.emit()
 		# A frame for what is put up when `painted` comes to be drawn under the screen.
 		await get_tree().process_frame

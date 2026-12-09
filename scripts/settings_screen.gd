@@ -61,16 +61,10 @@ var _reset_armed := false
 ## The key setting waiting for a key to be pressed ("" = none), and its button.
 var _listening := ""
 var _listen_btn: Button
-var _blip: AudioStreamPlayer
 
 
 func _ready() -> void:
 	layer = 20
-	_blip = AudioStreamPlayer.new()
-	_blip.stream = load("res://sfx/tap.wav") if ResourceLoader.exists("res://sfx/tap.wav") else null
-	_blip.bus = Settings.BUS_SFX
-	_blip.volume_db = -6.0
-	add_child(_blip)
 	_page = start_page if PAGES.has(start_page) else "Display"
 	_build()
 
@@ -254,6 +248,7 @@ func _foot_buttons(parent: Control, at: Vector2, w: float) -> void:
 	_reset_btn = _plate_button(tr("Restore defaults"), "button", "", Vector2(w, h), 18, CREAM, CREAM)
 	_reset_btn.tooltip_text = tr("Put every setting back as it was when the game was new")
 	_reset_btn.position = at + Vector2(0, h + 12)
+	_reset_btn.set_meta("cue", "")
 	_reset_btn.pressed.connect(_on_reset)
 	parent.add_child(_reset_btn)
 
@@ -273,7 +268,9 @@ func _on_reset() -> void:
 	if not _reset_armed:
 		_reset_armed = true
 		_reset_btn.text = tr("Really? Press again")
+		Sfx.play("ui_arm")
 		return
+	Sfx.play("settings_reset")
 	Settings.restore_defaults()
 	_build()
 
@@ -485,10 +482,13 @@ func _toggle(key: String) -> Button:
 	on.modulate.a = 1.0 if now else 0.0
 	off.modulate.a = 0.0 if now else 1.0
 	b.toggled.connect(func(yes: bool) -> void:
+		Sfx.play("ui_toggle_on" if yes else "ui_toggle_off")
 		Settings.set_v(key, yes)
 		UiKit.tween(on, "modulate:a", 1.0 if yes else 0.0, 0.14)
 		UiKit.tween(off, "modulate:a", 0.0 if yes else 1.0, 0.14))
-	b.mouse_entered.connect(func() -> void: UiKit.tween(b, "modulate", Color(1.1, 1.08, 1.02), 0.12))
+	b.mouse_entered.connect(func() -> void:
+		Sfx.play("ui_hover")
+		UiKit.tween(b, "modulate", Color(1.1, 1.08, 1.02), 0.12))
 	b.mouse_exited.connect(func() -> void: UiKit.tween(b, "modulate", Color.WHITE, 0.2))
 	return b
 
@@ -549,14 +549,13 @@ func _slide(key: String, from: float, to: float, step: float, unit: String, soun
 	s.value = float(Settings.get_v(key))
 	place.call(s.value)
 	s.value_changed.connect(func(x: float) -> void:
+		Sfx.play("ui_slider")
 		place.call(x)
 		Settings.set_v(key, int(x)))
 	s.mouse_entered.connect(func() -> void: UiKit.tween(knob, "modulate", Color(1.15, 1.12, 1.05), 0.12))
 	s.mouse_exited.connect(func() -> void: UiKit.tween(knob, "modulate", Color.WHITE, 0.2))
 	if sound:
-		s.drag_ended.connect(func(_changed: bool) -> void:
-			if _blip.stream != null:
-				_blip.play())
+		s.drag_ended.connect(func(_changed: bool) -> void: Sfx.play("volume_test"))
 	return hb
 
 
@@ -575,6 +574,7 @@ func _input(event: InputEvent) -> void:
 			if k[0] != _listening and int(Settings.get_v(k[0])) == code:
 				Settings.set_v(k[0], old)
 		Settings.set_v(_listening, code)
+		Sfx.play("key_bound")
 		_show(_page, true)
 	elif Settings.pressed(event, "menu"):
 		get_viewport().set_input_as_handled()

@@ -51,6 +51,7 @@ func drag_counters(src: Card, n: int, take: Callable, put: Callable, moved: Call
 	g.wound = {"src": src, "n": n, "take": take, "put": put, "moved": moved}
 	for u: Card in g.rules.creatures(0):
 		u.big_counter(true)
+	Sfx.play("counters_rise")
 	g.hud.set_hint(tr("Drag damage counters between your creatures   ·   right-click or Done to finish"))
 	g.refresh()
 	await g.wound_done
@@ -172,7 +173,7 @@ func show_cards(cards: Array, hold := 1.2) -> void:
 	# A long row is spaced tighter and its cards shrink so that it stays on screen.
 	var sp := minf(1.1, 5.6 / float(n))
 	var s := 0.8 * minf(1.0, sp / 1.1)
-	g.sfx("draw", -4.0, 0.85)
+	Sfx.play("cards_reveal")
 	for i in n:
 		var c: Card = cards[i]
 		g.table.printed(c)
@@ -196,7 +197,7 @@ func reveal_to_hand(p: int, cards: Array) -> void:
 		c.zone = "hand"
 		g.P[p].hand.append(c)
 		c.flying = false
-	g.sfx("draw", -6.0, 1.0)
+	Sfx.play("reveal_to_hand")
 	g.table.layout_hand(p, 0.32)
 	await g.wait(0.45)
 	g.refresh()
@@ -247,9 +248,9 @@ func flips(n: int, at: Card = null, tags: Array = []) -> Array:
 		return res
 	if g.coin_tex.is_empty():
 		g.coin_tex = [g.table.load_image_tex("res://art/coin/heads"), g.table.load_image_tex("res://art/coin/tails")]
-	g.sfx("tap", -5.0, 1.6)
+	Sfx.play("coin_toss")
 	await g.hud.coin_toss(res, g.coin_tex[0], g.coin_tex[1], at.data.name if at != null else "", tags)
-	g.sfx("land", -6.0, 1.7 if res.has(true) else 1.2)
+	Sfx.play("coin_heads" if res.has(true) else "coin_tails")
 	for heads: bool in res:
 		g.journal.note(tr("coin flip: %s") % (tr("heads") if heads else tr("tails")), "#heads" if heads else "#tails")
 	# Long enough for the result to be read and the window to have gone before

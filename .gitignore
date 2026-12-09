@@ -39,3 +39,6 @@ build/
 
 # Full-size source fonts for tools/i18n_font.py (downloaded on first run)
 art/fonts/src/
+
+# Stable Audio takes from tools/sfx_comfy.py; picked ones are copied into sfx/
+sfx_takes/

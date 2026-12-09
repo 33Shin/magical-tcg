@@ -101,6 +101,7 @@ func shake(mode: String, deck: Dictionary, say: Callable) -> void:
 		var sd := randi()
 		g.net.send(["start", sd, deck, g.ground_id])
 		# The loading screen covers the lobby while the match is set up.
+		Sfx.play("match_found")
 		await g.cover()
 		begin(0, sd, [deck, m[3]])
 	else:
@@ -112,6 +113,7 @@ func shake(mode: String, deck: Dictionary, say: Callable) -> void:
 		var m: Array = await g.net.take()
 		if m.size() == 4 and m[0] == "start" and m[1] is int and m[3] is String and deck_ok(m[2]):
 			# The loading screen covers the lobby while the host's battleground is loaded.
+			Sfx.play("match_found")
 			await g.cover()
 			g.table.set_ground(m[3])
 			begin(1, m[1], [m[2], deck])

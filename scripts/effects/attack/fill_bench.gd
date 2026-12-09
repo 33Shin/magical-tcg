@@ -24,7 +24,7 @@ func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 			var c := g.rules.make_card(d, q)
 			c.snap(g.rules.deck_top(q), Card.FLAT_DOWN, Game.PILE_S)
 			g.table.update_deck(q)
-			g.sfx("draw", -4.0, 0.7)
+			Sfx.play("deck_call")
 			await g.moves.place_basic(q, c)
 			put += 1
 		if put > 0:

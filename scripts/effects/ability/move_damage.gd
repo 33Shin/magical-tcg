@@ -108,7 +108,7 @@ func _move(g: Game, c: Card, n: int, from: Card, to: Card) -> void:
 	g.status.heal(from, n)
 	await g.wait(g.fx.projectile(from.position, to.position, DB.col(c.data.elem), 0.3, 1.4, 0.5))
 	g.status.deal(to, n)
-	g.sfx("tap", -5.0)
+	Sfx.play("wound_move")
 	await g.wait(0.3)
 
 
