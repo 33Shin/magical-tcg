@@ -376,6 +376,10 @@ const ENERGY_BODY := Color(0.07, 0.075, 0.09)
 const UNIT_TRIM := Color(0.9, 0.88, 0.82)
 
 static var _frames := {}
+## Card name -> where the parts of its face sit, in face pixels (art_rect, name_rect, inset_rect,
+## text_rect, dark_ink: the metas build() puts on the face), kept from the faces built so
+## far, for looks laid over one part of a baked face (Foils).
+static var layouts := {}
 
 ## The painted material of an element's card body ("tactic": of every Tactic's), or null
 ## where there is none.
@@ -480,6 +484,9 @@ static func build(d: Dictionary) -> SubViewport:
 		tex = placeholder_art(col)
 	_art(root, art_r, tex, float(d.get("art_y", -1.0)))
 	_panel(root, art_r.grow(2), _box(Color(0, 0, 0, 0), 6, 3, trim))
+	# Where the art, name plate and text box sit on the face, for looks laid over one part
+	# of it (foils; see `layouts`).
+	vp.set_meta("art_rect", art_r)
 	# A Divine Tactic (one per turn) carries the Divine emblem in the bottom left of its art.
 	if d.type == "tactic" and d.get("kind", "") == "divine":
 		var em := divine_emblem()
@@ -501,6 +508,8 @@ static func build(d: Dictionary) -> SubViewport:
 	elif is_tactic:
 		name_w = 492.0 - name_x
 	_panel(root, Rect2(name_x, 18, name_w, 48), _box(plate, 12, 2, trim))
+	vp.set_meta("name_rect", Rect2(name_x, 18, name_w, 48))
+	vp.set_meta("dark_ink", is_tactic)
 	# Long names step down in size until they fit the plate.
 	var name_fs := 26
 	while name_fs > 14 and card_title_font().get_string_size(d.name, HORIZONTAL_ALIGNMENT_LEFT, -1, name_fs).x > name_w - 24.0:
@@ -512,6 +521,8 @@ static func build(d: Dictionary) -> SubViewport:
 		var hp_s := str(int(d.get("hp", 0)))
 		centered_text(root, HP_RECT, hp_s, hp_font(), _fit(hp_font(), hp_s, HP_FS, HP_RECT.size.x - 8.0), Color.WHITE)
 		_stage(root, d, col, trim)
+		if int(d.stage) > 0:
+			vp.set_meta("inset_rect", EVO_PIC.grow(3))
 	elif is_tactic:
 		# The badge a creature has for its stage, in the Tactic's own pale plate.
 		_panel(root, Rect2(20, 18, STAGE_W, 48), _box(plate, 12, 2, trim))
@@ -533,6 +544,7 @@ static func build(d: Dictionary) -> SubViewport:
 	if d.type == "tactic" or d.type == "gear" or d.type == "field":
 		var text_top := type_y + 44.0
 		_panel(root, Rect2(24, text_top, 464, 690.0 - text_top), _box(Color(0.9, 0.87, 0.78), 8, 2, trim.darkened(0.3)))
+		vp.set_meta("text_rect", Rect2(24, text_top, 464, 690.0 - text_top))
 		var tt := _wrap(I18n.card(d.text), card_text_font(), text_fs, 432.0)
 		var box := Rect2(40, text_top + 6.0, 432, 678.0 - text_top)
 		box.position.y += roundf(center_shift(card_text_font(), text_fs, tt))
@@ -544,6 +556,7 @@ static func build(d: Dictionary) -> SubViewport:
 	if is_unit:
 		var box_top := type_y + 42.0
 		_panel(root, Rect2(24, box_top, 464, 636.0 - box_top), _box(Color(0.9, 0.87, 0.78), 8, 2, trim.darkened(0.3)))
+		vp.set_meta("text_rect", Rect2(24, box_top, 464, 636.0 - box_top))
 		body.position = Vector2(0, box_top)
 		root.add_child(body)
 		var y := box_top + by
@@ -564,6 +577,11 @@ static func build(d: Dictionary) -> SubViewport:
 		_panel(root, Rect2(20, 642, 472, 58), _box(Color(0.07, 0.075, 0.1), 12, 2, trim))
 		var pale := Color(0.86, 0.87, 0.92)
 		_footer(root, d, pale)
+	var kept := {}
+	for k: String in ["art_rect", "name_rect", "text_rect", "inset_rect", "dark_ink"]:
+		if vp.has_meta(k):
+			kept[k] = vp.get_meta(k)
+	layouts[d.name] = kept
 	return vp
 
 
@@ -622,6 +640,8 @@ static func _footer(root: Control, d: Dictionary, pale: Color) -> void:
 
 ## Width of the stage badge in a creature's top left corner.
 const STAGE_W := 92.0
+## The picture of the creature an Ascended one ascends from, over the top left of its art.
+const EVO_PIC := Rect2(20, 72, STAGE_W, STAGE_W)
 
 ## A creature's top left corner: a badge naming its stage (Base, Ascended, Exalted) and,
 ## on an Ascension, a small window under it with the picture of the creature it ascends from.
@@ -636,7 +656,7 @@ static func _stage(root: Control, d: Dictionary, col: Color, trim: Color) -> voi
 	_label(root, Rect2(20, 18, STAGE_W, 48), badge, card_word_font(), _fit(card_word_font(), badge, 17, STAGE_W - 10.0), fg, true)
 	if not evo:
 		return
-	var r := Rect2(20, 72, STAGE_W, STAGE_W)
+	var r := EVO_PIC
 	_panel(root, r.grow(3), _box(Color(0.035, 0.04, 0.06), 9))
 	var prev: Dictionary = DB.by_name(d.evolves)
 	var tex: Texture2D = load_art(prev) if not prev.is_empty() else null

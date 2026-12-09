@@ -521,8 +521,9 @@ func coin_toss(results: Array, heads_tex: Texture2D, tails_tex: Texture2D, who :
 ## `hp` is the creature's HP as it stands on the card (-1: leave the printed number);
 ## `dmg` the damage on it, shown as a red counter on the art. `avoid` is where the card
 ## itself is on screen: a preview that would cover it goes to the right of the screen
-## instead, where the card on the stack waits, turned the way that one is.
-func show_preview(tex: Texture2D, hp := -1, dmg := 0, note := "", avoid := Rect2()) -> void:
+## instead, where the card on the stack waits, turned the way that one is. `foil` is the
+## card's version (Foils.key()) when it is a foil copy: the preview shows its finish.
+func show_preview(tex: Texture2D, hp := -1, dmg := 0, note := "", avoid := Rect2(), foil := "") -> void:
 	if _preview_note == null:
 		_preview_note = _mk_label(preview, roundi(21 * PREVIEW_K), Color(1.0, 0.9, 0.6))
 		_preview_note.position = Vector2(-40, 494) * PREVIEW_K
@@ -534,6 +535,7 @@ func show_preview(tex: Texture2D, hp := -1, dmg := 0, note := "", avoid := Rect2
 	var leaving := tex == null
 	if not leaving:
 		_preview_note.text = note
+		_preview_foil(tex, foil)
 	if _preview_hp == null:
 		# Covers the HP printed on the face; the live number goes on top.
 		_preview_hp_cover = ColorRect.new()
@@ -584,12 +586,29 @@ func show_preview(tex: Texture2D, hp := -1, dmg := 0, note := "", avoid := Rect2
 		_preview_tw.tween_property(_preview_show, "modulate:a", 1.0, 0.12)
 
 
-func _process(_dt: float) -> void:
+## The preview's face in a foil finish, or plain.
+func _preview_foil(tex: Texture2D, foil: String) -> void:
+	var parts := Foils.split(foil)
+	if parts[1] == "":
+		preview.material = null
+	elif preview.get_meta("foil", "") != foil or preview.material == null or (preview.material as ShaderMaterial).get_shader_parameter("albedo_tex") != tex:
+		preview.material = Foils.material(parts[0], parts[1], tex)
+	preview.set_meta("foil", foil if parts[1] != "" else "")
+
+
+var _foil_t := 0.0
+
+
+func _process(dt: float) -> void:
 	var on := _preview_show.modulate.a > 0.0
 	_preview_show.visible = on
 	_preview_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 	if on:
 		_place_preview()
+		# A foil preview sways a little, so its finish catches the light.
+		if preview.material != null:
+			_foil_t += dt
+			(preview.material as ShaderMaterial).set_shader_parameter("look", Vector2(sin(_foil_t * 0.8) * 0.25, 0.08 + sin(_foil_t * 0.57) * 0.22))
 
 
 ## Where the preview would lie flat on screen: on the left, halfway down.

@@ -12,9 +12,14 @@ func _init(game: Game) -> void:
 	g = game
 
 
+## `d` may be a foil copy's data (Foils.tagged): the card is made from the card's own
+## data, printed in that finish.
 func make_card(d: Dictionary, p: int) -> Card:
 	var c := Card.new()
 	g.add_child(c)
+	if d.has("foil"):
+		c.finish = String(d.foil)
+		d = DB.by_name(d.name)
 	c.setup(d, g.faces[d.name], g.back_mat(p))
 	c.owner_id = p
 	# Numbered by seat, in the order each seat's cards appear: the same card bears the

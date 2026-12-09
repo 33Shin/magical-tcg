@@ -75,7 +75,9 @@ func build_world() -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.glow_enabled = true
 	env.glow_intensity = 0.9
-	env.glow_bloom = 0.08
+	# Only what is brighter than white glows: a bloom over the whole screen would lay a haze
+	# over every card and wash out its print (and a foil's most), which the flat preview has not.
+	env.glow_bloom = 0.0
 	env.glow_hdr_threshold = 1.05
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 	var we := WorldEnvironment.new()

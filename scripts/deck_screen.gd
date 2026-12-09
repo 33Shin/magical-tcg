@@ -17,6 +17,11 @@ extends CanvasLayer
 ## takes one out. In the list it is the other way round: a left click takes one out and
 ## a right click adds one. Your own decks are saved as you change them; a ready-made
 ## deck can only be looked at, or copied into one of your own.
+##
+## A card that comes in foil (Foils) has a card in the grid for each version, after its
+## plain one, and the deck a strip for each version it holds. Every version of a card
+## counts towards the same four copies. A foil shimmers as it sways, and turns to the
+## mouse under it.
 
 ## Done was pressed. `id` is the deck that was being shown.
 signal done(id: String)
@@ -69,6 +74,9 @@ const PIP_ON := Color8(248, 228, 131)
 const PIP_OFF := Color(0.55, 0.58, 0.8, 0.35)
 const DONE_LOOK := {"top": Color8(253, 228, 170), "bottom": Color8(232, 188, 124), "rim": Color(1.0, 0.98, 0.9, 0.8), "glow": Color(1.0, 0.8, 0.45, 0.4), "sheen": 1.0}
 const DONE_INK := Color8(96, 60, 40)
+## A foil version's ribbon and tag.
+const FOIL_INK := Color8(255, 222, 150)
+const FOIL_EDGE := Color(1.0, 0.82, 0.45, 0.85)
 
 ## Card name -> baked face texture, from the game.
 var faces := {}
@@ -106,12 +114,17 @@ var hint_lbl: Label
 var preview: TextureRect
 var copy_btn: Button
 var play_btn: Button
-## Card name -> [picture, the pips under it, the count beside them].
+## Version (Foils.key()) -> [picture, the pips under it, the count beside them].
 var _cells := {}
-## Card name -> how many copies its pips last showed, to see which one changed.
+## Version -> how many copies its pips last showed, to see which one changed.
 var _shown := {}
-## Card name -> its strip in the deck list.
+## Version -> its strip in the deck list.
 var _pills := {}
+## Every foil being drawn: [its material, the control that shows it]. The preview's is
+## the last one shown, with the control under the mouse.
+var _foils: Array = []
+var _preview_foil: Array = []
+var _time := 0.0
 var _root: Control
 var _count := -1
 var _grid_swipe: DragScroll
@@ -490,7 +503,8 @@ func _fill_deck(changed := "", added := true) -> void:
 		head.custom_minimum_size.y = 28
 		head.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		for r: Dictionary in sec.rows:
-			rows_box.add_child(_pill(r.card, r.n))
+			for v: Dictionary in Decks.versions(deck, r.card.name):
+				rows_box.add_child(_pill(r.card, v.n, v.finish))
 	# Cards the catalogue no longer has still need a way out of the deck.
 	for k: String in deck.cards:
 		if DB.by_name(k).is_empty():
@@ -542,9 +556,10 @@ func _fill_deck(changed := "", added := true) -> void:
 
 
 ## One strip of the deck list: how many, the element, the name, and a slice of the
-## card's picture fading in from the right.
-func _pill(d: Dictionary, n: int) -> Control:
-	var col: Color = DB.col(d.elem)
+## card's picture fading in from the right. A foil version (`finish`) has its own strip,
+## edged in gold and tagged with the finish's name.
+func _pill(d: Dictionary, n: int, finish := "") -> Control:
+	var col: Color = DB.col(d.elem) if finish == "" else FOIL_EDGE
 	var row := Control.new()
 	row.custom_minimum_size = Vector2(0, PILL_H)
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -593,8 +608,10 @@ func _pill(d: Dictionary, n: int) -> Control:
 		info = tr("Prime") if int(d.get("prize", 1)) > 1 else tr(STAGE_NAME[clampi(int(d.stage), 0, 2)])
 	elif d.type == "tactic":
 		info = tr("Divine") if d.kind == "divine" else ""
+	if finish != "":
+		info = Foils.title(finish) if info == "" else "%s  ·  %s" % [info, Foils.title(finish)]
 	if info != "":
-		var tag := UiKit.label(line, info, 13, Color.WHITE)
+		var tag := UiKit.label(line, info, 13, Color.WHITE if finish == "" else FOIL_INK)
 		tag.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 1))
 		tag.add_theme_constant_override("shadow_offset_x", 1)
 		tag.add_theme_constant_override("shadow_offset_y", 1)
@@ -614,20 +631,20 @@ func _pill(d: Dictionary, n: int) -> Control:
 		UiKit.tween(line, "offset_left", 18.0, 0.16, Tween.TRANS_BACK)
 		if art != null:
 			UiKit.tween(art, "offset_left", -200.0, 0.2)
-		UiKit.show_preview(preview, faces.get(card_name), rows_scroll))
+		_show_preview(card_name, finish, rows_scroll))
 	row.mouse_exited.connect(func() -> void:
 		row.create_tween().tween_property(sb, "bg_color", base, 0.2)
 		UiKit.tween(line, "offset_left", 12.0, 0.2)
 		if art != null:
 			UiKit.tween(art, "offset_left", -170.0, 0.25)
 		preview.visible = false)
-	_pills[card_name] = row
+	_pills[Foils.key(card_name, finish)] = row
 	row.gui_input.connect(func(e: InputEvent) -> void:
 		if e is InputEventMouseButton and not _list_swipe.dragging:
 			if e.button_index == MOUSE_BUTTON_LEFT and not e.pressed:
-				_take(card_name)
+				_take(card_name, null, finish)
 			elif e.button_index == MOUSE_BUTTON_RIGHT and e.pressed:
-				_put(card_name))
+				_put(card_name, null, finish))
 	return row
 
 
@@ -652,13 +669,19 @@ func _fill_grid(deal := false) -> void:
 	var cards: Array = Decks.pool(filter)
 	if only_deck:
 		cards = cards.filter(func(d: Dictionary) -> bool: return deck.cards.has(d.name))
+	_foils = _foils.filter(func(f: Array) -> bool: return is_instance_valid(f[1]) and (f[1] as Node).is_inside_tree())
 	var i := 0
 	for d: Dictionary in cards:
-		grid.add_child(_cell(d))
-		# Only the ones that can be on screen: the rest are far down the list.
-		if deal and i < 28:
-			UiKit.rise(_cells[d.name][0], i * 0.018, 20.0, 0.3)
-		i += 1
+		# Each version: in the Library every one the card comes in, in the deck the ones it has.
+		var finishes: Array = [""] + Foils.of(d.name)
+		if only_deck:
+			finishes = Decks.versions(deck, d.name).map(func(v: Dictionary) -> String: return v.finish)
+		for f: String in finishes:
+			grid.add_child(_cell(d, f))
+			# Only the ones that can be on screen: the rest are far down the list.
+			if deal and i < 28:
+				UiKit.rise(_cells[Foils.key(d.name, f)][0], i * 0.018, 20.0, 0.3)
+			i += 1
 	_fit_grid()
 	_badge_all()
 	grid_scroll.set_deferred("scroll_vertical", 0 if deal else keep)
@@ -671,9 +694,9 @@ func _fill_grid(deal := false) -> void:
 		hint_lbl.text = tr("Ready-made decks cannot be changed. Press Copy to make one of your own from this deck.")
 
 
-## A card in the grid: its face, and under it one pip for each copy the deck may hold,
-## lit for the copies it has.
-func _cell(d: Dictionary) -> Control:
+## A card in the grid, in `finish` ("" the plain print): its face, and under it one pip
+## for each copy the deck may hold, lit for the copies it has.
+func _cell(d: Dictionary, finish := "") -> Control:
 	var cell := VBoxContainer.new()
 	cell.add_theme_constant_override("separation", 2)
 	# The card sits in a holder the grid places, so that it is free to grow and move.
@@ -690,10 +713,14 @@ func _cell(d: Dictionary) -> Control:
 	tb.focus_mode = Control.FOCUS_NONE
 	tb.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var card_name: String = d.name
+	var key := Foils.key(card_name, finish)
+	if finish != "":
+		_foil_on(tb, card_name, finish)
+		tb.tooltip_text = tr("%s version: plays as the plain card, and counts towards its %d copies.") % [Foils.title(finish), Decks.limit(card_name)]
 	tb.mouse_entered.connect(func() -> void:
 		cell.z_index = 2
 		UiKit.tween(tb, "scale", Vector2.ONE * 1.07, 0.14, Tween.TRANS_BACK)
-		UiKit.show_preview(preview, faces.get(card_name), tb))
+		_show_preview(card_name, finish, tb))
 	tb.mouse_exited.connect(func() -> void:
 		cell.z_index = 0
 		UiKit.tween(tb, "scale", Vector2.ONE, 0.18)
@@ -701,10 +728,12 @@ func _cell(d: Dictionary) -> Control:
 	tb.gui_input.connect(func(e: InputEvent) -> void:
 		if e is InputEventMouseButton and not _grid_swipe.dragging:
 			if e.button_index == MOUSE_BUTTON_LEFT and not e.pressed:
-				_put(card_name, tb)
+				_put(card_name, tb, finish)
 			elif e.button_index == MOUSE_BUTTON_RIGHT and e.pressed:
-				_take(card_name, tb))
+				_take(card_name, tb, finish))
 	hold.add_child(tb)
+	if finish != "":
+		tb.add_child(_ribbon(Foils.title(finish)))
 	var under := HBoxContainer.new()
 	under.alignment = BoxContainer.ALIGNMENT_CENTER
 	under.add_theme_constant_override("separation", 5)
@@ -720,8 +749,71 @@ func _cell(d: Dictionary) -> Control:
 		under.add_child(pip)
 		pips.append(pip)
 	var num := UiKit.label(under, "", 16, PIP_ON)
-	_cells[card_name] = [tb, pips, num]
+	_cells[key] = [tb, pips, num]
 	return cell
+
+
+## The name of a foil version on a ribbon across the foot of its card.
+func _ribbon(text: String) -> Control:
+	var rib := PanelContainer.new()
+	var sb := UiKit.flat(Color(0.08, 0.07, 0.18, 0.92), FOIL_EDGE, 8, 1, 8)
+	sb.content_margin_top = 1
+	sb.content_margin_bottom = 2
+	rib.add_theme_stylebox_override("panel", sb)
+	rib.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := UiKit.label(rib, text, 14, FOIL_INK)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rib.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE)
+	rib.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	rib.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	rib.position.y -= 4.0
+	return rib
+
+
+## Draw `ctrl`'s face (a TextureButton or TextureRect) in `finish`, and keep it moving.
+func _foil_on(ctrl: CanvasItem, card: String, finish: String) -> ShaderMaterial:
+	var m := Foils.material(card, finish, faces.get(card))
+	ctrl.material = m
+	_foils.append([m, ctrl])
+	return m
+
+
+## The large card beside `near`, in its finish.
+func _show_preview(card: String, finish: String, near: Control) -> void:
+	UiKit.show_preview(preview, faces.get(card), near)
+	if finish == "":
+		preview.material = null
+		_preview_foil = []
+	else:
+		preview.material = Foils.material(card, finish, faces.get(card))
+		_preview_foil = [preview.material, near]
+
+
+## A foil looks the way a turned card would: the one under the mouse (and the preview of
+## it) turns its face to the mouse, the rest sway a little on their own.
+func _process(delta: float) -> void:
+	_time += delta
+	var mp := _root.get_global_mouse_position() if _root != null else Vector2.ZERO
+	var k := 1.0 - exp(-delta * 9.0)
+	var all := _foils + ([_preview_foil] if not _preview_foil.is_empty() and preview.visible else [])
+	for f: Array in all:
+		if not is_instance_valid(f[1]):
+			continue
+		var m: ShaderMaterial = f[0]
+		var c: Control = f[1]
+		if not c.is_visible_in_tree():
+			continue
+		var r := c.get_global_rect()
+		var want: Vector2
+		if r.has_point(mp):
+			var at := (mp - r.get_center()) / r.size
+			want = Vector2(-at.x, at.y) * 0.9
+		else:
+			var ph := float(c.get_instance_id() % 97)
+			want = Vector2(sin(_time * 0.7 + ph) * 0.22, sin(_time * 0.53 + ph * 1.3) * 0.28)
+		var was: Vector2 = m.get_shader_parameter("look")
+		m.set_shader_parameter("look", was.lerp(want, k))
+	_foils = _foils.filter(func(f: Array) -> bool: return is_instance_valid(f[1]))
 
 
 ## The pips under every card in the grid; cards the deck does not have are dimmed.
@@ -730,12 +822,13 @@ func _badge_all() -> void:
 		var tb: TextureButton = _cells[k][0]
 		var pips: Array = _cells[k][1]
 		var num: Label = _cells[k][2]
-		var n := Decks.copies(deck, k)
-		var most := Decks.limit(k)
+		var card: String = Foils.split(k)[0]
+		var n := Decks.held(deck, card, Foils.split(k)[1])
+		var most := Decks.limit(card)
 		# Basic Energy has no limit: a number stands in for the pips.
 		var counted := most > Decks.COPIES
-		# What is left of the name's four copies once its other levels are counted.
-		var room := most - (Decks.named(deck, k) - n)
+		# What is left of the name's four copies once its other levels and versions are counted.
+		var room := most - (Decks.named(deck, card) - n)
 		var was: int = _shown.get(k, n)
 		for i in pips.size():
 			var pip: Panel = pips[i]
@@ -762,31 +855,32 @@ func _set_only(on: bool) -> void:
 # ── changing the deck ────────────────────────────────────────────────────────
 
 ## `from` is what was clicked: a card in the grid sends a copy flying to the deck list,
-## and shakes if it may not go in.
-func _put(card: String, from: Control = null) -> void:
-	var why := Decks.why_not(deck, card)
+## and shakes if it may not go in. `finish` is the version ("" the plain print).
+func _put(card: String, from: Control = null, finish := "") -> void:
+	var why := Decks.why_not(deck, card, finish)
 	if why != "":
 		_say(why, from)
 		return
-	Decks.add(deck, card)
-	_changed(card, true)
+	Decks.add(deck, card, finish)
+	_changed(Foils.key(card, finish), true)
 	if from != null:
-		_fly(card, from)
+		_fly(card, from, finish)
 
 
-func _take(card: String, from: Control = null) -> void:
+func _take(card: String, from: Control = null, finish := "") -> void:
 	if not deck.user:
 		_say(Decks.why_not(deck, card), from)
 		return
 	# A card the catalogue does not have can never be played: it goes all at once.
-	var gone := Decks.drop(deck, card) if DB.by_name(card).is_empty() else Decks.remove(deck, card)
+	var gone := Decks.drop(deck, card) if DB.by_name(card).is_empty() else Decks.remove(deck, card, finish)
 	if gone:
-		_changed(card, false)
+		_changed(Foils.key(card, finish), false)
 	elif from != null:
 		UiKit.shake(from)
 
 
-## Save the deck and redraw what depends on its cards.
+## Save the deck and redraw what depends on its cards. `card` is the version changed
+## (Foils.key()).
 func _changed(card := "", added := true) -> void:
 	var err := Decks.save(deck)
 	preview.visible = false
@@ -810,12 +904,14 @@ func _flash(row: Control, added: bool) -> void:
 
 
 ## A copy of the card leaves the grid and flies into the deck list, shrinking as it goes.
-func _fly(card: String, from: Control) -> void:
+func _fly(card: String, from: Control, finish := "") -> void:
 	var face: Texture2D = faces.get(card)
 	if face == null:
 		return
 	var ghost := TextureRect.new()
 	ghost.texture = face
+	if finish != "":
+		ghost.material = from.material
 	ghost.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ghost.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -829,8 +925,9 @@ func _fly(card: String, from: Control) -> void:
 	await get_tree().process_frame
 	var list := rows_scroll.get_global_rect()
 	var to := list.get_center()
-	if _pills.has(card) and is_instance_valid(_pills[card]):
-		var pr: Rect2 = (_pills[card] as Control).get_global_rect()
+	var key := Foils.key(card, finish)
+	if _pills.has(key) and is_instance_valid(_pills[key]):
+		var pr: Rect2 = (_pills[key] as Control).get_global_rect()
 		to = Vector2(pr.get_center().x, clampf(pr.get_center().y, list.position.y, list.end.y))
 	var tw := ghost.create_tween().set_parallel()
 	tw.tween_property(ghost, "position", to - r.size * 0.5, 0.38).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)

@@ -8,12 +8,14 @@ class_name Decks
 ##   name    what the player sees
 ##   about   a sentence or two on how it plays
 ##   cards   card name -> how many
+##   foils   card name -> {finish -> how many}: the foil copies among a card's `cards`
+##           (Foils). A foil copy plays as the plain card; only its look differs.
 ##   user    true for the player's own decks, which are the only ones that can be
 ##           changed, saved and deleted
 ##
 ## Viewer:  all(), find(), sections(), stats(), elems(), problems(), text()
 ## Editor:  blank(), copy_of(), pool(), limit(), can_add(), add(), remove(),
-##          set_count(), rename(), save(), delete()
+##          set_count(), rename(), save(), delete(); held(), versions() for foils
 ## Game:    build()
 
 const FILE := "res://data/decklists.json"
@@ -62,6 +64,12 @@ static func _load_premade() -> Array:
 	return out
 
 
+## A deck as it came from elsewhere (over the network), read as one of the ready-made
+## decks: {} if it is no deck at all.
+static func read(d: Variant) -> Dictionary:
+	return _clean(d, false)
+
+
 ## A deck read from a file, with the fields the rest of the code relies on.
 static func _clean(d: Variant, user: bool) -> Dictionary:
 	if not d is Dictionary or not d.get("cards") is Dictionary or String(d.get("id", "")) == "":
@@ -70,7 +78,20 @@ static func _clean(d: Variant, user: bool) -> Dictionary:
 	for n: Variant in d.cards:
 		if int(d.cards[n]) > 0:
 			cards[String(n)] = int(d.cards[n])
-	return {"id": String(d.id), "name": String(d.get("name", d.id)), "about": String(d.get("about", "")), "cards": cards, "user": user}
+	var deck := {"id": String(d.id), "name": String(d.get("name", d.id)), "about": String(d.get("about", "")), "cards": cards, "foils": {}, "user": user}
+	# Foil copies of cards the deck holds, in finishes those cards come in, and no more of
+	# them than the deck has copies.
+	var foils: Variant = d.get("foils")
+	if foils is Dictionary:
+		for n: Variant in foils:
+			if foils[n] is Dictionary and cards.has(String(n)):
+				for f: Variant in foils[n]:
+					if Foils.has(String(n), String(f)) and int(foils[n][f]) > 0:
+						if not deck.foils.has(String(n)):
+							deck.foils[String(n)] = {}
+						deck.foils[String(n)][String(f)] = int(foils[n][f])
+				_trim(deck, String(n))
+	return deck
 
 
 ## The ready-made decks.
@@ -117,6 +138,54 @@ static func count(deck: Dictionary) -> int:
 
 static func copies(deck: Dictionary, card: String) -> int:
 	return int(deck.cards.get(card, 0))
+
+
+## The foil copies among `card`'s: finish -> how many.
+static func foils(deck: Dictionary, card: String) -> Dictionary:
+	return deck.get("foils", {}).get(card, {})
+
+
+## How many copies of one version of `card` the deck holds: `finish` "" is the plain print.
+static func held(deck: Dictionary, card: String, finish := "") -> int:
+	if finish != "":
+		return int(foils(deck, card).get(finish, 0))
+	var n := copies(deck, card)
+	for f: String in foils(deck, card):
+		n -= int(foils(deck, card)[f])
+	return maxi(n, 0)
+
+
+## The versions of `card` the deck holds, as {finish, n}: the plain print first ("").
+static func versions(deck: Dictionary, card: String) -> Array:
+	var out: Array = []
+	if held(deck, card) > 0:
+		out.append({"finish": "", "n": held(deck, card)})
+	for f: String in Foils.FINISHES:
+		if held(deck, card, f) > 0:
+			out.append({"finish": f, "n": held(deck, card, f)})
+	return out
+
+
+## Foil counts that no longer fit `card`'s copies come down, the last finish first, and
+## empty ones go.
+static func _trim(deck: Dictionary, card: String) -> void:
+	if not deck.has("foils") or not deck.foils.has(card):
+		return
+	var f: Dictionary = deck.foils[card]
+	var over := -copies(deck, card)
+	for k: String in f:
+		over += int(f[k])
+	var ks: Array = f.keys()
+	ks.reverse()
+	for k: String in ks:
+		var cut := mini(over, int(f[k]))
+		if cut > 0:
+			f[k] = int(f[k]) - cut
+			over -= cut
+		if int(f[k]) <= 0:
+			f.erase(k)
+	if f.is_empty():
+		deck.foils.erase(card)
 
 
 ## How many cards with `card`'s name the deck holds. A creature's levels and Echo
@@ -371,12 +440,12 @@ static func _search_text(d: Dictionary) -> String:
 
 ## A new, empty deck of the player's.
 static func blank(name := "") -> Dictionary:
-	return {"id": "", "name": name if name != "" else I18n.t("New Deck"), "about": "", "cards": {}, "user": true}
+	return {"id": "", "name": name if name != "" else I18n.t("New Deck"), "about": "", "cards": {}, "foils": {}, "user": true}
 
 
 ## The player's own copy of any deck, ready to be edited and saved under a new id.
 static func copy_of(deck: Dictionary, name := "") -> Dictionary:
-	return {"id": "", "name": name if name != "" else I18n.t("%s (copy)") % deck.name, "about": deck.about, "cards": deck.cards.duplicate(), "user": true}
+	return {"id": "", "name": name if name != "" else I18n.t("%s (copy)") % deck.name, "about": deck.about, "cards": deck.cards.duplicate(), "foils": deck.get("foils", {}).duplicate(true), "user": true}
 
 
 static func rename(deck: Dictionary, name: String, about := "") -> void:
@@ -384,12 +453,15 @@ static func rename(deck: Dictionary, name: String, about := "") -> void:
 	deck.about = about.strip_edges()
 
 
-## Why one more copy of `card` cannot go in, or "" if it can.
-static func why_not(deck: Dictionary, card: String) -> String:
+## Why one more copy of `card` cannot go in, or "" if it can. `finish` is the version
+## ("" the plain print); every version counts towards the same limit.
+static func why_not(deck: Dictionary, card: String, finish := "") -> String:
 	if not deck.user:
 		return I18n.t("Ready-made decks cannot be changed. Make a copy first.")
 	if DB.by_name(card).is_empty():
 		return I18n.t("%s is not a card.") % card
+	if finish != "" and not Foils.has(card, finish):
+		return I18n.t("%s does not come in %s.") % [card, Foils.title(finish)]
 	if count(deck) >= SIZE:
 		return I18n.t("The deck is full.")
 	if named(deck, card) >= limit(card):
@@ -399,29 +471,40 @@ static func why_not(deck: Dictionary, card: String) -> String:
 	return ""
 
 
-static func can_add(deck: Dictionary, card: String) -> bool:
-	return why_not(deck, card) == ""
+static func can_add(deck: Dictionary, card: String, finish := "") -> bool:
+	return why_not(deck, card, finish) == ""
 
 
-## Put one more copy of `card` in. Returns whether it went in.
-static func add(deck: Dictionary, card: String) -> bool:
-	if not can_add(deck, card):
+## Put one more copy of `card` in, in `finish` ("" the plain print). Returns whether it
+## went in.
+static func add(deck: Dictionary, card: String, finish := "") -> bool:
+	if not can_add(deck, card, finish):
 		return false
 	deck.cards[card] = copies(deck, card) + 1
+	if finish != "":
+		if not deck.has("foils"):
+			deck.foils = {}
+		if not deck.foils.has(card):
+			deck.foils[card] = {}
+		deck.foils[card][finish] = held(deck, card, finish) + 1
 	return true
 
 
-## Take one copy of `card` out. Returns whether there was one. Any card the deck holds
-## comes out, one at a time, even one it should not hold: a name the catalogue no longer
-## has, or more copies than the limit (a deck file written by hand, or by an older game).
-static func remove(deck: Dictionary, card: String) -> bool:
-	if not deck.user or copies(deck, card) == 0:
+## Take one copy of `card` out, in `finish` ("" the plain print). Returns whether there
+## was one. Any card the deck holds comes out, one at a time, even one it should not hold:
+## a name the catalogue no longer has, or more copies than the limit (a deck file written
+## by hand, or by an older game).
+static func remove(deck: Dictionary, card: String, finish := "") -> bool:
+	if not deck.user or held(deck, card, finish) == 0:
 		return false
 	var n := copies(deck, card) - 1
 	if n == 0:
 		deck.cards.erase(card)
 	else:
 		deck.cards[card] = n
+	if finish != "":
+		deck.foils[card][finish] = held(deck, card, finish) - 1
+	_trim(deck, card)
 	return true
 
 
@@ -430,6 +513,7 @@ static func drop(deck: Dictionary, card: String) -> bool:
 	if not deck.user or copies(deck, card) == 0:
 		return false
 	deck.cards.erase(card)
+	_trim(deck, card)
 	return true
 
 
@@ -444,6 +528,8 @@ static func set_count(deck: Dictionary, card: String, n: int) -> void:
 		deck.cards.erase(card)
 	else:
 		deck.cards[card] = n
+	# Where fewer copies are left than it had foils, the foils are the ones that go.
+	_trim(deck, card)
 
 
 ## Write one of the player's decks to disk. A deck that has never been saved is given
@@ -460,7 +546,10 @@ static func save(deck: Dictionary) -> String:
 	var f := FileAccess.open(_path(deck.id), FileAccess.WRITE)
 	if f == null:
 		return I18n.t("Could not write the deck (error %d).") % FileAccess.get_open_error()
-	f.store_string(JSON.stringify({"id": deck.id, "name": deck.name, "about": deck.about, "cards": deck.cards}, "  ") + "\n")
+	var out := {"id": deck.id, "name": deck.name, "about": deck.about, "cards": deck.cards}
+	if not deck.get("foils", {}).is_empty():
+		out.foils = deck.foils
+	f.store_string(JSON.stringify(out, "  ") + "\n")
 	return ""
 
 
@@ -496,15 +585,20 @@ static func _free_id(name: String) -> String:
 
 # ── playing a deck ───────────────────────────────────────────────────────────
 
-## The deck as shuffled card data for a game (last element = top card). Nothing is
+## The deck as shuffled card data for a game (last element = top card); a foil copy's
+## data names its finish (Foils.tagged), and plays as the card. Nothing is
 ## arranged: an opening hand without a Basic creature is a mulligan (Game.mulligans).
 ## `rng` shuffles it instead of the global dice: an online game gives both players'
 ## games the same one.
 static func build(deck: Dictionary, rng: RandomNumberGenerator = null) -> Array:
 	var out: Array = []
 	for r: Dictionary in rows(deck):
+		var looks: Array = []
+		for v: Dictionary in versions(deck, r.card.name):
+			for i: int in v.n:
+				looks.append(v.finish)
 		for i: int in r.n:
-			out.append(r.card)
+			out.append(Foils.tagged(r.card, looks[i] if i < looks.size() else ""))
 	if rng == null:
 		out.shuffle()
 	else:

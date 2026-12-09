@@ -1,0 +1,19 @@
+[
+  {"finish": "uncommon", "where": {"type": "energy"}},
+  {"finish": "rare", "where": {"type": "energy"}},
+  {"finish": "rare", "where": {"type": "tactic", "kind": "divine"}},
+  {"finish": "sigil", "where": {"type": "tactic", "kind": "divine"}},
+  {"finish": "uncommon", "where": {"type": "unit", "stage": 1}},
+  {"finish": "rare", "where": {"type": "unit", "stage": 2}},
+  {"finish": "gilt", "where": {"type": "unit", "stage": 2}},
+  {"finish": "relic", "where": {"type": "unit", "stage": 2}},
+  {"finish": "rare", "cards": ["Mira the Copyist", "Crystal Dowsing", "Index of the Endless Library", "Relic Seeker’s Rod", "Exchange of Places", "Dewglass Phial", "Deep-Vein Dowsing"]},
+  {"finish": "starfall", "cards": ["Mira the Copyist", "Crystal Dowsing", "Index of the Endless Library", "Relic Seeker’s Rod", "Exchange of Places", "Dewglass Phial", "Deep-Vein Dowsing"]},
+  {"finish": "phantom", "cards": ["Admiral of the Drowned Bells", "King of the Thorn March", "Grandmaster of the Silent Choir"]},
+  {"finish": "rare", "cards": ["Anvilcloud Roc Prime • Lv. 68", "Crown of Ash Phoenix Prime • Lv. 37", "Hoarfrost Swan Prime • Lv. 37"]},
+  {"finish": "relic", "cards": ["Anvilcloud Roc Prime • Lv. 68", "Crown of Ash Phoenix Prime • Lv. 37", "Hoarfrost Swan Prime • Lv. 37"]},
+  {"finish": "phantom", "cards": ["Anvilcloud Roc Prime • Lv. 68", "Crown of Ash Phoenix Prime • Lv. 37", "Hoarfrost Swan Prime • Lv. 37"]},
+  {"finish": "uncommon", "cards": ["Soot Bladder", "Prospector’s Compass"]},
+  {"finish": "rare", "cards": ["Soot Bladder"]},
+  {"finish": "sigil", "cards": ["Soot Bladder"]}
+]

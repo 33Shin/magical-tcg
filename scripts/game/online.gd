@@ -23,8 +23,9 @@ func open(mode: String, addr: String, deck_id: String) -> bool:
 	if d.is_empty() or not Decks.legal(d):
 		var legal: Array = Decks.all().filter(func(x: Dictionary) -> bool: return Decks.legal(x))
 		d = legal.pick_random()
-	# The deck goes over with the card back this player chose, for the other game to show.
-	var deck := {"name": d.name, "cards": d.cards, "back": Hud.card_back()}
+	# The deck goes over with the card back this player chose and its foil copies, for the
+	# other game to show.
+	var deck := {"name": d.name, "cards": d.cards, "foils": d.get("foils", {}), "back": Hud.card_back()}
 	var at := Net.parse(addr)
 	var host_addr: String = at[0] if at[0] != "" else "127.0.0.1"
 	var port: int = at[1]
@@ -129,7 +130,9 @@ func begin(s: int, sd: int, decks: Array) -> void:
 	g.rng.seed = sd
 	g.net_decks = []
 	for d: Dictionary in decks:
-		g.net_decks.append({"name": String(d.name), "cards": Decks.build(d, g.rng)})
+		# Foils only change how cards look: what does not make sense here is left plain.
+		var own := Decks.read({"id": "net", "name": d.name, "cards": d.cards, "foils": d.get("foils")})
+		g.net_decks.append({"name": String(d.name), "cards": Decks.build(own, g.rng)})
 	# The opponent's cards wear the back they chose, if this game has that picture.
 	var theirs: Variant = (decks[s ^ 1] as Dictionary).get("back")
 	g.opp_back_tex = null

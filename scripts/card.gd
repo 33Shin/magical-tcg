@@ -20,6 +20,9 @@ static var _opp_back_mat: ShaderMaterial
 static var _edge_mat: ShaderMaterial
 
 var data: Dictionary
+## The foil finish this copy is printed in (Foils), or "" for the plain print. Set before
+## setup(); it stays with the card whatever it turns into.
+var finish := ""
 var owner_id := 0
 ## The card's number in an online game, the same in both players' games.
 var net_id := ""
@@ -260,10 +263,14 @@ func setup(d: Dictionary, face: Texture2D, back: ShaderMaterial) -> void:
 
 	mesh_i = MeshInstance3D.new()
 	mesh_i.mesh = CardMesh.get_mesh()
-	var fm := ShaderMaterial.new()
-	fm.shader = card_shader()
-	fm.set_shader_parameter("albedo_tex", face)
-	fm.set_shader_parameter("noise_tex", noise())
+	var fm: ShaderMaterial
+	if finish != "":
+		fm = Foils.card_material(d.name, finish, face)
+	else:
+		fm = ShaderMaterial.new()
+		fm.shader = card_shader()
+		fm.set_shader_parameter("albedo_tex", face)
+		fm.set_shader_parameter("noise_tex", noise())
 	mesh_i.set_surface_override_material(0, fm)
 	mesh_i.set_surface_override_material(1, back)
 	mesh_i.set_surface_override_material(2, edge_mat())
@@ -508,12 +515,21 @@ func counter_live(on: bool) -> void:
 func become(d: Dictionary, face: Texture2D) -> void:
 	data = d
 	face_tex = face
-	(mesh_i.get_surface_override_material(0) as ShaderMaterial).set_shader_parameter("albedo_tex", face)
+	var fm := mesh_i.get_surface_override_material(0) as ShaderMaterial
+	fm.set_shader_parameter("albedo_tex", face)
+	# A foil lays its finish over the parts of the face it now shows.
+	if finish != "":
+		Foils.apply(fm, d.name, finish, face)
 	if d.type == "unit" and hp_label == null:
 		_make_labels()
 	set_labels(d.type == "unit")
 	if d.type == "unit":
 		refresh_stats()
+
+
+## The card's version for the HUD's preview (Foils.key()): its name, with its finish.
+func foil_key() -> String:
+	return Foils.key(data.name, finish)
 
 
 ## Change the picture on the card's face, leaving the card what it is.

@@ -656,7 +656,7 @@ func return_to_deck(p: int, cards: Array, shuffle := true, show := true) -> void
 		pl.hand.erase(c)
 		pl.grave.erase(c)
 		g.table.printed(c)
-		pl.deck.append(c.data)
+		pl.deck.append(Foils.tagged(c.data, c.finish))
 		c.zone = "deck"
 		c.set_glow(Color.WHITE, 0.0)
 		c.flying = true

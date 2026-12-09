@@ -352,7 +352,7 @@ func _update_hover() -> void:
 	var shown: Card = g.combat.prize_shown if g.phase == "prize" else null
 	var over: bool = shown != null and _ray_hit(o, d, shown.global_transform) >= 0.0
 	if over:
-		g.hud.show_preview(shown.face_tex, -1, 0, "", _screen_rect(shown))
+		g.hud.show_preview(shown.face_tex, -1, 0, "", _screen_rect(shown), shown.foil_key())
 	elif _sigil_over:
 		g.hud.show_preview(null)
 	_sigil_over = over
@@ -369,11 +369,11 @@ func _update_hover() -> void:
 	if g.hand_peek and hh >= 0 and hh < n and g.drag == null:
 		raw = hand[hh]
 		if raw.data.type == "unit":
-			g.hud.show_preview(raw.face_tex, int(raw.data.hp), 0, "", _screen_rect(raw))
+			g.hud.show_preview(raw.face_tex, int(raw.data.hp), 0, "", _screen_rect(raw), raw.foil_key())
 			return
 	var live: bool = raw != null and raw.data.type == "unit" and (raw.zone == "active" or raw.zone == "bench")
 	g.hud.show_preview(raw.face_tex if raw != null else null, raw.max_hp if live else -1, raw.max_hp - raw.hp if live else 0, g.status.status_text(raw) if live else "",
-		_screen_rect(raw) if raw != null else Rect2())
+		_screen_rect(raw) if raw != null else Rect2(), raw.foil_key() if raw != null else "")
 
 
 func _press(twice := false) -> void:
