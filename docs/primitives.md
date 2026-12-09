@@ -152,7 +152,7 @@ them and reports which primitives fired and any script errors.
 | `heal` | Heal `n` damage from one of your creatures. | Sylvara |
 | `heal_all` | Heal `n` damage from each of your creatures. | Wyrm of the Last Peal • Lv. 41 |
 | `hex` | Move `n` damage (10 if not given) from one of the opponent's creatures to another of theirs. | King Behind the Veil |
-| `move_damage` | Move `n` damage (10 if not given) from one of your creatures to another, without knocking it out. "repeat": true allows it any number of times a turn. With "to": "self" the damage can only go onto the creature that has the ability. | Grandmaster of the Silent Choir |
+| `move_damage` | Move `n` damage (10 if not given) from one of your creatures to another, without knocking it out. "repeat": true allows it any number of times a turn. With "to": "self" the damage can only go onto the creature that has the ability. With "repeat" a person moves the counters by hand: they grow big and are dragged from creature to creature, until the main button or a right-click ends it. | Grandmaster of the Silent Choir |
 | `move_energy` | Move a basic Energy of element `elem` (any Energy card if none is given) from one of your creatures to another. "repeat": true allows it any number of times a turn. | Thousand-Ring Stag Prime • Lv. 67 |
 | `peek` | Look at one of: the top card of either deck, a random card in the opponent's hand, or one of either player's Prize cards (a person chooses which one). | Clapper Imp |
 | `ping` | Do `n` damage to one of the opponent's creatures. | lab only |

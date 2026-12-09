@@ -15,6 +15,15 @@ var _fx_t := 0.0
 var _fx_next := 1.0
 ## The mouse is over the Sigil turned face up in the Prize window.
 var _sigil_over := false
+## Pass the Wound: the damage counter held on the mouse, the creature it was taken
+## from, and where it is drawn (it eases after the mouse) and how big.
+var _held: Node3D = null
+var _held_from: Card = null
+var _held_pos := Vector3.ZERO
+var _held_s := 1.0
+## How far from the camera it is held, and its size there, set when it is picked up.
+var _held_dist := 1.0
+var _held_s_to := 1.0
 
 
 func _init(game: Game) -> void:
@@ -28,6 +37,9 @@ func on_prize_pressed() -> void:
 
 
 func on_main_pressed() -> void:
+	if g.phase == "wound":
+		g.wound_done.emit()
+		return
 	if g.phase == "choose":
 		g.hud.confirm_pick()
 		return
@@ -194,7 +206,9 @@ func unhandled_input(e: InputEvent) -> void:
 		else:
 			_release()
 	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_RIGHT and e.pressed:
-		if g.phase == "target":
+		if g.phase == "wound":
+			g.wound_done.emit()
+		elif g.phase == "target":
 			g.target_chosen.emit(null)
 		elif g.sel != null:
 			close_menu()
@@ -298,7 +312,7 @@ func _update_hover() -> void:
 	var n := hand.size()
 	# A choice window put aside leaves the table free to be looked at (not played on).
 	var free := (g.hud.browser == null and g.phase != "choose") or (g.hud.tucked and not g.hud.viewing())
-	if free and g.drag == null and g.phase != "target" and g.phase != "promote" and g.phase != "prize" and not g.over:
+	if free and g.drag == null and g.phase != "target" and g.phase != "promote" and g.phase != "prize" and g.phase != "wound" and not g.over:
 		# Resting slots decide first, so sliding sideways switches cards even while the
 		# enlarged hovered card overlaps its neighbours; its raised part is the fallback.
 		# The leftmost card lies on top, so it is asked first.
@@ -345,6 +359,10 @@ func _update_hover() -> void:
 	# While a card window is open it drives the preview itself.
 	if not free or g.phase == "prize":
 		return
+	# A damage counter held on the mouse: nothing pops up to cover the table.
+	if _held != null:
+		g.hud.show_preview(null)
+		return
 	# Discard piles and the Field can be inspected, but are never a play target.
 	if raw == null and hh < 0 and g.drag == null:
 		raw = _extra_at_mouse()
@@ -360,6 +378,9 @@ func _update_hover() -> void:
 
 func _press(twice := false) -> void:
 	if g.over or g.P.size() < 2:
+		return
+	if g.phase == "wound":
+		_wound_take()
 		return
 	if g.phase == "choose":
 		# With the choice window put away the table can be looked into: a click opens
@@ -431,6 +452,9 @@ func _over_table() -> bool:
 
 
 func _release() -> void:
+	if _held != null:
+		wound_drop()
+		return
 	if g.drag == null:
 		return
 	var c := g.drag
@@ -448,6 +472,95 @@ func _release() -> void:
 	else:
 		g.table.layout_hand(0, 0.25)
 		g.refresh()
+
+
+# ── moving damage counters by hand (GameChoices.drag_counters) ──────────────
+
+## Whether a damage counter is held on the mouse.
+func holding() -> bool:
+	return _held != null
+
+
+## A press on a creature with a counter to give: one counter comes off it onto the mouse.
+func _wound_take() -> void:
+	var u := g.hover
+	if _held != null or u == null or not g.rules.creatures(0).has(u):
+		return
+	if not g.wound.take.call(u):
+		u.nudge()
+		return
+	var n: int = g.wound.n
+	_held_from = u
+	u.hp += n
+	u.refresh_stats()
+	_held = Card.make_counter(str(n))
+	Card.light_counter(_held, 0.0, 1.0)
+	Card.counter_on_top(_held)
+	g.add_child(_held)
+	g.fx.burst(u.dmg_disc.global_position, Color(1.0, 0.75, 0.35), 12, 1.6, false, 0.4, 0.06)
+	# Lifted off the card towards the camera, a little bigger than the counters lying on
+	# the cards: held at about half the distance, sized so it looks 1.25 times as big.
+	_held_pos = u.dmg_disc.global_position
+	var d := (_held_pos - g.cam.global_position).length()
+	_held_s = u.dmg_disc.global_transform.basis.get_scale().x
+	_held_dist = d * 0.55
+	_held_s_to = _held_s * 1.25 * 0.55
+	_wound_step(0.0)
+	g.sfx("tap", -8.0, 1.4)
+	g.refresh()
+
+
+## Each frame: the held counter eases after the mouse. Over a creature it can be put on
+## it shines brighter and ripples, as a counter that can be picked up does.
+func _wound_step(dt: float) -> void:
+	var m := g.mouse_pos
+	var to := g.cam.project_ray_origin(m) + g.cam.project_ray_normal(m) * _held_dist
+	var k := 1.0 - exp(-dt * 28.0)
+	_held_pos = _held_pos.lerp(to, k)
+	_held_s = lerpf(_held_s, _held_s_to, k)
+	_held.global_transform = Transform3D(Basis(g.cam_q).scaled(Vector3.ONE * _held_s), _held_pos)
+	var aim: Card = null
+	var under := g.rules.creature_of(_field_at_mouse())
+	if under != null and g.wound.put.call(_held_from, under):
+		aim = under
+	if aim != g.drop_t:
+		g.drop_t = aim
+		Card.light_counter(_held, 1.0 if aim != null else 0.0, 1.0)
+		if aim != null:
+			g.sfx("hover", -12.0, 1.2)
+
+
+## Let go of the held counter: onto the lit creature under the mouse it moves the
+## damage there; anywhere else (or with `back`) it goes back where it came from.
+func wound_drop(back := false) -> void:
+	if _held == null:
+		return
+	var from := _held_from
+	var to: Card = null if back else g.drop_t
+	var node := _held
+	_held = null
+	_held_from = null
+	g.drop_t = null
+	var n: int = g.wound.get("n", 10)
+	var ok: bool = to != null and not g.wound.is_empty() and g.wound.put.call(from, to)
+	var dest: Card = to if ok else from
+	dest.hp -= n
+	# The counter flies onto the disc of the card it lands on; that card's number changes
+	# as it arrives.
+	var tw := g.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_property(node, "global_position", dest.dmg_disc.global_position, 0.14)
+	tw.tween_property(node, "scale", Vector3.ONE * dest.dmg_disc.global_transform.basis.get_scale().x, 0.14)
+	tw.chain().tween_callback(func() -> void:
+		node.queue_free()
+		dest.refresh_stats()
+		if ok:
+			g.fx.burst(dest.dmg_disc.global_position, Color(1.0, 0.45, 0.3), 16, 2.0, false, 0.45, 0.07)
+			dest.flash(Color(1.0, 0.35, 0.3), 0.35)
+			dest.punch(0.06))
+	g.sfx("tap", -5.0 if ok else -10.0, 1.0 if ok else 0.8)
+	if ok:
+		g.wound.moved.call(from, to)
+	g.refresh()
 
 
 func process(dt: float) -> void:
@@ -496,6 +609,9 @@ func process(dt: float) -> void:
 		# A stiff, critically damped spring: the card trails the cursor slightly and
 		# leans with its speed (see Card._process), then keeps that momentum on release.
 		g.drag.settle(target, g.cam_q, size, 0.11, 1.0)
+
+	if _held != null:
+		_wound_step(dt)
 
 	# targeting arrow
 	if g.phase == "target" and g.target_src != null:
@@ -551,6 +667,49 @@ func _bare() -> void:
 	for n in g.get_tree().root.get_children():
 		if n is CanvasLayer:
 			n.visible = false
+
+
+## --ui=wound: Grandmaster of the Silent Choir joins your Reserve, your Vanguard and it
+## take some damage, and Pass the Wound is used by hand: frames with the counters big,
+## one lifted off the Vanguard and carried over the Grandmaster, dropped on it, and the
+## counters back to normal after a right-click.
+func _wound_demo() -> void:
+	var gm: Card = g.rules.make_card(DB.by_name("Grandmaster of the Silent Choir"), 0)
+	g.auto = false
+	await g.moves.place_basic(0, gm)
+	var act: Card = g.P[0].active
+	act.hp -= 30
+	act.refresh_stats()
+	gm.hp -= 20
+	gm.refresh_stats()
+	await g.get_tree().create_timer(0.8, true, false, true).timeout
+	g.combat.use_ability(gm)
+	await g.get_tree().create_timer(1.2, true, false, true).timeout
+	var save := func(k: String) -> void:
+		await RenderingServer.frame_post_draw
+		g.get_viewport().get_texture().get_image().save_png("%s/ui_wound_%s.png" % [g.shot_dir, k])
+	await save.call("0_big")
+	var a := g.cam.unproject_position(act.dmg_disc.global_position)
+	var b := g.cam.unproject_position(gm.position)
+	g.mouse_pos = a
+	_update_hover()
+	_press()
+	await g.get_tree().create_timer(0.15, true, false, true).timeout
+	await save.call("1_lifted")
+	for i in 12:
+		g.mouse_pos = a.lerp(b, (i + 1) / 12.0 * 0.55)
+		await g.get_tree().create_timer(0.03, true, false, true).timeout
+	await g.get_tree().create_timer(0.1, true, false, true).timeout
+	await save.call("2_carried")
+	g.mouse_pos = b
+	await g.get_tree().create_timer(0.3, true, false, true).timeout
+	await save.call("3_over")
+	_release()
+	await g.get_tree().create_timer(0.5, true, false, true).timeout
+	await save.call("4_dropped")
+	g.wound_done.emit()
+	await g.get_tree().create_timer(0.6, true, false, true).timeout
+	await save.call("5_done")
 
 
 ## --ui: open a real window over the game in progress and save it full size (for UI design).
@@ -628,6 +787,10 @@ func _ui_shot() -> void:
 		for i in 6:
 			await g.get_tree().create_timer(0.08 if i < 4 else 0.6, true, false, true).timeout
 			g.get_viewport().get_texture().get_image().save_png("%s/ui_seal_%02d.png" % [g.shot_dir, i])
+		g.get_tree().quit()
+		return
+	if g.ui_demo == "wound":
+		await _wound_demo()
 		g.get_tree().quit()
 		return
 	if g.ui_demo == "table":

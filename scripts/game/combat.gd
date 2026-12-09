@@ -185,7 +185,7 @@ func use_ability(c: Card) -> void:
 	var target: Card = null
 	if g.online and p == 0:
 		g.net.send(["abil", c.net_id])
-	if eff.needs_target():
+	if eff.needs_target() and not (g.human(p) and eff.picks_itself(g, c, ab)):
 		var opts := eff.targets(g, c, ab)
 		if opts.size() > 1 and g.human(p):
 			target = await g.choices.pick_target(c, opts)

@@ -369,10 +369,47 @@ func _make_labels() -> void:
 	hp_label.position = Vector3(0.460, 0.777, CardMesh.T * 0.5 + 0.004)
 	pivot.add_child(hp_label)
 	# The damage counter, in the top right of the art.
-	dmg_disc = Node3D.new()
-	dmg_disc.position = Vector3(0.40, 0.50, CardMesh.T * 0.5 + 0.003)
+	dmg_disc = make_counter()
+	dmg_disc.position = COUNTER_AT
 	pivot.add_child(dmg_disc)
-	for ring: Array in [[0.150, Color(0.12, 0.02, 0.02), 0.0], [0.128, Color(0.86, 0.13, 0.12), 0.001]]:
+	dmg_label = dmg_disc.get_node("label")
+	refresh_stats()
+
+
+## Where the damage counter sits on the card, and where it sits while it is shown big
+## (moved in a little, so that the bigger disc stays inside the card's edges).
+const COUNTER_AT := Vector3(0.40, 0.50, CardMesh.T * 0.5 + 0.003)
+const COUNTER_BIG_AT := Vector3(0.33, 0.43, CardMesh.T * 0.5 + 0.003)
+const COUNTER_BIG := 1.55
+const RIM_DARK := Color(0.12, 0.02, 0.02)
+var _counter_tw: Tween
+var _live_tw: Tween
+var _live := 0.0
+static var _halo_mat: ShaderMaterial
+static var _halo_mesh: QuadMesh
+
+
+## A damage counter: a red disc with a dark rim and a number (its Label3D is named
+## "label"), facing +z. On a card it is `dmg_disc`; Pass the Wound lifts copies of it
+## off the cards and onto the mouse.
+static func make_counter(text := "") -> Node3D:
+	var root := Node3D.new()
+	# The light round it while it can be picked up or is held (counter_live), hidden
+	# until then.
+	if _halo_mat == null:
+		_halo_mat = ShaderMaterial.new()
+		_halo_mat.shader = load("res://shaders/counter_glow.gdshader")
+		_halo_mesh = QuadMesh.new()
+		_halo_mesh.size = Vector2(0.8, 0.8)
+	var halo := MeshInstance3D.new()
+	halo.name = "halo"
+	halo.mesh = _halo_mesh
+	halo.material_override = _halo_mat
+	halo.position.z = -0.0012
+	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	halo.visible = false
+	root.add_child(halo)
+	for ring: Array in [[0.150, RIM_DARK, 0.0, "rim"], [0.128, Color(0.86, 0.13, 0.12), 0.001, "face"]]:
 		var disc := MeshInstance3D.new()
 		var cyl := CylinderMesh.new()
 		cyl.top_radius = ring[0]
@@ -386,21 +423,84 @@ func _make_labels() -> void:
 		disc.mesh = cyl
 		disc.rotation.x = PI * 0.5
 		disc.position.z = ring[2]
+		disc.name = ring[3]
 		disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		dmg_disc.add_child(disc)
-	dmg_label = Label3D.new()
-	dmg_label.font = CardFace.card_title_font()
-	dmg_label.font_size = 62
-	dmg_label.pixel_size = 0.0023
-	dmg_label.outline_size = 16
-	dmg_label.outline_modulate = Color(0.2, 0.0, 0.0, 0.95)
-	dmg_label.double_sided = false
-	dmg_label.shaded = false
-	dmg_label.render_priority = 4
-	dmg_label.outline_render_priority = 3
-	dmg_label.position = Vector3(0, -CardFace.center_shift(dmg_label.font, dmg_label.font_size, "80") * dmg_label.pixel_size, 0.004)
-	dmg_disc.add_child(dmg_label)
-	refresh_stats()
+		root.add_child(disc)
+	var lb := Label3D.new()
+	lb.name = "label"
+	lb.font = CardFace.card_title_font()
+	lb.font_size = 62
+	lb.pixel_size = 0.0023
+	lb.outline_size = 16
+	lb.outline_modulate = Color(0.2, 0.0, 0.0, 0.95)
+	lb.double_sided = false
+	lb.shaded = false
+	lb.render_priority = 4
+	lb.outline_render_priority = 3
+	lb.position = Vector3(0, -CardFace.center_shift(lb.font, lb.font_size, "80") * lb.pixel_size, 0.004)
+	lb.text = text
+	root.add_child(lb)
+	return root
+
+
+## Show the damage counter big (true), to be picked up and dragged (Pass the Wound),
+## or at its usual size again (false).
+func big_counter(on: bool) -> void:
+	if dmg_disc == null:
+		return
+	if _counter_tw != null and _counter_tw.is_valid():
+		_counter_tw.kill()
+	_counter_tw = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_counter_tw.tween_property(dmg_disc, "scale", Vector3.ONE * (COUNTER_BIG if on else 1.0), 0.22)
+	_counter_tw.tween_property(dmg_disc, "position", COUNTER_BIG_AT if on else COUNTER_AT, 0.22)
+	if not on:
+		counter_live(false)
+
+
+## Light up counter `node` (made by make_counter): `live` 0 to 1 for one that can be
+## picked up, `held` for one on the mouse.
+static func light_counter(node: Node3D, live: float, held := 0.0) -> void:
+	var halo: MeshInstance3D = node.get_node("halo")
+	halo.visible = live > 0.0 or held > 0.0
+	halo.set_instance_shader_parameter("live", live)
+	halo.set_instance_shader_parameter("held", held)
+	# The golden glow takes the place of the dark rim.
+	(node.get_node("rim") as Node3D).visible = live <= 0.0 and held <= 0.0
+
+
+## Draw counter `node` over everything, whatever is nearer the camera: the one held on
+## the mouse, so that no card it passes over hides it.
+static func counter_on_top(node: Node3D) -> void:
+	var halo: MeshInstance3D = node.get_node("halo")
+	var top := ShaderMaterial.new()
+	top.shader = Shader.new()
+	top.shader.code = (_halo_mat.shader as Shader).code.replace("depth_draw_never", "depth_draw_never, depth_test_disabled")
+	top.render_priority = 10
+	halo.material_override = top
+	var pri := 11
+	for name: String in ["rim", "face"]:
+		var m: StandardMaterial3D = ((node.get_node(name) as MeshInstance3D).mesh as CylinderMesh).material
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.no_depth_test = true
+		m.render_priority = pri
+		pri += 1
+	var lb: Label3D = node.get_node("label")
+	lb.no_depth_test = true
+	lb.outline_render_priority = 13
+	lb.render_priority = 14
+
+
+## Mark this card's damage counter as one that can be picked up (true) or not.
+func counter_live(on: bool) -> void:
+	if dmg_disc == null or (_live == (1.0 if on else 0.0) and (_live_tw == null or not _live_tw.is_valid())):
+		return
+	if _live_tw != null and _live_tw.is_valid():
+		_live_tw.kill()
+	_live_tw = create_tween()
+	_live_tw.tween_method(func(x: float) -> void:
+		_live = x
+		light_counter(dmg_disc, x)
+	, _live, 1.0 if on else 0.0, 0.2)
 
 
 ## Turn this card into card `d` with picture `face`: a creature copying another, or a

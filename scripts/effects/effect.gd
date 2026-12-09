@@ -120,6 +120,12 @@ func targets(_g: Game, _c: Card, _ab: Dictionary) -> Array:
 	return []
 
 
+## Whether a person using the ability makes all its choices inside use(), so no target
+## is picked first (use() then gets null). The AI still picks one through targets().
+func picks_itself(_g: Game, _c: Card, _ab: Dictionary) -> bool:
+	return false
+
+
 ## AI (and the human when there is only one option): which target to take.
 func ai_pick(_g: Game, _c: Card, _ab: Dictionary, opts: Array) -> Card:
 	return opts[0]

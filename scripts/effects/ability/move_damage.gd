@@ -63,11 +63,32 @@ func ai_use(g: Game, c: Card, ab: Dictionary) -> bool:
 	return to != null and from == g.P[c.owner_id].active and to.hp > 30
 
 
+## A person moves the counters by hand: as many as they like, dragged one at a time.
+func picks_itself(_g: Game, _c: Card, ab: Dictionary) -> bool:
+	return ab.get("repeat", false)
+
+
+## Whether a counter can be taken from `u`: it has one, and it has somewhere to go.
+func _can_take(g: Game, c: Card, ab: Dictionary, u: Card) -> bool:
+	var n := int(ab.get("n", 10))
+	if u.max_hp - u.hp < n:
+		return false
+	return g.rules.creatures(_side(c)).any(func(v: Card) -> bool: return _can_put(c, ab, u, v))
+
+
+## Whether a counter taken from `from` can be put on `u` without knocking it out.
+func _can_put(c: Card, ab: Dictionary, from: Card, u: Card) -> bool:
+	return u != from and u.hp > int(ab.get("n", 10)) and (not _to_self(ab) or u == c)
+
+
 func use(g: Game, c: Card, ab: Dictionary, target: Card) -> void:
 	var n := int(ab.get("n", 10))
+	if target == null:
+		await _by_hand(g, c, ab)
+		return
 	var to := _to(g, c, ab, target)
 	if not _to_self(ab) and g.human(c.owner_id):
-		var others: Array = g.rules.creatures(_side(c)).filter(func(u: Card) -> bool: return u != target and (not true or u.hp > n))
+		var others: Array = g.rules.creatures(_side(c)).filter(func(u: Card) -> bool: return u != target and u.hp > n)
 		if others.is_empty():
 			return
 		to = others[0]
@@ -78,9 +99,55 @@ func use(g: Game, c: Card, ab: Dictionary, target: Card) -> void:
 			to = pick
 	if to == null:
 		return
-	g.journal.note(I18n.t("%s moves %d damage from %s to %s") % [c.data.name, n, target.data.name, to.data.name])
-	g.status.heal(target, n)
-	await g.wait(g.fx.projectile(target.position, to.position, DB.col(c.data.elem), 0.3, 1.4, 0.5))
+	await _move(g, c, n, target, to)
+
+
+## One counter moved where all can see it: it flies from one creature to the other.
+func _move(g: Game, c: Card, n: int, from: Card, to: Card) -> void:
+	g.journal.note(I18n.t("%s moves %d damage from %s to %s") % [c.data.name, n, from.data.name, to.data.name])
+	g.status.heal(from, n)
+	await g.wait(g.fx.projectile(from.position, to.position, DB.col(c.data.elem), 0.3, 1.4, 0.5))
 	g.status.deal(to, n)
 	g.sfx("tap", -5.0)
 	await g.wait(0.3)
+
+
+## The person moves counters by hand (GameChoices.drag_counters). Online each move goes
+## over as ["w", from, to], numbered among that player's creatures, and the end as
+## ["w", -1, -1]; the other game plays the moves out as they come.
+func _by_hand(g: Game, c: Card, ab: Dictionary) -> void:
+	var n := int(ab.get("n", 10))
+	var side := _side(c)
+	if g.online and g.asking == 1:
+		while not g.over:
+			var m: Array = await g.netplay.take("w")
+			var all := g.rules.creatures(side)
+			var i := int(m[1]) if m.size() == 3 else -2
+			var j := int(m[2]) if m.size() == 3 else -2
+			if i == -1:
+				return
+			if i < 0 or j < 0 or i >= all.size() or j >= all.size() or not _can_take(g, c, ab, all[i]) or not _can_put(c, ab, all[i], all[j]):
+				g.netplay.broken("bad damage move %s" % [m])
+				return
+			await _move(g, c, n, all[i], all[j])
+		return
+	if g.online and g.bot:
+		# The test bot moves one counter, as the AI would.
+		var opts := targets(g, c, ab)
+		var from: Card = ai_pick(g, c, ab, opts) if not opts.is_empty() else null
+		var to: Card = _to(g, c, ab, from) if from != null else null
+		if to != null:
+			var all := g.rules.creatures(side)
+			g.net.send(["w", all.find(from), all.find(to)])
+			await _move(g, c, n, from, to)
+		g.net.send(["w", -1, -1])
+		return
+	var moved := func(from: Card, to: Card) -> void:
+		g.journal.note(I18n.t("%s moves %d damage from %s to %s") % [c.data.name, n, from.data.name, to.data.name])
+		if g.online:
+			var all := g.rules.creatures(side)
+			g.net.send(["w", all.find(from), all.find(to)])
+	await g.choices.drag_counters(c, n, func(u: Card) -> bool: return _can_take(g, c, ab, u),
+		func(from: Card, u: Card) -> bool: return _can_put(c, ab, from, u), moved)
+	if g.online:
+		g.net.send(["w", -1, -1])
