@@ -41,7 +41,7 @@ const DEFAULTS := {
 	"keys/auto": KEY_F1,
 }
 
-const RESOLUTIONS := ["1280x720", "1366x768", "1600x900", "1920x1080", "2560x1440", "3440x1440", "3840x2160"]
+const RESOLUTIONS := ["1280x720", "1366x768", "1600x900", "1920x1080", "2560x1440", "3840x2160"]
 const FPS_LIMITS := [0, 30, 60, 90, 120, 144, 165, 240]
 const SPEEDS := [1.0, 1.5, 2.0]
 ## The keys that can be changed: [setting, what it does].
@@ -161,7 +161,8 @@ static func apply(key: String) -> void:
 
 static func resolution() -> Vector2i:
 	var parts := String(get_v("display/resolution")).split("x")
-	if parts.size() != 2 or int(parts[0]) < 640 or int(parts[1]) < 360:
+	if parts.size() != 2 or int(parts[0]) < 640 or int(parts[1]) < 360 \
+			or absf(float(parts[0]) / float(parts[1]) - 16.0 / 9.0) > 0.01:
 		return Vector2i(1600, 900)
 	return Vector2i(int(parts[0]), int(parts[1]))
 
@@ -169,7 +170,8 @@ static func resolution() -> Vector2i:
 ## The window sizes on offer: those that fit the screen the game is on, and the one in use.
 static func resolutions() -> Array:
 	var area := DisplayServer.screen_get_size(DisplayServer.window_get_current_screen())
-	var now := String(get_v("display/resolution"))
+	var r_now := resolution()
+	var now := "%dx%d" % [r_now.x, r_now.y]
 	var out: Array = []
 	for r: String in RESOLUTIONS:
 		var p := r.split("x")
@@ -187,7 +189,8 @@ static func _apply_window() -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 		var area := DisplayServer.screen_get_usable_rect(screen)
 		var res := resolution()
-		res = Vector2i(mini(res.x, area.size.x), mini(res.y, area.size.y))
+		var fit := minf(1.0, minf(float(area.size.x) / res.x, float(area.size.y) / res.y))
+		res = Vector2i(roundi(res.x * fit), roundi(res.y * fit))
 		DisplayServer.window_set_size(res)
 		DisplayServer.window_set_position(area.position + (area.size - res) / 2)
 	else:
