@@ -405,6 +405,23 @@ func banner(text: String, col: Color, hold := 0.7) -> void:
 	_banner_tw.parallel().tween_property(banner_lbl, "scale", Vector2(0.9, 0.9), 0.3)
 
 
+## How `n` coins are shared between rows of at most `most` coins: the fewest rows that
+## hold them, as even as they go, the upper rows one coin shorter where they do not
+## divide. Returns the number of coins in each row, top row first: 8 coins in rows of up
+## to 7 are [4, 4], 9 are [4, 5], and 7 in rows of up to 6 are [3, 4].
+static func coin_rows(n: int, most: int) -> Array:
+	var out: Array = []
+	if n <= 0:
+		return out
+	most = maxi(most, 1)
+	var rows := ceili(float(n) / float(most))
+	var low := floori(float(n) / float(rows))
+	var long := n - low * rows  # rows that hold one coin more: the last ones
+	for r in rows:
+		out.append(low + (1 if r >= rows - long else 0))
+	return out
+
+
 ## The coin toss window: one coin for each entry of `results` (true: heads), all
 ## tossed at the same time. `who` names the card they are flipped for and `tags`, if
 ## given, what each coin stands for. Returns when the coins have come down; they settle,
@@ -415,10 +432,15 @@ func coin_toss(results: Array, heads_tex: Texture2D, tails_tex: Texture2D, who :
 	var n := results.size()
 	var gold := Color(1.0, 0.88, 0.45)
 	var silver := Color(0.78, 0.82, 0.92)
-	# Many coins get smaller and wrap onto more rows.
-	var cols := mini(n, 7)
+	# Many coins get smaller and go onto more rows. A row holds seven at most, fewer if
+	# the screen is too narrow for seven. The coins are shared out evenly between the
+	# rows, and where they do not divide the upper rows hold one fewer: 8 are 4 over 4,
+	# and 7 that do not fit on one row are 3 over 4.
 	var d := 132.0 if n <= 3 else (104.0 if n <= 7 else 84.0)
 	var cell_w := maxf(d + 24.0, 150.0 if not tags.is_empty() else 0.0)
+	var gap := 10.0
+	var fit := int((get_viewport().get_visible_rect().size.x - 120.0 + gap) / (cell_w + gap))
+	var per_row := Hud.coin_rows(n, clampi(fit, 1, 7))
 	var ui := Control.new()
 	ui.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -435,13 +457,21 @@ func coin_toss(results: Array, heads_tex: Texture2D, tails_tex: Texture2D, who :
 	var title := _mk_label(vb, 26, Color(1.0, 0.9, 0.7))
 	title.text = (tr("Coin Toss") if n == 1 else tr("Coin Toss  ·  %d coins") % n) + ("" if who == "" else "  ·  " + who)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var grid := GridContainer.new()
-	grid.columns = cols
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 6)
-	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vb.add_child(grid)
+	# One box per row, each centred, so a shorter row sits in the middle over a longer one.
+	var rows_box := VBoxContainer.new()
+	rows_box.add_theme_constant_override("separation", 6)
+	rows_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	rows_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vb.add_child(rows_box)
+	var cell_row: Array = []  # the row box each coin goes into
+	for k: int in per_row:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", int(gap))
+		row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rows_box.add_child(row)
+		for j in k:
+			cell_row.append(row)
 	var total := _mk_label(vb, 28, Color(1.0, 0.95, 0.8))
 	total.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	total.text = " "
@@ -453,7 +483,7 @@ func coin_toss(results: Array, heads_tex: Texture2D, tails_tex: Texture2D, who :
 		var cell := VBoxContainer.new()
 		cell.add_theme_constant_override("separation", 0)
 		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		grid.add_child(cell)
+		(cell_row[i] as HBoxContainer).add_child(cell)
 		# The coin moves and turns inside a box of its own, clear of the layout.
 		var box := Control.new()
 		box.custom_minimum_size = Vector2(cell_w, d + 46.0)

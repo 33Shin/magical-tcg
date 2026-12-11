@@ -15,9 +15,10 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var at: int = idx[0]
 	var onto: Card = us[0]
 	if g.human(p):
-		idx.sort_custom(func(a: int, b: int) -> bool: return deck[a].name < deck[b].name)
-		var k: int = await g.choices.choose_card(I18n.t("Your deck  ·  choose %s to bind") % I18n.t(GameMoves.WHAT_NAME[what]), idx.map(func(i: int) -> Dictionary: return g.table.tile(deck[i])))
-		at = idx[clampi(k, 0, idx.size() - 1)]
+		# The whole deck is shown, also when a single card fits.
+		var k: int = await g.moves.pick_from_deck(p, I18n.t("Your deck  ·  choose %s to bind") % I18n.t(GameMoves.WHAT_NAME[what]), func(d: Dictionary) -> bool: return DB.matches(d, what))
+		if k >= 0:
+			at = k
 		if us.size() > 1:
 			var t := await g.choices.pick_target(x.a, us)
 			if t != null:

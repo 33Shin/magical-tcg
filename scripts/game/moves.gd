@@ -452,13 +452,8 @@ func search_deck(p: int, what: String, shuffle := true) -> Dictionary:
 			await g.table.shuffle_anim(p)
 		return {}
 	if g.human(p):
-		# Shown in the deck's own order, top card first (the top is the end of the array).
-		# The deck is shuffled afterwards, so the order seen here tells nothing later.
-		var order: Array = range(deck.size())
-		order.reverse()
 		Sfx.play("deck_search")
-		var k: int = await g.choices.choose_card(tr("Your deck  ·  choose %s") % tr(WHAT_NAME[what]), _deck_tiles(deck, what))
-		pick = order[k]
+		pick = await pick_from_deck(p, tr("Your deck  ·  choose %s") % tr(WHAT_NAME[what]), func(d: Dictionary) -> bool: return DB.matches(d, what))
 	else:
 		pick = g.ai.search(p, what)
 	if pick < 0:
@@ -471,6 +466,24 @@ func search_deck(p: int, what: String, shuffle := true) -> Dictionary:
 	if shuffle:
 		await g.table.shuffle_anim(p)
 	return d
+
+
+## Show a person (ask Game.human(p) first) the whole of player `p`'s deck and wait until
+## they take one of the cards `ok` allows: those are lit, the rest are only there to be
+## seen. Returns the card's place in the deck, or -1 if none was taken. The window opens
+## even when a single card can be taken: a search is also the player's look at what the
+## deck still holds.
+func pick_from_deck(p: int, title: String, ok: Callable) -> int:
+	var deck: Array = g.P[p].deck
+	# Shown in the deck's own order, top card first (the top is the end of the array).
+	# The deck is shuffled afterwards, so the order seen here tells nothing later.
+	var order: Array = range(deck.size())
+	order.reverse()
+	var items: Array = order.map(func(i: int) -> Dictionary: return g.table.tile(deck[i], ok.call(deck[i])))
+	var k: int = await g.choices.choose_card(title, items, true)
+	if k < 0 or k >= order.size() or not ok.call(deck[order[k]]):
+		return -1
+	return order[k]
 
 
 ## A deck's cards as tiles for a card window, top card first, the ones of kind `what` lit.

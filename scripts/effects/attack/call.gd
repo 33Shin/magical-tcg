@@ -33,10 +33,10 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	if op.get("random", false):
 		pick = g.rules.any_of(opts)
 	elif g.human(p):
-		opts.sort_custom(func(a: int, b: int) -> bool: return deck[a].name < deck[b].name)
-		var k: int = await g.choices.choose_card(I18n.t("Your deck  ·  choose a Base creature for your Reserve"), opts.map(func(i: int) -> Dictionary: return g.table.tile(deck[i])))
-		if k >= 0 and k < opts.size():
-			pick = opts[k]
+		# The whole deck is shown, also when a single card fits.
+		var k: int = await g.moves.pick_from_deck(p, I18n.t("Your deck  ·  choose a Base creature for your Reserve"), func(d: Dictionary) -> bool: return _ok(d, op))
+		if k >= 0:
+			pick = k
 	var d: Dictionary = deck[pick]
 	deck.remove_at(pick)
 	g.rules.mix(deck)

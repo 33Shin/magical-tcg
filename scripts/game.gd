@@ -41,6 +41,9 @@ extends Node3D
 ##                                               --ui=wound: Pass the Wound by hand, frames as a
 ##                                               counter is lifted, carried and dropped;
 ##                                               --ui=log: the game log open,
+##                                               --ui=coins8: the coin toss window with that
+##                                               many coins (coins9t: each with a tag),
+##                                               --ui=find1: a deck search with one card to take,
 ##                                               --ui=piles: the mouse over each deck and Ashes
 ##                                               pile in turn, a frame of each),
 ##                                               save it full size as ui_<name>.png and quit
