@@ -587,6 +587,8 @@
  "P%d plays the Domain %s": "P%dは領域%sを出す",
  "P%d plays %s on %s": "P%dは%sを%sに使う",
  "Your deck  ·  choose %s": "あなたのデッキ  ·  %sを選択",
+ "No card in your deck is %s. Look through it, then press Done.": "デッキに%sはありません。中を確かめたら「完了」を押してください。",
+ "P%d searches the deck and finds nothing": "P%dはデッキを探したが、何も見つからなかった",
  "Your Ashes  ·  choose %s": "あなたの灰燼  ·  %sを選択",
  "(up to %d cards)": "（%d枚まで）",
  "P%d recovers %s from the Ashes": "P%dは灰燼から%sを回収する",

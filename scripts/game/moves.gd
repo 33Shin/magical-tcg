@@ -442,16 +442,22 @@ func search_deck(p: int, what: String, shuffle := true) -> Dictionary:
 	var pl: Dictionary = g.P[p]
 	var deck: Array = pl.deck
 	var pick := -1
+	if not deck.any(func(d: Dictionary) -> bool: return DB.matches(d, what)):
+		# Nothing to find: a person still looks through the deck, told so, and goes on.
+		if g.human(p):
+			await g.choices.look_through(tr("Your deck  ·  choose %s") % tr(WHAT_NAME[what]), _deck_tiles(deck, what), tr("No card in your deck is %s. Look through it, then press Done.") % tr(WHAT_NAME[what]))
+		g.journal.note(tr("P%d searches the deck and finds nothing") % p)
+		g.rules.mix(deck)
+		if shuffle:
+			await g.table.shuffle_anim(p)
+		return {}
 	if g.human(p):
 		# Shown in the deck's own order, top card first (the top is the end of the array).
 		# The deck is shuffled afterwards, so the order seen here tells nothing later.
 		var order: Array = range(deck.size())
 		order.reverse()
-		var items: Array = []
-		for i: int in order:
-			items.append(g.table.tile(deck[i], DB.matches(deck[i], what)))
 		Sfx.play("deck_search")
-		var k: int = await g.choices.choose_card(tr("Your deck  ·  choose %s") % tr(WHAT_NAME[what]), items)
+		var k: int = await g.choices.choose_card(tr("Your deck  ·  choose %s") % tr(WHAT_NAME[what]), _deck_tiles(deck, what))
 		pick = order[k]
 	else:
 		pick = g.ai.search(p, what)
@@ -465,6 +471,14 @@ func search_deck(p: int, what: String, shuffle := true) -> Dictionary:
 	if shuffle:
 		await g.table.shuffle_anim(p)
 	return d
+
+
+## A deck's cards as tiles for a card window, top card first, the ones of kind `what` lit.
+func _deck_tiles(deck: Array, what: String) -> Array:
+	var items: Array = []
+	for i in range(deck.size() - 1, -1, -1):
+		items.append(g.table.tile(deck[i], DB.matches(deck[i], what)))
+	return items
 
 
 ## Take up to `n` cards of kind `what` from the discard pile into the hand: a person

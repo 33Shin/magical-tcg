@@ -117,6 +117,24 @@ func choose_cards(title: String, items: Array, need: int, least := -1, order := 
 	return picks
 
 
+## Show the human a window of cards none of which can be picked, with `note` standing out
+## at its top, and wait for the main button (Done). Used when a search finds nothing:
+## the player still sees the deck. Nothing is sent online, and only the person at this
+## screen sees it.
+func look_through(title: String, items: Array, note: String) -> void:
+	if g.auto or (g.online and (g.asking == 1 or g.bot)):
+		return
+	var prev := g.phase
+	g.phase = "choose"
+	g.controls.close_menu()
+	g.hud.show_cards(title, items, true, 0, 0, false, note)
+	g.refresh()
+	await g.cards_chosen
+	g.hud.hide_cards()
+	g.phase = prev
+	g.refresh()
+
+
 ## Show the human a short list of named options and wait until one is picked. Returns
 ## its index. `icons` names the small picture in front of each option (UiKit.item_icon);
 ## an option past its end, or named "", has none.

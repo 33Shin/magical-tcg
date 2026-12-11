@@ -587,6 +587,8 @@
  "P%d plays the Domain %s": "P%d chơi Lãnh Địa %s",
  "P%d plays %s on %s": "P%d chơi %s lên %s",
  "Your deck  ·  choose %s": "Bộ bài của bạn  ·  chọn %s",
+ "No card in your deck is %s. Look through it, then press Done.": "Trong bộ bài không có lá nào là %s. Hãy xem qua rồi bấm Xong.",
+ "P%d searches the deck and finds nothing": "P%d tìm trong bộ bài nhưng không thấy gì",
  "Your Ashes  ·  choose %s": "Tro Tàn của bạn  ·  chọn %s",
  "(up to %d cards)": "(tối đa %d lá)",
  "P%d recovers %s from the Ashes": "P%d thu hồi %s từ Tro Tàn",

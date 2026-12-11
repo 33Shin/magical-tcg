@@ -587,6 +587,8 @@
  "P%d plays the Domain %s": "P%dเล่นอาณาเขต%s",
  "P%d plays %s on %s": "P%dใช้%s กับ%s",
  "Your deck  ·  choose %s": "กองการ์ดของคุณ  ·  เลือก%s",
+ "No card in your deck is %s. Look through it, then press Done.": "กองการ์ดของคุณไม่มี%s ดูให้ครบแล้วกด เสร็จสิ้น",
+ "P%d searches the deck and finds nothing": "P%dค้นหาในกองการ์ด แต่ไม่พบอะไรเลย",
  "Your Ashes  ·  choose %s": "กองเถ้าถ่านของคุณ  ·  เลือก%s",
  "(up to %d cards)": "(ไม่เกิน %d ใบ)",
  "P%d recovers %s from the Ashes": "P%dนำ%s กลับมาจากกองเถ้าถ่าน",

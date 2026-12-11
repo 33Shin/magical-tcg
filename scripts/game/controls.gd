@@ -784,6 +784,24 @@ func _ui_shot() -> void:
 			await g.get_tree().create_timer(0.5, true, false, true).timeout
 		g.get_tree().quit()
 		return
+	if g.ui_demo == "nofind":
+		# A search for a Base creature in a deck that holds none: the deck is still shown,
+		# with a note saying so, and Done goes on. Not during set-up, which sets the phase.
+		while g.setup or g.turn_p != 0:
+			await g.get_tree().process_frame
+		g.auto = false
+		var deck: Array = g.P[0].deck
+		for i in range(deck.size() - 1, -1, -1):
+			if DB.matches(deck[i], "basic"):
+				deck.remove_at(i)
+		g.moves.search_deck(0, "basic")
+		await g.get_tree().create_timer(0.8, true, false, true).timeout
+		g.get_viewport().get_texture().get_image().save_png("%s/ui_nofind_0.png" % g.shot_dir)
+		g.hud.main_pressed.emit()
+		await g.get_tree().create_timer(1.5, true, false, true).timeout
+		g.get_viewport().get_texture().get_image().save_png("%s/ui_nofind_1.png" % g.shot_dir)
+		g.get_tree().quit()
+		return
 	if g.ui_demo == "bind2":
 		# The opponent binds two Aegis Brooches to its Vanguard: both should show, fanned.
 		for k in 2:

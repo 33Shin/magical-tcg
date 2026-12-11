@@ -587,6 +587,8 @@
  "P%d plays the Domain %s": "P%d: memainkan Ranah %s",
  "P%d plays %s on %s": "P%d: memainkan %s pada %s",
  "Your deck  ·  choose %s": "Dekmu  ·  pilih %s",
+ "No card in your deck is %s. Look through it, then press Done.": "Tidak ada %s di dekmu. Lihat isinya, lalu tekan Selesai.",
+ "P%d searches the deck and finds nothing": "P%d: mencari di dek, tidak menemukan apa pun",
  "Your Ashes  ·  choose %s": "Abu milikmu  ·  pilih %s",
  "(up to %d cards)": "(hingga %d kartu)",
  "P%d recovers %s from the Ashes": "P%d: mengambil kembali %s dari Abu",
