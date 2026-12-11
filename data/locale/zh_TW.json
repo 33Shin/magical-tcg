@@ -587,6 +587,8 @@
  "P%d plays the Domain %s": "P%d展開領域%s",
  "P%d plays %s on %s": "P%d打出%s，目標為%s",
  "Your deck  ·  choose %s": "你的牌組  ·  選擇%s",
+ "No card in your deck is %s. Look through it, then press Done.": "你的牌組中沒有%s。查看完畢後請按「完成」。",
+ "P%d searches the deck and finds nothing": "P%d搜尋了牌組，但什麼也沒找到",
  "Your Ashes  ·  choose %s": "你的灰墟  ·  選擇%s",
  "(up to %d cards)": "（最多%d張）",
  "P%d recovers %s from the Ashes": "P%d從灰墟取回%s",

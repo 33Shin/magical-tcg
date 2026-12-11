@@ -716,7 +716,13 @@ func refresh() -> void:
 		hud.set_prize_count(prize_sel.size(), prize_need)
 	elif phase == "choose" and hud.picking():
 		# The main button settles a card picking window, once enough cards are selected.
-		txt = tr("Confirm") if hud.pick_need == 1 and hud.pick_least == 1 else tr("Confirm  %d / %d") % [hud.pick_sel.size(), hud.pick_need]
+		# A window with nothing to pick (a search that finds nothing) only goes on.
+		if hud.pick_need == 0:
+			txt = tr("Done")
+		elif hud.pick_need == 1 and hud.pick_least == 1:
+			txt = tr("Confirm")
+		else:
+			txt = tr("Confirm  %d / %d") % [hud.pick_sel.size(), hud.pick_need]
 		en = hud.pick_ready()
 	elif phase == "choose":
 		txt = tr("Choose an Option")

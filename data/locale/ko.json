@@ -587,6 +587,8 @@
  "P%d plays the Domain %s": "P%d: 영역 %s 사용",
  "P%d plays %s on %s": "P%d: %s 사용 → %s",
  "Your deck  ·  choose %s": "내 덱  ·  %s 선택",
+ "No card in your deck is %s. Look through it, then press Done.": "덱에 %s 카드가 없습니다. 살펴본 뒤 완료를 누르세요.",
+ "P%d searches the deck and finds nothing": "P%d: 덱을 찾았지만 아무것도 없음",
  "Your Ashes  ·  choose %s": "내 잿더미  ·  %s 선택",
  "(up to %d cards)": "(최대 %d장)",
  "P%d recovers %s from the Ashes": "P%d: 잿더미에서 %s 회수",

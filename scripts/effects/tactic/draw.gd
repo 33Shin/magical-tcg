@@ -2,8 +2,9 @@ extends Effect
 ## Draw `n` cards.
 
 
-func can_play(g: Game, p: int, _c: Card) -> bool:
-	return not g.P[p].deck.is_empty()
+## Not with fewer cards in the deck than the card can draw (for a coin, the most it can).
+func can_play(g: Game, p: int, c: Card) -> bool:
+	return g.P[p].deck.size() >= maxi(int(c.data.n), 1)
 
 
 ## How many cards this play draws.

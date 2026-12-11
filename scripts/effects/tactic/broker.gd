@@ -1,7 +1,8 @@
 extends Effect
 ## Trade a creature card in your hand for a creature card from your deck: the one from
 ## the hand is shuffled into the deck, the one chosen from the deck goes to the hand.
-## Both cards are shown to the other player.
+## Both cards are shown to the other player. It does not ask for a creature in the deck,
+## which the player cannot know of; the one traded in is there to be found anyway.
 
 
 func _units(g: Game, p: int, c: Card) -> Array:
@@ -9,7 +10,7 @@ func _units(g: Game, p: int, c: Card) -> Array:
 
 
 func can_play(g: Game, p: int, c: Card) -> bool:
-	return not _units(g, p, c).is_empty() and g.rules.deck_has(p, "unit")
+	return not _units(g, p, c).is_empty()
 
 
 func run(g: Game, p: int, _c: Card, _target: Card) -> void:
@@ -30,6 +31,8 @@ func run(g: Game, p: int, _c: Card, _target: Card) -> void:
 
 ## When the hand holds an Evolution with nothing in play to put it on.
 func ai_wants(g: Game, p: int, c: Card) -> bool:
+	if not g.rules.deck_has(p, "unit"):
+		return false
 	var names: Array = g.rules.creatures(p).map(func(u: Card) -> String: return DB.species(u.data.name))
 	return _units(g, p, c).any(func(h: Card) -> bool:
 		return int(h.data.stage) > 0 and not names.has(DB.species(h.data.evolves)))

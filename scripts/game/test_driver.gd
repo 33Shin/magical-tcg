@@ -117,7 +117,7 @@ func run() -> void:
 				g.choice_made.emit(0)
 				continue
 			# Select as many cards as asked for; only then may the main button confirm.
-			if not g.hud.btn.disabled:
+			if not g.hud.btn.disabled and g.hud.pick_need > 0:
 				push_error("TEST: Confirm is lit before any card is selected")
 			for i in g.hud.browser_items.size():
 				if g.hud.browser_items[i].get("on", true) and g.hud.pick_sel.size() < g.hud.pick_need:

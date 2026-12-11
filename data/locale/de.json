@@ -587,6 +587,8 @@
  "P%d plays the Domain %s": "P%d: Domäne %s gespielt",
  "P%d plays %s on %s": "P%d: %s gespielt auf %s",
  "Your deck  ·  choose %s": "Dein Deck  ·  wähle %s",
+ "No card in your deck is %s. Look through it, then press Done.": "Keine Karte in deinem Deck ist %s. Sieh es durch und drücke dann auf Fertig.",
+ "P%d searches the deck and finds nothing": "P%d: Deck durchsucht, nichts gefunden",
  "Your Ashes  ·  choose %s": "Deine Asche  ·  wähle %s",
  "(up to %d cards)": "(bis zu %d Karten)",
  "P%d recovers %s from the Ashes": "P%d: %s aus der Asche zurückgeholt",

@@ -1551,7 +1551,9 @@ func _input(event: InputEvent) -> void:
 ## With `order` it puts every card in an order instead, in two rows: the cards still to
 ## place on top, the new order (first card first, numbered) underneath. A click on a card
 ## above moves it to the end of the order; a click on one below sends it back up.
-func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1, order := false) -> void:
+## `alert`, if given, stands out in an amber strip under the title (a search that can
+## find nothing says so there).
+func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1, order := false, alert := "") -> void:
 	Sfx.play("picker_open" if pick else "viewer_open")
 	if viewing():
 		hide_cards()
@@ -1591,6 +1593,14 @@ func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1,
 		cb.set_meta("cue", "viewer_close")
 		cb.pressed.connect(hide_cards)
 		head.add_child(cb)
+	if alert != "":
+		var strip := PanelContainer.new()
+		strip.add_theme_stylebox_override("panel", UiKit.flat(Color(0.32, 0.2, 0.03, 0.9), Color(1.0, 0.72, 0.25, 0.85), 8, 2, 10))
+		vb.add_child(strip)
+		var nl := _mk_label(strip, 19, Color(1.0, 0.86, 0.5))
+		nl.text = alert
+		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nl.custom_minimum_size.x = cols * 158.0 - 10.0
 	if pick and order:
 		_order_window(vb, cols, rows)
 		_place_browser(left)

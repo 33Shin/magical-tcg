@@ -587,6 +587,8 @@
  "P%d plays the Domain %s": "P%d展开了领域%s",
  "P%d plays %s on %s": "P%d打出%s，作用于%s",
  "Your deck  ·  choose %s": "你的卡组  ·  选择%s",
+ "No card in your deck is %s. Look through it, then press Done.": "你的卡组中没有%s。查看完毕后请按“完成”。",
+ "P%d searches the deck and finds nothing": "P%d搜索了卡组，但什么也没找到",
  "Your Ashes  ·  choose %s": "你的灰墟  ·  选择%s",
  "(up to %d cards)": "（最多%d张）",
  "P%d recovers %s from the Ashes": "P%d从灰墟中取回了%s",
