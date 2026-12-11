@@ -159,15 +159,16 @@ def bez(p0, p1, p2, p3, n=24):
 
 
 def ashes():
-    """A flame: the Ashes, where spent and defeated cards go (a duelist's panel)."""
+    """A gravestone: the Ashes, the graveyard where spent and defeated cards go (a duelist's panel)."""
     im, d = canvas()
-    outer = (bez((52, 6), (58, 24), (80, 36), (80, 60)) + bez((80, 60), (80, 78), (64, 90), (48, 90))
-             + bez((48, 90), (32, 90), (16, 78), (16, 60)) + bez((16, 60), (16, 48), (24, 40), (30, 30))
-             + bez((30, 30), (32, 38), (36, 44), (42, 46)) + bez((42, 46), (38, 30), (42, 16), (52, 6)))
-    d.polygon(P(*outer), fill=ON)
-    inner = (bez((50, 50), (58, 59), (63, 65), (63, 72)) + bez((63, 72), (63, 79), (57, 83), (49, 83))
-             + bez((49, 83), (41, 83), (36, 79), (36, 72)) + bez((36, 72), (36, 65), (45, 61), (50, 50)))
-    d.polygon(P(*inner), fill=0)
+    # The stone: an arched slab.
+    d.pieslice(P((22, 8), (74, 60)), 180, 360, fill=ON)
+    d.rectangle(P((22, 34), (74, 76)), fill=ON)
+    # A cross cut into it.
+    line(d, [(48, 26), (48, 62)], 8, fill=0)
+    line(d, [(36, 38), (60, 38)], 8, fill=0)
+    # The ground it stands in.
+    rrect(d, (10, 78, 86, 90), 6)
     save(im, "ashes")
 
 

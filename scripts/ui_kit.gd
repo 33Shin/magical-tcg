@@ -104,7 +104,7 @@ static func box(look := {}) -> ColorRect:
 	r.material = m
 	# Everything glide() may change needs a value to start from.
 	paint(r, {"top": Color(0.12, 0.15, 0.24), "bottom": Color(0.07, 0.09, 0.15), "rim": Color(1, 1, 1, 0.18), "glow": Color(0, 0, 0, 0), "shade": Color(0, 0, 0, 0),
-		"lit": 0.0, "dull": 0.0, "spin": 0.0, "sheen": 0.0, "glow_r": 8.0, "rim_w": 1.5, "tex_zoom": 1.0, "tex_shift": Vector2.ZERO})
+		"lit": 0.0, "dull": 0.0, "spin": 0.0, "chase": 0.0, "sheen": 0.0, "glow_r": 8.0, "rim_w": 1.5, "tex_zoom": 1.0, "tex_shift": Vector2.ZERO})
 	paint(r, look)
 	var sync := func() -> void: m.set_shader_parameter("size", r.size)
 	r.resized.connect(sync)

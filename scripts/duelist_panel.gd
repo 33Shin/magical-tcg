@@ -8,31 +8,36 @@ extends Control
 ##     time     how long they have left for the game
 ## The HUD keeps two: the opponent's in the top left corner, the player's own in the
 ## bottom left, both clear of the piles and the hands. While it is a player's turn their
-## frames are rimmed in bright gold, the outer one glows and their time runs.
+## frames are rimmed in bright gold, the outer one is thicker, glows and breathes, two
+## lights run round it, and their time runs.
 
 ## The width of every frame, which is also the height of the avatar's.
-const W := 112.0
-const NAME_H := 26.0
-const CARDS_H := 56.0
-const TIME_H := 34.0
+const W := 134.0
+const NAME_H := 31.0
+const CARDS_H := 67.0
+const TIME_H := 41.0
 ## How large the icons are drawn: over each count, and beside the time.
-const ICON := 28.0
-const CLOCK := 26.0
+const ICON := 34.0
+const CLOCK := 31.0
+## The sizes of the words: the name, the counts and the time.
+const NAME_FS := 18
+const COUNT_FS := 20
+const TIME_FS := 23
 ## How far a line of figures is moved down to sit level with an icon beside it, as a
 ## share of the font's size: the title font's figures stand high in their line
 ## (measured on a screenshot: 2.5 px at size 19).
 const FIG_DROP := 0.13
-const GAP := 4.0
+const GAP := 5.0
 ## How far the outer frame stands off the four inside it.
-const FRAME := 6.0
+const FRAME := 7.0
 ## The whole panel, outer frame and all.
 const SIZE := Vector2(W + FRAME * 2.0, W + NAME_H + CARDS_H + TIME_H + GAP * 3.0 + FRAME * 2.0)
 ## How far from the screen's edges it sits.
 const MARGIN := 8.0
 ## Room around each frame for its soft shadow.
-const PAD := 6.0
+const PAD := 7.0
 ## And around the outer frame, for its shadow and the glow of the turn.
-const BACK_PAD := 14.0
+const BACK_PAD := 22.0
 ## With this many seconds left, the time turns red.
 const HURRY := 60.0
 
@@ -68,15 +73,15 @@ func _init() -> void:
 	size = SIZE
 	custom_minimum_size = SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_back = UiKit.box({"pad": BACK_PAD, "radius": 13.0, "rim": RIM, "rim_w": 1.5, "glow": BACK_SHADOW, "glow_r": 8.0})
+	_back = UiKit.box({"pad": BACK_PAD, "radius": 16.0, "rim": RIM, "rim_w": 1.8, "glow": BACK_SHADOW, "glow_r": 9.0})
 	UiKit.paint(_back, BACK)
 	UiKit.fill(self, _back, BACK_PAD)
 	var y := FRAME
-	_avatar = _frame(y, W, {"top": UiKit.NAVY, "bottom": UiKit.NAVY, "rim_w": 2.0, "radius": 10.0})
+	_avatar = _frame(y, W, {"top": UiKit.NAVY, "bottom": UiKit.NAVY, "rim_w": 2.4, "radius": 12.0})
 	y += W + GAP
 
 	var plate := _frame(y, NAME_H, {"top": CREAM, "bottom": CREAM_LOW})
-	_name = UiKit.label(plate.get_parent(), "", 15, CREAM_INK)
+	_name = UiKit.label(plate.get_parent(), "", NAME_FS, CREAM_INK)
 	_name.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -85,9 +90,9 @@ func _init() -> void:
 
 	# The counts: three columns, each a large icon with its number centred under it.
 	var cards := _frame(y, CARDS_H, GLASS)
-	var side := 5.0
+	var side := 6.0
 	var cw := (W - side * 2.0) / 3.0
-	var fs := 17
+	var fs := COUNT_FS
 	var names := ["icon_hand", "icon_deck", "icon_ashes"]
 	for i in 3:
 		var cell := Control.new()
@@ -96,7 +101,7 @@ func _init() -> void:
 		cell.mouse_filter = Control.MOUSE_FILTER_PASS
 		cards.get_parent().add_child(cell)
 		var ic := UiKit.icon(UiKit.tex(names[i]), ICON)
-		ic.position = Vector2((cw - ICON) * 0.5, 5)
+		ic.position = Vector2(roundf((cw - ICON) * 0.5), 6)
 		ic.size = Vector2(ICON, ICON)
 		ic.modulate = UiKit.GOLD
 		cell.add_child(ic)
@@ -104,8 +109,8 @@ func _init() -> void:
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		# As much room under the figures as over the icon.
-		n.position = Vector2(0, 32)
-		n.size = Vector2(cw, 20)
+		n.position = Vector2(0, 39)
+		n.size = Vector2(cw, 24)
 		_counts.append(n)
 		tips.append(cell)
 	y += CARDS_H + GAP
@@ -114,11 +119,11 @@ func _init() -> void:
 	var clock := _frame(y, TIME_H, GLASS)
 	var face := clock.get_parent() as Control
 	face.mouse_filter = Control.MOUSE_FILTER_PASS
-	var tfs := 19
+	var tfs := TIME_FS
 	# Every time is laid out as wide as the widest, so it does not shuffle as it counts.
 	var tw := ceilf(CardFace.title_font().get_string_size("00:00", HORIZONTAL_ALIGNMENT_LEFT, -1, tfs).x) + 2.0
-	var gap := 5.0
-	var x0 := (W - CLOCK - gap - tw) * 0.5
+	var gap := 6.0
+	var x0 := roundf((W - CLOCK - gap - tw) * 0.5)
 	_time_icon = UiKit.icon(UiKit.tex("icon_clock"), CLOCK)
 	_time_icon.position = Vector2(x0, (TIME_H - CLOCK) * 0.5)
 	_time_icon.size = Vector2(CLOCK, CLOCK)
@@ -126,7 +131,7 @@ func _init() -> void:
 	_time = UiKit.label(face, "", tfs, UiKit.DIM)
 	_time.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_time.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_time.position = Vector2(x0 + CLOCK + gap, tfs * FIG_DROP)
+	_time.position = Vector2(x0 + CLOCK + gap, roundf(tfs * FIG_DROP))
 	_time.size = Vector2(tw, TIME_H)
 	set_time(-1.0, false)
 	tips.append(face)
@@ -140,7 +145,7 @@ func _frame(y: float, h: float, look: Dictionary) -> ColorRect:
 	holder.size = Vector2(W, h)
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(holder)
-	var all := {"pad": PAD, "radius": 8.0, "rim": RIM, "rim_w": 1.5, "glow": SHADOW, "glow_r": 4.0}
+	var all := {"pad": PAD, "radius": 10.0, "rim": RIM, "rim_w": 1.8, "glow": SHADOW, "glow_r": 5.0}
 	all.merge(look, true)
 	var b := UiKit.box(all)
 	UiKit.fill(holder, b, PAD)
@@ -152,7 +157,7 @@ func _frame(y: float, h: float, look: Dictionary) -> ColorRect:
 func set_player(avatar: String, player: String) -> void:
 	UiKit.paint(_avatar, {"tex": Avatars.texture(avatar, true)})
 	_name.text = player
-	UiKit.fit(_name, 15, 10, W - 12.0)
+	UiKit.fit(_name, NAME_FS, 12, W - 14.0)
 
 
 ## How many cards they hold, have left in the deck and have in the Ashes. A number that
@@ -171,14 +176,16 @@ func set_counts(hand: int, deck: int, ashes: int) -> void:
 			UiKit.tween(l, "modulate", Color.WHITE, 0.5)
 
 
-## Whether it is their turn: the frames are rimmed in bright gold and the outer one glows.
+## Whether it is their turn: the frames are rimmed in bright gold, and the outer one
+## grows thicker, glows and breathes while two lights run round it ("chase" in the
+## box's shader). Nothing moves from its place.
 func set_turn(on: bool) -> void:
 	if on == _on:
 		return
 	_on = on
 	for b: ColorRect in _boxes + [_back]:
 		UiKit.glide(b, {"rim": RIM_ON if on else RIM}, 0.25)
-	UiKit.glide(_back, {"glow": GLOW_ON if on else BACK_SHADOW, "glow_r": 11.0 if on else 8.0}, 0.25)
+	UiKit.glide(_back, {"glow": GLOW_ON if on else BACK_SHADOW, "glow_r": 12.0 if on else 9.0, "rim_w": 3.2 if on else 1.8, "chase": 1.0 if on else 0.0}, 0.35)
 
 
 ## The time they have left for the game, in seconds (below zero: no time is kept). It

@@ -51,7 +51,9 @@ other when it is gone.
 Each Duelist has a small panel in a corner of the screen, the opponent's top left and
 the player's own bottom left (`scripts/duelist_panel.gd`): avatar, name, the number of
 cards in hand, deck and Ashes, and the time they have left. The panel of the Duelist whose turn
-it is is rimmed in gold.
+it is is rimmed in bright gold and glows, with two lights running round its frame. The piles
+on the table carry no numbers: the mouse over a deck or an Ashes pile says how many cards
+it holds, as it does over the opponent's hand.
 
 Between turns, Afflictions and end-of-turn effects are resolved, then any creature at
 0 HP is defeated.
