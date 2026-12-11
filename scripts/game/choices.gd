@@ -67,15 +67,18 @@ func drag_counters(src: Card, n: int, take: Callable, put: Callable, moved: Call
 
 
 ## Show the human a window of cards and wait until one is picked. Returns its index.
-func choose_card(title: String, items: Array) -> int:
-	var picks := await choose_cards(title, items, 1)
+## `always`: see choose_cards.
+func choose_card(title: String, items: Array, always := false) -> int:
+	var picks := await choose_cards(title, items, 1, -1, false, always)
 	return picks[0] if not picks.is_empty() else 0
 
 
 ## Show the human a window of cards and wait until `need` of them are picked and
 ## confirmed (never more than can be picked). Returns their indices in the order picked.
 ## With `order`, the window asks for every card in an order (see Hud.show_cards).
-func choose_cards(title: String, items: Array, need: int, least := -1, order := false) -> Array:
+## With `always`, the window opens even when there is nothing to choose between: a
+## search of the deck is also the player's look at what the deck holds.
+func choose_cards(title: String, items: Array, need: int, least := -1, order := false, always := false) -> Array:
 	var open: Array = range(items.size()).filter(func(i: int) -> bool: return items[i].get("on", true))
 	need = mini(need, open.size())
 	var picks: Array = []
@@ -95,7 +98,7 @@ func choose_cards(title: String, items: Array, need: int, least := -1, order := 
 			g.net.send(["c", i])
 		return picks
 	# Every card that can be picked must be: nothing to choose, so they are taken at once.
-	if open.size() == need and (least < 0 or least >= need) and not (order and need > 1):
+	if not always and open.size() == need and (least < 0 or least >= need) and not (order and need > 1):
 		if g.online:
 			for i: int in open:
 				g.net.send(["c", i])

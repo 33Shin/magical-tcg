@@ -802,6 +802,44 @@ func _ui_shot() -> void:
 		g.get_viewport().get_texture().get_image().save_png("%s/ui_nofind_1.png" % g.shot_dir)
 		g.get_tree().quit()
 		return
+	if g.ui_demo == "find1":
+		# A search for a Base creature in a deck that holds a single one: the whole deck is
+		# still shown, that card lit, and the player takes it themselves.
+		while g.setup or g.turn_p != 0:
+			await g.get_tree().process_frame
+		g.auto = false
+		var deck: Array = g.P[0].deck
+		var kept := false
+		for i in range(deck.size() - 1, -1, -1):
+			if DB.matches(deck[i], "basic"):
+				if kept:
+					deck.remove_at(i)
+				kept = true
+		g.moves.search_deck(0, "basic")
+		await g.get_tree().create_timer(0.8, true, false, true).timeout
+		g.get_viewport().get_texture().get_image().save_png("%s/ui_find1.png" % g.shot_dir)
+		g.get_tree().quit()
+		return
+	if g.ui_demo.begins_with("coins"):
+		# --ui=coins8: the coin toss window with that many coins, lying still. A "t" after
+		# the number (coins5t) gives each coin a tag, which makes its cell wider.
+		while g.setup or g.turn_p != 0:
+			await g.get_tree().process_frame
+		var n := maxi(int(g.ui_demo.substr(5)), 1)
+		var res: Array = []
+		var tags: Array = []
+		for i in n:
+			res.append(i % 3 != 1)
+			if g.ui_demo.ends_with("t"):
+				tags.append("Reserve %d" % (i + 1))
+		if g.coin_tex.is_empty():
+			g.coin_tex = [g.table.load_image_tex("res://art/coin/heads"), g.table.load_image_tex("res://art/coin/tails")]
+		await g.hud.coin_toss(res, g.coin_tex[0], g.coin_tex[1], "Test Card", tags)
+		await g.get_tree().create_timer(0.75).timeout
+		await RenderingServer.frame_post_draw
+		g.get_viewport().get_texture().get_image().save_png("%s/ui_%s.png" % [g.shot_dir, g.ui_demo])
+		g.get_tree().quit()
+		return
 	if g.ui_demo == "bind2":
 		# The opponent binds two Aegis Brooches to its Vanguard: both should show, fanned.
 		for k in 2:
