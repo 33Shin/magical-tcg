@@ -19,10 +19,12 @@ signal got
 signal lost(why: String)
 ## The other player gave up.
 signal quit
+## The other player's time for the game ran out.
+signal timed_out
 
 const PORT := 24565
 ## Raised whenever the messages change, so that two different builds refuse each other.
-const PROTO := 1
+const PROTO := 2
 
 var peer: ENetMultiplayerPeer = null
 var hosting := false
@@ -47,6 +49,10 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	close()
+	# A link dropped a moment ago may still be the engine's: it does not outlive this node.
+	if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
+		multiplayer.multiplayer_peer.close()
+		multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 
 
 func is_open() -> bool:
@@ -84,8 +90,16 @@ func close() -> void:
 	inbox.clear()
 	peer_over = false
 	if peer != null:
-		peer.close()
+		var old := peer
 		peer = null
+		_shut(old)
+
+
+## Close the link `old` and take it away from the engine. Never from inside one of the
+## link's own signals (see _drop).
+func _shut(old: ENetMultiplayerPeer) -> void:
+	old.close()
+	if is_inside_tree() and multiplayer.multiplayer_peer == old:
 		multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 
 
@@ -96,10 +110,20 @@ func _on_peer(_id: int) -> void:
 		linked.emit()
 
 
+## The link went away by itself (the other game left, or never answered). This runs
+## inside the link's own signal, while the engine is still reading from it: closing it
+## and handing the engine another one here frees it under the engine's feet, and the
+## game crashes (it did, when a match ended and the other player's game left first).
+## So the link is only let go of here, and closed once the engine is done with it.
 func _drop(why: String) -> void:
 	if peer == null:
 		return
-	close()
+	gen += 1
+	inbox.clear()
+	peer_over = false
+	var old := peer
+	peer = null
+	_shut.call_deferred(old)
 	lost.emit(why)
 
 
@@ -120,6 +144,8 @@ func _rx(m: Array) -> void:
 	match m[0]:
 		"quit":
 			quit.emit()
+		"time":
+			timed_out.emit()
 		"over":
 			peer_over = true
 		_:

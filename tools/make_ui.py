@@ -147,6 +147,38 @@ def back():
     save(im, "back")
 
 
-for f in (plus, search, trash, copy, edit, creature, tactic, gear, field, energy, back):
+def bez(p0, p1, p2, p3, n=24):
+    """Points along a cubic curve, without its last one."""
+    out = []
+    for i in range(n):
+        t = i / n
+        u = 1 - t
+        out.append((u ** 3 * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t ** 3 * p3[0],
+                    u ** 3 * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t ** 3 * p3[1]))
+    return out
+
+
+def ashes():
+    """A flame: the Ashes, where spent and defeated cards go (a duelist's panel)."""
+    im, d = canvas()
+    outer = (bez((52, 6), (58, 24), (80, 36), (80, 60)) + bez((80, 60), (80, 78), (64, 90), (48, 90))
+             + bez((48, 90), (32, 90), (16, 78), (16, 60)) + bez((16, 60), (16, 48), (24, 40), (30, 30))
+             + bez((30, 30), (32, 38), (36, 44), (42, 46)) + bez((42, 46), (38, 30), (42, 16), (52, 6)))
+    d.polygon(P(*outer), fill=ON)
+    inner = (bez((50, 50), (58, 59), (63, 65), (63, 72)) + bez((63, 72), (63, 79), (57, 83), (49, 83))
+             + bez((49, 83), (41, 83), (36, 79), (36, 72)) + bez((36, 72), (36, 65), (45, 61), (50, 50)))
+    d.polygon(P(*inner), fill=0)
+    save(im, "ashes")
+
+
+def clock():
+    """A clock face: the time left of a turn (a duelist's panel)."""
+    im, d = canvas()
+    d.ellipse(P((10, 10), (86, 86)), outline=ON, width=10 * S)
+    line(d, [(48, 27), (48, 48), (62, 58)], 9)
+    save(im, "clock")
+
+
+for f in (plus, search, trash, copy, edit, creature, tactic, gear, field, energy, back, ashes, clock):
     f()
 print("icons written to", OUT)

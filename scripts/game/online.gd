@@ -25,7 +25,9 @@ func open(mode: String, addr: String, deck_id: String) -> bool:
 		d = legal.pick_random()
 	# The deck goes over with the card back this player chose and its foil copies, for the
 	# other game to show.
-	var deck := {"name": d.name, "cards": d.cards, "foils": d.get("foils", {}), "back": Hud.card_back()}
+	# So do the avatar and the name they are known by.
+	var deck := {"name": d.name, "cards": d.cards, "foils": d.get("foils", {}), "back": Hud.card_back(),
+		"avatar": Avatars.chosen(), "player": Game.player_name(Settings.get_v("player/name"))}
 	var at := Net.parse(addr)
 	var host_addr: String = at[0] if at[0] != "" else "127.0.0.1"
 	var port: int = at[1]
@@ -140,6 +142,10 @@ func begin(s: int, sd: int, decks: Array) -> void:
 	g.opp_back_tex = null
 	if theirs is String and theirs in Card.back_ids():
 		g.opp_back_tex = Card.load_back(theirs)
+	# Their avatar, if this game has it, and their name.
+	var face: Variant = (decks[s ^ 1] as Dictionary).get("avatar")
+	g.foe_avatar = String(face) if face is String else ""
+	g.foe_name = Game.player_name((decks[s ^ 1] as Dictionary).get("player"))
 
 
 ## The card numbered `id` in both games (null if there is none).

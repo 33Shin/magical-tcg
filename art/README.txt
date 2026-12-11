@@ -1,5 +1,8 @@
 art/
   cards/            one picture per card (file names: see docs/making_cards.md)
+  avatars/          the player avatars, one square portrait each: <id>.jpg (512x512) and small/<id>.jpg
+                    (192x192, for a grid of many); data/avatars.json lists them in order and names the
+                    default; tools/make_avatars.py writes all three, scripts/avatars.gd reads them
   back/             the card backs, one picture each, 5:7 (512x716 or larger); golden_star.png is the
                     first (Card.BACK_DEFAULT); the player picks one on the deck screen, named after its file
   ui/               the menu screens' pictures (see scripts/ui_kit.gd): title/ (the title screens: scene_NN.jpg, a

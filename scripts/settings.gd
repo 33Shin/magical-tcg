@@ -32,6 +32,12 @@ const DEFAULTS := {
 	# 0 normal, 1 fast, 2 very fast: see SPEEDS.
 	"game/speed": 0,
 	"cards/back": "",
+	# The player's avatar, an id from Avatars; "" is the default one. Everything under
+	# "player/" is the player's own and stays when the settings are put back to defaults.
+	"player/avatar": "",
+	# What the player is called on their corner of the table and to an online opponent;
+	# "" shows as "You" (there is no screen to set it yet).
+	"player/name": "",
 	# How the settings page looks: "book" (an open grimoire) or "card" (a card-framed panel).
 	"ui/settings_style": "book",
 	# The interface's language, a code from I18n.LANGS; "" follows the system.
@@ -61,6 +67,8 @@ static var _cf: ConfigFile
 static var _started := false
 static var _base_time := 1.0
 static var _runtime: Runtime
+const FPS_AT := Vector2(10, 6)
+static var _fps_pos := FPS_AT
 ## Whether a battle against the computer is being played: only then does the game
 ## speed setting hurry things along (menus, and online games, keep their own pace).
 static var in_battle := false
@@ -79,6 +87,8 @@ static func _file() -> ConfigFile:
 static func default_of(key: String) -> Variant:
 	if key == "cards/back":
 		return Card.BACK_DEFAULT
+	if key == "player/avatar":
+		return Avatars.default_id()
 	return DEFAULTS[key]
 
 
@@ -100,6 +110,8 @@ static func set_v(key: String, value: Variant) -> void:
 ## Put every setting back to what it is when nothing is saved.
 static func restore_defaults() -> void:
 	for key: String in DEFAULTS:
+		if key.begins_with("player/"):
+			continue
 		var at := key.split("/")
 		_file().set_value(at[0], at[1], default_of(key))
 	_cf.set_value("display", "fullscreen", false)
@@ -255,6 +267,14 @@ static func key_name(code: int) -> String:
 
 
 ## Whether `event` is the key for `action` going down.
+## Where the frames-per-second counter is drawn: its usual corner, or `at` while
+## something else (a duel's corner panel) has that corner.
+static func fps_at(at := FPS_AT) -> void:
+	if _runtime != null and _runtime._fps != null:
+		_runtime._fps.position = at
+	_fps_pos = at
+
+
 static func pressed(event: InputEvent, action: String) -> bool:
 	return event is InputEventKey and event.pressed and not event.echo and event.keycode == key(action) and event.keycode != KEY_NONE
 
@@ -270,7 +290,7 @@ class Runtime extends CanvasLayer:
 		layer = 100
 		process_mode = Node.PROCESS_MODE_ALWAYS
 		_fps = Label.new()
-		_fps.position = Vector2(10, 6)
+		_fps.position = Settings._fps_pos
 		_fps.add_theme_font_size_override("font_size", 16)
 		_fps.add_theme_color_override("font_color", Color(1.0, 0.92, 0.7))
 		_fps.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))

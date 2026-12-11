@@ -57,6 +57,9 @@ var phase_lbl: Label
 var energy_lbl: Label
 var banner_lbl: Label
 var hint_lbl: Label
+## The two players' corner panels: the player's own (bottom left), then the opponent's
+## (top left). Hidden until the duel seats them (set_duelist).
+var duelists: Array[DuelistPanel] = []
 var _tip: PanelContainer
 var _tip_lbl: Label
 ## The hover preview: the large card on the left. It is drawn into `_preview_vp` with
@@ -151,6 +154,27 @@ func _ready() -> void:
 	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(vignette)
 
+	# The players' corners, under everything a duel opens over the table.
+	for i in 2:
+		var dp := DuelistPanel.new()
+		var m := DuelistPanel.MARGIN
+		if i == 0:
+			dp.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+			dp.offset_top = -m - DuelistPanel.SIZE.y
+			dp.offset_bottom = -m
+		else:
+			dp.offset_top = m
+			dp.offset_bottom = m + DuelistPanel.SIZE.y
+		dp.offset_left = m
+		dp.offset_right = m + DuelistPanel.SIZE.x
+		dp.visible = false
+		root.add_child(dp)
+		duelists.append(dp)
+		_word(dp.tips[0], "Cards in hand", true) #i18n
+		_word(dp.tips[1], "Cards in the deck", true) #i18n
+		_word(dp.tips[2], "Cards in the Ashes", true) #i18n
+		_word(dp.tips[3], "Time left for the game", true) #i18n
+
 	for i in 2:
 		var p := Panel.new()
 		p.size = Vector2(92, 92)
@@ -203,8 +227,9 @@ func _ready() -> void:
 	phase_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	hint_lbl = _mk_label(root, 20, Color(0.8, 0.84, 0.92, 0.85))
-	hint_lbl.position = Vector2(20, 14)
-	hint_lbl.size = Vector2(1500, 30)
+	# Beside the opponent's corner panel.
+	hint_lbl.position = Vector2(HINT_X, 20)
+	hint_lbl.size = Vector2(1200, 30)
 
 	_preview_vp = SubViewport.new()
 	_preview_vp.transparent_bg = true
@@ -299,6 +324,39 @@ func set_phase(text: String) -> void:
 
 func set_hint(text: String) -> void:
 	hint_lbl.text = text
+
+
+## Where the hint line starts: clear of the opponent's corner panel.
+const HINT_X := DuelistPanel.MARGIN + DuelistPanel.SIZE.x + 12.0
+
+
+## Seat player `i` (0 the player, 1 the opponent) in their corner: the avatar (an id
+## from Avatars) and the name their panel shows. The panel comes up with it.
+func set_duelist(i: int, avatar: String, player: String) -> void:
+	duelists[i].set_player(avatar, player)
+	if not duelists[i].visible:
+		duelists[i].visible = true
+		UiKit.appear(duelists[i], 0.1 * i, 0.4)
+	# The frame counter gives up the corner while a duel is on.
+	Settings.fps_at(Vector2(HINT_X, 0))
+
+
+## How many cards player `i` holds, has left in the deck and has in the Ashes.
+func set_counts(i: int, hand: int, deck: int, ashes: int) -> void:
+	duelists[i].set_counts(hand, deck, ashes)
+
+
+## Whose turn it is (-1: nobody's) and the seconds each player has left for the game
+## (`times`, the player's then the opponent's; empty: no time is kept). The turn
+## player's counts down while it `runs`.
+func set_clock(turn: int, times: Array, runs: bool) -> void:
+	for i in 2:
+		duelists[i].set_turn(i == turn)
+		duelists[i].set_time(float(times[i]) if i < times.size() else -1.0, runs and i == turn)
+
+
+func _exit_tree() -> void:
+	Settings.fps_at()
 
 
 ## A small tooltip beside the mouse at `at`; "" puts it away.
@@ -896,9 +954,10 @@ func _build_log() -> void:
 	log_panel.add_theme_stylebox_override("panel", _panel_style(Color(1.0, 0.85, 0.5)))
 	log_panel.set_anchors_preset(Control.PRESET_LEFT_WIDE)
 	log_panel.offset_left = 10
-	log_panel.offset_top = 56
+	# Between the two corner panels.
+	log_panel.offset_top = DuelistPanel.MARGIN + DuelistPanel.SIZE.y + 8
 	log_panel.offset_right = 10 + LOG_W
-	log_panel.offset_bottom = -150
+	log_panel.offset_bottom = -log_panel.offset_top
 	log_panel.visible = false
 	root.add_child(log_panel)
 	root.move_child(log_panel, settings_btn.get_index())

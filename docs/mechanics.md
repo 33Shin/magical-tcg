@@ -41,6 +41,18 @@ You win when any of these happens:
 
 The Duelist who goes first cannot attack on their first turn.
 
+Each Duelist has 30 minutes for the whole game (`Game.PLAYER_TIME`;
+`--player-time=<s>` for a test run, 0 for none). A Duelist's time runs during their own
+turns, from the draw to the end of the turn, and shows on their corner panel. The
+Duelist whose time runs out loses the game. Set-up, the time between turns and the
+tutorial are not counted. Online, each game keeps its own player's time and tells the
+other when it is gone.
+
+Each Duelist has a small panel in a corner of the screen, the opponent's top left and
+the player's own bottom left (`scripts/duelist_panel.gd`): avatar, name, the number of
+cards in hand, deck and Ashes, and the time they have left. The panel of the Duelist whose turn
+it is is rimmed in gold.
+
 Between turns, Afflictions and end-of-turn effects are resolved, then any creature at
 0 HP is defeated.
 

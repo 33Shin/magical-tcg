@@ -836,6 +836,8 @@ func _ui_shot() -> void:
 		# and after a click outside the window, which closes it
 		g.mouse_pos = Vector2(12, g.get_viewport().get_visible_rect().size.y - 12)
 		_press()
+	elif g.ui_demo == "log":
+		g.hud.toggle_log()
 	elif g.ui_demo == "deck":
 		# A search of the whole deck: every card shown, only the creatures can be taken.
 		var items: Array = g.P[0].deck.map(func(d: Dictionary) -> Dictionary:

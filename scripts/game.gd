@@ -39,7 +39,8 @@ extends Node3D
 ##                                               Sigil window (two Sigils gone, one chosen;
 ##                                               --ui=look: the opponent's, one turned over),
 ##                                               --ui=wound: Pass the Wound by hand, frames as a
-##                                               counter is lifted, carried and dropped),
+##                                               counter is lifted, carried and dropped;
+##                                               --ui=log: the game log open),
 ##                                               save it full size as ui_<name>.png and quit
 ##                             --faces=<dir>     save every card face as a PNG
 ##                             --log             print game events to the console
@@ -47,6 +48,8 @@ extends Node3D
 ##                                               the deck named by --deck
 ##                             --join=<address>  join the online game hosted at that address
 ##                             --net-bot         the AI plays your seat in an online game
+##                             --avatar=<id>     play as this avatar for this run (two copies on
+##                                               one computer otherwise wear the same one)
 ##                             --fx              keep showing the targeting arrow and the
 ##                                               draw effect, to look at them
 ##                             --status=<list>   draw every Active creature with these
@@ -60,6 +63,8 @@ extends Node3D
 ##                             --ground=<id>     the battleground: an id from data/grounds, e.g. hall, forge05 (default: random)
 ##                             --lab             add the mechanics-lab test cards (data/lab);
 ##                                               their decks are --deck=lab-a .. lab-h
+##                             --player-time=<s> seconds each player has for the game (1800 unless
+##                                               given; 0: no limit)
 ##                             --seed=<n>        roll everything from this seed, so an
 ##                                               --auto game plays the same way each time;
 ##                                               the run quits when the game ends
@@ -122,6 +127,18 @@ var phase := "anim"
 var busy := 0
 var turn_p := 0
 var first_p := 0
+## Seconds each player has for the whole game: 30 minutes. A player's time runs during
+## their own turns, from the draw, in real seconds whatever the game's speed; the player
+## whose time is gone loses. 0: no limit. The tutorial keeps no time. `--player-time=`
+## sets another.
+const PLAYER_TIME := 1800.0
+var player_time := PLAYER_TIME
+## Seconds each player has left, and whether the turn player's are running.
+var time_left: Array[float] = [PLAYER_TIME, PLAYER_TIME]
+var clock_on := false
+## The opponent's avatar and name, as an online game sent them.
+var foe_avatar := ""
+var foe_name := ""
 ## Every line note() was given: {turn, player, text, cards}. See "the game log" below.
 var game_log: Array = []
 var replay_decks: Array = []
@@ -311,6 +328,8 @@ func _ready() -> void:
 			shot_end = float(a.substr(11))
 		elif a.begins_with("--shot-start="):
 			shot_start = float(a.substr(13))
+		elif a.begins_with("--player-time="):
+			player_time = maxf(float(a.substr(14)), 0.0)
 		elif a.begins_with("--seed="):
 			# The same seed plays the same AI game again, to compare two versions.
 			rng.seed = int(a.substr(7))
@@ -363,6 +382,10 @@ func _ready() -> void:
 		return faces.get(card)
 	net.verbose = verbose
 	net.quit.connect(func() -> void: end_game(0, tr("The opponent surrendered.")))
+	net.timed_out.connect(func() -> void:
+		if online and P.size() == 2:
+			time_left[1] = 0.0
+			time_out(1))
 	net.lost.connect(func(why: String) -> void:
 		if online:
 			end_game(0, why, tr("GAME ENDED"))
@@ -398,11 +421,16 @@ func _ready() -> void:
 	var decks_from := "title"
 	# The battleground chosen on the Online screen, kept while the deck viewer is open.
 	var online_ground: Variant = null
-	# `--show=<screen>` opens on that screen: online, decks, or one the title screen
-	# lays over itself (single, settings, exit), for looking at them.
+	# `--show=<screen>` opens on that screen: online, decks, avatars (the Online screen
+	# with the window to choose an avatar open), or one the title screen lays over itself
+	# (single, settings, exit), for looking at them.
+	var show_avatars := false
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--show=online" or arg == "--show=decks":
 			screen = arg.substr(7)
+		elif arg == "--show=avatars":
+			screen = "online"
+			show_avatars = true
 		elif arg == "--tutorial" or arg == "--tutorial-demo":
 			screen = "tutorial"
 	while true:
@@ -429,6 +457,8 @@ func _ready() -> void:
 				var lobby := OnlineScreen.new()
 				lobby.faces = faces
 				lobby.ground_id = online_ground if online_ground != null else ground_sel
+				lobby.show_avatars = show_avatars
+				show_avatars = false
 				add_child(lobby)
 				Sfx.play("screen_open")
 				var went: Array = await lobby.chosen
@@ -511,6 +541,7 @@ func _ready() -> void:
 		})
 		table.build_deck_node(p)
 		table.update_deck(p)
+	_seat_duelists()
 	if LoadingScreen.is_up():
 		# A few frames for the battleground's pictures to reach the screen, then the
 		# painting finishes and fades away as the duel begins.
@@ -522,6 +553,34 @@ func _ready() -> void:
 		tester.run()
 	_run()
 
+
+
+## Put both players in their corners of the table: avatar and name.
+func _seat_duelists() -> void:
+	time_left = [player_time, player_time]
+	var me := Avatars.chosen()
+	var foe := foe_avatar
+	if not online or not Avatars.has(foe):
+		# Any avatar but the player's own. Its own dice: the game's are left as they are,
+		# so a seeded game plays the same with or without it.
+		var dice := RandomNumberGenerator.new()
+		dice.randomize()
+		var pool: Array = Avatars.ids().filter(func(id: String) -> bool: return id != me)
+		foe = String(pool[dice.randi() % pool.size()]) if not pool.is_empty() else me
+	var mine_name := player_name(Settings.get_v("player/name"))
+	hud.set_duelist(0, me, mine_name if mine_name != "" else tr("You"))
+	hud.set_duelist(1, foe, foe_name if online and foe_name != "" else tr("Opponent"))
+
+
+## A player's name made fit to show: one line, at most 16 characters. "" for none.
+static func player_name(raw: Variant) -> String:
+	if not raw is String:
+		return ""
+	var out := ""
+	for ch: String in String(raw).strip_edges():
+		if ch.unicode_at(0) >= 32 and ch.unicode_at(0) != 127:
+			out += ch
+	return out.left(16).strip_edges()
 
 
 ## The material on the back of player `p`'s cards: their own chosen back.
@@ -1065,6 +1124,7 @@ func take_turn(p: int) -> void:
 	pl.energy_played = false
 	pl.divine_played = false
 	pl.retreated = false
+	clock_on = false
 	for c: Card in rules.creatures(p):
 		c.fresh = false
 		c.armed = false
@@ -1082,6 +1142,7 @@ func take_turn(p: int) -> void:
 	await moves.draw_card(p)
 	if over:
 		return
+	clock_on = true
 	if online and p == 1:
 		await netplay.remote_turn()
 	elif p == 1 and tutorial != null:
@@ -1100,6 +1161,7 @@ func take_turn(p: int) -> void:
 		refresh()
 		if tutorial != null:
 			await tutorial.settle()
+	clock_on = false
 	if online and p == 0 and not over:
 		net.send(["end", netplay.state_id()])
 	if not over:
@@ -1193,6 +1255,35 @@ func _input(e: InputEvent) -> void:
 
 func _process(dt: float) -> void:
 	controls.process(dt)
+	_tick_clock(dt)
+
+
+## Keep the corner panels up to date: the card counts, whose turn it is, and each
+## player's time. The turn player's runs, in real seconds whatever the game's speed.
+func _tick_clock(dt: float) -> void:
+	if P.size() < 2:
+		return
+	for p in 2:
+		hud.set_counts(p, P[p].hand.size(), P[p].deck.size(), P[p].grave.size())
+	var timed := player_time > 0.0 and tutorial == null
+	var runs := clock_on and timed and not over
+	if runs:
+		time_left[turn_p] = maxf(time_left[turn_p] - dt / maxf(Engine.time_scale, 0.001), 0.0)
+		# An online opponent's own game keeps their time, and says when it is gone: the
+		# two games never count quite alike.
+		if time_left[turn_p] <= 0.0 and (turn_p == 0 or not online):
+			time_out(turn_p)
+	hud.set_clock(_turn_lit, time_left if timed else [], runs)
+
+
+## Player `p`'s time is gone: they lose the game. An online opponent is told.
+func time_out(p: int) -> void:
+	if over:
+		return
+	journal.note(tr("P%d ran out of time") % p)
+	if online and p == 0:
+		net.send(["time"])
+	end_game(1 - p, tr("You ran out of time.") if p == 0 else tr("The opponent ran out of time."))
 
 
 func _unhandled_input(e: InputEvent) -> void:
