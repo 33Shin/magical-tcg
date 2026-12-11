@@ -380,22 +380,9 @@ func build_deck_node(p: int) -> void:
 	top.quaternion = Card.FLAT_DOWN
 	top.scale = Vector3.ONE * Game.PILE_S
 	root.add_child(top)
-	var lbl := Label3D.new()
-	lbl.font = CardFace.title_font()
-	lbl.font_size = 64
-	lbl.pixel_size = 0.005
-	lbl.outline_size = 16
-	lbl.modulate = Color(0.9, 0.92, 1.0, 0.9)
-	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	lbl.no_depth_test = true
-	# Over the deck's own flashes and sparks, like any floating text.
-	lbl.render_priority = 10
-	# A Label3D draws its outline at priority -1 unless told: under everything else.
-	lbl.outline_render_priority = 9
-	lbl.sorting_offset = Fx.TEXT_SORT
-	lbl.position = Vector3(0, 0.6, 0.0)
-	root.add_child(lbl)
-	deck_nodes.append({"box": box, "top": top, "label": lbl})
+	# No number floats over the pile: the mouse over it says how many cards it holds
+	# (Controls._pile_tip), and so does the player's panel.
+	deck_nodes.append({"box": box, "top": top})
 
 
 ## A loose face-down card, used by the shuffle animation.
@@ -550,7 +537,6 @@ func update_deck(p: int) -> void:
 	dn.box.scale.y = maxf(h, 0.001)
 	dn.box.position.y = h * 0.5
 	dn.top.position.y = h + 0.01
-	dn.label.text = str(n)
 
 
 func shake(amount: float) -> void:

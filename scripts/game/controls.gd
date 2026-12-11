@@ -285,6 +285,31 @@ func _extra_at_mouse() -> Card:
 	return null
 
 
+## What to say with the mouse (the ray from `o` along `d`) over a deck or an Ashes pile:
+## whose it is and how many cards it holds. "" over neither, or over an empty one.
+func _pile_tip(o: Vector3, d: Vector3) -> String:
+	if g.table.deck_nodes.size() < 2:
+		return ""
+	for p in 2:
+		var top: MeshInstance3D = g.table.deck_nodes[p].top
+		if top.visible:
+			# The top card, or the foot of the pile under it: between them, its side.
+			var foot := top.global_transform
+			foot.origin.y = g.deck_pos[p].y
+			if _ray_hit(o, d, top.global_transform) >= 0.0 or _ray_hit(o, d, foot) >= 0.0:
+				var n: int = g.P[p].deck.size()
+				if p == 0:
+					return (tr("Your deck: %d card") if n == 1 else tr("Your deck: %d cards")) % n
+				return (tr("Opponent's deck: %d card") if n == 1 else tr("Opponent's deck: %d cards")) % n
+		var pile: Array = g.P[p].grave
+		if not pile.is_empty() and not pile[-1].in_motion() and _ray_hit(o, d, pile[-1].global_transform) >= 0.0:
+			var n := pile.size()
+			if p == 0:
+				return (tr("Your Ashes: %d card") if n == 1 else tr("Your Ashes: %d cards")) % n
+			return (tr("Opponent's Ashes: %d card") if n == 1 else tr("Opponent's Ashes: %d cards")) % n
+	return ""
+
+
 ## Where card `c` is on screen: the box round its four corners.
 func _screen_rect(c: Card) -> Rect2:
 	var xf := c.global_transform
@@ -349,7 +374,13 @@ func _update_hover() -> void:
 			if not c.flying and _ray_hit(o, d, c.global_transform) >= 0.0:
 				on_foe = true
 				break
-	g.hud.set_tip((tr("Opponent's hand: %d card") if foe_n == 1 else tr("Opponent's hand: %d cards")) % foe_n if on_foe else "", m)
+	var tip := ""
+	if on_foe:
+		tip = (tr("Opponent's hand: %d card") if foe_n == 1 else tr("Opponent's hand: %d cards")) % foe_n
+	elif hh < 0 and g.drag == null and g.hud.browser == null and g.phase != "prize":
+		# Over a deck or an Ashes pile: likewise.
+		tip = _pile_tip(o, d)
+	g.hud.set_tip(tip, m)
 	# A Sigil turned over in the Prize window is read like any card: under the mouse it
 	# is shown large.
 	var shown: Card = g.combat.prize_shown if g.phase == "prize" else null
@@ -838,6 +869,18 @@ func _ui_shot() -> void:
 		_press()
 	elif g.ui_demo == "log":
 		g.hud.toggle_log()
+	elif g.ui_demo == "piles":
+		# The mouse over each deck and each Ashes pile in turn: the tip says how many
+		# cards it holds. A frame of each.
+		var spots: Array = [g.deck_pos[0], g.grave_pos[0], g.deck_pos[1], g.grave_pos[1]]
+		for i in spots.size():
+			for f in 6:
+				g.mouse_pos = g.cam.unproject_position(spots[i] + Vector3(0, 0.05, 0))
+				await g.get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			g.get_viewport().get_texture().get_image().save_png("%s/ui_piles_%d.png" % [g.shot_dir, i])
+		g.get_tree().quit()
+		return
 	elif g.ui_demo == "deck":
 		# A search of the whole deck: every card shown, only the creatures can be taken.
 		var items: Array = g.P[0].deck.map(func(d: Dictionary) -> Dictionary:

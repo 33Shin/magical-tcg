@@ -14,6 +14,9 @@ uniform vec4 rim : source_color = vec4(1.0, 1.0, 1.0, 0.18);
 uniform float rim_w = 1.5;
 // A bright spot that runs round the rim: how strong.
 uniform float spin = 0.0;
+// Two lights with tails that chase each other round the rim, and light the glow about
+// them, which also breathes: how strong (a player's panel while it is their turn).
+uniform float chase = 0.0;
 // The glow around the box: its colour, alpha is its strength, and how far it reaches.
 uniform vec4 glow : source_color = vec4(0.0);
 uniform float glow_r = 8.0;
@@ -75,10 +78,18 @@ void fragment() {
 	float spot = pow(max(cos(ang - TIME * 1.6), 0.0), 6.0) + 0.6 * pow(max(cos(ang - TIME * 1.6 + 3.14159), 0.0), 6.0);
 	rc.rgb += spin * spot * 0.8;
 	rc.a = clamp(rc.a + spin * spot * 0.4, 0.0, 1.0);
+	// The chasing lights: each bright at its head, fading along the tail behind it.
+	float ph = fract((ang - TIME * 1.15) / 6.28318);
+	float ph2 = fract(ph + 0.5);
+	float comet = pow(ph, 5.0) * smoothstep(1.0, 0.965, ph) + pow(ph2, 5.0) * smoothstep(1.0, 0.965, ph2);
+	comet *= chase;
+	rc.rgb = mix(rc.rgb, vec3(1.0, 0.97, 0.86), clamp(comet * 1.3, 0.0, 1.0));
+	rc.a = clamp(rc.a + comet, 0.0, 1.0);
 	col.rgb = mix(col.rgb, rc.rgb, edge * rc.a);
 	col.a = max(col.a, edge * rc.a);
 
 	float g = glow.a * exp(-max(d, 0.0) / max(glow_r, 0.01) * 2.2);
+	g = clamp(g * (1.0 + comet * 2.2 + chase * 0.16 * sin(TIME * 2.3)), 0.0, 1.0);
 	vec3 rgb = mix(glow.rgb, col.rgb, inside);
 	float a = mix(g, max(col.a, g * (1.0 - col.a)), inside);
 	COLOR = vec4(rgb, a) * COLOR;

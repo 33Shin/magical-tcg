@@ -40,7 +40,9 @@ extends Node3D
 ##                                               --ui=look: the opponent's, one turned over),
 ##                                               --ui=wound: Pass the Wound by hand, frames as a
 ##                                               counter is lifted, carried and dropped;
-##                                               --ui=log: the game log open),
+##                                               --ui=log: the game log open,
+##                                               --ui=piles: the mouse over each deck and Ashes
+##                                               pile in turn, a frame of each),
 ##                                               save it full size as ui_<name>.png and quit
 ##                             --faces=<dir>     save every card face as a PNG
 ##                             --log             print game events to the console
