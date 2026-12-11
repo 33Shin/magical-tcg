@@ -423,7 +423,8 @@ func _build() -> void:
 	_box = PanelContainer.new()
 	_box.add_theme_stylebox_override("panel", UiKit.panel_style(16))
 	_box.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_box.position = Vector2(16, 52)
+	# Beside the opponent's corner panel.
+	_box.position = Vector2(Hud.HINT_X, 52)
 	_box.custom_minimum_size = Vector2(640, 0)
 	_box.visible = false
 	_layer.add_child(_box)

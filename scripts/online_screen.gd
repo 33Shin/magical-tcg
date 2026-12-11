@@ -10,6 +10,9 @@ extends CanvasLayer
 ## (board.jpg). The cards' words are the game's own; the address field, the frames and
 ## the divider are pictures too, and the buttons and the drop-down are the settings
 ## page's (art/ui/settings).
+##
+## In the top right corner is the player's avatar, the one the opponent will see: a
+## click on it opens the window to choose another (AvatarPicker).
 
 ## "host", "join", "decks" (open the deck viewer to choose the active deck) or "back".
 ## `deck` is the chosen deck's id and `addr` the address typed in for "join". The
@@ -49,6 +52,14 @@ var _addr: LineEdit
 var _preview: TextureRect
 var _legal: Array = []
 var _deck_btn: Button
+## The avatar button in the header: its portrait and the avatar's name.
+var _avatar_box: ColorRect
+var _avatar_name: Label
+var _picker: AvatarPicker
+## Open with the avatar window up (`--show=avatars`, to look at it).
+var show_avatars := false
+## Where the avatar button lies on the stage: between the board's crest and the banner.
+const AVATAR_AT := Rect2(1026, 20, 296, 80)
 
 
 func _ready() -> void:
@@ -81,6 +92,8 @@ func _ready() -> void:
 	title.position = Vector2(200, 18)
 	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.75))
 	title.add_theme_constant_override("shadow_offset_y", 3)
+
+	_build_avatar(st)
 
 	# The deck to bring: the active one is shown, and a click on it opens the deck viewer
 	# to choose another.
@@ -205,6 +218,60 @@ func _ready() -> void:
 		if active.id != want:
 			DeckSelect.set_active(active.id)
 		_select(active)
+	if show_avatars:
+		_open_avatars()
+
+
+## The avatar button: a navy plate with the player's portrait, "Your avatar" and the
+## avatar's name. A click opens the window to choose another.
+func _build_avatar(st: Control) -> void:
+	var b := UiKit.plate_button("", "settings/button", "", AVATAR_AT.size, 20, CREAM, CREAM)
+	b.position = AVATAR_AT.position
+	b.tooltip_text = tr("Choose your avatar")
+	b.pressed.connect(_open_avatars)
+	st.add_child(b)
+	var face := 62.0
+	var hold := Control.new()
+	hold.position = Vector2(12, (AVATAR_AT.size.y - face) * 0.5)
+	hold.size = Vector2(face, face)
+	hold.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(hold)
+	_avatar_box = UiKit.box({"radius": 9.0, "rim": Color(0.95, 0.8, 0.46), "rim_w": 2.0, "top": UiKit.NAVY, "bottom": UiKit.NAVY})
+	UiKit.fill(hold, _avatar_box)
+	var x := 12.0 + face + 14.0
+	var w := AVATAR_AT.size.x - x - 16.0
+	var word := UiKit.label(b, tr("Your avatar"), 13, HEAD_GOLD)
+	word.position = Vector2(x, 13)
+	word.size = Vector2(w, 18)
+	_avatar_name = UiKit.label(b, "", 20, CREAM)
+	_avatar_name.position = Vector2(x, 31)
+	_avatar_name.size = Vector2(w, 34)
+	_avatar_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_avatar_name.clip_text = true
+	_show_avatar()
+	UiKit.appear(b, 0.1, 0.3)
+
+
+func _show_avatar() -> void:
+	var id := Avatars.chosen()
+	UiKit.paint(_avatar_box, {"tex": Avatars.texture(id, true)})
+	_avatar_name.text = Avatars.title(id)
+	UiKit.fit(_avatar_name, 20, 13, _avatar_name.size.x)
+
+
+## The window to choose an avatar, over this screen. The choice is kept at once.
+func _open_avatars() -> void:
+	if _picker != null:
+		return
+	_picker = AvatarPicker.new()
+	_root.add_child(_picker)
+	var id: String = await _picker.done
+	_picker.queue_free()
+	_picker = null
+	if id != "" and Avatars.choose(id):
+		Sfx.play("ui_select")
+		_show_avatar()
+		UiKit.pop(_avatar_box.get_parent() as Control, 1.12, 0.3)
 
 
 ## Guild card `i`: its picture, the stamps in its header and at its foot, its title, and
@@ -327,6 +394,7 @@ func _go(action: String) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if Settings.pressed(event, "menu"):
+	# With the avatar window up, the menu key closes that (it sees to it itself).
+	if Settings.pressed(event, "menu") and _picker == null:
 		get_viewport().set_input_as_handled()
 		chosen.emit("back", "", "")
