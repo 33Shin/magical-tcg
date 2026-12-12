@@ -3,5 +3,5 @@ extends "res://scripts/effects/tactic/draw.gd"
 
 
 func count(g: Game, c: Card) -> int:
-	var heads: bool = await g.choices.flip(c)
+	var heads: bool = await g.choices.flip(c, {"purpose": I18n.t("Draw Check")})
 	return int(c.data.n) if heads else 1

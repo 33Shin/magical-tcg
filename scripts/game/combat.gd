@@ -207,7 +207,7 @@ func use_ability(c: Card) -> void:
 	g.fx.shockwave(c.position, col, 1.6, 0.5)
 	g.refresh()
 	await g.wait(0.45)
-	if ab.get("flip", false) and not await g.choices.flip(c):
+	if ab.get("flip", false) and not await g.choices.flip(c, {"effect": ab.name, "purpose": GameChoices.purpose_of(ab)}):
 		Sfx.play("no_effect")
 		g.fx.number(c.position + Vector3(0, 0.6, 0), tr("No effect"), Color(0.8, 0.8, 0.85))
 	else:
@@ -242,7 +242,7 @@ func attack(p: int, idx: int) -> void:
 		await g.moves.discard_energy(a, ec_n, ec.get("elem", ""), p)
 		await g.wait(0.3)
 	if a.cond == "confused":
-		var clear := await g.choices.flip(a)
+		var clear := await g.choices.flip(a, {"effect": atk.name, "purpose": tr("Confuse Attack Check")})
 		if not clear:
 			g.journal.note(tr("%s is confused and hurts itself") % a.data.name, a)
 			Sfx.play("confused_self_hit")
@@ -251,7 +251,7 @@ func attack(p: int, idx: int) -> void:
 			await check_ko()
 			g.phase = prev
 			return
-	if a.marks.has("blind") and not await g.choices.flip(a):
+	if a.marks.has("blind") and not await g.choices.flip(a, {"effect": atk.name, "purpose": tr("Blind Attack Check")}):
 		g.journal.note(tr("%s is blinded and its attack fails") % a.data.name, a)
 		Sfx.play("blinded")
 		g.fx.number(a.position + Vector3(0, 0.6, 0), tr("Blinded"), Color(0.8, 0.8, 0.85))
@@ -307,7 +307,7 @@ func attack(p: int, idx: int) -> void:
 		if g.over:
 			break
 		if op.has("flip"):
-			var heads := await g.choices.flip(a)
+			var heads := await g.choices.flip(a, {"effect": atk.name, "purpose": GameChoices.purpose_of(op)})
 			# "flip" is "heads" or "tails"; plain true means heads.
 			if heads != (str(op.flip) != "tails"):
 				continue

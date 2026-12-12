@@ -279,14 +279,77 @@ func view_creature(c: Card) -> void:
 	g.hud.show_cards(title, items, false)
 
 
-## Flip a coin for card `at`. Returns true for heads.
-func flip(at: Card) -> bool:
-	return (await flips(1, at))[0]
+## What a coin toss decides, by the step it decides on (the op of an attack step, an
+## ability or a tactic; for "status", the condition): shown as tr(PURPOSE[k]).
+const PURPOSE := {
+	"status:paralyzed":
+		"Paralyze Check", #i18n
+	"status:confused":
+		"Confuse Check", #i18n
+	"status:asleep":
+		"Sleep Check", #i18n
+	"status:poison":
+		"Poison Check", #i18n
+	"status:burn":
+		"Burn Check", #i18n
+	"shield":
+		"Shield Check", #i18n
+	"veil":
+		"Untouchable Check", #i18n
+	"disarm":
+		"Disarm Check", #i18n
+	"root":
+		"Root Check", #i18n
+	"switch_foe":
+		"Switch Check", #i18n
+	"call":
+		"Call Check", #i18n
+	"draw":
+		"Draw Check", #i18n
+	"heal":
+		"Heal Check", #i18n
+	"plus":
+		"Damage Bonus", #i18n
+	"recoil":
+		"Recoil Check", #i18n
+	"bench":
+		"Reserve Damage Check", #i18n
+	"search":
+		"Search Check", #i18n
+}
+
+
+## What a coin toss for step `op` decides, translated: "Paralyze Check" for a step that
+## paralyzes. `key` names the field that holds the step's kind ("fx" for a tactic).
+static func purpose_of(op: Dictionary, key := "op") -> String:
+	var k := String(op.get(key, ""))
+	if k == "status":
+		k += ":" + String(op.get("s", ""))
+	elif k == "heal_self":
+		k = "heal"
+	return I18n.t(PURPOSE[k]) if PURPOSE.has(k) else I18n.t("Effect Check")
+
+
+## What a coin decides between `heads` and `tails` (two lists of attack steps): the first
+## step that does something, heads first.
+static func purpose_either(heads: Array, tails: Array) -> String:
+	for o: Dictionary in heads + tails:
+		if String(o.get("op", "")) != "fail":
+			return purpose_of(o)
+	return I18n.t("Attack Check")
+
+
+## Flip a coin for card `at`; `why` says what for (see flips()). Returns true for heads.
+func flip(at: Card, why := {}) -> bool:
+	return (await flips(1, at, why))[0]
 
 
 ## Flip `n` coins for card `at`, all at the same time, in the coin toss window. Returns
-## true for each heads, in order. `tags` may name what each coin is flipped for.
-func flips(n: int, at: Card = null, tags: Array = []) -> Array:
+## true for each heads, in order. `why` is shown in the window: "purpose" what the toss
+## decides ("Paralyze Check"), "effect" the attack, ability or rule it is for, and "p"
+## the player who flips (the owner of `at` when not given), all translated already.
+## `tags` may name what each coin is flipped for.
+func flips(n: int, at: Card = null, why := {}, tags: Array = []) -> Array:
 	var res: Array = []
 	for i in n:
 		res.append(g.rng.randf() < 0.5)
@@ -295,7 +358,13 @@ func flips(n: int, at: Card = null, tags: Array = []) -> Array:
 	if g.coin_tex.is_empty():
 		g.coin_tex = [g.table.load_image_tex("res://art/coin/heads"), g.table.load_image_tex("res://art/coin/tails")]
 	Sfx.play("coin_toss")
-	await g.hud.coin_toss(res, g.coin_tex[0], g.coin_tex[1], at.data.name if at != null else "", tags)
+	var info := {
+		"p": int(why.get("p", at.owner_id if at != null else 0)),
+		"card": at.data.name if at != null else "",
+		"effect": String(why.get("effect", "")),
+		"purpose": String(why.get("purpose", tr("Coin Toss"))),
+	}
+	await g.hud.coin_toss(res, g.coin_tex[0], g.coin_tex[1], info, tags)
 	Sfx.play("coin_heads" if res.has(true) else "coin_tails")
 	for heads: bool in res:
 		g.journal.note(tr("coin flip: %s") % (tr("heads") if heads else tr("tails")), "#heads" if heads else "#tails")

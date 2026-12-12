@@ -1057,7 +1057,8 @@ func _ui_shot() -> void:
 				tags.append("Reserve %d" % (i + 1))
 		if g.coin_tex.is_empty():
 			g.coin_tex = [g.table.load_image_tex("res://art/coin/heads"), g.table.load_image_tex("res://art/coin/tails")]
-		await g.hud.coin_toss(res, g.coin_tex[0], g.coin_tex[1], "Test Card", tags)
+		var info := {"p": 0, "card": "Test Card", "effect": "Test Strike", "purpose": tr("Paralyze Check") if n == 1 else tr("Damage Multiplier ×%d") % 20}
+		await g.hud.coin_toss(res, g.coin_tex[0], g.coin_tex[1], info, tags)
 		await g.get_tree().create_timer(0.75).timeout
 		await RenderingServer.frame_post_draw
 		g.get_viewport().get_texture().get_image().save_png("%s/ui_%s.png" % [g.shot_dir, g.ui_demo])

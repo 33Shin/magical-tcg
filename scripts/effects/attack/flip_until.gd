@@ -4,7 +4,7 @@ extends Effect
 
 func power(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var heads := 0
-	while heads < 20 and await g.choices.flip(x.a):
+	while heads < 20 and (await g.choices.flips(1, x.a, {"effect": x.atk.name, "purpose": I18n.t("Damage Multiplier ×%d") % int(op.each)}, [I18n.t("Flip %d") % (heads + 1)]))[0]:
 		heads += 1
 	x.base += heads * int(op.each)
 

@@ -13,7 +13,7 @@ func run(g: Game, p: int, c: Card, _target: Card) -> void:
 	await g.moves.return_to_deck(p, pl.hand.duplicate(), true, false)
 	await g.wait(0.2)
 	var n := int(c.data.n)
-	if c.data.has("tails") and not await g.choices.flip(c):
+	if c.data.has("tails") and not await g.choices.flip(c, {"purpose": I18n.t("Draw Check")}):
 		n = int(c.data.tails)
 	for i in n:
 		g.moves.draw_card(p)

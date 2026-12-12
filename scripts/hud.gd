@@ -146,6 +146,9 @@ var prize_ui: Control
 ## The coin toss window, while one is up.
 var _coin_ui: Control
 var _coin_icon: Texture2D
+## Who sits in each seat, as set_duelist() gave it: {avatar, name}. The coin toss window
+## shows whose coins they are.
+var _seats: Array = [{}, {}]
 var prize_sub: Label
 var prize_btn: Button
 ## What the Prize window says under its title, in place of how many Sigils are chosen.
@@ -375,6 +378,7 @@ const MARGIN_PANELS := DuelistPanel.MARGIN + DuelistPanel.SIZE.x
 ## Seat player `i` (0 the player, 1 the opponent) in their corner: the avatar (an id
 ## from Avatars) and the name their panel shows. The panel comes up with it.
 func set_duelist(i: int, avatar: String, player: String) -> void:
+	_seats[i] = {"avatar": avatar, "name": player}
 	duelists[i].set_player(avatar, player)
 	if not duelists[i].visible:
 		duelists[i].visible = true
@@ -465,15 +469,19 @@ static func coin_rows(n: int, most: int) -> Array:
 
 
 ## The coin toss window: one coin for each entry of `results` (true: heads), all
-## tossed at the same time. `who` names the card they are flipped for and `tags`, if
-## given, what each coin stands for. Returns when the coins have come down; they settle,
-## the window stays a moment to be read and then goes by itself.
-func coin_toss(results: Array, heads_tex: Texture2D, tails_tex: Texture2D, who := "", tags: Array = []) -> void:
+## tossed at the same time. `info` says whose coins they are and what for, top to bottom:
+## "p" the seat of the player who flips (their avatar and name head the window), "card"
+## and "effect" the card and its attack, ability or rule (either may be ""), and
+## "purpose", what the toss decides ("Paralyze Check"), in large letters. `tags`, if
+## given, says what each coin stands for. Returns when the coins have come down; they
+## settle, the window stays a moment to be read and then goes by itself.
+func coin_toss(results: Array, heads_tex: Texture2D, tails_tex: Texture2D, info := {}, tags: Array = []) -> void:
 	if _coin_ui != null and is_instance_valid(_coin_ui):
 		_coin_ui.queue_free()
 	var n := results.size()
 	var gold := Color(1.0, 0.88, 0.45)
 	var silver := Color(0.78, 0.82, 0.92)
+	var vs := get_viewport().get_visible_rect().size
 	# Many coins get smaller and go onto more rows. A row holds seven at most, fewer if
 	# the screen is too narrow for seven. The coins are shared out evenly between the
 	# rows, and where they do not divide the upper rows hold one fewer: 8 are 4 over 4,
@@ -481,23 +489,75 @@ func coin_toss(results: Array, heads_tex: Texture2D, tails_tex: Texture2D, who :
 	var d := 132.0 if n <= 3 else (104.0 if n <= 7 else 84.0)
 	var cell_w := maxf(d + 24.0, 150.0 if not tags.is_empty() else 0.0)
 	var gap := 10.0
-	var fit := int((get_viewport().get_visible_rect().size.x - 120.0 + gap) / (cell_w + gap))
+	var fit := int((vs.x - 120.0 + gap) / (cell_w + gap))
 	var per_row := Hud.coin_rows(n, clampi(fit, 1, 7))
 	var ui := Control.new()
 	ui.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(ui)
 	_coin_ui = ui
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _panel_style(Color(1.0, 0.85, 0.5)))
+	# Drawn like the player panels: dark glass with a gold rim, a cream name.
+	var rim := Color(0.86, 0.72, 0.42, 0.55)
+	var cream := Color(0.93, 0.89, 0.79)
+	var glow_pad := 22.0
+	var panel := Control.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(panel)
+	var back := UiKit.box({"pad": glow_pad, "radius": 16.0, "rim": rim, "rim_w": 1.8, "glow": Color(0, 0, 0, 0.5), "glow_r": 9.0,
+		"top": Color(0.06, 0.075, 0.14, 0.95), "bottom": Color(0.03, 0.04, 0.085, 0.96)})
+	UiKit.fill(panel, back, glow_pad)
+	var margin := MarginContainer.new()
+	for side: String in ["left", "right"]:
+		margin.add_theme_constant_override("margin_" + side, 24)
+	margin.add_theme_constant_override("margin_top", 16)
+	margin.add_theme_constant_override("margin_bottom", 16)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(margin)
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 8)
 	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_child(vb)
-	var title := _mk_label(vb, 26, Color(1.0, 0.9, 0.7))
-	title.text = (tr("Coin Toss") if n == 1 else tr("Coin Toss  ·  %d coins") % n) + ("" if who == "" else "  ·  " + who)
+	margin.add_child(vb)
+	# Whose coins: the player's avatar and name, and under the name the card and the
+	# attack, ability or rule they are flipped for.
+	var seat: Dictionary = _seats[clampi(int(info.get("p", 0)), 0, 1)]
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 14)
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vb.add_child(head)
+	var av_px := 58.0
+	if seat.has("avatar"):
+		var holder := Control.new()
+		holder.custom_minimum_size = Vector2(av_px, av_px)
+		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		head.add_child(holder)
+		var av := UiKit.box({"pad": 6.0, "radius": 10.0, "rim": rim, "rim_w": 2.0, "glow": Color(0, 0, 0, 0.42), "glow_r": 5.0,
+			"top": UiKit.NAVY, "bottom": UiKit.NAVY})
+		UiKit.paint(av, {"tex": Avatars.texture(String(seat.avatar), true)})
+		UiKit.fill(holder, av, 6.0)
+	else:
+		av_px = -14.0  # no avatar, and no gap for one
+	var names := VBoxContainer.new()
+	names.add_theme_constant_override("separation", 0)
+	names.alignment = BoxContainer.ALIGNMENT_CENTER
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	names.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.add_child(names)
+	var who := UiKit.label(names, String(seat.get("name", "")), 22, cream)
+	var what_parts: Array = []
+	for k: String in ["card", "effect"]:
+		var s := String(info.get(k, ""))
+		if s != "" and not what_parts.has(s):
+			what_parts.append(s)
+	var what := UiKit.label(names, "  ·  ".join(what_parts), 17, UiKit.DIM, false)
+	what.visible = not what_parts.is_empty()
+	who.visible = who.text != ""
+	head.visible = who.visible or what.visible
+	for l: Label in [who, what]:
+		l.clip_text = true
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	UiKit.divider(vb).visible = head.visible
+	# What the toss decides: the line to read first.
+	var title := UiKit.label(vb, String(info.get("purpose", tr("Coin Toss"))), 30, gold)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# One box per row, each centred, so a shorter row sits in the middle over a longer one.
 	var rows_box := VBoxContainer.new()
@@ -564,9 +624,22 @@ func coin_toss(results: Array, heads_tex: Texture2D, tails_tex: Texture2D, who :
 			tag.custom_minimum_size = Vector2(cell_w, 20)
 			tag.clip_text = true
 			tag.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	var vs := get_viewport().get_visible_rect().size
-	var sz := panel.get_combined_minimum_size()
-	sz.x = maxf(sz.x, 300.0)
+	# As wide as the coins or the words need, within reason: a name too long for the
+	# widest window gets smaller, then cut short.
+	var words_w := 0.0
+	for l: Label in [who, what]:
+		if l.visible:
+			words_w = maxf(words_w, l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x)
+	var sides := 48.0
+	# (The names are cut short, so they ask for no room of their own: what the window
+	# needs at least is the coins' room.)
+	var sz := margin.get_combined_minimum_size()
+	sz.x = maxf(sz.x, clampf(words_w + av_px + 14.0 + sides + 4.0, 440.0, minf(680.0, vs.x - 60.0)))
+	UiKit.fit(who, 22, 15, sz.x - sides - av_px - 14.0)
+	UiKit.fit(what, 17, 13, sz.x - sides - av_px - 14.0)
+	UiKit.fit(title, 30, 18, sz.x - sides)
+	sz.y = margin.get_combined_minimum_size().y
+	margin.size = sz
 	panel.size = sz
 	panel.position = Vector2((vs.x - sz.x) * 0.5, maxf((vs.y - sz.y) * 0.5 - 40.0, 20.0))
 	panel.pivot_offset = sz * 0.5
