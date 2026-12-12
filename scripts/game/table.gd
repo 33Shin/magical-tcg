@@ -617,7 +617,7 @@ func hand_slot(p: int, i: int, n: int, hov := -1) -> Array:
 	var k := float(i) - float(n - 1) * 0.5
 	var radius := 16.0
 	if p == 0:
-		var sp := minf(0.54, 6.2 / maxf(float(n), 1.0))
+		var sp := hand_step(0.54, n)
 		var a := k * sp / radius
 		var lp := Vector3(sin(a) * radius, -hh + 0.14 + (cos(a) - 1.0) * radius, -HAND_D + (n - 1 - i) * HAND_GAP)
 		var roll := -a
@@ -632,12 +632,25 @@ func hand_slot(p: int, i: int, n: int, hov := -1) -> Array:
 				# Neighbours step aside just enough to show the hovered card whole.
 				lp.x += signf(i - hov) * 0.24 / float(absi(i - hov))
 		return [g.cam_xf * lp, g.cam_q * Quaternion(Vector3.BACK, roll), s]
-	var sp2 := minf(0.36, 3.6 / maxf(float(n), 1.0))
+	var sp2 := hand_step(0.36, n)
 	var a2 := k * sp2 / radius
 	var lp2 := Vector3(sin(a2) * radius, hh + 0.2 + (1.0 - cos(a2)) * radius, -HAND_D + i * 0.014)
 	if g.rules.hand_open(p):
 		return [g.cam_xf * lp2, g.cam_q * Quaternion(Vector3.BACK, a2), 0.42]
 	return [g.cam_xf * lp2, g.cam_q * Quaternion(Vector3.BACK, PI + a2) * Quaternion(Vector3.UP, PI), 0.42]
+
+
+## How far apart the cards of a hand of `n` lie, `step` apart at most: up to HAND_WIDE
+## cards the hand spreads wider with each card, past that it keeps that width and the
+## cards close up.
+static func hand_step(step: float, n: int) -> float:
+	if n <= HAND_WIDE:
+		return step
+	return step * float(HAND_WIDE - 1) / float(n - 1)
+
+
+## The most cards a hand spreads out for (see hand_step()).
+const HAND_WIDE := 8
 
 
 func slot_xf(s: Array) -> Transform3D:
