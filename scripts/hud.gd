@@ -22,6 +22,9 @@ signal exit_pressed
 ## The language changed: the HUD has rewritten its own words, and the game should write
 ## the ones it gives the HUD (the phase, the main button) again.
 signal language_changed
+## The choice window was put away (`on`) or brought back. A pick from the hand
+## (hold_for_hand) gives its cards back to the hand meanwhile, and flies them in again.
+signal tuck_changed(on: bool)
 
 ## Where the player's settings are kept between runs.
 const SETTINGS_FILE := "user://settings.cfg"
@@ -119,20 +122,30 @@ var pick_need := 1
 ## The fewest cards a pick may settle on (`pick_need` unless the pick is "up to").
 var pick_least := 1
 var pick_sel: Array = []
-## The ordering window's two rows (cards still to place, the new order), or null.
-var _order_top: GridContainer
-var _order_bot: GridContainer
-## The ordering window's cards by item, the stand-ins gliding to them, and that glide.
-var _order_nodes := {}
-var _order_ghosts := {}
-var _order_tw: Tween
-## Counts the ordering window's re-layouts, so a glide waiting on an older one gives up.
-var _order_run := 0
-## Where the cards were seen, while a re-layout waits for its frame.
-var _order_wait := {}
-## How long a card of the ordering window takes to glide to its new place.
-const ORDER_GLIDE := 0.15
+## The arranging window (show_cards with `order`): each card's place in the row of cards
+## to arrange, by item; the numbered slots of the new order; which item each slot holds
+## (-1: empty); and the card pictures, by item.
+var _arr_src: Array[Control] = []
+var _arr_dst: Array[Control] = []
+var _arr_at: Array[int] = []
+var _arr_cards: Array[Control] = []
+## The card being dragged (-1: none), where the press was, where on the card it took
+## hold, and whether it has moved far enough to be a drag (not a click).
+var _arr_drag := -1
+var _arr_press := Vector2.ZERO
+var _arr_grab := Vector2.ZERO
+var _arr_moved := false
+## How long a card of the arranging window takes to glide to its new place.
+const ARR_GLIDE := 0.16
 var _pick_frames := {}
+## The card picker's cards, by item (in the arranging window, its card pictures).
+var _slots: Array[Control] = []
+## True while the card picker shows cards of the player's hand: the hand's own cards fly
+## into its slots (GameChoices), so it waits unseen until they are there (hold_for_hand).
+var pick_hand := false
+## With pick_hand: whether the cards fly back in when the window is brought back after
+## being put away (a pick from the hand gives its cards back meanwhile).
+var pick_refly := false
 ## A window that asks for a choice can be put away off the right edge of the screen to
 ## look at the table; a tab on that edge brings it back. True while it is put away.
 var tucked := false
@@ -142,6 +155,8 @@ var _tuck_x := 0.0
 ## creature) is open in its place.
 var _stash: PanelContainer
 var _stash_items: Array = []
+## Its pick_hand and _slots.
+var _stash_hand: Array = [false, []]
 var prize_ui: Control
 ## The coin toss window, while one is up.
 var _coin_ui: Control
@@ -1539,8 +1554,36 @@ func set_tucked(on: bool) -> void:
 	Sfx.play("window_tuck" if on else "window_untuck")
 	var vs := get_viewport().get_visible_rect().size
 	if on:
-		_tuck_x = win.position.x
 		show_preview(null)
+	if pick_hand and win == browser:
+		# The cards leave the window for the hand as it fades, and fly back into it
+		# before it shows again: it does not slide over them.
+		if _tuck_tab == null:
+			_tuck_tab = _mk_button("«")
+			_tuck_tab.tooltip_text = tr("Back to the choice")
+			_tuck_tab.add_theme_font_size_override("font_size", 34)
+			_tuck_tab.custom_minimum_size = Vector2(52, 130)
+			_tuck_tab.set_meta("cue", "")
+			_tuck_tab.pressed.connect(set_tucked.bind(false))
+			root.add_child(_tuck_tab)
+		_tuck_tab.position = Vector2(vs.x - 58.0, vs.y * 0.5 - 65.0)
+		_tuck_tab.visible = on
+		if on:
+			tuck_changed.emit(true)
+			var out := browser.create_tween()
+			out.tween_property(browser, "modulate:a", 0.0, 0.12)
+			out.tween_callback(func() -> void:
+				if tucked:
+					browser.visible = false)
+		else:
+			browser.visible = true
+			if pick_refly:
+				tuck_changed.emit(false)
+			else:
+				browser.create_tween().tween_property(browser, "modulate:a", 1.0, 0.12)
+		return
+	if on:
+		_tuck_x = win.position.x
 	if _tuck_tab == null:
 		_tuck_tab = _mk_button("«")
 		_tuck_tab.tooltip_text = tr("Back to the choice")
@@ -1850,6 +1893,7 @@ func clear_pick() -> void:
 	if picking() and not pick_sel.is_empty():
 		Sfx.play("pick_clear")
 		pick_sel.clear()
+		_arr_at.fill(-1)
 		_show_pick()
 
 
@@ -1872,8 +1916,8 @@ func _toggle_pick(i: int) -> void:
 
 ## Mark the selected cards (numbered in the order selected when several are asked for).
 func _show_pick() -> void:
-	if _order_top != null:
-		_fill_order()
+	if not _arr_dst.is_empty():
+		_arr_lay()
 		pick_changed.emit()
 		return
 	for k: int in _pick_frames:
@@ -1888,6 +1932,8 @@ func _show_pick() -> void:
 ## on; the Log button closes it itself). A right-click anywhere while the card picking
 ## window is up cancels its selection.
 func _input(event: InputEvent) -> void:
+	if _arr_drag >= 0 and event is InputEventMouse:
+		_arr_mouse(event)
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT \
 			and log_panel.visible and _settings_page == null \
 			and not log_panel.get_global_rect().has_point(event.position) \
@@ -1907,9 +1953,9 @@ func _input(event: InputEvent) -> void:
 ## as few as that many cards will do: an "up to" pick); there is no Close
 ## button. Otherwise it is a viewer the player closes.
 ##
-## With `order` it puts every card in an order instead, in two rows: the cards still to
-## place on top, the new order (first card first, numbered) underneath. A click on a card
-## above moves it to the end of the order; a click on one below sends it back up.
+## With `order` it puts every card in an order instead (see _arrange_window): the cards
+## on top, numbered slots for the new order underneath, slot 1 first; the cards are
+## dragged into the slots, or clicked into the next free one.
 ## `alert`, if given, stands out in an amber strip under the title (a search that can
 ## find nothing says so there).
 func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1, order := false, alert := "") -> void:
@@ -1920,11 +1966,14 @@ func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1,
 	if not pick and tucked and browser != null and browser_pick:
 		_stash = browser
 		_stash_items = browser_items
+		_stash_hand = [pick_hand, _slots]
+		pick_hand = false
 		browser = null
 	else:
 		hide_cards()
 	browser_items = items
 	browser_pick = pick
+	_slots = []
 	var vs := get_viewport().get_visible_rect().size
 	var left := 540.0
 	var width := vs.x - left - 40.0
@@ -1961,7 +2010,7 @@ func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1,
 		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		nl.custom_minimum_size.x = cols * 158.0 - 10.0
 	if pick and order:
-		_order_window(vb, cols, rows)
+		_arrange_window(vb, cols)
 		_place_browser(left)
 		pick_changed.emit()
 		return
@@ -2002,6 +2051,7 @@ func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1,
 		tb.custom_minimum_size = Vector2(150, 210)
 		tb.focus_mode = Control.FOCUS_NONE
 		tb.modulate = Color.WHITE if on else Color(0.36, 0.36, 0.4)
+		_slots.append(tb)
 		var tex: Texture2D = it.tex
 		var note: String = it.get("note", "")
 		var foil: String = it.get("foil", "")
@@ -2070,164 +2120,230 @@ func _place_browser(left: float, sc: ScrollContainer = null) -> void:
 	browser.position = Vector2(left, maxf(TOP, minf((vs.y - sz.y) * 0.5 - 30.0, bottom - sz.y)))
 
 
-## The two rows of the ordering window (see show_cards), each as tall as all the cards,
-## so the window keeps its size while cards move between them.
-func _order_window(vb: VBoxContainer, cols: int, rows: int) -> void:
-	var grids: Array[GridContainer] = []
+## The arranging window's two rows: the cards to arrange, and under them a numbered slot
+## for each place in the new order (1 = the new top card). A card is dragged from the
+## row or from a slot to a slot (onto a filled slot: the two swap), or clicked: from the
+## row it goes to the first empty slot, from a slot back to the row. The choice is ready
+## once every slot holds a card; pick_sel then lists the items slot by slot.
+func _arrange_window(vb: VBoxContainer, cols: int) -> void:
+	var n := browser_items.size()
+	_arr_src = []
+	_arr_dst = []
+	_arr_cards = []
+	_arr_at = []
+	_arr_at.resize(n)
+	_arr_at.fill(-1)
 	for k in 2:
 		var cap := _mk_label(vb, 17, Color(1.0, 0.85, 0.55) if k == 1 else Color(0.8, 0.88, 1.0))
-		cap.text = tr("To arrange  ·  click a card to put it next in the new order") if k == 0 \
-				else tr("New order, the top card first  ·  click a card to send it back")
+		cap.text = tr("Cards to arrange  ·  drag each one to a numbered slot, or click it") if k == 0 \
+				else tr("New order  ·  slot 1 is the new top card")
 		var box := PanelContainer.new()
-		var st := StyleBoxFlat.new()
-		st.bg_color = Color(1.0, 0.7, 0.2, 0.07) if k == 1 else Color(0.5, 0.7, 1.0, 0.06)
-		st.set_corner_radius_all(10)
-		st.set_content_margin_all(8)
-		box.add_theme_stylebox_override("panel", st)
+		box.add_theme_stylebox_override("panel", UiKit.flat(Color(1.0, 0.7, 0.2, 0.07) if k == 1 else Color(0.5, 0.7, 1.0, 0.06), Color(0, 0, 0, 0), 10, 0, 8))
 		vb.add_child(box)
 		var grid := GridContainer.new()
-		grid.columns = cols
+		grid.columns = mini(cols, n)
+		grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		grid.add_theme_constant_override("h_separation", 8)
 		grid.add_theme_constant_override("v_separation", 8)
-		grid.custom_minimum_size = Vector2(cols * 158.0 - 8.0, rows * 218.0 - 8.0)
 		box.add_child(grid)
-		grids.append(grid)
-	_order_top = grids[0]
-	_order_bot = grids[1]
-	_fill_order()
+		for i in n:
+			var cell := Control.new()
+			cell.custom_minimum_size = Vector2(150, 210)
+			cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			grid.add_child(cell)
+			if k == 0:
+				_arr_src.append(cell)
+				continue
+			# An empty slot: a dashed-looking amber frame with its number.
+			var frame := Panel.new()
+			frame.add_theme_stylebox_override("panel", UiKit.flat(Color(1.0, 0.7, 0.2, 0.06), Color(1.0, 0.72, 0.25, 0.55), 10, 2, 0))
+			frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+			frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			cell.add_child(frame)
+			var big := _mk_label(cell, 64, Color(1.0, 0.82, 0.45, 0.55))
+			big.text = str(i + 1)
+			big.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			big.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			if i == 0:
+				var top := _mk_label(cell, 16, Color(1.0, 0.85, 0.55, 0.8))
+				top.text = tr("Top")
+				top.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+				top.position.y = 210.0 - 34.0
+				top.size.x = 150.0
+				top.position.x = 0.0
+				top.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			# The number stays on a card put in the slot, small in its corner.
+			var badge := _mk_label(cell, 30, Color(1.0, 0.95, 0.8))
+			badge.text = str(i + 1)
+			badge.position = Vector2(10, 4)
+			badge.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.0))
+			badge.add_theme_constant_override("outline_size", 8)
+			badge.visible = false
+			badge.z_index = 1
+			cell.set_meta("badge", badge)
+			_arr_dst.append(cell)
+	for i in n:
+		var it: Dictionary = browser_items[i]
+		var card := TextureRect.new()
+		card.texture = it.tex
+		card.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		card.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		card.size = Vector2(150, 210)
+		card.pivot_offset = card.size * 0.5
+		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		var tex: Texture2D = it.tex
+		var foil: String = it.get("foil", "")
+		_foil_on(card, tex, foil)
+		card.mouse_entered.connect(func() -> void:
+			if _arr_drag < 0:
+				show_preview(tex, -1, 0, "", Rect2(), foil))
+		card.gui_input.connect(_arr_card_input.bind(i))
+		_arr_src[i].add_child(card)
+		_arr_cards.append(card)
+		_slots.append(card)
 
 
-## Lay the cards out in the ordering window's two rows by the order picked so far. Every
-## card that changes place glides there from where it was seen: a stand-in flies over
-## the window while the card itself waits, hidden, in its new place. A click while they
-## fly lands them at once first, so quick clicks never leave a card behind.
-func _fill_order() -> void:
-	var seen := _order_seen()
-	_order_land()
-	_order_nodes.clear()
-	for grid: GridContainer in [_order_top, _order_bot]:
-		for ch in grid.get_children():
-			grid.remove_child(ch)
-			ch.queue_free()
-	for i in browser_items.size():
-		if not pick_sel.has(i):
-			_order_card(_order_top, i, 0)
-	for at in pick_sel.size():
-		_order_card(_order_bot, pick_sel[at], at + 1)
-	if seen.is_empty():
-		return
-	for i: int in seen:
-		(_order_nodes[i] as Control).modulate.a = 0.0
-	# The rows lay their new cards out by the end of this frame.
-	_order_run += 1
-	var run := _order_run
-	_order_wait = seen
-	await get_tree().process_frame
-	if run != _order_run or _order_top == null:
-		return
-	_order_wait = {}
-	_order_tw = create_tween().set_parallel()
-	var moving := false
-	for i: int in seen:
-		var node: TextureButton = _order_nodes[i]
-		var to := node.global_position
-		if to.distance_to(seen[i]) < 1.0:
-			node.modulate.a = 1.0
-			continue
-		var ghost := TextureRect.new()
-		ghost.texture = node.texture_normal
-		ghost.material = node.material
-		ghost.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ghost.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ghost.size = node.size
-		root.add_child(ghost)
-		ghost.global_position = seen[i]
-		_order_ghosts[i] = ghost
-		_order_tw.tween_property(ghost, "global_position", to, ORDER_GLIDE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		moving = true
-	if moving:
-		_order_tw.chain().tween_callback(_order_land)
-	else:
-		_order_tw.kill()
+## A press on card `i` of the arranging window takes hold of it.
+func _arr_card_input(event: InputEvent, i: int) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and _arr_drag < 0:
+		_arr_drag = i
+		_arr_press = event.global_position
+		_arr_grab = event.global_position - _arr_cards[i].global_position
+		_arr_moved = false
+		_arr_cards[i].accept_event()
 
 
-## Where each card of the ordering window is seen now, by item: the stand-in's place
-## while it flies, else the card's own.
-func _order_seen() -> Dictionary:
-	# Not laid out yet (a second click in the same frame): they are still seen where
-	# they were.
-	if not _order_wait.is_empty():
-		return _order_wait
-	var at := {}
-	for i: int in _order_nodes:
-		var ghost: Control = _order_ghosts.get(i)
-		var node: Control = _order_nodes[i]
-		if is_instance_valid(ghost):
-			at[i] = ghost.global_position
-		elif is_instance_valid(node) and node.is_inside_tree():
-			at[i] = node.global_position
-	return at
-
-
-## End the ordering window's glide: every card shows in its place, the stand-ins go.
-func _order_land() -> void:
-	if _order_tw != null and _order_tw.is_valid():
-		_order_tw.kill()
-	_order_tw = null
-	_order_wait = {}
-	for ghost: Control in _order_ghosts.values():
-		if is_instance_valid(ghost):
-			ghost.queue_free()
-	_order_ghosts.clear()
-	for node: Control in _order_nodes.values():
-		if is_instance_valid(node):
-			node.modulate.a = 1.0
-
-
-## One card of the ordering window; `num` (from 1) is its place in the new order, 0 for
-## a card not placed yet.
-func _order_card(grid: GridContainer, i: int, num: int) -> void:
-	var it: Dictionary = browser_items[i]
-	var tb := TextureButton.new()
-	tb.texture_normal = it.tex
-	tb.ignore_texture_size = true
-	tb.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	tb.custom_minimum_size = Vector2(150, 210)
-	tb.focus_mode = Control.FOCUS_NONE
-	var tex: Texture2D = it.tex
-	var note: String = it.get("note", "")
-	var foil: String = it.get("foil", "")
-	_foil_on(tb, tex, foil)
-	tb.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	tb.mouse_entered.connect(func() -> void: show_preview(tex, -1, 0, note, Rect2(), foil))
-	tb.pressed.connect(func() -> void:
-		if num > 0:
-			pick_sel.erase(i)
-			Sfx.play("order_return")
+## The mouse while a card of the arranging window is held: past a few pixels it is a
+## drag (the card follows the mouse over everything); letting go drops it on the slot
+## under it, or (barely moved) counts as a click.
+func _arr_mouse(event: InputEventMouse) -> void:
+	var i := _arr_drag
+	var card := _arr_cards[i]
+	if event is InputEventMouseMotion:
+		if not _arr_moved and event.global_position.distance_to(_arr_press) > 6.0:
+			_arr_moved = true
+			show_preview(null)
+			card.reparent(root)
+			card.z_index = 20
+			UiKit.tween(card, "scale", Vector2.ONE * 1.06, 0.1)
+			Sfx.play("card_lift")
+		if _arr_moved:
+			card.global_position = event.global_position - _arr_grab
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_arr_drag = -1
+		var was := _arr_at.find(i)
+		if not _arr_moved:
+			# A click: from the row to the first empty slot, from a slot back to the row.
+			if was >= 0:
+				_arr_at[was] = -1
+				Sfx.play("order_return")
+			else:
+				var free := _arr_at.find(-1)
+				if free >= 0:
+					_arr_at[free] = i
+					Sfx.play("order_place")
 		else:
-			pick_sel.append(i)
-			Sfx.play("order_place")
-		_show_pick.call_deferred()
-	)
-	if num > 0:
-		var badge := _mk_label(tb, 30, Color(1.0, 0.95, 0.8))
-		badge.text = str(num)
-		badge.position = Vector2(10, 4)
-		badge.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.0))
-		badge.add_theme_constant_override("outline_size", 8)
-	grid.add_child(tb)
-	_order_nodes[i] = tb
+			card.z_index = 0
+			UiKit.tween(card, "scale", Vector2.ONE, 0.12)
+			var mid := card.get_global_rect().get_center()
+			var to := -1
+			for k in _arr_dst.size():
+				if _arr_dst[k].get_global_rect().grow(4.0).has_point(event.global_position) or _arr_dst[k].get_global_rect().has_point(mid):
+					to = k
+					break
+			if to >= 0:
+				var other := _arr_at[to]
+				if was >= 0:
+					_arr_at[was] = other if other != i else -1
+				_arr_at[to] = i
+				Sfx.play("order_place")
+			elif was >= 0:
+				# Dropped away from the slots: back to the row.
+				_arr_at[was] = -1
+				Sfx.play("order_return")
+		get_viewport().set_input_as_handled()
+		_arr_sync()
+
+
+## The order made so far as pick_sel: every slot's item, once all are filled (ready),
+## else the filled ones (not ready).
+func _arr_sync() -> void:
+	pick_sel = _arr_at.filter(func(k: int) -> bool: return k >= 0)
+	_show_pick()
+
+
+## Every card of the arranging window glides to where it belongs now: its slot, or its
+## own place in the row.
+func _arr_lay() -> void:
+	for k in _arr_dst.size():
+		(_arr_dst[k].get_meta("badge") as Label).visible = _arr_at[k] >= 0
+	for i in _arr_cards.size():
+		var card := _arr_cards[i]
+		if i == _arr_drag:
+			continue
+		var k := _arr_at.find(i)
+		var cell: Control = _arr_dst[k] if k >= 0 else _arr_src[i]
+		if card.get_parent() != cell:
+			card.reparent(cell)
+			cell.move_child(card, cell.get_child_count() - 1)
+		if k >= 0:
+			var badge: Label = cell.get_meta("badge")
+			cell.move_child(badge, cell.get_child_count() - 1)
+		if card.position.distance_to(Vector2.ZERO) > 0.5:
+			UiKit.tween(card, "position", Vector2.ZERO, ARR_GLIDE, Tween.TRANS_CUBIC)
+
+
+## The arranging window closes: let go of everything it held.
+func _arr_end() -> void:
+	if _arr_drag >= 0 and _arr_drag < _arr_cards.size() and is_instance_valid(_arr_cards[_arr_drag]):
+		_arr_cards[_arr_drag].queue_free()
+	_arr_drag = -1
+	_arr_src = []
+	_arr_dst = []
+	_arr_at = []
+	_arr_cards = []
+
+
+## The card picker shows cards that fly in from the table (the hand, the top of a
+## deck): it stays unseen, its cards' places empty, until reveal_hand_pick(). With
+## `refly`, putting the window away gives the cards back and they fly in again after.
+func hold_for_hand(refly := true) -> void:
+	pick_hand = true
+	pick_refly = refly
+	browser.modulate.a = 0.0
+	for tb: Control in _slots:
+		tb.self_modulate.a = 0.0
+
+
+## The cards are in the picker's slots: the window fades in around them, and its own
+## pictures of them take their places. Returns how long the fade takes.
+func reveal_hand_pick() -> float:
+	const FADE := 0.12
+	for tb: Control in _slots:
+		tb.self_modulate.a = 1.0
+	if browser != null:
+		browser.create_tween().tween_property(browser, "modulate:a", 1.0, FADE)
+	return FADE
+
+
+## Where each card of the card picker is on screen, by item; an empty Rect2 for one
+## not shown (on a tab that leaves it out).
+func pick_slots() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for tb: Control in _slots:
+		out.append(tb.get_global_rect() if is_instance_valid(tb) and tb.is_visible_in_tree() else Rect2())
+	return out
 
 
 func hide_cards() -> void:
 	if browser != null:
+		pick_hand = false
+		_slots = []
 		if browser_pick:
 			_tuck_reset()
-			_order_land()
-			_order_nodes.clear()
-			_order_top = null
-			_order_bot = null
+			_arr_end()
 		browser.queue_free()
 		browser = null
 		browser_items = []
@@ -2236,6 +2352,8 @@ func hide_cards() -> void:
 			browser = _stash
 			browser_items = _stash_items
 			browser_pick = true
+			pick_hand = _stash_hand[0]
+			_slots = _stash_hand[1]
 			_stash = null
 			_stash_items = []
 
