@@ -26,8 +26,13 @@ var finish := ""
 var owner_id := 0
 ## The card's number in an online game, the same in both players' games.
 var net_id := ""
-## deck, hand, stack, active, bench, attached, under, prize or grave.
-var zone := "deck"
+## deck, hand, stack, active, bench, attached, under, prize or grave. A change starts
+## a trip there (travelling()).
+var zone := "deck":
+	set(v):
+		if v != zone:
+			_trip = TRIP_WAIT
+		zone = v
 var flying := false
 var hp := 0
 ## Came into play or evolved this turn, so it cannot evolve yet.
@@ -139,6 +144,10 @@ var _hot_tw: Tween
 var _dim := 0.0
 
 var _spring := false
+## Seconds left of a trip to a new zone: kept full while the card moves, run down once it
+## rests, so a move that starts a moment after the zone changed still counts.
+var _trip := 0.0
+const TRIP_WAIT := 0.25
 var _tp := Vector3.ZERO
 var _tq := Quaternion.IDENTITY
 var _ts := 1.0
@@ -303,6 +312,8 @@ func setup(d: Dictionary, face: Texture2D, back: ShaderMaterial) -> void:
 
 
 func _process(dt: float) -> void:
+	if _trip > 0.0:
+		_trip = TRIP_WAIT if in_motion() else _trip - dt
 	if dt > 0.0:
 		if _fresh:
 			_fresh = false
@@ -658,6 +669,12 @@ func _tweening() -> bool:
 ## rises a little, and counts as still).
 func in_motion() -> bool:
 	return flying or _tweening() or (_spring and position.distance_squared_to(_tp) > 0.25)
+
+
+## Whether the card is on its way to another zone: drawn, played, discarded, shuffled
+## back, taken as a Sigil... (not a card only shifting within its hand or row).
+func travelling() -> bool:
+	return _trip > 0.0 and in_motion()
 
 
 func _rest() -> void:

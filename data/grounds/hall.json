@@ -5,10 +5,7 @@
  "sky": "#0b0a12",
  "sun": "#fff1de",
  "ambient": "#c6c0d6",
- "deck": [
-  -5.94,
-  2.65
- ],
+ "pile_x": -5.365,
  "prize_x": 5.27,
  "board": {
   "top": "floor",

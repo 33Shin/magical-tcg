@@ -32,8 +32,8 @@ var ground: Ground = null
 ## How far the Active spots and the Benches lie from the centre line, and the size an
 ## Active creature is drawn at. A battleground may set its own (`active_z`, `bench_z`,
 ## `active_s`) to keep the cards off what is painted along its centre line, and move the
-## piles in to keep them on its table: `deck` [x, z] for the decks (the discard piles lie
-## `grave_gap` to their right), `prize_x` for the prize cards' inner column.
+## piles in to keep them on its table: `pile_x` for the Ash piles and the decks (each
+## deck `grave_gap` behind its Ash pile), `prize_x` for the prize cards' inner column.
 var active_z := ACTIVE_Z[0]
 var active_s := ACTIVE_S
 var _table: Node3D = null
@@ -145,10 +145,9 @@ func set_ground(id: String) -> void:
 	active_z = float(gdef.get("active_z", ACTIVE_Z[0]))
 	g.bench_z = float(gdef.get("bench_z", Game.BENCH_Z[0]))
 	active_s = float(gdef.get("active_s", ACTIVE_S))
-	var dk: Array = gdef.get("deck", [Game.DECK_POS[0].x, Game.DECK_POS[0].z])
-	var gap := float(gdef.get("grave_gap", Game.GRAVE_POS[0].x - Game.DECK_POS[0].x))
-	g.deck_pos = [Vector3(float(dk[0]), 0, float(dk[1])), Vector3(float(dk[0]), 0, -float(dk[1]))]
-	g.grave_pos = [g.deck_pos[0] + Vector3(gap, 0, 0), g.deck_pos[1] + Vector3(gap, 0, 0)]
+	var piles := Game.pile_spots(gdef)
+	g.deck_pos = piles[0]
+	g.grave_pos = piles[1]
 	g.prize_x = float(gdef.get("prize_x", 5.55))
 	if not gdef.is_empty():
 		ground = Ground.new()
@@ -568,7 +567,7 @@ func prize_pos(p: int, i: int) -> Vector3:
 	# Each set sits the same distance from the line between the two sides (the far
 	# one a touch more in table units, since it looks smaller from the camera).
 	var row := (i >> 1) * 0.95
-	return Vector3(g.prize_x + (i % 2) * 0.8, 0.02, 1.15 + row if p == 0 else -1.2 - row)
+	return Vector3(g.prize_x + (i % 2) * 0.8, 0.02, Game.PRIZE_Z[0] + row if p == 0 else Game.PRIZE_Z[1] - row)
 
 
 ## Where a card being played waits while it resolves: the hover preview's twin on the
