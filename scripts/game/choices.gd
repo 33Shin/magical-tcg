@@ -79,6 +79,9 @@ func choose_card(title: String, items: Array, always := false) -> int:
 ## With `always`, the window opens even when there is nothing to choose between: a
 ## search of the deck is also the player's look at what the deck holds.
 func choose_cards(title: String, items: Array, need: int, least := -1, order := false, always := false) -> Array:
+	# Taken at once: a choice made elsewhere (online, the bot) leaves none for the next.
+	var arrange: Array = arrange_deck
+	arrange_deck = []
 	var open: Array = range(items.size()).filter(func(i: int) -> bool: return items[i].get("on", true))
 	need = mini(need, open.size())
 	var picks: Array = []
@@ -108,8 +111,39 @@ func choose_cards(title: String, items: Array, need: int, least := -1, order := 
 	g.controls.close_menu()
 	g.hud.show_cards(title, items, true, need, least, order)
 	g.refresh()
-	picks = await g.cards_chosen
-	g.hud.hide_cards()
+	# A pick from the hand: the hand's own cards fly up into the window. The choice is
+	# caught even if it is made while they are still on their way.
+	var hand := [] if order else hand_cards(items)
+	# Putting the top of a deck in order (arrange_deck): its cards lift off the deck
+	# into the window.
+	var lift: Array = []
+	var deck_q := -1
+	if order and not arrange.is_empty():
+		deck_q = arrange[0]
+		lift = _lift_deck(deck_q, arrange[1])
+	var got: Array = []
+	var done := [false]
+	var catch := func(p: Array) -> void:
+		got.assign(p)
+		done[0] = true
+	g.cards_chosen.connect(catch, CONNECT_ONE_SHOT)
+	if not hand.is_empty():
+		_lend_hand(hand)
+	elif not lift.is_empty():
+		_fly_up(lift, false)
+	while not done[0]:
+		await g.get_tree().process_frame
+	picks = got
+	if not hand.is_empty():
+		var rects := g.hud.pick_slots()
+		g.hud.hide_cards()
+		_return_hand(rects)
+	elif not lift.is_empty():
+		var rects := g.hud.pick_slots()
+		g.hud.hide_cards()
+		await _drop_deck(deck_q, lift, rects, picks)
+	else:
+		g.hud.hide_cards()
 	g.phase = prev
 	g.refresh()
 	if g.online:
@@ -118,6 +152,181 @@ func choose_cards(title: String, items: Array, need: int, least := -1, order := 
 		for k in need - picks.size():
 			g.net.send(["c", -1])
 	return picks
+
+
+## The cards of a choice window when they are all cards in the player's own hand (the
+## window is a pick from the hand), else [].
+func hand_cards(items: Array) -> Array:
+	var out: Array = []
+	for it: Dictionary in items:
+		var c: Variant = it.get("card")
+		if not (c is Card) or not g.P[0].hand.has(c):
+			return []
+		out.append(c)
+	return out
+
+
+## Set just before an ordering choose_cards() of the top of a deck: [the deck's player,
+## the cards taken off its top (card data, the top card first)]. The cards are shown
+## lifting off that deck into the window and dropping back onto it in the new order.
+var arrange_deck: Array = []
+
+
+## Stand-ins for `datas` (the top card first) lying on player `q`'s deck, face down,
+## where they were before being taken off it: cards to show, not cards in the game.
+func _lift_deck(q: int, datas: Array) -> Array:
+	g.table.update_deck(q)
+	var base := g.rules.deck_top(q)
+	var n := datas.size()
+	var out: Array = []
+	for i in n:
+		var d: Dictionary = datas[i]
+		var c := Card.new()
+		if d.has("foil"):
+			c.finish = String(d.foil)
+			d = DB.by_name(d.name)
+		g.add_child(c)
+		c.setup(d, g.faces[d.name], g.back_mat(q))
+		c.owner_id = q
+		c.flying = true
+		c.snap(base + Vector3(0, (n - 1 - i) * Game.CARD_STEP, 0), Card.FLAT_DOWN, Game.PILE_S)
+		out.append(c)
+	return out
+
+
+## The arranged cards leave the window from their slots (`rects`, by item) and drop back
+## onto player `q`'s deck one at a time: the last slot's first, slot 1's (the new top
+## card) last, each turning face down on the way. Then the stand-ins go.
+func _drop_deck(q: int, cards: Array, rects: Array[Rect2], picks: Array) -> void:
+	_lend_run += 1
+	var order: Array = picks.duplicate()
+	for i in cards.size():
+		if not order.has(i):
+			order.append(i)
+	for i in cards.size():
+		var c: Card = cards[i]
+		c.visible = true
+		if i < rects.size() and rects[i].size != Vector2.ZERO:
+			var pose := _pose_at(rects[i])
+			c.snap(pose[0], pose[1], pose[2])
+	var base := g.rules.deck_top(q)
+	var m := 0
+	for k in range(order.size() - 1, -1, -1):
+		var c: Card = cards[order[k]]
+		var to := base + Vector3(0, m * Game.CARD_STEP, 0)
+		c.move(to, Card.FLAT_DOWN, Game.PILE_S, 0.42, Vector3(0, 1.2, 0), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
+		Sfx.play("card_return", 1.0 + 0.04 * m)
+		m += 1
+		await g.wait(0.13)
+	await g.wait(0.36)
+	for c: Card in cards:
+		c.queue_free()
+
+
+## The hand cards lent to the open choice window, while it lasts; whether they are up
+## in it now (not on their way, not back in the hand while it is put away); and a count
+## of the flights, so one overtaken by the next gives up.
+var _lent: Array = []
+var _lent_up := false
+var _lend_run := 0
+## How long a card takes to fly between the hand and the window.
+const LEND_FLY := 0.34
+
+
+## Fly `cards` from the hand up into the choice window's places for them; the window
+## shows itself around them as they arrive.
+func _lend_hand(cards: Array) -> void:
+	_lent = cards
+	if not g.hud.tuck_changed.is_connected(_on_tuck):
+		g.hud.tuck_changed.connect(_on_tuck)
+	g.hover_hand = -1
+	g.hand_peek = false
+	if await _fly_up(cards, true):
+		_lent_up = true
+
+
+## Fly `cards` up into the choice window's places for them (pick_slots, by item), then
+## let the window show itself around them; its pictures then stand in for them. With
+## `refly` the window gives them back when put away (a pick from the hand). False if a
+## later flight or the end of the choice overtook this one.
+func _fly_up(cards: Array, refly: bool) -> bool:
+	g.hud.hold_for_hand(refly)
+	_lend_run += 1
+	var run := _lend_run
+	# The window lays its cards out by the end of this frame.
+	await g.get_tree().process_frame
+	if run != _lend_run:
+		return false
+	var rects := g.hud.pick_slots()
+	Sfx.play("cards_reveal")
+	for i in cards.size():
+		var c: Card = cards[i]
+		c.flying = true
+		c.visible = true
+		c.set_glow(Color.WHITE, 0.0)
+		if rects[i].size == Vector2.ZERO:
+			c.visible = false
+			continue
+		var p := _pose_at(rects[i])
+		c.move(p[0], p[1], p[2], LEND_FLY + 0.05 * i, g.cam_xf.basis * Vector3(0, 0.35, 0.6), Tween.TRANS_CUBIC, Tween.EASE_OUT)
+	g.table.layout_hand(0, 0.3)
+	await g.wait(LEND_FLY + 0.05 * cards.size())
+	if run != _lend_run:
+		return false
+	# The window fades in over the cards; once it is there, its pictures stand in for them.
+	await g.wait(g.hud.reveal_hand_pick())
+	if run != _lend_run:
+		return false
+	for c: Card in cards:
+		c.visible = false
+	return true
+
+
+## The lent cards leave the window (at `rects`, where its pictures of them were) for the
+## hand. A card picked lies there for whatever the effect does with it next; until then
+## it heads for the hand with the rest.
+func _return_hand(rects: Array[Rect2]) -> void:
+	_lend_run += 1
+	for i in _lent.size():
+		var c: Card = _lent[i]
+		if not is_instance_valid(c):
+			continue
+		c.flying = false
+		c.visible = true
+		# Still on its way (or on a tab not shown): it turns back from where it is.
+		if i < rects.size() and rects[i].size != Vector2.ZERO:
+			var p := _pose_at(rects[i])
+			c.snap(p[0], p[1], p[2])
+	_lent = []
+	_lent_up = false
+	g.table.layout_hand(0, 0.38)
+
+
+## The window put away: its cards go back to the hand. Brought back: they fly up again.
+func _on_tuck(on: bool) -> void:
+	if _lent.is_empty():
+		return
+	if on:
+		var cards := _lent
+		var rects: Array[Rect2] = []
+		if _lent_up:
+			rects = g.hud.pick_slots()
+		_return_hand(rects)
+		_lent = cards
+	else:
+		_lend_hand(_lent)
+
+
+## The pose of a card held up facing the camera that covers `r` on screen exactly (as
+## the window's picture of it there does): [position, rotation, scale].
+func _pose_at(r: Rect2) -> Array:
+	const DEPTH := 5.0
+	var mid := r.get_center()
+	var top := g.cam.project_position(mid - Vector2(0, r.size.y * 0.5), DEPTH)
+	var bot := g.cam.project_position(mid + Vector2(0, r.size.y * 0.5), DEPTH)
+	var per_px := top.distance_to(bot) / r.size.y
+	var s := minf(r.size.x * per_px / CardMesh.W, r.size.y * per_px / CardMesh.H)
+	return [g.cam.project_position(mid, DEPTH), g.cam_q, s]
 
 
 ## Show the human a window of cards none of which can be picked, with `note` standing out

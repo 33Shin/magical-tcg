@@ -731,11 +731,15 @@ func _send(c: Card, pos: Vector3, s: float, dur: float, skip: Card) -> void:
 
 
 ## One browser tile for `x`: a card, or card data (a foil copy's data names its finish,
-## Foils.tagged). "foil" is its version (Foils.key()), so the window shows its finish.
+## Foils.tagged). "foil" is its version (Foils.key()), so the window shows its finish;
+## "card" is the card itself, when given one.
 func tile(x: Variant, on := true, tag := "") -> Dictionary:
 	var d: Dictionary = (x as Card).data if x is Card else x
 	var finish: String = (x as Card).finish if x is Card else String(d.get("foil", ""))
-	return {"tex": g.faces[d.name], "on": on, "tag": tag, "foil": Foils.key(d.name, finish)}
+	var it := {"tex": g.faces[d.name], "on": on, "tag": tag, "foil": Foils.key(d.name, finish)}
+	if x is Card:
+		it.card = x
+	return it
 
 
 ## Give a card that an effect turned into another one (a copy, a changed element, a

@@ -1043,6 +1043,72 @@ func _ui_shot() -> void:
 		g.get_viewport().get_texture().get_image().save_png("%s/ui_find1.png" % g.shot_dir)
 		g.get_tree().quit()
 		return
+	if g.ui_demo == "arrange":
+		# Put the top 5 cards of your deck in order: they lift off the deck into the window,
+		# one is dragged into slot 3 with the mouse, the rest set, and on Confirm they drop
+		# back onto the deck, the last slot's first.
+		while g.setup or g.turn_p != 0:
+			await g.get_tree().process_frame
+		g.auto = false
+		while g.phase != "main":
+			await g.get_tree().process_frame
+		await g.get_tree().create_timer(1.0, true, false, true).timeout
+		var shot := func(name: String) -> void:
+			await RenderingServer.frame_post_draw
+			g.get_viewport().get_texture().get_image().save_png("%s/ui_arrange_%s.png" % [g.shot_dir, name])
+		var before: Array = g.P[0].deck.slice(-5)
+		before.reverse()
+		print("arrange: deck top was ", before.map(func(d: Dictionary) -> String: return d.name))
+		g.moves.scry(0, 0, 5)
+		await g.get_tree().create_timer(0.3, true, false, true).timeout
+		await shot.call("1_lift")
+		await g.get_tree().create_timer(1.0, true, false, true).timeout
+		await shot.call("2_open")
+		var h: Hud = g.hud
+		var from := h._arr_cards[0].get_global_rect().get_center()
+		var to := h._arr_dst[2].get_global_rect().get_center()
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = true
+		ev.position = from
+		ev.global_position = from
+		Input.parse_input_event(ev)
+		for k in 13:
+			await g.get_tree().process_frame
+			var mv := InputEventMouseMotion.new()
+			mv.position = from.lerp(to, k / 12.0)
+			mv.global_position = mv.position
+			Input.parse_input_event(mv)
+			if k == 7:
+				await g.get_tree().process_frame
+				await shot.call("3_drag")
+		await g.get_tree().process_frame
+		var up := InputEventMouseButton.new()
+		up.button_index = MOUSE_BUTTON_LEFT
+		up.pressed = false
+		up.position = to
+		up.global_position = to
+		Input.parse_input_event(up)
+		await g.get_tree().create_timer(0.4, true, false, true).timeout
+		print("arrange: after the drag ", h._arr_at)
+		await shot.call("4_dropped")
+		h._arr_at = [4, 3, 0, 1, 2] as Array[int]
+		h._arr_sync()
+		await g.get_tree().create_timer(0.4, true, false, true).timeout
+		print("arrange: ready ", h.pick_ready(), " ", h.pick_sel)
+		await shot.call("5_full")
+		h.confirm_pick()
+		await g.get_tree().create_timer(0.3, true, false, true).timeout
+		await shot.call("6_drop")
+		await g.get_tree().create_timer(0.35, true, false, true).timeout
+		await shot.call("7_drop")
+		await g.get_tree().create_timer(1.2, true, false, true).timeout
+		await shot.call("8_done")
+		var top: Array = g.P[0].deck.slice(-5)
+		top.reverse()
+		print("arrange: deck top now ", top.map(func(d: Dictionary) -> String: return d.name))
+		g.get_tree().quit()
+		return
 	if g.ui_demo.begins_with("coins"):
 		# --ui=coins8: the coin toss window with that many coins, lying still. A "t" after
 		# the number (coins5t) gives each coin a tag, which makes its cell wider.
@@ -1189,8 +1255,11 @@ func _ui_shot() -> void:
 			return it)
 		g.hud.show_cards(tr("Choose a card from your deck"), items, true, 1)
 	else:
+		# As an effect asks: the hand's cards fly up into the window (a frame on the way).
 		var items: Array = g.P[0].hand.map(func(c: Card) -> Dictionary: return g.table.tile(c))
-		g.hud.show_cards(tr("Choose a card from your hand"), items, true, 1)
+		g.choices.choose_cards(tr("Choose a card from your hand"), items, 1, -1, false, true)
+		await g.get_tree().create_timer(0.2, true, false, true).timeout
+		g.get_viewport().get_texture().get_image().save_png("%s/ui_%s_fly.png" % [g.shot_dir, g.ui_demo])
 	await g.get_tree().create_timer(0.7, true, false, true).timeout
 	g.get_viewport().get_texture().get_image().save_png("%s/ui_%s.png" % [g.shot_dir, g.ui_demo])
 	if g.ui_demo == "table":

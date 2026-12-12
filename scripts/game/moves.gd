@@ -914,7 +914,9 @@ func scry(p: int, q: int, n: int) -> void:
 		top.append(deck.pop_back())
 	var order: Array = []
 	if g.human(p):
-		# All of them are put in order in one window, the card to go on top first.
+		# All of them are put in order in one window, the card to go on top first. They
+		# are seen lifting off the deck into it, and dropping back in the new order.
+		g.choices.arrange_deck = [q, top]
 		var ks := await g.choices.choose_cards(tr("Your deck  ·  choose the cards in order, the top card first") if q == 0 else tr("The opponent's deck  ·  choose the cards in order, the top card first"), top.map(func(d: Dictionary) -> Dictionary: return g.table.tile(d)), top.size(), -1, true)
 		var used := {}
 		for k: int in ks:
@@ -935,6 +937,7 @@ func scry(p: int, q: int, n: int) -> void:
 	# `order` runs from the new top card downwards; the deck's top is its last element.
 	for i in range(order.size() - 1, -1, -1):
 		deck.append(order[i])
+	g.table.update_deck(q)
 	g.fx.shockwave(g.rules.deck_top(q), Color(0.8, 0.85, 1.0), 1.6, 0.5)
 	Sfx.play("scry_done")
 	await g.wait(0.5)
