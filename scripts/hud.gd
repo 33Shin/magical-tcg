@@ -1063,13 +1063,8 @@ static func set_card_back(id: String) -> void:
 ## battle for the title screen) and Exit (close the game), which each ask once more
 ## before they give the game away. The menu key (Esc) opens and closes it.
 func _build_settings() -> void:
-	settings_btn = _mk_button("")
-	_word(settings_btn, "Menu") #i18n
-	settings_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	settings_btn.position = Vector2(-112, 12)
-	settings_btn.size = Vector2(100, 40)
-	settings_btn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	settings_btn.set_meta("cue", "")
+	settings_btn = _corner_button("cog", 0)
+	_word(settings_btn, "Menu", true) #i18n
 	settings_btn.pressed.connect(toggle_settings)
 	root.add_child(settings_btn)
 
@@ -1226,14 +1221,8 @@ const LOG_CARD := Vector2(92, 129)
 
 
 func _build_log() -> void:
-	log_btn = _mk_button("")
-	_word(log_btn, "Log") #i18n
+	log_btn = _corner_button("log", 1)
 	_word(log_btn, "Everything that has happened in this game", true) #i18n
-	log_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	log_btn.position = Vector2(-222, 12)
-	log_btn.size = Vector2(100, 40)
-	log_btn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	log_btn.set_meta("cue", "")
 	log_btn.pressed.connect(toggle_log)
 	root.add_child(log_btn)
 	log_panel = PanelContainer.new()
@@ -1441,6 +1430,21 @@ func _panel_style(border: Color) -> StyleBoxFlat:
 	sb.shadow_size = 20
 	sb.shadow_offset = Vector2(0, 6)
 	return sb
+
+
+## A square button showing only the picture icon_<icon>, in the top right corner: the
+## `row`th of a column going down (the menu's gear, then the log). Its words are its tooltip.
+func _corner_button(icon: String, row: int) -> Button:
+	var b := UiKit.icon_toggle(UiKit.item_icon(icon), "", 26)
+	b.toggle_mode = false
+	b.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	b.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	b.offset_right = -12
+	b.offset_left = -12 - 46
+	b.offset_top = 12 + row * (46 + 8)
+	b.offset_bottom = b.offset_top + 46
+	b.set_meta("cue", "")
+	return b
 
 
 func _mk_button(text: String) -> Button:
