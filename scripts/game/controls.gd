@@ -271,6 +271,14 @@ func _field_at_mouse() -> Card:
 	return best
 
 
+## Whether any card is on its way from one place to another (Card.travelling).
+func _cards_travelling() -> bool:
+	for c: Variant in g.net_cards.values():
+		if is_instance_valid(c) and (c as Card).travelling():
+			return true
+	return false
+
+
 ## A card under the mouse that can be looked at but not played with: the top of either
 ## discard pile, or the Field card.
 func _extra_at_mouse() -> Card:
@@ -393,8 +401,9 @@ func _update_hover() -> void:
 	# While a card window is open it drives the preview itself.
 	if not free or g.phase == "prize":
 		return
-	# A damage counter held on the mouse: nothing pops up to cover the table.
-	if _held != null:
+	# A damage counter held on the mouse, or a card on its way somewhere: nothing pops up
+	# to cover the table.
+	if _held != null or _cards_travelling():
 		g.hud.show_preview(null)
 		return
 	# Discard piles and the Field can be inspected, but are never a play target.
