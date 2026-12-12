@@ -829,6 +829,25 @@ func _ui_shot() -> void:
 		print("ko: on the Ashes by %d ms, Sigil window by %d ms" % [landed, opened])
 		g.get_tree().quit()
 		return
+	if g.ui_demo == "hand":
+		# Hands of 8, 10 and 13 cards: past 8 they keep their width and close up. Each
+		# with a card under the mouse, and the opponent's hand as big.
+		while g.setup or g.turn_p != 0 or g.busy > 0:
+			await g.get_tree().process_frame
+		g.auto = false
+		for want: int in [8, 10, 13]:
+			for p: int in [0, 1]:
+				while g.P[p].hand.size() < want and not g.P[p].deck.is_empty():
+					g.moves.draw_card(p, false)
+					await g.get_tree().create_timer(0.05, true, false, true).timeout
+			await g.get_tree().create_timer(1.2, true, false, true).timeout
+			g.table.layout_hand(1)
+			g.mouse_pos = g.cam.unproject_position((g.P[0].hand[want / 2] as Card).global_position) + Vector2(0, 30)
+			_update_hover()
+			await g.get_tree().create_timer(0.6, true, false, true).timeout
+			g.get_viewport().get_texture().get_image().save_png("%s/ui_hand_%02d.png" % [g.shot_dir, want])
+		g.get_tree().quit()
+		return
 	if g.ui_demo == "menu":
 		# The in-game menu over the battle, then Surrender armed (asks again), then the
 		# settings page laid over the battle.
