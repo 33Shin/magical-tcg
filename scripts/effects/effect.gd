@@ -74,6 +74,11 @@ func aim() -> String:
 	return ""
 
 
+## The aim for tactic card `c` in particular, for an effect whose cards differ in it.
+func aim_for(_c: Card) -> String:
+	return aim()
+
+
 ## Whether the aim is an attack on the opponent (the targeting arrow turns red).
 func hostile() -> bool:
 	return false

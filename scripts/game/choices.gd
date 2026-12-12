@@ -185,6 +185,31 @@ func reveal(title: String, datas: Array) -> void:
 		g.hud.hide_cards()
 
 
+## Show player `q`'s hand to the other player before an effect picks the cards for which
+## `taken` is true out of it, so the pick can be checked: always, even when the hand
+## holds none of them. The person at this screen sees their own hand already, so only the
+## opponent's (P1) is laid out, with the cards about to go marked `mark`; `skip` (the
+## Tactic being played) is left out. The window closes by itself, or sooner on Close.
+func show_hand(q: int, taken: Callable, mark: String, skip: Card = null) -> void:
+	if g.auto or q != 1:
+		return
+	var hand: Array = g.P[1].hand.filter(func(h: Card) -> bool: return h != skip)
+	g.journal.note(tr("P0 looks at the opponent's hand of %d cards") % hand.size())
+	if hand.is_empty():
+		g.hud.set_hint(tr("The opponent's hand is empty"))
+		await g.wait(1.4)
+		g.hud.set_hint("")
+		return
+	var items: Array = hand.map(func(h: Card) -> Dictionary:
+		return g.table.tile(h.data, true, mark if taken.call(h) else ""))
+	g.hud.show_cards(tr("The opponent's hand  ·  %d cards") % hand.size(), items, false)
+	var timer := g.get_tree().create_timer(3.0 + 0.5 * hand.size())
+	while timer.time_left > 0.0 and g.hud.viewing():
+		await g.get_tree().process_frame
+	if g.hud.viewing():
+		g.hud.hide_cards()
+
+
 ## Fly `cards` to the middle of the screen and hold them up face up side by side, where
 ## both players see them. The cards are left hanging: the caller sends them on.
 func show_cards(cards: Array, hold := 1.2) -> void:

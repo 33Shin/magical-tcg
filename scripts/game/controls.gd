@@ -802,6 +802,23 @@ func _ui_shot() -> void:
 		g.get_viewport().get_texture().get_image().save_png("%s/ui_nofind_1.png" % g.shot_dir)
 		g.get_tree().quit()
 		return
+	if g.ui_demo == "masq" or g.ui_demo == "masq0":
+		# Masquerade of Fates on the opponent: their hand is shown before anything is
+		# taken from it, creatures marked; with masq0 it holds none and is shown all the same.
+		while g.setup or g.turn_p != 0:
+			await g.get_tree().process_frame
+		g.auto = false
+		if g.ui_demo == "masq0":
+			var units: Array = g.P[1].hand.filter(func(h: Card) -> bool: return h.data.type == "unit")
+			for h: Card in units:
+				g.P[1].hand.erase(h)
+				h.queue_free()
+			g.table.layout_hand(1, 0.0)
+		Effects.of("attack", "foe_unit_shuffle").after(g, {"p": 0}, {})
+		await g.get_tree().create_timer(0.8, true, false, true).timeout
+		g.get_viewport().get_texture().get_image().save_png("%s/ui_%s.png" % [g.shot_dir, g.ui_demo])
+		g.get_tree().quit()
+		return
 	if g.ui_demo == "find1":
 		# A search for a Base creature in a deck that holds a single one: the whole deck is
 		# still shown, that card lit, and the player takes it themselves.

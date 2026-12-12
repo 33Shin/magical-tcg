@@ -263,7 +263,7 @@ func free_energy(p: int, e: Card, t: Card) -> bool:
 ## effect's.
 func tactic_aim(c: Card) -> String:
 	var kind: String = c.data.get("aim", "")
-	return kind if kind != "" else Effects.of("tactic", c.data.fx).aim()
+	return kind if kind != "" else Effects.of("tactic", c.data.fx).aim_for(c)
 
 
 ## The creatures a hand card may legally be played onto (in the tutorial, only the one
