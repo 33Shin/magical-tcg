@@ -1,12 +1,13 @@
 """Draw the menu screens' icons into art/ui: plain white shapes, which the screens tint.
 
-    python tools/make_ui.py
+    python tools/make_ui.py            every icon
+    python tools/make_ui.py cond_burn  only the ones named
 
 Each icon_<name>.png is 96x96, drawn four times larger and scaled down so its edges
 are smooth. Everything else on those screens is drawn by scripts/ui_kit.gd and
 shaders/ui_box.gdshader, not painted.
 """
-import math, os
+import math, os, sys
 from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -180,6 +181,66 @@ def clock():
     save(im, "clock")
 
 
-for f in (plus, search, trash, copy, edit, creature, tactic, gear, field, energy, back, ashes, clock):
-    f()
+def cond_poison():
+    """A drop of venom with two bubbles rising off it: Poisoned (the card preview's
+    Special Conditions frame)."""
+    im, d = canvas()
+    # The drop: a round foot drawn up into a point.
+    d.ellipse(P((16, 40), (68, 92)), fill=ON)
+    d.polygon(P((19, 56), (42, 6), (65, 56)), fill=ON)
+    # A highlight cut into it.
+    line(d, [(30, 64), (32, 76)], 6, fill=0)
+    d.ellipse(P((66, 14), (86, 34)), outline=ON, width=6 * S)
+    d.ellipse(P((76, 40), (88, 52)), fill=ON)
+    save(im, "cond_poison")
+
+
+def cond_burn():
+    """A flame: Burned."""
+    im, d = canvas()
+    outer = bez((48, 92), (8, 88), (10, 54), (30, 30)) + bez((30, 30), (30, 46), (38, 50), (42, 40)) \
+        + bez((42, 40), (40, 24), (50, 12), (56, 4)) + bez((56, 4), (58, 26), (88, 40), (82, 66)) \
+        + bez((82, 66), (78, 86), (62, 92), (48, 92))
+    d.polygon(P(*outer), fill=ON)
+    inner = bez((48, 84), (30, 82), (30, 62), (44, 50)) + bez((44, 50), (44, 60), (52, 62), (56, 56)) \
+        + bez((56, 56), (68, 66), (64, 84), (48, 84))
+    d.polygon(P(*inner), fill=0)
+    save(im, "cond_burn")
+
+
+def cond_asleep():
+    """A large Z and a small one: Asleep."""
+    im, d = canvas()
+    line(d, [(8, 46), (48, 46), (8, 88), (48, 88)], 10)
+    line(d, [(60, 8), (88, 8), (60, 36), (88, 36)], 8)
+    save(im, "cond_asleep")
+
+
+def cond_paralyzed():
+    """A lightning bolt: Paralyzed."""
+    im, d = canvas()
+    d.polygon(P((58, 4), (18, 54), (44, 54), (34, 92), (78, 38), (52, 38), (66, 4)), fill=ON)
+    save(im, "cond_paralyzed")
+
+
+def cond_confused():
+    """A spiral: Confused."""
+    im, d = canvas()
+    pts = []
+    for i in range(0, 200):
+        t = i / 199.0
+        a = t * 2.4 * 2 * math.pi
+        r = 5 + t * 35
+        pts.append((48 + r * math.cos(a), 48 + r * math.sin(a)))
+    line(d, pts, 9)
+    save(im, "cond_confused")
+
+
+ALL = (plus, search, trash, copy, edit, creature, tactic, gear, field, energy, back, ashes, clock,
+       cond_poison, cond_burn, cond_asleep, cond_paralyzed, cond_confused)
+# Names on the command line draw only those (python tools/make_ui.py cond_burn).
+want = sys.argv[1:]
+for f in ALL:
+    if not want or f.__name__ in want:
+        f()
 print("icons written to", OUT)

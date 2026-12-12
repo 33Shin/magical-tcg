@@ -81,6 +81,18 @@ var preview_quad: Callable
 ## The card the preview is of, where it is on screen (no area: nowhere to keep clear of),
 ## and whether the preview has moved to the right of the screen so as not to cover it.
 var _preview_avoid := Rect2()
+## The frame beside the preview that explains the Special Conditions of the creature in
+## it (GameStatus.explain): on the preview's right while the preview is on the left of
+## the screen, on its left while it is on the right. It fades with the preview.
+var _cond_box: PanelContainer
+var _cond_rows: VBoxContainer
+var _cond_key := ""
+var _cond_on := false
+## The frame's height and the preview's on screen, last time it was placed (--ui=conds).
+var cond_fit := Vector2.ZERO
+## Narrow and small enough that the most a creature can be under at once (Poisoned,
+## Burned and one of Asleep, Paralyzed, Confused) stays within the preview's height.
+const COND_W := 380.0
 var _preview_right := false
 var _preview_vp: SubViewport
 var _preview_show: ColorRect
@@ -615,7 +627,7 @@ func coin_toss(results: Array, heads_tex: Texture2D, tails_tex: Texture2D, who :
 ## itself is on screen: a preview that would cover it goes to the right of the screen
 ## instead, where the card on the stack waits, turned the way that one is. `foil` is the
 ## card's version (Foils.key()) when it is a foil copy: the preview shows its finish.
-func show_preview(tex: Texture2D, hp := -1, dmg := 0, note := "", avoid := Rect2(), foil := "") -> void:
+func show_preview(tex: Texture2D, hp := -1, dmg := 0, note := "", avoid := Rect2(), foil := "", conds: Array = []) -> void:
 	if _preview_note == null:
 		_preview_note = _mk_label(preview, roundi(21 * PREVIEW_K), Color(1.0, 0.9, 0.6))
 		_preview_note.position = Vector2(-40, 494) * PREVIEW_K
@@ -628,6 +640,7 @@ func show_preview(tex: Texture2D, hp := -1, dmg := 0, note := "", avoid := Rect2
 	if not leaving:
 		_preview_note.text = note
 		_preview_foil(tex, foil)
+		_set_conds(conds)
 	if _preview_hp == null:
 		# Covers the HP printed on the face; the live number goes on top.
 		_preview_hp_cover = ColorRect.new()
@@ -678,6 +691,118 @@ func show_preview(tex: Texture2D, hp := -1, dmg := 0, note := "", avoid := Rect2
 		_preview_tw.tween_property(_preview_show, "modulate:a", 1.0, 0.12)
 
 
+## Fill the Special Conditions frame with `conds` (GameStatus.explain); none hides it.
+func _set_conds(conds: Array) -> void:
+	_cond_on = not conds.is_empty()
+	var key := str(conds)
+	if key == _cond_key:
+		return
+	_cond_key = key
+	if _cond_box == null:
+		# A bare holder: each condition is a block of its own.
+		_cond_box = PanelContainer.new()
+		_cond_box.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		_cond_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_cond_box.custom_minimum_size.x = COND_W
+		_cond_box.visible = false
+		_cond_rows = VBoxContainer.new()
+		_cond_rows.add_theme_constant_override("separation", 6)
+		_cond_rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_cond_box.add_child(_cond_rows)
+		root.add_child(_cond_box)
+		root.move_child(_cond_box, _preview_show.get_index())
+	for ch: Node in _cond_rows.get_children():
+		ch.queue_free()
+	# Each block: its name on the darkest band, what it does below on a lighter one, and
+	# how it ends on the lightest, in smaller type.
+	for e: Dictionary in conds:
+		var col: Color = DB.STATUS_COL.get(e.id, Color.WHITE)
+		var block := VBoxContainer.new()
+		block.add_theme_constant_override("separation", 0)
+		block.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_cond_rows.add_child(block)
+		var head := _cond_zone(block, Color(0.03, 0.035, 0.06).lerp(col, 0.1), 0)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 9)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		head.add_child(row)
+		var ic := UiKit.icon(UiKit.tex("icon_cond_" + String(e.id)), 22)
+		ic.modulate = col
+		row.add_child(ic)
+		var name_lbl := UiKit.label(row, String(e.name), 17, col.lightened(0.25))
+		name_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		name_lbl.size_flags_vertical = Control.SIZE_FILL
+		var body := _cond_zone(block, Color(0.1, 0.11, 0.16), 1)
+		_cond_text(body, String(e.text), 14, Color(0.95, 0.92, 0.85))
+		var cure := _cond_zone(block, Color(0.19, 0.2, 0.26), 2)
+		_cond_text(cure, String(e.cure), 12, Color(0.86, 0.84, 0.8))
+	_cond_box.reset_size()
+
+
+## One band of a condition's block, filled `bg`: `part` 0 is the top (rounded above),
+## 1 the middle, 2 the bottom (rounded below). The block's gold edge runs round all three.
+func _cond_zone(block: VBoxContainer, bg: Color, part: int) -> PanelContainer:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(bg, 0.95)
+	sb.border_color = Color(0.85, 0.68, 0.32, 0.9)
+	sb.border_width_left = 2
+	sb.border_width_right = 2
+	sb.border_width_top = 2 if part == 0 else 0
+	sb.border_width_bottom = 2 if part == 2 else 0
+	if part == 0:
+		sb.corner_radius_top_left = 10
+		sb.corner_radius_top_right = 10
+	if part == 2:
+		sb.corner_radius_bottom_left = 10
+		sb.corner_radius_bottom_right = 10
+		sb.shadow_color = Color(0, 0, 0, 0.4)
+		sb.shadow_size = 14
+		sb.shadow_offset = Vector2(0, 5)
+	sb.content_margin_left = 12
+	sb.content_margin_right = 12
+	sb.content_margin_top = 5 if part == 0 else 6
+	sb.content_margin_bottom = 5 if part == 0 else 6
+	var z := PanelContainer.new()
+	z.add_theme_stylebox_override("panel", sb)
+	z.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	block.add_child(z)
+	return z
+
+
+func _cond_text(zone: PanelContainer, text: String, fsize: int, col: Color) -> void:
+	var t := UiKit.label(zone, text, fsize, col, false)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.custom_minimum_size.x = COND_W - 28.0
+
+
+## Put the Special Conditions frame beside the preview, whose corners on screen are
+## `quad`, on the side towards the middle of the screen and kept on it. It keeps off the
+## card it explains: below it or above it if there is room, otherwise further along
+## past it.
+func _place_conds(quad: PackedVector2Array) -> void:
+	var r := Rect2(quad[0], Vector2.ZERO)
+	for v: Vector2 in quad:
+		r = r.expand(v)
+	cond_fit = Vector2(_cond_box.get_combined_minimum_size().y, r.size.y)
+	var sz := _cond_box.get_combined_minimum_size()
+	_cond_box.size = sz
+	var vis := root.size
+	var room := vis - sz - Vector2(8, 8)
+	var x := clampf(r.position.x - 20.0 - sz.x if _preview_right else r.end.x + 20.0, 8.0, room.x)
+	var card := _preview_avoid.grow(10.0)
+	var at := Vector2(x, clampf(r.position.y, 8.0, room.y))
+	if card.has_area() and Rect2(at, sz).intersects(card):
+		var placed := false
+		for y: float in [card.end.y + 6.0, card.position.y - 6.0 - sz.y]:
+			if y >= 8.0 and y <= room.y:
+				at.y = y
+				placed = true
+				break
+		if not placed:
+			at.x = clampf(card.position.x - 10.0 - sz.x if _preview_right else card.end.x + 10.0, 8.0, room.x)
+	_cond_box.position = at
+
+
 ## The preview's face in a foil finish, or plain.
 func _preview_foil(tex: Texture2D, foil: String) -> void:
 	var parts := Foils.split(foil)
@@ -694,6 +819,10 @@ var _foil_t := 0.0
 func _process(dt: float) -> void:
 	var on := _preview_show.modulate.a > 0.0
 	_preview_show.visible = on
+	if _cond_box != null:
+		_cond_box.visible = on and _cond_on
+		_cond_box.modulate.a = _preview_show.modulate.a
+		_cond_box.z_index = _preview_show.z_index
 	_preview_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 	if on:
 		_place_preview()
@@ -725,6 +854,8 @@ func _place_preview() -> void:
 	var quad := PackedVector2Array([box.position, box.position + Vector2(box.size.x, 0), box.end, box.position + Vector2(0, box.size.y)])
 	if preview_quad.is_valid():
 		quad = preview_quad.call(box, _preview_right)
+	if _cond_box != null and _cond_box.visible:
+		_place_conds(quad)
 	var card := Rect2(PREVIEW_PAD, preview.size)
 	var h := _homography(quad, PackedVector2Array([card.position, card.position + Vector2(card.size.x, 0), card.end, card.position + Vector2(0, card.size.y)]))
 	var m := _preview_show.material as ShaderMaterial
@@ -984,10 +1115,11 @@ func _build_log() -> void:
 	log_panel.add_theme_stylebox_override("panel", _panel_style(Color(1.0, 0.85, 0.5)))
 	log_panel.set_anchors_preset(Control.PRESET_LEFT_WIDE)
 	log_panel.offset_left = 10
-	# Between the two corner panels.
-	log_panel.offset_top = DuelistPanel.MARGIN + DuelistPanel.SIZE.y + 8
+	# Nearly the whole height of the screen: while it is open it lies over the two
+	# players' corner panels (built before it, so drawn under it).
+	log_panel.offset_top = 10
 	log_panel.offset_right = 10 + LOG_W
-	log_panel.offset_bottom = -log_panel.offset_top
+	log_panel.offset_bottom = -10
 	log_panel.visible = false
 	root.add_child(log_panel)
 	root.move_child(log_panel, settings_btn.get_index())

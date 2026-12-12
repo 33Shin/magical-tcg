@@ -44,6 +44,10 @@ extends Node3D
 ##                                               --ui=coins8: the coin toss window with that
 ##                                               many coins (coins9t: each with a tag),
 ##                                               --ui=find1: a deck search with one card to take,
+##                                               --ui=ko: a knockout, frames until the Sigil window,
+##                                               which opens once the card is on the Ashes,
+##                                               --ui=conds: the frame explaining Special Conditions
+##                                               beside the preview, on either side,
 ##                                               --ui=masq: Masquerade of Fates shows the opponent's
 ##                                               hand first (masq0: a hand with no creature),
 ##                                               --ui=piles: the mouse over each deck and Ashes
