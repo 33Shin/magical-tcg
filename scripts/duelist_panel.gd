@@ -86,6 +86,7 @@ func _init() -> void:
 	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_name.clip_text = true
+	_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	y += NAME_H + GAP
 
 	# The counts: three columns, each a large icon with its number centred under it.

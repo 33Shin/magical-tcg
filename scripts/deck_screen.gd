@@ -253,6 +253,7 @@ func _ready() -> void:
 	_thin_bar(grid_scroll)
 	hint_lbl = UiKit.label(left, "", 17, HINT, false)
 	hint_lbl.clip_text = true
+	hint_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
 	# The deck.
 	var sheet := PanelContainer.new()
@@ -607,6 +608,8 @@ func _pill(d: Dictionary, n: int, finish := "") -> Control:
 	var nm := UiKit.label(line, card_name, 18, CREAM if d.type != "?" else UiKit.BAD, false)
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nm.clip_text = true
+	# A long name ends in "…" before the stage tag, not cut through a letter beside it.
+	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	nm.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
 	nm.add_theme_constant_override("shadow_offset_x", 1)
 	nm.add_theme_constant_override("shadow_offset_y", 1)

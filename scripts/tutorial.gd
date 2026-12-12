@@ -396,6 +396,7 @@ func _say(text: String, next := true, button := "") -> void:
 	# shrink the window to fit after that.
 	_box.reset_size()
 	_box.reset_size.call_deferred()
+	_place_box.call_deferred()
 	if not _box.visible:
 		_box.visible = true
 		UiKit.appear(_box, 0.0, 0.2)
@@ -406,6 +407,34 @@ func _say(text: String, next := true, button := "") -> void:
 	else:
 		await _next
 	_btn.visible = false
+
+
+## Put the window where it hides the fewest creatures in play: up beside the opponent's
+## corner panel unless that covers them (the one to attack, say), else up on the right,
+## or halfway down on either side.
+func _place_box() -> void:
+	if _box == null or not is_instance_valid(_box):
+		return
+	var vis := g.get_viewport().get_visible_rect().size
+	var sz := _box.size
+	var right := vis.x - sz.x - 190.0
+	var mid := vis.y * 0.5 - sz.y * 0.5
+	var spots := [Vector2(Hud.HINT_X, 52), Vector2(right, 72), Vector2(Hud.HINT_X, mid), Vector2(right, mid)]
+	var cards: Array = []
+	for p: int in g.seats():
+		for c: Card in g.rules.creatures(p):
+			cards.append(g.controls._screen_rect(c))
+	var best: Vector2 = spots[0]
+	var least := INF
+	for at: Vector2 in spots:
+		var box := Rect2(at, sz).grow(6.0)
+		var hid := 0.0
+		for r: Rect2 in cards:
+			hid += box.intersection(r).get_area()
+		if hid < least - 1.0:
+			least = hid
+			best = at
+	_box.position = best
 
 
 func _hide() -> void:
@@ -425,7 +454,8 @@ func _build() -> void:
 	_box.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	# Beside the opponent's corner panel.
 	_box.position = Vector2(Hud.HINT_X, 52)
-	_box.custom_minimum_size = Vector2(640, 0)
+	# Narrow enough to sit beside the Vanguards in the middle, not over them.
+	_box.custom_minimum_size = Vector2(540, 0)
 	_box.visible = false
 	_layer.add_child(_box)
 	var row := HBoxContainer.new()
@@ -446,7 +476,7 @@ func _build() -> void:
 	UiKit.label(col, I18n.t("Oriel, the Archivist"), 22, UiKit.GOLD)
 	_text = UiKit.label(col, "", 19, UiKit.INK, false)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_text.custom_minimum_size.x = 480
+	_text.custom_minimum_size.x = 380
 	_btn = UiKit.button(I18n.t("Next"), 18, true)
 	_btn.custom_minimum_size = Vector2(140, 42)
 	_btn.size_flags_horizontal = Control.SIZE_SHRINK_END

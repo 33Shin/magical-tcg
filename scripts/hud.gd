@@ -107,6 +107,8 @@ var root: Control
 ## The canvas layer of the Menu window: over the HUD (layer 1) and the online lobby's
 ## messages (6), under the full Settings page it opens (20).
 const MENU_LAYER := 15
+## The turn and game-end banner's layer.
+const BANNER_LAYER := 12
 var menu: PanelContainer
 var browser: PanelContainer
 var browser_items: Array = []
@@ -241,7 +243,16 @@ func _ready() -> void:
 	hint_lbl = _mk_label(root, 20, Color(0.8, 0.84, 0.92, 0.85))
 	# Beside the opponent's corner panel.
 	hint_lbl.position = Vector2(HINT_X, 20)
-	hint_lbl.size = Vector2(1200, 30)
+	# On a dark band of its own: it runs over the opponent's hand.
+	var band := UiKit.flat(Color(0.03, 0.04, 0.08, 0.72), Color(1.0, 0.85, 0.5, 0.35), 8, 1, 0)
+	band.content_margin_left = 12
+	band.content_margin_right = 12
+	band.content_margin_top = 2
+	band.content_margin_bottom = 3
+	hint_lbl.add_theme_stylebox_override("normal", band)
+	hint_lbl.visible = false
+	hint_lbl.clip_text = true
+	hint_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
 	_preview_vp = SubViewport.new()
 	_preview_vp.transparent_bg = true
@@ -277,7 +288,12 @@ func _ready() -> void:
 	banner_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	banner_lbl.modulate.a = 0.0
 	banner_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(banner_lbl)
+	# On a layer of its own: over the tutorial's window (layer 10), which stays up the
+	# whole duel, but under the menu. A card window or the menu puts it away instead.
+	var banner_layer := CanvasLayer.new()
+	banner_layer.layer = BANNER_LAYER
+	add_child(banner_layer)
+	banner_layer.add_child(banner_lbl)
 
 
 func _mk_label(parent: Control, fsize: int, col: Color) -> Label:
@@ -319,8 +335,14 @@ func set_energy(avail: int, total: int) -> void:
 	energy_lbl.text = tr("Lanterns  %d / %d") % [avail, total]
 
 
+## While true (the Sigil window is open) the main button is put away.
+var btn_hidden := false
+
+
 func set_button(text: String, enabled: bool) -> void:
 	btn.text = text
+	# With nothing to say (before the game is laid out) there is no button.
+	btn.visible = text != "" and not btn_hidden
 	if btn.disabled == enabled or not btn.has_meta("set"):
 		btn.set_meta("set", true)
 		UiKit.enable(btn, enabled)
@@ -336,10 +358,18 @@ func set_phase(text: String) -> void:
 
 func set_hint(text: String) -> void:
 	hint_lbl.text = text
+	hint_lbl.visible = text != ""
+	# As wide as the words, but never into the Log and Menu buttons on the right: a
+	# longer line ends in "…".
+	var font := hint_lbl.get_theme_font("font")
+	var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, hint_lbl.get_theme_font_size("font_size")).x + 32.0
+	hint_lbl.size = Vector2(minf(wide, root.size.x - HINT_X - 300.0), 0.0)
 
 
 ## Where the hint line starts: clear of the opponent's corner panel.
 const HINT_X := DuelistPanel.MARGIN + DuelistPanel.SIZE.x + 12.0
+## Where the players' corner panels end on the left.
+const MARGIN_PANELS := DuelistPanel.MARGIN + DuelistPanel.SIZE.x
 
 
 ## Seat player `i` (0 the player, 1 the opponent) in their corner: the avatar (an id
@@ -533,6 +563,7 @@ func coin_toss(results: Array, heads_tex: Texture2D, tails_tex: Texture2D, who :
 			tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			tag.custom_minimum_size = Vector2(cell_w, 20)
 			tag.clip_text = true
+			tag.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	var vs := get_viewport().get_visible_rect().size
 	var sz := panel.get_combined_minimum_size()
 	sz.x = maxf(sz.x, 300.0)
@@ -817,6 +848,12 @@ var _foil_t := 0.0
 
 
 func _process(dt: float) -> void:
+	# A window coming up while the turn's banner is still out puts the banner away at
+	# once: half of it would show through the window and beside it.
+	if banner_lbl.modulate.a > 0.0 and _window_up():
+		if _banner_tw != null and _banner_tw.is_valid():
+			_banner_tw.kill()
+		banner_lbl.modulate.a = maxf(banner_lbl.modulate.a - dt * 8.0, 0.0)
 	var on := _preview_show.modulate.a > 0.0
 	_preview_show.visible = on
 	if _cond_box != null:
@@ -851,9 +888,17 @@ func _place_preview() -> void:
 	if _preview_right:
 		# As far in from the right edge as the card on the stack.
 		box.position.x = root.size.x - 150.0 - box.size.x
-	var quad := PackedVector2Array([box.position, box.position + Vector2(box.size.x, 0), box.end, box.position + Vector2(0, box.size.y)])
-	if preview_quad.is_valid():
-		quad = preview_quad.call(box, _preview_right)
+	var quad := _preview_corners(box)
+	# Drawn tilted, its near corners reach out past the box: on the left they must stay
+	# clear of the players' corner panels (or the open log).
+	if not _preview_right:
+		var least := quad[0].x
+		for q: Vector2 in quad:
+			least = minf(least, q.x)
+		var edge := (log_panel.offset_right if log_panel.visible else MARGIN_PANELS) + 8.0
+		if least < edge:
+			box.position.x += edge - least
+			quad = _preview_corners(box)
 	if _cond_box != null and _cond_box.visible:
 		_place_conds(quad)
 	var card := Rect2(PREVIEW_PAD, preview.size)
@@ -866,6 +911,13 @@ func _place_preview() -> void:
 	m.set_shader_parameter("base", base)
 	m.set_shader_parameter("card", Vector4(card.position.x, card.position.y, card.size.x, card.size.y))
 	m.set_shader_parameter("radius", CardMesh.R / CardMesh.W * card.size.x)
+
+
+## The four corners the preview is drawn to, for its box laid flat.
+func _preview_corners(box: Rect2) -> PackedVector2Array:
+	if preview_quad.is_valid():
+		return preview_quad.call(box, _preview_right)
+	return PackedVector2Array([box.position, box.position + Vector2(box.size.x, 0), box.end, box.position + Vector2(0, box.size.y)])
 
 
 ## The projective map taking the four points `a` onto the four points `b`, as its three
@@ -1144,6 +1196,8 @@ func toggle_log() -> void:
 	Sfx.play("journal_open" if log_panel.visible else "journal_close")
 	# The large card moves out from under the panel.
 	preview_x = LOG_W + 30.0 if log_panel.visible else 150.0
+	# and the frame counter from its title.
+	Settings.fps_at(Vector2(log_panel.offset_right + 12.0 if log_panel.visible else HINT_X, 0))
 	if log_panel.visible:
 		log_panel.modulate.a = 0.0
 		UiKit.tween(log_panel, "modulate:a", 1.0, 0.15)
@@ -1224,6 +1278,9 @@ func _log_words(pieces: Array) -> Control:
 				block.content_margin_right = 7 if last else 5
 				block.content_margin_top = 2
 				block.content_margin_bottom = 2
+				# The words of one name sit edge to edge: each reaches a pixel under the one
+				# before, so no seam shows between them.
+				block.expand_margin_left = 0.0 if first else 1.0
 				l.add_theme_stylebox_override("normal", block)
 				l.add_theme_color_override("font_color", look[1])
 			flow.add_child(l)
@@ -1320,6 +1377,16 @@ func _mk_button(text: String) -> Button:
 
 
 ## Whether a window for looking at cards (not for picking one) is open.
+## Whether a window is open over the table: cards to look at or choose from, the
+## Sigils, a coin toss, the actions of a card, or the menu and its settings page.
+func _window_up() -> bool:
+	return (browser != null and is_instance_valid(browser) and browser.visible) \
+			or (prize_ui != null and is_instance_valid(prize_ui) and prize_ui.visible) \
+			or (_coin_ui != null and is_instance_valid(_coin_ui) and _coin_ui.visible) \
+			or (menu != null and is_instance_valid(menu) and menu.visible) \
+			or (settings != null and settings.visible) or _settings_page != null
+
+
 func viewing() -> bool:
 	return browser != null and not browser_pick
 
@@ -1553,6 +1620,7 @@ func _action_row(it: Dictionary) -> Control:
 	var nm := UiKit.label(top, it.name, 21, ink)
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nm.clip_text = true
+	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	if it.printed != "":
 		var was := UiKit.label(top, it.printed, 13, Color(PAPER_INK, 0.6), false)
 		was.size_flags_vertical = Control.SIZE_SHRINK_CENTER
