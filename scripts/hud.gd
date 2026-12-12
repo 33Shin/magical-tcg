@@ -2307,25 +2307,24 @@ func _arr_end() -> void:
 
 
 ## The card picker shows cards that fly in from the table (the hand, the top of a
-## deck): it stays unseen, its cards' places empty, until reveal_hand_pick(). With
+## deck): its places for them stay empty until each card lands (show_slot). With
 ## `refly`, putting the window away gives the cards back and they fly in again after.
 func hold_for_hand(refly := true) -> void:
 	pick_hand = true
 	pick_refly = refly
-	browser.modulate.a = 0.0
 	for tb: Control in _slots:
 		tb.self_modulate.a = 0.0
+	# The window comes up as the cards set off, its places for them empty; the cards
+	# fly in over it (FlyLayer).
+	browser.modulate.a = 0.0
+	browser.create_tween().tween_property(browser, "modulate:a", 1.0, 0.15)
 
 
-## The cards are in the picker's slots: the window fades in around them, and its own
-## pictures of them take their places. Returns how long the fade takes.
-func reveal_hand_pick() -> float:
-	const FADE := 0.12
-	for tb: Control in _slots:
-		tb.self_modulate.a = 1.0
-	if browser != null:
-		browser.create_tween().tween_property(browser, "modulate:a", 1.0, FADE)
-	return FADE
+## Card `i` has landed in its place in the picker: the window's own picture of it takes
+## over from the flying card.
+func show_slot(i: int) -> void:
+	if i < _slots.size() and is_instance_valid(_slots[i]):
+		_slots[i].self_modulate.a = 1.0
 
 
 ## Where each card of the card picker is on screen, by item; an empty Rect2 for one

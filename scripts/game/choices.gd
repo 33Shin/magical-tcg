@@ -199,6 +199,7 @@ func _lift_deck(q: int, datas: Array) -> Array:
 ## card) last, each turning face down on the way. Then the stand-ins go.
 func _drop_deck(q: int, cards: Array, rects: Array[Rect2], picks: Array) -> void:
 	_lend_run += 1
+	_land_all(cards)
 	var order: Array = picks.duplicate()
 	for i in cards.size():
 		if not order.has(i):
@@ -231,6 +232,8 @@ var _lent_up := false
 var _lend_run := 0
 ## How long a card takes to fly between the hand and the window.
 const LEND_FLY := 0.34
+## Draws the cards flying into a window over it.
+var _fly: FlyLayer
 
 
 ## Fly `cards` from the hand up into the choice window's places for them; the window
@@ -259,27 +262,51 @@ func _fly_up(cards: Array, refly: bool) -> bool:
 		return false
 	var rects := g.hud.pick_slots()
 	Sfx.play("cards_reveal")
+	if _fly == null:
+		_fly = FlyLayer.new(g)
+		g.add_child(_fly)
+	var lands: Array[float] = []
 	for i in cards.size():
 		var c: Card = cards[i]
 		c.flying = true
 		c.visible = true
 		c.set_glow(Color.WHITE, 0.0)
+		lands.append(LEND_FLY + 0.05 * i)
 		if rects[i].size == Vector2.ZERO:
 			c.visible = false
 			continue
+		# Drawn over the window, which is already coming up around their places.
+		_fly.lift(c)
 		var p := _pose_at(rects[i])
-		c.move(p[0], p[1], p[2], LEND_FLY + 0.05 * i, g.cam_xf.basis * Vector3(0, 0.35, 0.6), Tween.TRANS_CUBIC, Tween.EASE_OUT)
+		c.move(p[0], p[1], p[2], lands[i], g.cam_xf.basis * Vector3(0, 0.35, 0.6), Tween.TRANS_CUBIC, Tween.EASE_OUT)
 	g.table.layout_hand(0, 0.3)
-	await g.wait(LEND_FLY + 0.05 * cards.size())
-	if run != _lend_run:
-		return false
-	# The window fades in over the cards; once it is there, its pictures stand in for them.
-	await g.wait(g.hud.reveal_hand_pick())
-	if run != _lend_run:
-		return false
-	for c: Card in cards:
-		c.visible = false
+	# Each card, as it lands, gives way to the window's picture of it.
+	var t := 0.0
+	for i in cards.size():
+		await g.wait(lands[i] - t)
+		t = lands[i]
+		if run != _lend_run:
+			return false
+		_land(cards[i])
+		g.hud.show_slot(i)
 	return true
+
+
+## A flying card has landed in the window: off the layer over the HUD, out of sight.
+func _land(c: Card) -> void:
+	if _fly != null:
+		_fly.drop(c)
+	if is_instance_valid(c):
+		c.visible = false
+
+
+## The cards are drawn on the table only again (a flight into the window is overtaken:
+## the choice ended, or the window was put away).
+func _land_all(cards: Array) -> void:
+	if _fly == null:
+		return
+	for c: Card in cards:
+		_fly.drop(c)
 
 
 ## The lent cards leave the window (at `rects`, where its pictures of them were) for the
@@ -287,6 +314,7 @@ func _fly_up(cards: Array, refly: bool) -> bool:
 ## it heads for the hand with the rest.
 func _return_hand(rects: Array[Rect2]) -> void:
 	_lend_run += 1
+	_land_all(_lent)
 	for i in _lent.size():
 		var c: Card = _lent[i]
 		if not is_instance_valid(c):
