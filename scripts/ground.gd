@@ -24,9 +24,10 @@ extends Node3D
 ##   active_z, bench_z, active_s   how far the Active spots and the Benches lie from the
 ##             centre line and the size of an Active creature (default 1.5, 3.5, 1.2);
 ##             set them to keep the cards off what the floor has painted in its middle
-##   deck, grave_gap, prize_x   where the decks lie ([x, z], the player's; the opponent's
-##             mirrored), how far right of them the discard piles lie, and the x of the
-##             prize cards' inner column (default [-6.25, 2.65], 1.15, 5.55)
+##   pile_x, grave_gap, prize_x   the x of the Ash piles and the decks (each Ash pile in
+##             line with the first row of Sigils, its deck behind it, nearer the player), how far
+##             behind the Ash pile the deck lies, and the x of the prize cards' inner column
+##             (default -5.675, 1.51, 5.55)
 ##   terrain   a tiled floor instead; leave it out to play on the stone table. {base, blend, bank, water, noise: texture names; blend_amount: how much
 ##             of `blend` shows, 0..1; stream: bool; pond: [x, half-length, half-width];
 ##             water_tint, deep, foam, tint: colours; gain; edge_dark}
@@ -619,10 +620,10 @@ func _decal(k: Dictionary) -> void:
 		mat.render_priority = -1
 	if over:
 		mat.render_priority = -2
-		var dk: Array = def.get("deck", [Game.DECK_POS[0].x, Game.DECK_POS[0].z])
+		var decks: Array = Game.pile_spots(def)[0]
 		var hw := CardMesh.W * Game.PILE_S * 0.5 + 0.05
 		var hd := CardMesh.H * Game.PILE_S * 0.5 + 0.05
-		mat.set_shader_parameter("holes", PackedVector4Array([Vector4(float(dk[0]), float(dk[1]), hw, hd), Vector4(float(dk[0]), -float(dk[1]), hw, hd)]))
+		mat.set_shader_parameter("holes", PackedVector4Array([Vector4(decks[0].x, decks[0].z, hw, hd), Vector4(decks[1].x, decks[1].z, hw, hd)]))
 	if k.has("drift"):
 		mat.set_shader_parameter("drift", Vector2(float(k.drift) / size.x, float(k.drift) / size.y))
 	var mi := _quad(size, mat)

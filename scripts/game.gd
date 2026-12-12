@@ -92,8 +92,13 @@ signal prize_confirmed
 signal wound_done
 const BENCH_Z := [3.5, -3.5]
 const BENCH_MAX := 5
-const DECK_POS := [Vector3(-6.25, 0, 2.65), Vector3(-6.25, 0, -2.65)]
-const GRAVE_POS := [Vector3(-5.1, 0, 2.65), Vector3(-5.1, 0, -2.65)]
+## The middle of each side's first row of Sigils, the one nearest the centre line (the
+## far one a touch further out in table units, since it looks smaller from the camera).
+const PRIZE_Z := [1.15, -1.2]
+## The x of the Ash piles and the decks.
+const PILE_X := -5.675
+## From the Ash pile's centre to the deck's: a pile's depth and the gap between them.
+const GRAVE_GAP := 1.51
 const PRIZES := 6
 const PRIZE_S := 0.5
 const PILE_S := 0.72
@@ -225,8 +230,8 @@ var ground_want := ""
 var bench_z := BENCH_Z[0]
 ## Where the decks, the discard piles and the prize cards lie on this battleground (a
 ## battleground may move them in to keep them on its table; see Table.set_ground).
-var deck_pos: Array = DECK_POS.duplicate()
-var grave_pos: Array = GRAVE_POS.duplicate()
+var deck_pos: Array = pile_spots({})[0]
+var grave_pos: Array = pile_spots({})[1]
 var prize_x := 5.55
 var shot_dir := ""
 ## --ui: which real window to open for a screenshot of it (attack, cards).
@@ -588,6 +593,19 @@ static func player_name(raw: Variant) -> String:
 		if ch.unicode_at(0) >= 32 and ch.unicode_at(0) != 127:
 			out += ch
 	return out.left(16).strip_edges()
+
+
+## Where the decks and the Ash piles lie on battleground `gdef` (its own `pile_x` and
+## `grave_gap` if it gives them): [decks, Ash piles], each [yours, the opponent's]. The
+## Ash pile's edge nearest the centre line lines up with that of the first row of Sigils
+## on the other side of the table; the deck lies right behind it, nearer its player.
+static func pile_spots(gdef: Dictionary) -> Array:
+	var x := float(gdef.get("pile_x", PILE_X))
+	var gap := float(gdef.get("grave_gap", GRAVE_GAP))
+	var inset := CardMesh.H * (PILE_S - PRIZE_S) * 0.5
+	var z0 := float(PRIZE_Z[0]) + inset
+	var z1 := float(PRIZE_Z[1]) - inset
+	return [[Vector3(x, 0, z0 + gap), Vector3(x, 0, z1 - gap)], [Vector3(x, 0, z0), Vector3(x, 0, z1)]]
 
 
 ## The material on the back of player `p`'s cards: their own chosen back.
