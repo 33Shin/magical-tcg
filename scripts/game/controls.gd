@@ -340,7 +340,10 @@ func _update_hover() -> void:
 	var n := hand.size()
 	# A choice window put aside leaves the table free to be looked at (not played on).
 	var free := (g.hud.browser == null and g.phase != "choose") or (g.hud.tucked and not g.hud.viewing())
-	if free and g.drag == null and g.phase != "target" and g.phase != "promote" and g.phase != "prize" and g.phase != "wound" and not g.over:
+	# Over the HUD (the open log, a corner panel, a button): nothing on the table beneath
+	# is hovered, as if the mouse were not on the table.
+	var on_hud: bool = g.drag == null and g.hud.over_ui(m)
+	if free and not on_hud and g.drag == null and g.phase != "target" and g.phase != "promote" and g.phase != "prize" and g.phase != "wound" and not g.over:
 		# Resting slots decide first, so sliding sideways switches cards even while the
 		# enlarged hovered card overlaps its neighbours; its raised part is the fallback.
 		# The leftmost card lies on top, so it is asked first.
@@ -360,7 +363,7 @@ func _update_hover() -> void:
 			g.hand_peek = false
 		g.table.layout_hand(0, 0.14)
 	var raw: Card = null
-	if hh < 0 and g.drag == null and free:
+	if hh < 0 and g.drag == null and free and not on_hud:
 		raw = _field_at_mouse()
 		# A face-down creature cannot be looked at or clicked.
 		if raw != null and g.rules.creature_of(raw).hidden:
@@ -369,7 +372,7 @@ func _update_hover() -> void:
 	# Over the opponent's hand: say how many cards they hold.
 	var foe_n: int = g.P[1].hand.size()
 	var on_foe := false
-	if hh < 0 and g.drag == null and g.hud.browser == null and g.phase != "prize":
+	if hh < 0 and g.drag == null and g.hud.browser == null and g.phase != "prize" and not on_hud:
 		for c: Card in g.P[1].hand:
 			if not c.flying and _ray_hit(o, d, c.global_transform) >= 0.0:
 				on_foe = true
@@ -377,7 +380,7 @@ func _update_hover() -> void:
 	var tip := ""
 	if on_foe:
 		tip = (tr("Opponent's hand: %d card") if foe_n == 1 else tr("Opponent's hand: %d cards")) % foe_n
-	elif hh < 0 and g.drag == null and g.hud.browser == null and g.phase != "prize":
+	elif hh < 0 and g.drag == null and g.hud.browser == null and g.phase != "prize" and not on_hud:
 		# Over a deck or an Ashes pile: likewise.
 		tip = _pile_tip(o, d)
 	g.hud.set_tip(tip, m)
@@ -1072,6 +1075,14 @@ func _ui_shot() -> void:
 				await g.get_tree().process_frame
 			await RenderingServer.frame_post_draw
 			g.get_viewport().get_texture().get_image().save_png("%s/ui_piles_%d.png" % [g.shot_dir, i])
+		# and with the log open over the player's deck: the deck under it says nothing.
+		g.hud.toggle_log()
+		for f in 6:
+			g.mouse_pos = g.cam.unproject_position(spots[0] + Vector3(0, 0.05, 0))
+			await g.get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		g.get_viewport().get_texture().get_image().save_png("%s/ui_piles_log.png" % g.shot_dir)
+		print("piles: over the log %s, tip shown %s" % [g.hud.over_ui(g.mouse_pos), g.hud._tip != null and g.hud._tip.visible])
 		g.get_tree().quit()
 		return
 	elif g.ui_demo == "deck":
