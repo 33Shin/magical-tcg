@@ -20,7 +20,7 @@ func run(g: Game, p: int, c: Card, target: Card) -> void:
 		var all: Array = target.attached.duplicate()
 		var take := mini(n, all.size())
 		var title := I18n.t("%s  ·  choose up to %d crystals to discard") % [target.data.name, take]
-		var ks: Array = await g.choices.choose_cards(title, all.map(func(e: Card) -> Dictionary: return g.table.tile(e.data)), take, 0)
+		var ks: Array = await g.choices.choose_cards(title, all.map(func(e: Card) -> Dictionary: return g.table.tile(e)), take, 0)
 		for k: int in ks:
 			var e: Card = all[clampi(k, 0, all.size() - 1)]
 			if not target.attached.has(e):

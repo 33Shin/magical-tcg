@@ -1189,7 +1189,7 @@ func _ui_shot() -> void:
 			return it)
 		g.hud.show_cards(tr("Choose a card from your deck"), items, true, 1)
 	else:
-		var items: Array = g.P[0].hand.map(func(c: Card) -> Dictionary: return g.table.tile(c.data))
+		var items: Array = g.P[0].hand.map(func(c: Card) -> Dictionary: return g.table.tile(c))
 		g.hud.show_cards(tr("Choose a card from your hand"), items, true, 1)
 	await g.get_tree().create_timer(0.7, true, false, true).timeout
 	g.get_viewport().get_texture().get_image().save_png("%s/ui_%s.png" % [g.shot_dir, g.ui_demo])

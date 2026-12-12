@@ -147,7 +147,7 @@ func _log_card(x: Variant) -> Dictionary:
 		"name": String(c.data.name), "unit": unit,
 		"energy": g.rules.energy_pool(c) if unit and not c.attached.is_empty() else [],
 		"status": g.status.status_text(c) if unit else "",
-		"hp": maxi(c.hp, 0), "max_hp": c.max_hp,
+		"hp": maxi(c.hp, 0), "max_hp": c.max_hp, "foil": Foils.key(String(c.data.name), c.finish),
 	}
 
 

@@ -50,7 +50,7 @@ func run(g: Game, p: int, c: Card, _target: Card) -> void:
 			names[(pr[0] as Card).data.name] = true
 		if names.size() > 1:
 			var i: int = await g.choices.choose_card(I18n.t("Choose the Ascension for %s") % base.data.name, fits.map(func(pr: Array) -> Dictionary:
-				return g.table.tile((pr[0] as Card).data)))
+				return g.table.tile(pr[0])))
 			if i >= 0 and i < fits.size():
 				pick = fits[i]
 	var h: Card = pick[0]

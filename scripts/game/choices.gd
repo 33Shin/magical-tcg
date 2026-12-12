@@ -201,7 +201,7 @@ func show_hand(q: int, taken: Callable, mark: String, skip: Card = null) -> void
 		g.hud.set_hint("")
 		return
 	var items: Array = hand.map(func(h: Card) -> Dictionary:
-		return g.table.tile(h.data, true, mark if taken.call(h) else ""))
+		return g.table.tile(h, true, mark if taken.call(h) else ""))
 	g.hud.show_cards(tr("The opponent's hand  ·  %d cards") % hand.size(), items, false)
 	var timer := g.get_tree().create_timer(3.0 + 0.5 * hand.size())
 	while timer.time_left > 0.0 and g.hud.viewing():
@@ -254,7 +254,7 @@ func view_pile(p: int) -> void:
 	var items: Array = []
 	var pile: Array = g.P[p].grave
 	for i in range(pile.size() - 1, -1, -1):
-		items.append(g.table.tile(pile[i].data))
+		items.append(g.table.tile(pile[i]))
 	g.hud.show_cards((tr("Your Ashes  ·  %d cards") if p == 0 else tr("Opponent's Ashes  ·  %d cards")) % pile.size(), items, false)
 
 
@@ -263,16 +263,16 @@ func view_pile(p: int) -> void:
 func view_creature(c: Card) -> void:
 	var where := tr("Vanguard") if c.zone == "active" else tr("Reserve")
 	var st := g.status.status_text(c)
-	var items: Array = [g.table.tile(c.data, true, tr("%s  ·  HP %d  ·  %d damage") % [where, c.max_hp, c.max_hp - c.hp])]
+	var items: Array = [g.table.tile(c, true, tr("%s  ·  HP %d  ·  %d damage") % [where, c.max_hp, c.max_hp - c.hp])]
 	items[0].note = st
 	for i in range(c.under.size() - 1, -1, -1):
-		items.append(g.table.tile(c.under[i].data, true, tr("Ascended from")))
+		items.append(g.table.tile(c.under[i], true, tr("Ascended from")))
 	if c.tool != null:
-		items.append(g.table.tile(c.tool.data, true, tr("Relic")))
+		items.append(g.table.tile(c.tool, true, tr("Relic")))
 	for t: Card in c.charms:
-		items.append(g.table.tile(t.data, true, tr("Tactic")))
+		items.append(g.table.tile(t, true, tr("Tactic")))
 	for e: Card in c.attached:
-		items.append(g.table.tile(e.data, true, tr("Crystal")))
+		items.append(g.table.tile(e, true, tr("Crystal")))
 	var title := tr("%s  ·  %d Aether") % [c.data.name, g.rules.energy_pool(c).size()]
 	if st != "":
 		title += "  ·  " + st
@@ -383,7 +383,7 @@ func pick_hand(p: int, n: int, title: String, what := "any") -> Array:
 		var take := mini(n, all.size())
 		if take > 0:
 			var label := title if take == 1 else tr("%s  (%d cards)") % [title, take]
-			for i: int in await choose_cards(label, all.map(func(h: Card) -> Dictionary: return g.table.tile(h.data)), take):
+			for i: int in await choose_cards(label, all.map(func(h: Card) -> Dictionary: return g.table.tile(h)), take):
 				if i >= 0 and i < all.size() and not out.has(all[i]):
 					out.append(all[i])
 		return out

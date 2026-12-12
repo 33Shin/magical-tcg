@@ -163,7 +163,7 @@ func retreat(p: int, b: Card) -> void:
 			total += DB.provides(k.data).size()
 		if names.size() > 1 and total > left and g.human(p):
 			var title := tr("%s  ·  choose a crystal to discard to withdraw%s") % [a.data.name, "" if left == 1 else "  " + tr("(%d more to pay)") % left]
-			var i: int = await g.choices.choose_card(title, a.attached.map(func(k: Card) -> Dictionary: return g.table.tile(k.data)))
+			var i: int = await g.choices.choose_card(title, a.attached.map(func(k: Card) -> Dictionary: return g.table.tile(k)))
 			if i >= 0 and i < a.attached.size():
 				e = a.attached[i]
 		a.attached.erase(e)

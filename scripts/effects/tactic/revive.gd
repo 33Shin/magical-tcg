@@ -23,7 +23,7 @@ func run(g: Game, p: int, c: Card, _target: Card) -> void:
 		if (int(u.data.hp) > int(pick.data.hp)) == (q == p):
 			pick = u
 	if g.human(p) and opts.size() > 1:
-		var i: int = await g.choices.choose_card(I18n.t("Your Ashes  ·  choose a Base creature") if q == 0 else I18n.t("The opponent's Ashes  ·  choose a Base creature"), opts.map(func(u: Card) -> Dictionary: return g.table.tile(u.data)))
+		var i: int = await g.choices.choose_card(I18n.t("Your Ashes  ·  choose a Base creature") if q == 0 else I18n.t("The opponent's Ashes  ·  choose a Base creature"), opts.map(func(u: Card) -> Dictionary: return g.table.tile(u)))
 		if i >= 0 and i < opts.size():
 			pick = opts[i]
 	await g.moves.revive(pick, c.data.get("half", false))

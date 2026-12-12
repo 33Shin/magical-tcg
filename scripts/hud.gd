@@ -918,6 +918,43 @@ func _preview_foil(tex: Texture2D, foil: String) -> void:
 
 
 var _foil_t := 0.0
+## The foil cards in the HUD's windows and log: [material, the control showing it].
+var _foils: Array = []
+
+
+## Draw `tex` on `c` (a card's face in a window or the log) in the finish named by
+## `foil` (Foils.key()), and keep it swaying so the finish catches the light.
+func _foil_on(c: CanvasItem, tex: Texture2D, foil: String) -> void:
+	var parts := Foils.split(foil)
+	if parts[1] == "" or tex == null:
+		return
+	var m := Foils.material(parts[0], parts[1], tex)
+	c.material = m
+	_foils.append([m, c])
+
+
+## Sway every foil card on show in a window or the log, each in its own time; the one
+## under the mouse turns its face to it.
+func _sway_foils() -> void:
+	if _foils.is_empty():
+		return
+	_foils = _foils.filter(func(f: Array) -> bool: return is_instance_valid(f[1]))
+	var mp := get_viewport().get_mouse_position()
+	for f: Array in _foils:
+		var c: Control = f[1]
+		if not c.is_visible_in_tree():
+			continue
+		var r := c.get_global_rect()
+		var want: Vector2
+		if r.has_point(mp):
+			var at := (mp - r.get_center()) / r.size
+			want = Vector2(-at.x, at.y) * 0.9
+		else:
+			var ph := float(c.get_instance_id() % 97)
+			want = Vector2(sin(_foil_t * 0.7 + ph) * 0.22, sin(_foil_t * 0.53 + ph * 1.3) * 0.28)
+		var m: ShaderMaterial = f[0]
+		var was: Vector2 = m.get_shader_parameter("look")
+		m.set_shader_parameter("look", was.lerp(want, 0.15))
 
 
 func _process(dt: float) -> void:
@@ -927,6 +964,8 @@ func _process(dt: float) -> void:
 		if _banner_tw != null and _banner_tw.is_valid():
 			_banner_tw.kill()
 		banner_lbl.modulate.a = maxf(banner_lbl.modulate.a - dt * 8.0, 0.0)
+	_foil_t += dt
+	_sway_foils()
 	var on := _preview_show.modulate.a > 0.0
 	_preview_show.visible = on
 	if _cond_box != null:
@@ -938,7 +977,6 @@ func _process(dt: float) -> void:
 		_place_preview()
 		# A foil preview sways a little, so its finish catches the light.
 		if preview.material != null:
-			_foil_t += dt
 			(preview.material as ShaderMaterial).set_shader_parameter("look", Vector2(sin(_foil_t * 0.8) * 0.25, 0.08 + sin(_foil_t * 0.57) * 0.22))
 
 
@@ -1387,6 +1425,7 @@ func log_add(e: Dictionary) -> void:
 		pic.custom_minimum_size = Vector2(LOG_CARD.x, LOG_CARD.x) if String(c.name).begins_with("#") and not String(c.name).begins_with("#back") else LOG_CARD
 		pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_foil_on(pic, pic.texture, String(c.get("foil", "")))
 		col.add_child(pic)
 		if not c.energy.is_empty():
 			var flow := HFlowContainer.new()
@@ -1965,7 +2004,9 @@ func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1,
 		tb.modulate = Color.WHITE if on else Color(0.36, 0.36, 0.4)
 		var tex: Texture2D = it.tex
 		var note: String = it.get("note", "")
-		tb.mouse_entered.connect(func() -> void: show_preview(tex, -1, 0, note))
+		var foil: String = it.get("foil", "")
+		_foil_on(tb, tex, foil)
+		tb.mouse_entered.connect(func() -> void: show_preview(tex, -1, 0, note, Rect2(), foil))
 		if pick and on:
 			var frame := Panel.new()
 			var fs := StyleBoxFlat.new()
@@ -2095,6 +2136,7 @@ func _fill_order() -> void:
 			continue
 		var ghost := TextureRect.new()
 		ghost.texture = node.texture_normal
+		ghost.material = node.material
 		ghost.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ghost.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2155,8 +2197,10 @@ func _order_card(grid: GridContainer, i: int, num: int) -> void:
 	tb.focus_mode = Control.FOCUS_NONE
 	var tex: Texture2D = it.tex
 	var note: String = it.get("note", "")
+	var foil: String = it.get("foil", "")
+	_foil_on(tb, tex, foil)
 	tb.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	tb.mouse_entered.connect(func() -> void: show_preview(tex, -1, 0, note))
+	tb.mouse_entered.connect(func() -> void: show_preview(tex, -1, 0, note, Rect2(), foil))
 	tb.pressed.connect(func() -> void:
 		if num > 0:
 			pick_sel.erase(i)
