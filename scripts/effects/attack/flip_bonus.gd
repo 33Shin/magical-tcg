@@ -3,7 +3,7 @@ extends Effect
 
 
 func power(g: Game, x: Dictionary, op: Dictionary) -> void:
-	if await g.choices.flip(x.a):
+	if await g.choices.flip(x.a, {"effect": x.atk.name, "purpose": I18n.t("Damage Bonus")}):
 		x.base += int(op.n)
 
 

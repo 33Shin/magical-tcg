@@ -3,7 +3,7 @@ extends Effect
 
 
 func after(g: Game, x: Dictionary, op: Dictionary) -> void:
-	var heads: bool = await g.choices.flip(x.a)
+	var heads: bool = await g.choices.flip(x.a, {"effect": x.atk.name, "purpose": I18n.t("Condition Check")})
 	g.status.afflict(x.d, op.heads if heads else op.tails)
 	await g.wait(0.35)
 

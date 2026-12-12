@@ -276,7 +276,7 @@ func on_enter(p: int, c: Card) -> void:
 	Sfx.play("ability_trigger")
 	g.fx.number(c.position + Vector3(0, 0.9, 0), ab.name, col.lightened(0.45))
 	await g.wait(0.5)
-	if ab.get("flip", false) and not await g.choices.flip(c):
+	if ab.get("flip", false) and not await g.choices.flip(c, {"effect": ab.name, "purpose": GameChoices.purpose_of(ab)}):
 		Sfx.play("no_effect")
 		g.fx.number(c.position + Vector3(0, 0.6, 0), tr("No effect"), Color(0.8, 0.8, 0.85))
 		await g.wait(0.4)
@@ -409,7 +409,7 @@ func run_tactic(p: int, c: Card, target: Card) -> void:
 	await pay_cost(p, c, target)
 	var ok := true
 	if c.data.get("flip", false):
-		ok = await g.choices.flip(c)
+		ok = await g.choices.flip(c, {"purpose": GameChoices.purpose_of(c.data, "fx")})
 	if ok:
 		await Effects.of("tactic", c.data.fx).run(g, p, c, target)
 	else:

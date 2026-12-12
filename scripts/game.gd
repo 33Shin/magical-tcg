@@ -948,7 +948,7 @@ func first_toss() -> void:
 		heads = randi() % 2 == 0
 	var call_name := tr("Heads") if heads else tr("Tails")
 	journal.note(tr("P%d calls %s") % [caller, call_name])
-	var came: bool = (await choices.flips(1, null, [(tr("Your call: %s") if mine(caller) else tr("Opponent: %s")) % call_name]))[0]
+	var came: bool = (await choices.flips(1, null, {"p": caller, "purpose": tr("Who Goes First")}, [(tr("Your call: %s") if mine(caller) else tr("Opponent: %s")) % call_name]))[0]
 	first_p = caller if came == heads else 1 - caller
 	journal.note(tr("P%d goes first") % first_p)
 	if not auto:
@@ -1250,13 +1250,13 @@ func checkup(p: int) -> void:
 			a.flash(DB.STATUS_COL.burn, 0.5)
 			status.deal(a, 20)
 			await wait(0.4)
-			if await choices.flip(a):
+			if await choices.flip(a, {"effect": tr(DB.STATUS_NAME.burn), "purpose": tr("Burn Recovery Check")}):
 				a.burn = false
 				Sfx.play("burn_healed")
 				fx.number(a.position + Vector3(0, 0.6, 0), tr("Burn healed"), Color(0.7, 1.0, 0.8))
 				await wait(0.3)
 		if a.cond == "asleep" and a.hp > 0:
-			if await choices.flip(a):
+			if await choices.flip(a, {"effect": tr(DB.STATUS_NAME.asleep), "purpose": tr("Wake-Up Check")}):
 				a.cond = ""
 				Sfx.play("wake_up")
 				fx.number(a.position + Vector3(0, 0.6, 0), tr("Woke up"), Color(0.7, 1.0, 0.8))
