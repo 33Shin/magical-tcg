@@ -978,7 +978,7 @@ func mulligans() -> void:
 		Sfx.play("mulligan")
 		if p == 1 and not auto:
 			# The opponent's hand is shown, as the rule asks.
-			hud.show_cards(tr("The opponent has no Base creature  ·  mulligan"), pl.hand.map(func(c: Card) -> Dictionary: return table.tile(c.data)), false)
+			hud.show_cards(tr("The opponent has no Base creature  ·  mulligan"), pl.hand.map(func(c: Card) -> Dictionary: return table.tile(c)), false)
 			await wait(2.4)
 			if hud.viewing():
 				hud.hide_cards()

@@ -507,7 +507,7 @@ func recover(p: int, what: String, n: int) -> void:
 			var title := tr("Your Ashes  ·  choose %s") % tr(WHAT_NAME[what])
 			if n > 1:
 				title += "  " + tr("(up to %d cards)") % take
-			for i: int in await g.choices.choose_cards(title, all.map(func(x: Card) -> Dictionary: return g.table.tile(x.data)), take, 0 if n > 1 else -1):
+			for i: int in await g.choices.choose_cards(title, all.map(func(x: Card) -> Dictionary: return g.table.tile(x)), take, 0 if n > 1 else -1):
 				picked.append(all[clampi(i, 0, all.size() - 1)])
 	var got: Array = []
 	for k in n:
@@ -628,7 +628,7 @@ func discard_energy(c: Card, n: int, elem: String, by: int) -> void:
 			# Everything still owed is picked in one window.
 			var items: Array = []
 			for x: Card in pool:
-				items.append(g.table.tile(x.data))
+				items.append(g.table.tile(x))
 			var title := tr("%s  ·  choose a crystal to discard") % c.data.name if left == 1 else tr("%s  ·  choose %d crystals to discard") % [c.data.name, left]
 			var ks := await g.choices.choose_cards(title, items, left)
 			if not ks.is_empty():

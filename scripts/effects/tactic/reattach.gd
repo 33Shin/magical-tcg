@@ -16,7 +16,7 @@ func run(g: Game, p: int, _c: Card, target: Card) -> void:
 		return
 	var e: Card = opts[-1]
 	if g.human(p):
-		var k: int = await g.choices.choose_card(I18n.t("Choose a crystal for %s") % target.data.name, opts.map(func(x: Card) -> Dictionary: return g.table.tile(x.data)))
+		var k: int = await g.choices.choose_card(I18n.t("Choose a crystal for %s") % target.data.name, opts.map(func(x: Card) -> Dictionary: return g.table.tile(x)))
 		e = opts[k]
 	else:
 		var need := g.rules.missing(target)

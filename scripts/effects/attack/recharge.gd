@@ -19,7 +19,7 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 		var take := mini(n, all.size())
 		if take > 0:
 			var title := I18n.t("Your Ashes  ·  choose up to %d crystals for %s") % [take, a.data.name]
-			for at: int in await g.choices.choose_cards(title, all.map(func(t: Card) -> Dictionary: return g.table.tile(t.data)), take, 0):
+			for at: int in await g.choices.choose_cards(title, all.map(func(t: Card) -> Dictionary: return g.table.tile(t)), take, 0):
 				if at >= 0 and at < all.size():
 					picked.append(all[at])
 		n = picked.size()
