@@ -288,6 +288,8 @@ func _init() -> void:
 func _ready() -> void:
 	randomize()
 	rng.randomize()
+	# The menus start with the plain pointer (a duel left another one up).
+	Cursors.use(Input.CURSOR_ARROW)
 	net = Net.new()
 	net.name = "Net"
 	add_child(net)

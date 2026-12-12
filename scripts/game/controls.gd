@@ -486,6 +486,50 @@ func _press(twice := false) -> void:
 			g.choices.view_pile(x.owner_id)
 
 
+## The cursor for the table (Cursors): the system's pointing hand where a press would do
+## something, its arrow elsewhere. Over the HUD its own Controls say.
+func cursor_shape() -> int:
+	return Input.CURSOR_POINTING_HAND if _clickable() else Input.CURSOR_ARROW
+
+
+## Whether a press here would do something: a card to play, a creature or pile to open, a
+## target, a Sigil, a damage counter to move, or a card already held on the mouse.
+func _clickable() -> bool:
+	if g.P.size() < 2 or g.over:
+		return false
+	if g.drag != null or _held != null:
+		return true
+	if g.hud.over_ui(g.mouse_pos):
+		return false
+	var mine: Array = g.rules.creatures(0)
+	match g.phase:
+		"wound":
+			return g.hover != null and mine.has(g.hover) and bool(g.wound.take.call(g.hover))
+		"target":
+			return g.hover != null and g.target_opts.has(g.hover)
+		"promote":
+			return g.hover != null and g.P[0].bench.has(g.hover)
+		"prize":
+			return g.combat.prize_shown == null and _prize_at_mouse() != null
+		"choose":
+			# The choice window put away: the table can be looked into.
+			if g.hud.tucked and not g.hud.viewing():
+				if g.hover != null:
+					return true
+				var pile := _extra_at_mouse()
+				return pile != null and pile.zone == "grave"
+			return false
+	if g.hud.browser != null:
+		return false
+	if g.hover_hand >= 0 and g.hover_hand < g.P[0].hand.size():
+		return g.rules.can_act() and g.rules.playable(g.P[0].hand[g.hover_hand])
+	if g.hover != null:
+		# The opponent's creatures open to be looked at; your own open their menu on your turn.
+		return not mine.has(g.hover) or (g.rules.can_act() and not g.setup)
+	var x := _extra_at_mouse()
+	return x != null and x.zone == "grave"
+
+
 ## Whether the cursor is over the play area rather than the hand, so that letting go
 ## of a dragged card plays it. The Bench reaches down close to the hand fan.
 func _over_table() -> bool:
@@ -615,6 +659,7 @@ func process(dt: float) -> void:
 	g.cam.v_offset = (sin(st * 91.0 + 0.6) + sin(st * 53.0 + 4.1)) * 0.11 * k
 
 	_update_hover()
+	Cursors.use(cursor_shape())
 
 	if g.drag != null:
 		# Over the table the card is ready to play: its highlight swells, pulses and
@@ -830,6 +875,56 @@ func _ui_shot() -> void:
 				opened = ms
 			g.get_viewport().get_texture().get_image().save_png("%s/ui_ko_%02d.png" % [g.shot_dir, i])
 		print("ko: on the Ashes by %d ms, Sigil window by %d ms" % [landed, opened])
+		g.get_tree().quit()
+		return
+	if g.ui_demo == "cursors":
+		# The mouse over each kind of thing in turn, on your turn: prints the cursor the
+		# game picks there (the system's arrow or pointing hand), then quits.
+		# Past the set-up, the AI hands your seat back; then your next turn, with the
+		# game waiting for you.
+		while g.setup or g.P[0].turns < 2:
+			await g.get_tree().process_frame
+		g.auto = false
+		while not g.rules.can_act():
+			await g.get_tree().process_frame
+		var names := {Input.CURSOR_ARROW: "arrow", Input.CURSOR_POINTING_HAND: "pointing hand"}
+		var spots: Array = []
+		var playable: Card = null
+		var stuck: Card = null
+		for c: Card in g.P[0].hand:
+			if g.rules.playable(c) and playable == null:
+				playable = c
+			elif not g.rules.playable(c) and stuck == null:
+				stuck = c
+		if playable != null:
+			spots.append(["hand card you can play", func() -> Vector2: return _screen_rect(playable).get_center() + Vector2(0, 20)])
+		if stuck != null:
+			spots.append(["hand card you cannot play", func() -> Vector2: return _screen_rect(stuck).get_center() + Vector2(0, 20)])
+		spots.append(["your Vanguard", func() -> Vector2: return _screen_rect(g.P[0].active).get_center()])
+		if not g.P[0].bench.is_empty():
+			spots.append(["your Reserve", func() -> Vector2: return _screen_rect(g.P[0].bench[0]).get_center()])
+		spots.append(["opponent's Vanguard", func() -> Vector2: return _screen_rect(g.P[1].active).get_center()])
+		for p: int in [0, 1]:
+			if not g.P[p].grave.is_empty():
+				var top: Card = g.P[p].grave[-1]
+				spots.append(["Ashes of P%d" % p, func() -> Vector2: return _screen_rect(top).get_center()])
+		spots.append(["your deck", func() -> Vector2: return g.cam.unproject_position(g.deck_pos[0])])
+		spots.append(["empty table", func() -> Vector2: return g.get_viewport().get_visible_rect().size * Vector2(0.35, 0.42)])
+		for sp: Array in spots:
+			for f in 8:
+				g.mouse_pos = (sp[1] as Callable).call()
+				await g.get_tree().process_frame
+			print("cursor over %s: %s" % [sp[0], names[cursor_shape()]])
+		print("cursor over the main button: %s" % names.get(g.hud.btn.mouse_default_cursor_shape, "other"))
+		# A card picked up and carried over the table.
+		if playable != null:
+			g.mouse_pos = _screen_rect(playable).get_center() + Vector2(0, 20)
+			_update_hover()
+			_press()
+			for f in 20:
+				g.mouse_pos = g.mouse_pos.lerp(g.get_viewport().get_visible_rect().size * Vector2(0.5, 0.45), 0.2)
+				await g.get_tree().process_frame
+			print("cursor carrying a card: %s" % names[cursor_shape()])
 		g.get_tree().quit()
 		return
 	if g.ui_demo == "hand":
