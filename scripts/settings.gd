@@ -299,6 +299,8 @@ class Runtime extends CanvasLayer:
 		_fps.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(_fps)
 		show_fps(bool(Settings.get_v("display/show_fps")))
+		# Every button gets the pointing hand (the system cursors, see Cursors).
+		Cursors.install()
 
 	func show_fps(on: bool) -> void:
 		if _fps != null:

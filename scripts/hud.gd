@@ -1906,6 +1906,7 @@ func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1,
 			num.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.0))
 			num.add_theme_constant_override("outline_size", 8)
 			_pick_frames[i] = frame
+			tb.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			tb.pressed.connect(_toggle_pick.bind(i))
 			# A double-click on the one card asked for settles the choice.
 			tb.gui_input.connect(func(e: InputEvent) -> void:
@@ -2077,6 +2078,7 @@ func _order_card(grid: GridContainer, i: int, num: int) -> void:
 	tb.focus_mode = Control.FOCUS_NONE
 	var tex: Texture2D = it.tex
 	var note: String = it.get("note", "")
+	tb.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	tb.mouse_entered.connect(func() -> void: show_preview(tex, -1, 0, note))
 	tb.pressed.connect(func() -> void:
 		if num > 0:
