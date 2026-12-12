@@ -1377,6 +1377,19 @@ func _mk_button(text: String) -> Button:
 
 
 ## Whether a window for looking at cards (not for picking one) is open.
+## Whether `pos` (in the viewport) is over a part of the HUD that lies on the table: the
+## open log, the players' corner panels, the buttons, a window or the menu. The table
+## under it is not hovered: no card is picked out and no pile says its count.
+func over_ui(pos: Vector2) -> bool:
+	var parts: Array = [log_panel, log_btn, settings_btn, btn, settings, menu, browser, _coin_ui]
+	parts.append_array(duelists)
+	for c: Variant in parts:
+		if c != null and is_instance_valid(c) and (c as Control).is_visible_in_tree() \
+				and (c as Control).get_global_rect().has_point(pos):
+			return true
+	return false
+
+
 ## Whether a window is open over the table: cards to look at or choose from, the
 ## Sigils, a coin toss, the actions of a card, or the menu and its settings page.
 func _window_up() -> bool:
