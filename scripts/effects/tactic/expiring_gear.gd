@@ -10,6 +10,12 @@ func aim() -> String:
 	return "own"
 
 
+## One that ends this turn always goes on the Active, so it is played without picking
+## a creature; one that lasts into the opponent's turn is dropped on the creature.
+func aim_for(c: Card) -> String:
+	return "" if c.data.get("expire", "end_foe") == "end_own" else "own"
+
+
 func run(g: Game, p: int, c: Card, target: Card) -> void:
 	var own: bool = c.data.get("expire", "end_foe") == "end_own"
 	var t: Card = g.P[p].active if own else target
