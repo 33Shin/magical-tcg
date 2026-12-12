@@ -34,6 +34,8 @@ extends Node3D
 ##                             --test            scripted mouse input plays your seat
 ##                             --shots=<dir>     save periodic screenshots, then quit
 ##                             --shot-full       keep shots at the window size (not 630 tall)
+##                             --snap=<s>        with --shots: save what is on screen (a menu too)
+##                                               as snap.png after s seconds, then quit
 ##                             --ui=attack|cards|sigils with --shots: at --shot-start open your Active's
 ##                                               attack window, a card choice from your hand, or the
 ##                                               Sigil window (two Sigils gone, one chosen;
@@ -249,6 +251,9 @@ var shot_dt := 0.5
 var shot_full := false
 var shot_end := 20.0
 var shot_start := 0.0
+## --snap=<s> (with --shots): one picture of whatever is on screen, menus included, saved
+## as snap.png that many seconds after start, then quit. Negative: not asked for.
+var snap_at := -1.0
 var shot_next := 0.0
 
 
@@ -344,6 +349,8 @@ func _ready() -> void:
 			shot_end = float(a.substr(11))
 		elif a.begins_with("--shot-start="):
 			shot_start = float(a.substr(13))
+		elif a.begins_with("--snap="):
+			snap_at = float(a.substr(7))
 		elif a.begins_with("--player-time="):
 			player_time = maxf(float(a.substr(14)), 0.0)
 		elif a.begins_with("--seed="):
@@ -360,6 +367,11 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	shot_next = shot_start
+	if shot_dir != "" and snap_at >= 0.0:
+		get_tree().create_timer(snap_at, true, false, true).timeout.connect(func() -> void:
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png(shot_dir + "/snap.png")
+			get_tree().quit())
 	if shot_dir != "":
 		# Shots are saved 16:9 (or --shot-size's shape) to be compared with each other: take them
 		# in a window of their own, whatever the screen (a portrait one would stretch them) and the settings.
@@ -437,16 +449,20 @@ func _ready() -> void:
 	var decks_from := "title"
 	# The battleground chosen on the Online screen, kept while the deck viewer is open.
 	var online_ground: Variant = null
-	# `--show=<screen>` opens on that screen: online, decks, avatars (the Online screen
-	# with the window to choose an avatar open), or one the title screen lays over itself
+	# `--show=<screen>` opens on that screen: online, decks, editor (the deck editor),
+	# avatars (the Online screen with the window to choose an avatar open), or one the title screen lays over itself
 	# (single, settings, exit), for looking at them.
 	var show_avatars := false
+	var show_editor := false
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--show=online" or arg == "--show=decks":
 			screen = arg.substr(7)
 		elif arg == "--show=avatars":
 			screen = "online"
 			show_avatars = true
+		elif arg == "--show=editor":
+			screen = "decks"
+			show_editor = true
 		elif arg == "--tutorial" or arg == "--tutorial-demo":
 			screen = "tutorial"
 	while true:
@@ -494,6 +510,16 @@ func _ready() -> void:
 					ground_sel = lobby.ground_id
 					table.set_ground(ground_sel)
 				break
+			if show_editor:
+				# `--show=editor`: straight into the deck editor, on the active deck.
+				show_editor = false
+				var ed := DeckScreen.new()
+				ed.faces = faces
+				ed.start_id = want[0]
+				add_child(ed)
+				want[0] = await ed.done
+				ed.queue_free()
+				continue
 			var sel := DeckSelect.new()
 			sel.faces = faces
 			sel.start_id = want[0]

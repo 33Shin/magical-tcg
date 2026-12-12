@@ -67,7 +67,8 @@ static var _cf: ConfigFile
 static var _started := false
 static var _base_time := 1.0
 static var _runtime: Runtime
-const FPS_AT := Vector2(10, 6)
+## (Small, up in the corner: clear of the Back button the menus have below it.)
+const FPS_AT := Vector2(8, 1)
 static var _fps_pos := FPS_AT
 ## Whether a battle against the computer is being played: only then does the game
 ## speed setting hurry things along (menus, and online games, keep their own pace).
@@ -266,7 +267,6 @@ static func key_name(code: int) -> String:
 	return OS.get_keycode_string(code) if code != KEY_NONE else I18n.t("None")
 
 
-## Whether `event` is the key for `action` going down.
 ## Where the frames-per-second counter is drawn: its usual corner, or `at` while
 ## something else (a duel's corner panel) has that corner.
 static func fps_at(at := FPS_AT) -> void:
@@ -275,6 +275,7 @@ static func fps_at(at := FPS_AT) -> void:
 	_fps_pos = at
 
 
+## Whether `event` is the key for `action` going down.
 static func pressed(event: InputEvent, action: String) -> bool:
 	return event is InputEventKey and event.pressed and not event.echo and event.keycode == key(action) and event.keycode != KEY_NONE
 
@@ -291,7 +292,7 @@ class Runtime extends CanvasLayer:
 		process_mode = Node.PROCESS_MODE_ALWAYS
 		_fps = Label.new()
 		_fps.position = Settings._fps_pos
-		_fps.add_theme_font_size_override("font_size", 16)
+		_fps.add_theme_font_size_override("font_size", 14)
 		_fps.add_theme_color_override("font_color", Color(1.0, 0.92, 0.7))
 		_fps.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 		_fps.add_theme_constant_override("outline_size", 5)

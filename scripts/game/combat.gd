@@ -588,7 +588,8 @@ func _prize_window(on: bool, title := "", note := "") -> void:
 	prize_frame.visible = true
 	(prize_frame.material_override as ShaderMaterial).set_shader_parameter("spots", g.prize_count())
 	prize_dim.visible = true
-	g.hud.btn.visible = not on
+	g.hud.btn_hidden = on
+	g.hud.btn.visible = not on and g.hud.btn.text != ""
 	# HP and damage numbers draw over everything, so put them away while it is open,
 	# including those of cards that come into play or are turned over meanwhile.
 	Card.hush_labels(g.net_cards.values(), on)

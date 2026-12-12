@@ -298,8 +298,10 @@ static func button(text: String, fsize := 19, gold := false, toggle := false) ->
 	b.add_theme_color_override("font_hover_color", dark_ink if gold else Color.WHITE)
 	b.add_theme_color_override("font_pressed_color", dark_ink if gold else (on_ink if toggle else INK))
 	b.add_theme_color_override("font_hover_pressed_color", dark_ink if gold else (on_ink if toggle else Color.WHITE))
-	b.add_theme_color_override("font_disabled_color", Color(0.45, 0.48, 0.56))
-	b.add_theme_color_override("icon_disabled_color", Color(0.45, 0.48, 0.56))
+	# Greyed: on a dulled gold button (light grey) the words go dark to stay readable.
+	var off_ink := Color(0.17, 0.18, 0.22) if gold else Color(0.45, 0.48, 0.56)
+	b.add_theme_color_override("font_disabled_color", off_ink)
+	b.add_theme_color_override("icon_disabled_color", off_ink)
 	var look: Dictionary = (LOOK_GOLD if gold else LOOK_DARK).duplicate()
 	look.merge({"pad": PAD, "radius": 12.0, "glow_r": 9.0, "sheen_at": randf()})
 	var bg := box(look)
@@ -479,15 +481,20 @@ static func painted_back(on_press: Callable, tip := "") -> Button:
 
 
 ## Let a button be pressed or not, and show which.
+const DIM_A := 1.0
+
+
 static func enable(b: Button, on: bool) -> void:
 	b.disabled = not on
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if on else Control.CURSOR_ARROW
 	var bg: ColorRect = b.get_meta("bg")
 	glide(bg, {"dull": 0.0 if on else 1.0}, 0.2)
+	# Dulled but still solid: a see-through one lets what lies under it (the table's
+	# gilt edge) show through its words.
 	if bg.is_inside_tree():
-		tween(bg, "modulate:a", 1.0 if on else 0.5, 0.2)
+		tween(bg, "modulate:a", 1.0 if on else DIM_A, 0.2)
 	else:
-		bg.modulate.a = 1.0 if on else 0.5
+		bg.modulate.a = 1.0 if on else DIM_A
 
 
 ## A small square toggle that shows only a picture, for the filter rows.

@@ -248,6 +248,7 @@ func _build_avatar(st: Control) -> void:
 	_avatar_name.size = Vector2(w, 34)
 	_avatar_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_avatar_name.clip_text = true
+	_avatar_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_show_avatar()
 	UiKit.appear(b, 0.1, 0.3)
 

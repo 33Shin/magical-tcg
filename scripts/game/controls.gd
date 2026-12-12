@@ -681,7 +681,7 @@ func process(dt: float) -> void:
 			_ui_done = true
 			_ui_shot()
 		return
-	if g.shot_dir != "":
+	if g.shot_dir != "" and g.snap_at < 0.0:
 		_shot_t += dt
 		if _shot_t >= g.shot_next:
 			g.shot_next += g.shot_dt
@@ -714,6 +714,9 @@ func _bare() -> void:
 ## one lifted off the Vanguard and carried over the Grandmaster, dropped on it, and the
 ## counters back to normal after a right-click.
 func _wound_demo() -> void:
+	# On the player's own turn (the start can come before the game reaches it).
+	while g.setup or g.turn_p != 0 or g.busy > 0:
+		await g.get_tree().process_frame
 	var gm: Card = g.rules.make_card(DB.by_name("Grandmaster of the Silent Choir"), 0)
 	g.auto = false
 	await g.moves.place_basic(0, gm)
@@ -824,6 +827,37 @@ func _ui_shot() -> void:
 				opened = ms
 			g.get_viewport().get_texture().get_image().save_png("%s/ui_ko_%02d.png" % [g.shot_dir, i])
 		print("ko: on the Ashes by %d ms, Sigil window by %d ms" % [landed, opened])
+		g.get_tree().quit()
+		return
+	if g.ui_demo == "menu":
+		# The in-game menu over the battle, then Surrender armed (asks again), then the
+		# settings page laid over the battle.
+		while g.setup or g.turn_p != 0:
+			await g.get_tree().process_frame
+		g.auto = false
+		g.hud.toggle_settings()
+		await g.get_tree().create_timer(0.8, true, false, true).timeout
+		g.get_viewport().get_texture().get_image().save_png("%s/ui_menu_0.png" % g.shot_dir)
+		g.hud._armed = "surrender"
+		g.hud._refresh_settings()
+		await g.get_tree().create_timer(0.4, true, false, true).timeout
+		g.get_viewport().get_texture().get_image().save_png("%s/ui_menu_1.png" % g.shot_dir)
+		g.hud._armed = ""
+		g.hud._open_settings_page()
+		await g.get_tree().create_timer(1.2, true, false, true).timeout
+		g.get_viewport().get_texture().get_image().save_png("%s/ui_menu_2.png" % g.shot_dir)
+		g.get_tree().quit()
+		return
+	if g.ui_demo == "win" or g.ui_demo == "lose":
+		# The end of a game: the banner, and the reason left at the top.
+		while g.setup or g.turn_p != 0:
+			await g.get_tree().process_frame
+		g.auto = false
+		g.one_game = true
+		g.end_game(0 if g.ui_demo == "win" else 1, tr("The opponent broke their last Sigil.") if g.ui_demo == "win" else tr("You broke your last Sigil."))
+		for i in 4:
+			await g.get_tree().create_timer(0.3 if i == 0 else 1.1, true, false, true).timeout
+			g.get_viewport().get_texture().get_image().save_png("%s/ui_%s_%d.png" % [g.shot_dir, g.ui_demo, i])
 		g.get_tree().quit()
 		return
 	if g.ui_demo == "conds":
@@ -967,7 +1001,10 @@ func _ui_shot() -> void:
 		open_menu(g.P[0].active)
 	elif g.ui_demo == "sigils":
 		# The Sigil window with the second and fifth Sigils already broken (their spots
-		# stay empty) and one of the rest chosen.
+		# stay empty) and one of the rest chosen. (Once the Sigils are dealt: a slow start
+		# can reach here before.)
+		while g.setup or g.P[0].prizes.size() < 6:
+			await g.get_tree().process_frame
 		for i: int in [4, 1]:
 			if i < g.P[0].prizes.size():
 				var gone: Card = g.P[0].prizes[i]
@@ -981,6 +1018,8 @@ func _ui_shot() -> void:
 		# Lift the Veil's window on the opponent's Sigils, one of them chosen: the second,
 		# which the preview would cover (it goes to the right), or with look5 the fifth.
 		var at := 1 if g.ui_demo == "look" else 4
+		while g.setup or g.P[1].prizes.size() < 6:
+			await g.get_tree().process_frame
 		g.combat.look_at_sigil(1, tr("One of the opponent's Sigils"), tr("Look at which Sigil?"))
 		await g.get_tree().create_timer(1.3, true, false, true).timeout
 		g.get_viewport().get_texture().get_image().save_png("%s/ui_look_pick.png" % g.shot_dir)

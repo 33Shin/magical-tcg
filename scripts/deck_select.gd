@@ -181,6 +181,7 @@ func _ready() -> void:
 	name_lbl.size = Vector2(384, 42)
 	name_lbl.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	name_lbl.clip_text = true
+	name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	name_lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
 	name_lbl.add_theme_constant_override("shadow_offset_y", 2)
 	kind_lbl = UiKit.label(right, "", 16, UiKit.DIM)
