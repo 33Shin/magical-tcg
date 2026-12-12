@@ -13,6 +13,10 @@ const PRIZE_Y := 0.4
 ## How far in front of the camera the panel hangs, and the row of Sigils before it.
 const PRIZE_Z := -6.35
 const PRIZE_ROW_Z := -6.0
+## The whole window is drawn at this size, shrunk about its centre, so that it stays clear
+## of the players' corner panels. The sizes here are its full ones; _panel_at() places
+## a point of it.
+const PRIZE_K := 2.0 / 3.0
 ## The spots on the panel, one for every Sigil dealt, each with its number beneath: how
 ## far apart they are, their size, and how high they and their numbers sit (from the
 ## panel's centre). A Sigil is held on the spot it was dealt to, so a broken Sigil's
@@ -361,6 +365,9 @@ func check_ko() -> void:
 	if ko.is_empty() or g.over:
 		return
 	var owed := [0, 0]
+	# Every creature knocked out goes to its Ashes at the same time; the Sigils are only
+	# taken once all of them (and the cards that were on them) have landed there.
+	var going := [ko.size()]
 	for c: Card in ko:
 		var p := c.owner_id
 		owed[1 - p] += int(c.data.get("prize", 1))
@@ -368,8 +375,10 @@ func check_ko() -> void:
 			g.P[p].active = null
 		else:
 			g.P[p].bench.erase(c)
-		knock_out(c)
-	await g.wait(1.0)
+		_knock_out_then(c, going)
+	while going[0] > 0:
+		await g.get_tree().process_frame
+	await g.wait(0.2)
 	g.table.layout_field(0)
 	g.table.layout_field(1)
 	g.refresh()
@@ -388,6 +397,13 @@ func check_ko() -> void:
 			await promote(p)
 
 
+func _knock_out_then(c: Card, going: Array) -> void:
+	await knock_out(c)
+	going[0] -= 1
+
+
+## Knock out creature `c`: it burns away and comes back on top of its Ashes, with the
+## cards that were on it. Returns once all of it lies still there.
 func knock_out(c: Card) -> void:
 	var p := c.owner_id
 	var col: Color = DB.col(c.data.elem)
@@ -411,6 +427,10 @@ func knock_out(c: Card) -> void:
 	g.P[p].grave.append(c)
 	c.undissolve(0.4)
 	Sfx.play("ko_to_ashes")
+	await g.wait(0.4)
+	for e: Card in loose:
+		while is_instance_valid(e) and e.zone == "grave" and e.in_motion():
+			await g.get_tree().process_frame
 
 
 ## Player `p` takes `n` Prize cards into their hand. The AI takes them at random. For
@@ -562,15 +582,16 @@ func _prize_window(on: bool, title := "", note := "") -> void:
 		prize_frame.material_override = fmat
 		prize_frame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		prize_frame.position = Vector3(0, PRIZE_Y, PRIZE_Z)
+		prize_frame.scale = Vector3(PRIZE_K, PRIZE_K, 1.0)
 		prize_frame.sorting_offset = -1.5
 		g.cam.add_child(prize_frame)
 	prize_frame.visible = true
 	(prize_frame.material_override as ShaderMaterial).set_shader_parameter("spots", g.prize_count())
 	prize_dim.visible = true
 	g.hud.btn.visible = not on
-	# HP and status numbers draw over everything, so put them away while it is open.
-	for c: Card in g.rules.field_cards():
-		c.set_labels(not on)
+	# HP and damage numbers draw over everything, so put them away while it is open,
+	# including those of cards that come into play or are turned over meanwhile.
+	Card.hush_labels(g.net_cards.values(), on)
 	if on:
 		g.hud.set_hint("")
 		g.hud.show_preview(null, -1, 0, "")
@@ -583,14 +604,14 @@ func _prize_window(on: bool, title := "", note := "") -> void:
 		# (0.62 and 0.74 are the strip heights in frame.gdshader).
 		var ys: Array = []
 		for y: float in [PRIZE_PANEL.y * 0.5, PRIZE_PANEL.y * 0.5 - 0.62, -PRIZE_PANEL.y * 0.5 + 0.74, -PRIZE_PANEL.y * 0.5]:
-			ys.append(g.cam.unproject_position(g.cam_xf * Vector3(0, PRIZE_Y + y, PRIZE_Z)).y)
+			ys.append(g.cam.unproject_position(g.cam_xf * _panel_at(0.0, y)).y)
 		# And where the number under each spot goes.
 		var nums: Array = []
 		for i in g.prize_count():
-			nums.append(g.cam.unproject_position(g.cam_xf * Vector3(_spot_x(i), PRIZE_Y + SPOT_NUM_Y, PRIZE_Z)))
+			nums.append(g.cam.unproject_position(g.cam_xf * _panel_at(_spot_x(i), SPOT_NUM_Y)))
 		g.hud.show_prize_ui(title, note, g.prize_need, ys[0], ys[1], ys[2], ys[3], nums)
-		var a := g.cam.unproject_position(g.cam_xf * Vector3(-PRIZE_PANEL.x * 0.5, PRIZE_Y + PRIZE_PANEL.y * 0.5, PRIZE_Z))
-		var b := g.cam.unproject_position(g.cam_xf * Vector3(PRIZE_PANEL.x * 0.5, PRIZE_Y - PRIZE_PANEL.y * 0.5, PRIZE_Z))
+		var a := g.cam.unproject_position(g.cam_xf * _panel_at(-PRIZE_PANEL.x * 0.5, PRIZE_PANEL.y * 0.5))
+		var b := g.cam.unproject_position(g.cam_xf * _panel_at(PRIZE_PANEL.x * 0.5, -PRIZE_PANEL.y * 0.5))
 		prize_rect = Rect2(a, b - a)
 	else:
 		g.hud.hide_prize_ui()
@@ -598,6 +619,12 @@ func _prize_window(on: bool, title := "", note := "") -> void:
 			prize_frame.visible = false
 			prize_dim.visible = false
 		)
+
+
+## Point (`x`, `y`) of the window's panel, from its centre in its full-size units, in
+## camera space.
+func _panel_at(x: float, y: float) -> Vector3:
+	return Vector3(x * PRIZE_K, PRIZE_Y + y * PRIZE_K, PRIZE_Z)
 
 
 ## How far along the panel spot `i` is from its middle.
@@ -609,8 +636,8 @@ func _spot_x(i: int) -> float:
 ## chosen one is told by its glow, and stays inside its spot).
 func _prize_slot(i: int) -> Array:
 	# The spot on the panel, brought forward along the line of sight to the row of cards.
-	var lp := Vector3(_spot_x(i), PRIZE_Y + SPOT_Y, PRIZE_Z) * (PRIZE_ROW_Z / PRIZE_Z)
-	return [g.cam_xf * lp, g.cam_q * Quaternion(Vector3.UP, PI), 0.62]
+	var lp := _panel_at(_spot_x(i), SPOT_Y) * (PRIZE_ROW_Z / PRIZE_Z)
+	return [g.cam_xf * lp, g.cam_q * Quaternion(Vector3.UP, PI), 0.62 * PRIZE_K]
 
 
 ## The human clicked Prize card `c` in the window: choose it or put it back.

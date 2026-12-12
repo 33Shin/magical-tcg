@@ -79,6 +79,35 @@ func status_text(c: Card) -> String:
 	return "  ·  ".join(parts)
 
 
+## What each Special Condition on creature `c` does and how it ends, for the frame beside
+## the card preview: [{"id": "poison", "name": "Poisoned", "text": ..., "cure": ...}], in
+## status_list's order. Empty when it has none. Going to the Bench (GameCombat.swap_active),
+## Ascending and the cards that cure end every one of them.
+func explain(c: Card) -> Array:
+	var out: Array = []
+	for s: String in status_list(c):
+		var text := ""
+		var cure := ""
+		match s:
+			"poison":
+				text = tr("Takes %d damage between turns.") % c.poison_n
+				cure = tr("Moving to the Reserve, Ascending or a curing card ends it.")
+			"burn":
+				text = tr("Takes 20 damage between turns, then flips a coin.")
+				cure = tr("Heads on that flip heals it. Moving to the Reserve, Ascending or a curing card also ends it.")
+			"asleep":
+				text = tr("Cannot attack or Withdraw. Flips a coin between turns.")
+				cure = tr("Heads on that flip wakes it. Moving to the Reserve, Ascending or a curing card also ends it.")
+			"paralyzed":
+				text = tr("Cannot attack or Withdraw.")
+				cure = tr("Wears off at the end of its owner's next turn. Moving to the Reserve, Ascending or a curing card also ends it.")
+			"confused":
+				text = tr("Flips a coin before each attack: on Tails the attack fails and it takes 30 damage.")
+				cure = tr("Moving to the Reserve, Ascending or a curing card ends it.")
+		out.append({"id": s, "name": tr(DB.STATUS_NAME[s]), "text": text, "cure": cure})
+	return out
+
+
 ## Redraw what a creature is under, as effects on the card (nothing is written out; the
 ## card preview names them): its Special Conditions, its shield and its marks.
 func update_status(c: Card) -> void:

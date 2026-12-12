@@ -26,13 +26,8 @@ var finish := ""
 var owner_id := 0
 ## The card's number in an online game, the same in both players' games.
 var net_id := ""
-## deck, hand, stack, active, bench, attached, under, prize or grave. A change starts
-## a trip there (travelling()).
-var zone := "deck":
-	set(v):
-		if v != zone:
-			_trip = TRIP_WAIT
-		zone = v
+## deck, hand, stack, active, bench, attached, under, prize or grave.
+var zone := "deck"
 var flying := false
 var hp := 0
 ## Came into play or evolved this turn, so it cannot evolve yet.
@@ -106,6 +101,9 @@ var hp_cover: MeshInstance3D
 var dmg_disc: Node3D
 var dmg_label: Label3D
 var _labels_on := true
+## While true (the Sigil window is open) no card shows its HP or damage numbers, which
+## are drawn over everything; each keeps whether it would, for when it is false again.
+static var hush := false
 var face_tex: Texture2D
 
 var _move_tw: Tween
@@ -144,10 +142,6 @@ var _hot_tw: Tween
 var _dim := 0.0
 
 var _spring := false
-## Seconds left of a trip to a new zone: kept full while the card moves, run down once it
-## rests, so a move that starts a moment after the zone changed still counts.
-var _trip := 0.0
-const TRIP_WAIT := 0.25
 var _tp := Vector3.ZERO
 var _tq := Quaternion.IDENTITY
 var _ts := 1.0
@@ -312,8 +306,6 @@ func setup(d: Dictionary, face: Texture2D, back: ShaderMaterial) -> void:
 
 
 func _process(dt: float) -> void:
-	if _trip > 0.0:
-		_trip = TRIP_WAIT if in_motion() else _trip - dt
 	if dt > 0.0:
 		if _fresh:
 			_fresh = false
@@ -568,7 +560,7 @@ func refresh_stats() -> void:
 	hp_label.modulate = Color(0.6, 1.0, 0.7) if max_hp > int(data.get("hp", max_hp)) else Color.WHITE
 	var dmg := max_hp - hp
 	dmg_label.text = str(dmg)
-	dmg_disc.visible = _labels_on and dmg > 0
+	dmg_disc.visible = _labels_on and dmg > 0 and not hush
 
 
 ## Show the Special Conditions in `list` (names from AILMENTS) on the card; the ones
@@ -637,9 +629,17 @@ func _aura_step(dt: float) -> void:
 func set_labels(v: bool) -> void:
 	if hp_label != null:
 		_labels_on = v
-		hp_label.visible = v
-		hp_cover.visible = v
-		dmg_disc.visible = v and max_hp - hp > 0
+		hp_label.visible = v and not hush
+		hp_cover.visible = v and not hush
+		dmg_disc.visible = v and max_hp - hp > 0 and not hush
+
+
+## Show or hide every card's numbers at once (Card.hush).
+static func hush_labels(cards: Array, on: bool) -> void:
+	hush = on
+	for c: Variant in cards:
+		if is_instance_valid(c):
+			(c as Card).set_labels((c as Card)._labels_on)
 
 
 ## The slow drift of a card held up in the air, in the card's own frame at time `t`
@@ -669,12 +669,6 @@ func _tweening() -> bool:
 ## rises a little, and counts as still).
 func in_motion() -> bool:
 	return flying or _tweening() or (_spring and position.distance_squared_to(_tp) > 0.25)
-
-
-## Whether the card is on its way to another zone: drawn, played, discarded, shuffled
-## back, taken as a Sigil... (not a card only shifting within its hand or row).
-func travelling() -> bool:
-	return _trip > 0.0 and in_motion()
 
 
 func _rest() -> void:

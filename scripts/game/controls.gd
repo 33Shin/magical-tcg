@@ -271,14 +271,6 @@ func _field_at_mouse() -> Card:
 	return best
 
 
-## Whether any card is on its way from one place to another (Card.travelling).
-func _cards_travelling() -> bool:
-	for c: Variant in g.net_cards.values():
-		if is_instance_valid(c) and (c as Card).travelling():
-			return true
-	return false
-
-
 ## A card under the mouse that can be looked at but not played with: the top of either
 ## discard pile, or the Field card.
 func _extra_at_mouse() -> Card:
@@ -401,9 +393,8 @@ func _update_hover() -> void:
 	# While a card window is open it drives the preview itself.
 	if not free or g.phase == "prize":
 		return
-	# A damage counter held on the mouse, or a card on its way somewhere: nothing pops up
-	# to cover the table.
-	if _held != null or _cards_travelling():
+	# A damage counter held on the mouse: nothing pops up to cover the table.
+	if _held != null:
 		g.hud.show_preview(null)
 		return
 	# Discard piles and the Field can be inspected, but are never a play target.
@@ -416,7 +407,7 @@ func _update_hover() -> void:
 			return
 	var live: bool = raw != null and raw.data.type == "unit" and (raw.zone == "active" or raw.zone == "bench")
 	g.hud.show_preview(raw.face_tex if raw != null else null, raw.max_hp if live else -1, raw.max_hp - raw.hp if live else 0, g.status.status_text(raw) if live else "",
-		_screen_rect(raw) if raw != null else Rect2(), raw.foil_key() if raw != null else "")
+		_screen_rect(raw) if raw != null else Rect2(), raw.foil_key() if raw != null else "", g.status.explain(raw) if live else [])
 
 
 func _press(twice := false) -> void:
@@ -811,6 +802,61 @@ func _ui_shot() -> void:
 		g.get_viewport().get_texture().get_image().save_png("%s/ui_nofind_1.png" % g.shot_dir)
 		g.get_tree().quit()
 		return
+	if g.ui_demo == "ko":
+		# The opponent's Vanguard knocked out on your turn: frames a quarter of a second
+		# apart, from its burning away to the Sigil window, which waits for it to have
+		# landed on the Ashes. The log says when each happened.
+		while g.setup or g.turn_p != 0 or g.P[1].active == null:
+			await g.get_tree().process_frame
+		g.auto = false
+		var foe: Card = g.P[1].active
+		foe.hp = 0
+		var t0 := Time.get_ticks_msec()
+		g.combat.check_ko()
+		var landed := -1
+		var opened := -1
+		for i in 16:
+			await g.get_tree().create_timer(0.25, true, false, true).timeout
+			var ms := Time.get_ticks_msec() - t0
+			if landed < 0 and g.P[1].grave.has(foe) and not foe.in_motion():
+				landed = ms
+			if opened < 0 and g.phase == "prize":
+				opened = ms
+			g.get_viewport().get_texture().get_image().save_png("%s/ui_ko_%02d.png" % [g.shot_dir, i])
+		print("ko: on the Ashes by %d ms, Sigil window by %d ms" % [landed, opened])
+		g.get_tree().quit()
+		return
+	if g.ui_demo == "conds":
+		# The frame explaining Special Conditions beside the preview, as full as it gets: the
+		# opponent's Vanguard Poisoned, Burned and Paralyzed, yours Poisoned, Burned and
+		# Asleep, each under the mouse in turn; then the preview made to sit on the right,
+		# the frame on its left.
+		while g.setup or g.turn_p != 0:
+			await g.get_tree().process_frame
+		g.auto = false
+		var foe: Card = g.P[1].active
+		var mine: Card = g.P[0].active
+		for s: String in ["poison", "burn", "paralyzed"]:
+			g.status.afflict(foe, s, 20)
+		for s: String in ["poison", "burn", "asleep"]:
+			g.status.afflict(mine, s)
+		await g.get_tree().create_timer(1.5, true, false, true).timeout
+		var i := 0
+		for c: Card in [foe, mine]:
+			g.mouse_pos = _screen_rect(c).get_center()
+			await g.get_tree().create_timer(0.6, true, false, true).timeout
+			g.get_viewport().get_texture().get_image().save_png("%s/ui_conds_%d.png" % [g.shot_dir, i])
+			print("conds frame %d tall, preview %d" % [g.hud.cond_fit.x, g.hud.cond_fit.y])
+			i += 1
+		g.mouse_pos = Vector2(-100, -100)
+		await g.get_tree().create_timer(0.4, true, false, true).timeout
+		# As while a card window is open: the hover leaves the preview alone.
+		g.phase = "choose"
+		g.hud.show_preview(foe.face_tex, foe.max_hp, foe.max_hp - foe.hp, g.status.status_text(foe), g.hud.preview_box(), foe.foil_key(), g.status.explain(foe))
+		await g.get_tree().create_timer(0.6, true, false, true).timeout
+		g.get_viewport().get_texture().get_image().save_png("%s/ui_conds_2.png" % g.shot_dir)
+		g.get_tree().quit()
+		return
 	if g.ui_demo == "masq" or g.ui_demo == "masq0":
 		# Masquerade of Fates on the opponent: their hand is shown before anything is
 		# taken from it, creatures marked; with masq0 it holds none and is shown all the same.
@@ -949,6 +995,13 @@ func _ui_shot() -> void:
 		# and after a click outside the window, which closes it
 		g.mouse_pos = Vector2(12, g.get_viewport().get_visible_rect().size.y - 12)
 		_press()
+		# and once it has gone: the creatures' numbers are back. (The AI's turn plays on
+		# beside this and may have moved the phase on, so the click may not have closed it.)
+		await g.get_tree().create_timer(0.3, true, false, true).timeout
+		if g.combat.prize_shown != null:
+			g.prize_confirmed.emit()
+		await g.get_tree().create_timer(1.5, true, false, true).timeout
+		g.get_viewport().get_texture().get_image().save_png("%s/ui_look_closed.png" % g.shot_dir)
 	elif g.ui_demo == "log":
 		g.hud.toggle_log()
 	elif g.ui_demo == "piles":
