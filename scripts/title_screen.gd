@@ -235,6 +235,7 @@ func _ready() -> void:
 	_root.add_child(_stage)
 	get_viewport().size_changed.connect(_fit)
 	_fit()
+	_expansion_switch()
 	_scene = _find(SCENES, SCENE_ON, 0)
 	var todo := []
 	var asked := {}
@@ -259,6 +260,59 @@ func _ready() -> void:
 	_dress()
 	for c: Callable in todo:
 		c.call_deferred()
+
+
+## The switch at the top left: whether the expansions' cards are in play (Settings
+## "game/expansions"; see Decks.premade()). It sits on the window's corner, outside the
+## scaled scene, on a cream plate inked in the scenes' navy, so it reads over any painting.
+func _expansion_switch() -> void:
+	var plate := PanelContainer.new()
+	plate.name = "ExpansionSwitch"
+	plate.position = Vector2(18, 26)
+	plate.mouse_filter = Control.MOUSE_FILTER_PASS
+	var sb := UiKit.flat(Color(CREAM, 0.92), Color(INK29, 0.45), 12, 1, 0)
+	sb.shadow_color = Color(0.1, 0.08, 0.05, 0.18)
+	sb.shadow_size = 6
+	sb.content_margin_left = 16
+	sb.content_margin_right = 10
+	sb.content_margin_top = 7
+	sb.content_margin_bottom = 7
+	plate.add_theme_stylebox_override("panel", sb)
+	_root.add_child(plate)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.add_child(row)
+	var words := UiKit.label(row, tr("Expansions"), 19, INK29)
+	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var size := Vector2(94, 35)
+	var b := Button.new()
+	b.name = "Toggle"
+	b.toggle_mode = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.custom_minimum_size = size
+	b.tooltip_text = tr("Darkness Invasion and every later set. Off: only Core Set cards in the deck editor, and no ready-made decks that use other cards. Your own decks are always there.")
+	var empty := StyleBoxEmpty.new()
+	for st: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		b.add_theme_stylebox_override(st, empty)
+	var off := UiKit.picture(b, "settings/toggle_off", Vector2.ZERO, size)
+	var on := UiKit.picture(b, "settings/toggle_on", Vector2.ZERO, size)
+	var now := Decks.expansions_on()
+	b.set_pressed_no_signal(now)
+	on.modulate.a = 1.0 if now else 0.0
+	off.modulate.a = 0.0 if now else 1.0
+	b.toggled.connect(func(yes: bool) -> void:
+		Sfx.play("ui_toggle_on" if yes else "ui_toggle_off")
+		Settings.set_v("game/expansions", yes)
+		UiKit.tween(on, "modulate:a", 1.0 if yes else 0.0, 0.14)
+		UiKit.tween(off, "modulate:a", 0.0 if yes else 1.0, 0.14))
+	b.mouse_entered.connect(func() -> void:
+		Sfx.play("ui_hover")
+		UiKit.tween(b, "modulate", Color(1.1, 1.08, 1.02), 0.12))
+	b.mouse_exited.connect(func() -> void: UiKit.tween(b, "modulate", Color.WHITE, 0.2))
+	row.add_child(b)
 
 
 ## Give the scene the name and the pointer chosen for it.

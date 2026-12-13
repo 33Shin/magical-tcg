@@ -18,7 +18,7 @@ func run(g: Game, p: int, c: Card, _target: Card) -> void:
 	g.table.shake(0.6)
 	for u: Card in foes:
 		g.fx.impact(u.position, col, 0.9)
-		if u == g.P[1 - p].active or not g.status.guarded(1 - p):
+		if u == g.P[1 - p].active or not g.status.guarded(1 - p, "tactic", u):
 			g.status.deal(u, int(c.data.n))
 
 

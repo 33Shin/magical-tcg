@@ -1,0 +1,317 @@
+{
+ "101|Crushing Veil": [
+  {
+   "op": "per_foe_energy",
+   "n": 10,
+   "who": "all",
+   "elem": "void"
+  }
+ ],
+ "103|Rattle the Hand": [
+  {
+   "op": "per_foe_hand",
+   "n": 10,
+   "what": "tactic"
+  }
+ ],
+ "105|Mirror Made Whole": [
+  {
+   "op": "mend_self",
+   "discard": true,
+   "cure": [
+    "poison",
+    "confused"
+   ]
+  }
+ ],
+ "107|Vanish Between Breaths": [
+  {
+   "op": "dodge_turn"
+  }
+ ],
+ "107|Panic of the Choir": [
+  {
+   "op": "elem_bonus",
+   "elem": "void",
+   "mult": 2
+  }
+ ],
+ "121|Panic of the Choir": [
+  {
+   "op": "elem_bonus",
+   "elem": "void",
+   "mult": 2
+  }
+ ],
+ "108|Thunderous Snore": [
+  {
+   "op": "only_if",
+   "s": "asleep",
+   "who": "self"
+  }
+ ],
+ "109|Usher's Grudge": [
+  {
+   "op": "per_sigil",
+   "n": 10
+  }
+ ],
+ "110|Fade from the Vesper": [
+  {
+   "op": "scoop",
+   "to": "deck"
+  }
+ ],
+ "112|Choir Blink-Strike": [
+  {
+   "op": "switch_self",
+   "may": true
+  }
+ ],
+ "115|Siesta at Low Tide": [
+  {
+   "op": "attach_from_deck",
+   "elem": "void",
+   "to": "self"
+  }
+ ],
+ "117|Pester the Hand": [
+  {
+   "op": "hand_to_deck",
+   "what": "tactic",
+   "n": 1,
+   "flip": "heads"
+  }
+ ],
+ "118|Sweep from the Board": [
+  {
+   "op": "foe_to_deck",
+   "which": "random",
+   "flip": "heads"
+  }
+ ],
+ "120|Pendulum over the Reserve": [
+  {
+   "op": "no_wr"
+  },
+  {
+   "op": "flip_times",
+   "n": "foe_bench",
+   "each": 20,
+   "foe": true,
+   "count": "tails"
+  }
+ ],
+ "121|Return the Wounds": [
+  {
+   "op": "move_wounds",
+   "discard": true
+  }
+ ],
+ "124|Amplify the Dark Choir": [
+  {
+   "op": "flip_times",
+   "n": "dark_bench",
+   "each": 20
+  }
+ ],
+ "128|Rune-Charged Blow": [
+  {
+   "op": "snipe",
+   "n": 20,
+   "who": "any",
+   "weakness": true,
+   "flip": "heads"
+  }
+ ],
+ "129|Scatter the Cairn": [
+  {
+   "op": "snipe",
+   "n": 10,
+   "coins": 2
+  }
+ ],
+ "130|Quarry the Mountain": [
+  {
+   "op": "dig",
+   "n": 5,
+   "elem": "neutral"
+  }
+ ],
+ "132|Glassblade Roll": [
+  {
+   "op": "flip_times",
+   "n": 3,
+   "each": 10,
+   "recoil": 10
+  }
+ ],
+ "133|Measure the Strike": [
+  {
+   "op": "either",
+   "heads": [
+    {
+     "op": "charge",
+     "mult": 2,
+     "name": "Spiral Chisel"
+    }
+   ],
+   "tails": [
+    {
+     "op": "cooldown",
+     "name": "Spiral Chisel"
+    }
+   ]
+  }
+ ],
+ "138|Topple the Vault": [
+  {
+   "op": "either",
+   "tails": [
+    {
+     "op": "plus",
+     "n": 20
+    }
+   ],
+   "foe": true
+  }
+ ],
+ "141|Haul from the Ranks": [
+  {
+   "op": "pull",
+   "before": true,
+   "needs_bench": true
+  }
+ ],
+ "142|Hurl from the Arch": [
+  {
+   "op": "foe_to_deck",
+   "needs_bench": true
+  }
+ ],
+ "144|Ossuary Ram": [
+  {
+   "op": "bench_random",
+   "max": 20
+  },
+  {
+   "op": "switch_foe",
+   "random": true
+  }
+ ],
+ "147|Seething Arch": [
+  {
+   "op": "flip_times",
+   "n": "counters",
+   "each": 10
+  }
+ ],
+ "148|Cathedral Barrage": [
+  {
+   "op": "discard_for_damage",
+   "max": 5,
+   "elem": "neutral",
+   "each": 20,
+   "to": "any"
+  }
+ ],
+ "156|Pennant Twister": [
+  {
+   "op": "bounce_cards",
+   "coin": true
+  }
+ ],
+ "162|Brocade Mantle": [
+  {
+   "op": "brace",
+   "n": 10,
+   "after": true
+  }
+ ],
+ "166|Shuffle the Pack": [
+  {
+   "op": "shuffle_foe_deck"
+  }
+ ],
+ "171|Impaler's Plunge": [
+  {
+   "op": "disarm",
+   "who": "self"
+  },
+  {
+   "op": "root",
+   "who": "self"
+  }
+ ],
+ "172|Dark Carol": [
+  {
+   "op": "either",
+   "heads": [
+    {
+     "op": "status",
+     "s": "asleep"
+    },
+    {
+     "op": "bench",
+     "n": 10,
+     "not_dark": true
+    }
+   ]
+  }
+ ],
+ "174|Mesmerizing Gaze": [
+  {
+   "op": "pull",
+   "flip": "heads",
+   "needs_bench": true
+  }
+ ],
+ "182|Mesmerizing Gaze": [
+  {
+   "op": "pull",
+   "flip": "heads",
+   "needs_bench": true
+  }
+ ],
+ "181|Silver Windfall": [
+  {
+   "op": "flip_until",
+   "draw": 1
+  }
+ ],
+ "185|Raid the Larder": [
+  {
+   "op": "larder",
+   "do": "add",
+   "max": 2
+  }
+ ],
+ "185|Roll Through the Hall": [
+  {
+   "op": "larder",
+   "do": "spend",
+   "n": 30
+  }
+ ],
+ "187|Petitioner’s Plea": [
+  {
+   "op": "brace",
+   "n": 20,
+   "from": "defender"
+  }
+ ],
+ "187|Borrowed Lullaby": [
+  {
+   "op": "mimic",
+   "choose": true,
+   "coin": true
+  }
+ ],
+ "123|Rearrange the Facets": [
+  {
+   "op": "move_foe_energy",
+   "from": "any",
+   "flip": "heads"
+  }
+ ]
+}

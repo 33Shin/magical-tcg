@@ -105,7 +105,7 @@ static func _load() -> void:
 			continue
 		var f := String(e.finish)
 		for n: Variant in e.get("cards", []):
-			if DB.by_name(String(n)).is_empty():
+			if DB.card(String(n)).is_empty():
 				push_error("%s: %s is not a card" % [FILE, n])
 			else:
 				got[String(n)] = got.get(String(n), {}).merged({f: true})
@@ -118,7 +118,7 @@ static func _load() -> void:
 						ok = false
 						break
 				if ok:
-					got[d.name] = got.get(d.name, {}).merged({f: true})
+					got[d.id] = got.get(d.id, {}).merged({f: true})
 	for n: String in got:
 		_by_card[n] = FINISHES.keys().filter(func(f: String) -> bool: return got[n].has(f))
 
@@ -187,7 +187,7 @@ static func card_material(card: String, finish: String, face: Texture2D) -> Shad
 ## and where the parts of that card's face are. Call it again when the card changes face.
 static func apply(m: ShaderMaterial, card: String, finish: String, face: Texture2D) -> void:
 	var look: Dictionary = PLAIN.merged(FINISHES.get(finish, {}).get("look", {}), true)
-	var d := DB.by_name(card)
+	var d := DB.card(card)
 	var elem := String(d.get("elem", ""))
 	var col: Color = DB.col(elem) if elem != "" else NO_ELEM_COL
 	m.set_shader_parameter("albedo_tex", face)

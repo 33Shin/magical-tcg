@@ -116,7 +116,7 @@ COOL = (
 #     {"Crownfire Wyrm": "a vast crowned dragon coiled around a glowing kiln, ..."}
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ART = os.path.join(ROOT, "art", "cards")
+ART = os.path.join(ROOT, "art", "cards", "core")
 BULLET = " • "
 
 ELEM_LOOK = {
@@ -197,7 +197,7 @@ def art_name(n):
 
 def load_cards():
     out = []
-    for f in sorted(glob.glob(os.path.join(ROOT, "data", "cards", "*.json"))):
+    for f in sorted(glob.glob(os.path.join(ROOT, "data", "cards", "core", "*.json"))):
         out += json.load(open(f, encoding="utf-8"))
     return out
 

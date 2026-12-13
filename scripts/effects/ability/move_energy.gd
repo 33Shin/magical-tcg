@@ -1,11 +1,17 @@
 extends Effect
 ## Move a basic Energy of element `elem` (any Energy card if none is given) from one of
-## your creatures to another. "repeat": true allows it any number of times a turn.
+## your creatures to another. "repeat": true allows it any number of times a turn. With
+## "to": "self" the Energy can only come from your other creatures onto the creature
+## that has the ability.
 
 
 func _has(c: Card, ab: Dictionary) -> Array:
 	var el: String = ab.get("elem", "")
 	return c.attached.filter(func(e: Card) -> bool: return el == "" or (DB.matches(e.data, "energy") and e.data.elem == el))
+
+
+func _to_self(ab: Dictionary) -> bool:
+	return str(ab.get("to", "")) == "self"
 
 
 func can_use(g: Game, c: Card, ab: Dictionary) -> bool:
@@ -18,12 +24,30 @@ func needs_target() -> bool:
 
 ## The creature the Energy is taken from.
 func targets(g: Game, c: Card, ab: Dictionary) -> Array:
-	return g.rules.creatures(c.owner_id).filter(func(u: Card) -> bool: return not _has(u, ab).is_empty())
+	return g.rules.creatures(c.owner_id).filter(func(u: Card) -> bool: return not _has(u, ab).is_empty() and not (_to_self(ab) and u == c))
 
 
-## A Benched creature holding Energy the Active still needs.
+## A Benched creature holding Energy the Active still needs. With "to": "self", a creature
+## holding Energy this creature still needs, the Active only if this one is the Active.
 func _plan(g: Game, c: Card, ab: Dictionary) -> Array:
 	var act: Card = g.P[c.owner_id].active
+	if _to_self(ab):
+		var atks := g.rules.attacks_of(c)
+		if atks.is_empty():
+			return []
+		var lack := g.rules.missing_for(c, atks[-1].cost)
+		if lack.is_empty():
+			return []
+		for u: Card in g.P[c.owner_id].bench:
+			if u == c:
+				continue
+			# Never strip a Benched creature that is ready to fight in its place.
+			if g.rules.can_pay(u) and c != act:
+				continue
+			for e: Card in _has(u, ab):
+				if lack.has(e.data.elem) or lack.has("any"):
+					return [u, e, c]
+		return []
 	if act == null:
 		return []
 	var need := g.rules.missing(act)
@@ -52,6 +76,8 @@ func use(g: Game, c: Card, ab: Dictionary, target: Card) -> void:
 		return
 	var e: Card = pool[-1]
 	var others: Array = g.rules.creatures(p).filter(func(u: Card) -> bool: return u != target)
+	if _to_self(ab):
+		others = [c]
 	var to: Card = others[0]
 	var plan := _plan(g, c, ab)
 	if not plan.is_empty() and plan[0] == target:

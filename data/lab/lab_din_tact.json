@@ -1,0 +1,170 @@
+[
+ {
+  "id": "lab-din-tact-1",
+  "name": "Lab search find_name",
+  "type": "tactic",
+  "kind": "normal",
+  "fx": "search",
+  "what": "any",
+  "find_name": "Sealed Amber Fossil",
+  "or_ashes": true,
+  "may": true
+ },
+ {
+  "id": "lab-din-tact-2",
+  "name": "Lab search of_elem",
+  "type": "tactic",
+  "kind": "normal",
+  "fx": "search",
+  "what": "evolve",
+  "of_elem": "native",
+  "may": true
+ },
+ {
+  "id": "lab-din-tact-3",
+  "name": "Lab search dark",
+  "type": "tactic",
+  "kind": "normal",
+  "fx": "search",
+  "what": "evolve",
+  "dark": true
+ },
+ {
+  "id": "lab-din-tact-4",
+  "name": "Lab search look",
+  "type": "tactic",
+  "kind": "normal",
+  "fx": "search",
+  "what": "unit",
+  "look": 7,
+  "may": true
+ },
+ {
+  "id": "lab-din-tact-5",
+  "name": "Lab cost discard what",
+  "type": "tactic",
+  "kind": "normal",
+  "fx": "revive",
+  "cost": {
+   "discard": 2,
+   "what": "anyenergy"
+  }
+ },
+ {
+  "id": "lab-din-tact-6",
+  "name": "Lab challenge",
+  "type": "tactic",
+  "kind": "normal",
+  "fx": "challenge",
+  "draw": 2
+ },
+ {
+  "id": "lab-din-tact-7",
+  "name": "Lab digger",
+  "type": "tactic",
+  "kind": "normal",
+  "fx": "digger",
+  "n": 10
+ },
+ {
+  "id": "lab-din-tact-8",
+  "name": "Lab silence_all",
+  "type": "tactic",
+  "kind": "normal",
+  "fx": "silence_all"
+ },
+ {
+  "id": "lab-din-tact-9",
+  "name": "Lab recycle",
+  "type": "tactic",
+  "kind": "normal",
+  "fx": "recycle",
+  "what": [
+   "unit",
+   "energy"
+  ],
+  "n": 3
+ },
+ {
+  "id": "lab-din-tact-10",
+  "name": "Lab foe_hand_pick",
+  "type": "tactic",
+  "kind": "normal",
+  "fx": "foe_hand_pick",
+  "what": "tactic"
+ },
+ {
+  "id": "lab-din-tact-11",
+  "name": "Lab foe_hand_shuffle",
+  "type": "tactic",
+  "kind": "normal",
+  "fx": "foe_hand_shuffle",
+  "n": 3
+ },
+ {
+  "id": "lab-din-tact-12",
+  "name": "Lab mutual_draw",
+  "type": "tactic",
+  "kind": "normal",
+  "fx": "mutual_draw",
+  "n": 5,
+  "end_turn": true
+ },
+ {
+  "id": "lab-din-tact-13",
+  "name": "Lab open_sigils",
+  "type": "tactic",
+  "kind": "normal",
+  "fx": "open_sigils"
+ },
+ {
+  "id": "lab-din-tact-14",
+  "name": "Lab bind heal",
+  "type": "energy",
+  "elem": "native",
+  "provides": [
+   "any"
+  ],
+  "bind_fx": "heal",
+  "n": 10
+ },
+ {
+  "id": "lab-din-tact-15",
+  "name": "Lab bind hurt",
+  "type": "energy",
+  "elem": "native",
+  "provides": [
+   "wild"
+  ],
+  "bind_fx": "hurt",
+  "n": 10
+ },
+ {
+  "id": "lab-din-tact-16",
+  "name": "Lab returns hand",
+  "type": "energy",
+  "elem": "native",
+  "provides": [
+   "any"
+  ],
+  "returns": "hand"
+ },
+ {
+  "id": "lab-din-tact-17",
+  "name": "Lab bind cure",
+  "type": "energy",
+  "elem": "native",
+  "provides": [
+   "any"
+  ],
+  "bind_fx": "cure"
+ },
+ {
+  "id": "lab-din-tact-18",
+  "name": "Lab scoop hand_all",
+  "type": "tactic",
+  "kind": "normal",
+  "fx": "scoop",
+  "to": "hand_all"
+ }
+]

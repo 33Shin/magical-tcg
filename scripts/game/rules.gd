@@ -19,8 +19,8 @@ func make_card(d: Dictionary, p: int) -> Card:
 	g.add_child(c)
 	if d.has("foil"):
 		c.finish = String(d.foil)
-		d = DB.by_name(d.name)
-	c.setup(d, g.faces[d.name], g.back_mat(p))
+		d = DB.card(d.id)
+	c.setup(d, g.faces[d.id], g.back_mat(p))
 	c.owner_id = p
 	# Numbered by seat, in the order each seat's cards appear: the same card bears the
 	# same number in both games of an online match.
@@ -71,8 +71,18 @@ func creature_of(c: Card) -> Card:
 	return c
 
 
+## Its own attacks, and any a passive lends it (each lent one carries "payer", the
+## creature whose Energy pays for it: see payer_of()).
 func attacks_of(c: Card) -> Array:
-	return c.data.get("attacks", [])
+	var own: Array = c.data.get("attacks", [])
+	var x := ask("lend_attacks", {"c": c, "list": own})
+	return x.list
+
+
+## The creature whose Energy pays for attack `atk` of `c`: `c` itself unless it was lent.
+func payer_of(c: Card, atk: Dictionary) -> Card:
+	var p: Variant = atk.get("payer", null)
+	return p if p is Card and is_instance_valid(p) else c
 
 
 ## Energy symbols attached to a creature; "wild" pays for any element.
@@ -110,7 +120,7 @@ func missing(c: Card) -> Array:
 	var best: Array = []
 	var first := true
 	for atk: Dictionary in attacks_of(c):
-		var m := missing_for(c, atk.cost)
+		var m := missing_for(payer_of(c, atk), atk.cost)
 		if first or m.size() < best.size():
 			best = m
 			first = false
@@ -126,10 +136,23 @@ func blocked(c: Card) -> bool:
 	return c.cond == "asleep" or c.cond == "paralyzed"
 
 
+## Whether attack `i` of creature `c` is one it can use only while under its present
+## condition (an `only_if` step with "who": "self" naming it, e.g. "asleep"): being
+## Asleep does not stop that attack.
+func cond_attack(c: Card, i: int) -> bool:
+	var atks := attacks_of(c)
+	if c.cond == "" or i < 0 or i >= atks.size():
+		return false
+	return atks[i].get("fx", []).any(func(o: Dictionary) -> bool:
+		return o.op == "only_if" and str(o.get("who", "")) == "self" and str(o.get("s", "")) == c.cond)
+
+
 ## The player who goes first cannot attack on their first turn.
 func can_use_attack(p: int, i: int) -> bool:
 	var a: Card = g.P[p].active
-	if a == null or g.P[1 - p].active == null or g.setup or blocked(a):
+	if a == null or g.P[1 - p].active == null or g.setup or (blocked(a) and not cond_attack(a, i)):
+		return false
+	if g.P[p].get("turn_over", false):
 		return false
 	if p == g.first_p and g.P[p].turns <= 1:
 		return false
@@ -149,7 +172,7 @@ func can_use_attack(p: int, i: int) -> bool:
 			return false
 		if not Effects.of("attack", op.op).usable(g, p, a, op):
 			return false
-	return missing_for(a, atks[i].cost).is_empty() and can_pay_extra(a, atks[i])
+	return missing_for(payer_of(a, atks[i]), atks[i].cost).is_empty() and can_pay_extra(a, atks[i])
 
 
 ## An attack's `extra_cost`: {"energy": n} Energy cards (of `elem`, if given) discarded
@@ -176,10 +199,11 @@ func can_attack(p: int) -> bool:
 
 
 ## The creature's ability if it is of `kind` and working (Asleep, Paralyzed and
-## Confused creatures lose theirs), otherwise an empty dictionary.
+## Confused creatures lose theirs, unless the ability says "any_cond": true), otherwise an
+## empty dictionary.
 func ability_of(c: Card, kind: String) -> Dictionary:
 	var ab: Dictionary = c.data.get("ability", {})
-	if ab.is_empty() or ab.kind != kind or c.cond != "":
+	if ab.is_empty() or ab.kind != kind or (c.cond != "" and not ab.get("any_cond", false)):
 		return {}
 	if ab.op != "silence" and g.status.silenced(c):
 		return {}
@@ -196,6 +220,10 @@ func sources() -> Array:
 			var ab := ability_of(u, "passive")
 			if not ab.is_empty():
 				out.append({"fx": Effects.of("passive", ab.op), "host": u, "def": ab})
+			# An active ability whose effect lasts (Effect.listens()) hears events too.
+			var act := ability_of(u, "active")
+			if not act.is_empty() and Effects.of("ability", act.op).listens():
+				out.append({"fx": Effects.of("ability", act.op), "host": u, "def": act})
 			if u.tool != null:
 				out.append({"fx": Effects.of("passive", u.tool.data.op), "host": u, "def": u.tool.data})
 	if g.field != null:
@@ -230,14 +258,18 @@ func can_retreat(p: int) -> bool:
 	var a: Card = g.P[p].active
 	if a == null or g.P[p].retreated or g.P[p].bench.is_empty() or g.setup or blocked(a) or a.marks.has("root") or a.data.get("token", false):
 		return false
+	if g.P[p].get("turn_over", false):
+		return false
 	if p == 0 and g.tutorial != null and not g.tutorial.may_retreat():
+		return false
+	if not ask("can_retreat", {"p": p, "a": a, "ok": true}).ok:
 		return false
 	return energy_pool(a).size() >= retreat_cost(p)
 
 
 func can_use_ability(c: Card) -> bool:
 	var ab := ability_of(c, "active")
-	if ab.is_empty() or c.ability_used or g.setup:
+	if ab.is_empty() or c.ability_used or g.setup or g.P[c.owner_id].get("turn_over", false):
 		return false
 	return Effects.of("ability", ab.op).can_use(g, c, ab)
 
@@ -287,8 +319,8 @@ func _targets_for(p: int, c: Card) -> Array:
 		"unit":
 			if c.data.stage == 0 or g.P[p].turns <= 1 or not ask("can_evolve", {"ok": true}).ok:
 				return []
-			var from := DB.species(c.data.evolves)
-			return creatures(p).filter(func(u: Card) -> bool: return DB.species(u.data.name) == from and not u.fresh)
+			var from := DB.evolves_species(c.data)
+			return creatures(p).filter(func(u: Card) -> bool: return DB.species_of(u.data) == from and not u.fresh)
 		"tactic":
 			var kind := tactic_aim(c)
 			var opts := aim_targets(p, kind)
@@ -343,6 +375,9 @@ func playable_by(p: int, c: Card) -> bool:
 	var room: bool = pl.active == null or pl.bench.size() < Game.BENCH_MAX
 	if g.setup:
 		return d.type == "unit" and d.stage == 0 and room
+	# A Tactic ended the turn (tactic/mutual_draw): nothing more is played.
+	if pl.get("turn_over", false):
+		return false
 	match d.type:
 		"energy":
 			return not targets_for(p, c).is_empty()
@@ -358,6 +393,8 @@ func playable_by(p: int, c: Card) -> bool:
 			# A card played as a creature is not a Divine Tactic being played.
 			# A ban (the book calls every tactic a support card) stops them all.
 			if pl.get("tactic_ban", false):
+				return false
+			if not ask("can_play_tactic", {"p": p, "c": c, "ok": true}).ok:
 				return false
 			if d.kind == "divine" and d.fx != "token_summon" and pl.divine_played:
 				return false
@@ -392,7 +429,8 @@ func any_of(a: Array) -> Variant:
 	return a[g.rng.randi_range(0, a.size() - 1)]
 
 
-## A tactic's extra `cost`: {"discard": n} other cards from the hand, {"return": n,
+## A tactic's extra `cost`: {"discard": n} other cards from the hand (of kind `what`, if
+## given), {"return": n,
 ## "what": kind} hand cards shuffled into the deck, {"energy": n} Energy discarded from
 ## one of the player's creatures.
 func can_pay_cost(p: int, c: Card) -> bool:
@@ -400,9 +438,10 @@ func can_pay_cost(p: int, c: Card) -> bool:
 	if cost.is_empty():
 		return true
 	var others: Array = g.P[p].hand.filter(func(h: Card) -> bool: return h != c)
-	if int(cost.get("discard", 0)) > others.size():
-		return false
 	var what: String = cost.get("what", "any")
+	# {"discard": n, "what": kind}: only cards of that kind can be discarded.
+	if int(cost.get("discard", 0)) > others.filter(func(h: Card) -> bool: return DB.matches(h.data, what)).size():
+		return false
 	if int(cost.get("return", 0)) > others.filter(func(h: Card) -> bool: return DB.matches(h.data, what)).size():
 		return false
 	var en := int(cost.get("energy", 0))

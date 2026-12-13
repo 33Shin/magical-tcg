@@ -14,7 +14,7 @@ func _initialize() -> void:
 	var ls := LoadingScreen.open(self)
 	await ls.shown
 	await process_frame
-	ls.art_rect.texture = UiKit.art(DB.by_name("Dreamreef Anchorite"))
+	ls.art_rect.texture = UiKit.art(DB.card("cor-109"))
 	ls.set_tip(LoadingScreen.TIPS[0])
 	ls.set_process(false)
 	for p: float in at:

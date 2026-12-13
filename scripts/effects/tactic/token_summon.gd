@@ -14,11 +14,11 @@ func run(g: Game, p: int, c: Card, _target: Card) -> void:
 	var d: Dictionary = c.data
 	var hp := int(d.get("hp", 10))
 	var unit := {
-		"name": d.name, "type": "unit", "elem": d.elem, "stage": 0, "hp": hp, "retreat": 0,
-		"weak": "", "resist": "", "attacks": [], "prize": 0, "token": true, "was": d.name,
+		"id": d.id, "name": d.name, "type": "unit", "elem": d.elem, "stage": 0, "hp": hp, "retreat": 0,
+		"weak": "", "resist": "", "attacks": [], "prize": 0, "token": true, "was": d.id,
 		"text": d.get("text", ""),
 	}
-	c.become(unit, g.faces[d.name])
+	c.become(unit, g.faces[d.id])
 	c.max_hp = hp
 	c.hp = hp
 	c.marks = {}

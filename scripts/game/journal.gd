@@ -34,7 +34,7 @@ func note(msg: String, a: Variant = null, b: Variant = null) -> void:
 		for piece: Array in said:
 			if piece[1] == "card" and about.size() < 2:
 				var live := _card_named(piece[0])
-				var d := DB.by_name(piece[0])
+				var d := DB.card(DB.id_of_name(piece[0]))
 				if live != null:
 					about.append(live)
 				elif not d.is_empty():
@@ -66,7 +66,7 @@ func _log_marked(text: String) -> Array:
 	if _log_names.is_empty():
 		var seen := {}
 		for d: Dictionary in DB.CARDS:
-			for n: String in [String(d.name), DB.species(d.name)]:
+			for n: String in [String(d.name), DB.species_of(d)]:
 				if not seen.has(n):
 					seen[n] = "card"
 			for atk: Dictionary in d.get("attacks", []):
@@ -138,16 +138,16 @@ func log_hurt(c: Card) -> void:
 ## opponent's back), "#heads", "#tails".
 func _log_card(x: Variant) -> Dictionary:
 	if x is String:
-		return {"name": x, "unit": false, "energy": [], "status": "", "hp": 0, "max_hp": 0}
+		return {"name": x, "id": x, "unit": false, "energy": [], "status": "", "hp": 0, "max_hp": 0}
 	if x is Dictionary:
-		return {"name": String(x.name), "unit": false, "energy": [], "status": "", "hp": 0, "max_hp": 0}
+		return {"name": String(x.name), "id": String(x.get("id", "")), "unit": false, "energy": [], "status": "", "hp": 0, "max_hp": 0}
 	var c: Card = x
 	var unit: bool = c.data.type == "unit" and c.max_hp > 0
 	return {
-		"name": String(c.data.name), "unit": unit,
+		"name": String(c.data.name), "id": String(c.data.id), "unit": unit,
 		"energy": g.rules.energy_pool(c) if unit and not c.attached.is_empty() else [],
 		"status": g.status.status_text(c) if unit else "",
-		"hp": maxi(c.hp, 0), "max_hp": c.max_hp, "foil": Foils.key(String(c.data.name), c.finish),
+		"hp": maxi(c.hp, 0), "max_hp": c.max_hp, "foil": Foils.key(String(c.data.id), c.finish),
 	}
 
 
@@ -193,7 +193,7 @@ func save_replay() -> String:
 		names.append(String(d.name).validate_filename().replace(" ", "_").substr(0, 28))
 	var path := "%s/%s_%s_vs_%s.json" % [REPLAY_DIR, g.replay_stamp, names[0], names[1]]
 	var data := {
-		"game": "Aetherfall", "format": 1, "started": g.replay_stamp, "seed": str(g.replay_seed),
+		"game": "Aetherfall", "format": 2, "started": g.replay_stamp, "seed": str(g.replay_seed),
 		"online": g.online, "battleground": g.ground_id, "first_player": g.first_p,
 		"players": [{"who": "you", "deck": g.replay_decks[0]}, {"who": "opponent", "deck": g.replay_decks[1]}],
 		"turns": g.P[0].turns + g.P[1].turns if g.P.size() == 2 else 0,
@@ -209,9 +209,9 @@ func save_replay() -> String:
 	return ProjectSettings.globalize_path(path)
 
 
-## A deck as a replay keeps it: its name, and how many of each card.
+## A deck as a replay keeps it: its name, and how many of each card (by id).
 func replay_deck(deck: Dictionary) -> Dictionary:
 	var counts := {}
 	for c: Dictionary in deck.cards:
-		counts[c.name] = int(counts.get(c.name, 0)) + 1
+		counts[c.id] = int(counts.get(c.id, 0)) + 1
 	return {"name": String(deck.name), "cards": counts}

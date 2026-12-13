@@ -1,0 +1,703 @@
+[
+ {
+  "id": "din-001",
+  "name": "Coalback Pup • Lv. 12",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Reckless Lunge",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "flip_fail"
+     }
+    ],
+    "text": "Flip a coin. If tails, this attack does nothing."
+   },
+   {
+    "name": "Cast a Coal",
+    "cost": [
+     "ember",
+     "any"
+    ],
+    "dmg": 30,
+    "extra_cost": {
+     "energy": 1,
+     "elem": "ember"
+    },
+    "text": "Discard an Ember Crystal bound to Coalback Pup or this attack does nothing."
+   }
+  ],
+  "text": "It carries the village forge on its back. The brass lantern at its collar stays lit even in rain.",
+  "art": "din/coalback_pup_lv_12"
+ },
+ {
+  "id": "din-002",
+  "name": "Slagmaw Hound • Lv. 35",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 2,
+  "evolves": "cor-007",
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Topple the Standard",
+    "cost": [
+     "ember",
+     "ember",
+     "any"
+    ],
+    "dmg": 50,
+    "fx": [
+     {
+      "op": "recoil",
+      "n": 20
+     }
+    ],
+    "text": "Slagmaw Hound does 20 damage to itself."
+   }
+  ],
+  "text": "It carries the village forge on its back. The brass lantern at its collar stays lit even in rain.",
+  "art": "din/slagmaw_hound_lv_35"
+ },
+ {
+  "id": "din-003",
+  "name": "Crucible Imp • Lv. 18",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Furnace Gauntlet",
+    "cost": [
+     "ember"
+    ],
+    "dmg": 20,
+    "text": ""
+   },
+   {
+    "name": "Sootfall",
+    "cost": [
+     "ember",
+     "ember"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Poisoned."
+   }
+  ],
+  "text": "Glassblowers trade scraps of ruby glass for a puff of its white-hot breath.",
+  "art": "din/crucible_imp_lv_18"
+ },
+ {
+  "id": "din-004",
+  "name": "Kiln Newt • Lv. 12",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Wardhound’s Warning",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "brace",
+      "n": 10,
+      "from": "defender"
+     }
+    ],
+    "text": "During your opponent's next turn, any damage done by attacks from the opposing Vanguard is reduced by 10 (before applying Weakness and Resistance)."
+   },
+   {
+    "name": "Cinderlash",
+    "cost": [
+     "ember",
+     "ember"
+    ],
+    "dmg": 30,
+    "text": ""
+   }
+  ],
+  "text": "The first kiln was built around a sleeping egg. Its descendants still answer the potters’ bells.",
+  "art": "din/kiln_newt_lv_12"
+ },
+ {
+  "id": "din-005",
+  "name": "Hearthwick Fox • Lv. 13",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Will-o'-Wick",
+    "cost": [
+     "ember",
+     "ember"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "pull",
+      "before": true,
+      "may": true
+     }
+    ],
+    "text": "Before doing damage, you may switch the opposing Vanguard with 1 of your opponent's Reserve creatures."
+   }
+  ],
+  "text": "Each flame it tends marks a promise still kept by a household.",
+  "art": "din/hearthwick_fox_lv_13"
+ },
+ {
+  "id": "din-006",
+  "name": "Candlehoof Foal • Lv. 8",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 0,
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Shatterstep",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Festival Sparks",
+    "cost": [
+     "ember"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "discard_self",
+      "n": 1,
+      "flip": "tails"
+     }
+    ],
+    "text": "Flip a coin. If tails, discard 1 crystal bound to Candlehoof Foal."
+   }
+  ],
+  "text": "Its hoofprints burn just long enough for a lost rider to follow them home.",
+  "art": "din/candlehoof_foal_lv_8"
+ },
+ {
+  "id": "din-007",
+  "name": "Pyrecrest Courser • Lv. 30",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 0,
+  "evolves": "cor-010",
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Pyre Gallop",
+    "cost": [
+     "ember"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "discard_for_damage",
+      "elem": "ember",
+      "max": 2,
+      "each": 20
+     }
+    ],
+    "text": "You may discard up to 2 Ember Crystals bound to Pyrecrest Courser. If you do, this attack does 20 more damage for each Ember Crystal you discarded."
+   },
+   {
+    "name": "Courser's Kick",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "switch_foe"
+     }
+    ],
+    "text": "Your opponent switches the opposing Vanguard with 1 of their Reserve creatures."
+   }
+  ],
+  "text": "Its hoofprints burn just long enough for a lost rider to follow them home.",
+  "art": "din/pyrecrest_courser_lv_30"
+ },
+ {
+  "id": "din-008",
+  "name": "Crucible Imp • Lv. 27",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 60,
+  "retreat": 2,
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Feed the Crucible",
+    "cost": [
+     "ember"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "discard_for_damage",
+      "elem": "ember",
+      "from": "all",
+      "max": 99,
+      "each": 10
+     }
+    ],
+    "text": "When you use this attack, you may discard any number of Ember Crystals bound to your creatures in play. This attack does 10 damage plus 10 more damage for each Ember Crystal you discarded in this way."
+   },
+   {
+    "name": "Molten Gauntlet",
+    "cost": [
+     "ember",
+     "ember",
+     "any"
+    ],
+    "dmg": 40,
+    "text": ""
+   }
+  ],
+  "text": "Glassblowers trade scraps of ruby glass for a puff of its white-hot breath.",
+  "art": "din/crucible_imp_lv_27"
+ },
+ {
+  "id": "din-009",
+  "name": "Kiln Newt • Lv. 9",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "tide",
+  "resist": "",
+  "ability": {
+   "name": "Gather the Coals",
+   "kind": "active",
+   "op": "move_energy",
+   "elem": "ember",
+   "to": "self",
+   "text": "Once during your turn (before your attack), you may take 1 Ember Crystal bound to 1 of your other creatures and bind it to Kiln Newt. This ability can't be used if Kiln Newt is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Ember Tail",
+    "cost": [
+     "ember"
+    ],
+    "dmg": 20,
+    "text": ""
+   }
+  ],
+  "text": "The first kiln was built around a sleeping egg. Its descendants still answer the potters’ bells.",
+  "art": "din/kiln_newt_lv_9"
+ },
+ {
+  "id": "din-010",
+  "name": "Dark Cindercrest Drake • Lv. 23",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 1,
+  "hp": 50,
+  "retreat": 2,
+  "evolves": "cor-001",
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Cinder Lash",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   },
+   {
+    "name": "Kiln Shot",
+    "cost": [
+     "ember",
+     "ember",
+     "ember"
+    ],
+    "dmg": 70,
+    "fx": [
+     {
+      "op": "only_if_energy",
+      "elem": "ember"
+     },
+     {
+      "op": "either",
+      "heads": [
+       {
+        "op": "discard_self",
+        "n": 1,
+        "elem": "ember"
+       }
+      ],
+      "tails": [
+       {
+        "op": "fail"
+       }
+      ]
+     }
+    ],
+    "text": "Use this attack only if there are any Ember Crystals bound to Dark Cindercrest Drake. Flip a coin. If heads, discard 1 of those crystals. If tails, this attack does nothing (not even damage)."
+   }
+  ],
+  "text": "Fed on black coal, its tail-flame burns without light.",
+  "art": "din/dark_cindercrest_drake_lv_23"
+ },
+ {
+  "id": "din-011",
+  "name": "Dark Crownfire Wyrm • Lv. 38",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 2,
+  "hp": 80,
+  "retreat": 3,
+  "evolves": "din-010",
+  "weak": "tide",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Talon Flick",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Volley of the Black Kiln",
+    "cost": [
+     "ember",
+     "ember"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": "attached",
+      "elem": "ember",
+      "each": 50,
+      "discard": true
+     }
+    ],
+    "text": "Flip a number of coins equal to the number of Ember Crystals bound to Dark Crownfire Wyrm. This attack does 50 damage times the number of heads. Discard a number of Ember Crystals bound to Dark Crownfire Wyrm equal to the number of heads."
+   }
+  ],
+  "text": "The kiln it was hatched in had its bells cut down. It answers no potter now.",
+  "art": "din/dark_crownfire_wyrm_lv_38"
+ },
+ {
+  "id": "din-012",
+  "name": "Candlehoof Foal • Lv. 15",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Cast a Coal",
+    "cost": [
+     "ember",
+     "any"
+    ],
+    "dmg": 30,
+    "extra_cost": {
+     "energy": 1,
+     "elem": "ember"
+    },
+    "text": "Discard 1 Ember Crystal bound to Candlehoof Foal in order to use this attack."
+   }
+  ],
+  "text": "Its hoofprints burn just long enough for a lost rider to follow them home.",
+  "art": "din/candlehoof_foal_lv_15"
+ },
+ {
+  "id": "din-013",
+  "name": "Dark Pyrecrest Courser • Lv. 24",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 0,
+  "evolves": "cor-010",
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Hind Hoof",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   },
+   {
+    "name": "Pillar of the Pyre",
+    "cost": [
+     "ember",
+     "ember"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "discard_for_damage",
+      "elem": "ember",
+      "max": 1,
+      "each": 10,
+      "to": "bench"
+     }
+    ],
+    "text": "You may discard 1 Ember Crystal bound to Dark Pyrecrest Courser when you use this attack. If you do and if your opponent has any Reserve creatures, choose 1 of them and this attack does 10 damage to it. (Don't apply Weakness and Resistance for Reserve creatures.)"
+   }
+  ],
+  "text": "It gallops the old toll roads at night, trailing a pyre the wind cannot put out.",
+  "art": "din/dark_pyrecrest_courser_lv_24"
+ },
+ {
+  "id": "din-014",
+  "name": "Dark Ember Prism Familiar • Lv. 23",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 1,
+  "hp": 50,
+  "retreat": 1,
+  "evolves": "cor-170",
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Reckon the Scars",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "per_damage",
+      "n": 10
+     }
+    ],
+    "text": "Does 10 damage plus 10 more damage for each damage counter on Dark Ember Prism Familiar."
+   },
+   {
+    "name": "Toy with the Flame",
+    "cost": [
+     "ember",
+     "ember"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "only_if_energy",
+      "elem": "ember"
+     },
+     {
+      "op": "either",
+      "heads": [
+       {
+        "op": "plus",
+        "n": 20
+       },
+       {
+        "op": "discard_self",
+        "n": 1,
+        "elem": "ember"
+       }
+      ]
+     }
+    ],
+    "text": "Use this attack only if there are any Ember Crystals bound to Dark Ember Prism Familiar. Flip a coin. If heads, discard 1 of those crystals and this attack does 30 damage plus 20 more damage; if tails, this attack does 30 damage."
+   }
+  ],
+  "text": "It warms only those who carry a black lantern.",
+  "art": "din/dark_ember_prism_familiar_lv_23"
+ },
+ {
+  "id": "din-015",
+  "name": "Dark Ninewick Vixen • Lv. 28",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 0,
+  "evolves": "cor-004",
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Riddle of the Vixen",
+    "cost": [
+     "ember"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "skip_draw"
+     }
+    ],
+    "text": "Your opponent flips a coin. If tails, your opponent doesn't draw a card at the beginning of their next turn."
+   },
+   {
+    "name": "Nine Wicks Ablaze",
+    "cost": [
+     "ember",
+     "ember",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 9,
+      "each": 10
+     }
+    ],
+    "text": "Flip 9 coins. This attack does 10 damage times the number of heads."
+   }
+  ],
+  "text": "Nine wicks, nine riddles, and never a household promise kept.",
+  "art": "din/dark_ninewick_vixen_lv_28"
+ },
+ {
+  "id": "din-016",
+  "name": "Coalback Pup • Lv. 16",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "tide",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Fetch from the Market",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "fetch",
+      "what": "tactic",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, search your deck for a Tactic, reveal it, and put it into your hand. Shuffle your deck afterwards."
+   },
+   {
+    "name": "Cast a Coal",
+    "cost": [
+     "ember",
+     "any"
+    ],
+    "dmg": 30,
+    "extra_cost": {
+     "energy": 1,
+     "elem": "ember"
+    },
+    "text": "Discard 1 Ember Crystal bound to Coalback Pup in order to use this attack."
+   }
+  ],
+  "text": "It carries the village forge on its back. The brass lantern at its collar stays lit even in rain.",
+  "art": "din/coalback_pup_lv_16"
+ },
+ {
+  "id": "din-017",
+  "name": "Crown of Ash Phoenix Prime • Lv. 40",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 80,
+  "retreat": 1,
+  "weak": "",
+  "resist": "neutral",
+  "prize": 2,
+  "attacks": [
+   {
+    "name": "Parch the Wells",
+    "cost": [
+     "ember",
+     "ember"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "discard_foe",
+      "who": "choose",
+      "n": "until",
+      "elem": "tide"
+     }
+    ],
+    "text": "Choose 1 of your opponent's creatures and flip a coin until you get tails. For each heads, discard 1 Tide Crystal bound to that creature, if any."
+   },
+   {
+    "name": "Wing of Ash",
+    "cost": [
+     "ember",
+     "ember",
+     "ember",
+     "any"
+    ],
+    "dmg": 50,
+    "text": ""
+   }
+  ],
+  "text": "Its crown outlasts each fiery passing, waiting in the ashes for another brow.",
+  "art": "din/crown_of_ash_phoenix_prime_lv_40"
+ }
+]

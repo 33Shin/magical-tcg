@@ -278,7 +278,7 @@ func bake_faces(report := Callable()) -> void:
 			var dir := a.trim_prefix("--faces=")
 			DirAccess.make_dir_recursive_absolute(dir)
 			for k: String in g.faces:
-				(g.faces[k] as Texture2D).get_image().save_png(dir.path_join(DB.slug(k) + ".png"))
+				(g.faces[k] as Texture2D).get_image().save_png(dir.path_join(DB.slug(DB.card(k).get("name", k)) + ".png"))
 	if bvp != null:
 		g.back_tex = _bake(bvp)
 		_kept_back = g.back_tex
@@ -293,7 +293,7 @@ func _draw_faces(report: Callable, still: Callable) -> bool:
 	var next := 0
 	var done := 0
 	var frame := 0
-	# Faces set up but not yet read: [name, viewport, the frame it was set up in].
+	# Faces set up but not yet read: [card id, viewport, the frame it was set up in].
 	var drawing: Array = []
 	while done < n:
 		var t0 := Time.get_ticks_usec()
@@ -302,7 +302,7 @@ func _draw_faces(report: Callable, still: Callable) -> bool:
 			next += 1
 			var vp := CardFace.build(d)
 			g.add_child(vp)
-			drawing.append([d.name, vp, frame])
+			drawing.append([d.id, vp, frame])
 		await RenderingServer.frame_post_draw
 		frame += 1
 		var ok: bool = not still.is_valid() or still.call()
@@ -343,7 +343,7 @@ func relocalize_faces() -> void:
 		if c.data.type == "unit" and not c.data.get("token", false) and (c.zone == "active" or c.zone == "bench"):
 			reface(c)
 		elif g.faces.has(c.data.name):
-			c.set_face(g.faces[c.data.name])
+			c.set_face(g.faces[c.data.id])
 	if LoadingScreen.is_up():
 		await LoadingScreen.close()
 
@@ -736,7 +736,7 @@ func _send(c: Card, pos: Vector3, s: float, dur: float, skip: Card) -> void:
 func tile(x: Variant, on := true, tag := "") -> Dictionary:
 	var d: Dictionary = (x as Card).data if x is Card else x
 	var finish: String = (x as Card).finish if x is Card else String(d.get("foil", ""))
-	var it := {"tex": g.faces[d.name], "on": on, "tag": tag, "foil": Foils.key(d.name, finish)}
+	var it := {"tex": g.faces[d.id], "on": on, "tag": tag, "foil": Foils.key(d.id, finish)}
 	if x is Card:
 		it.card = x
 	return it
@@ -746,8 +746,8 @@ func tile(x: Variant, on := true, tag := "") -> Dictionary:
 ## tactic played as a creature) its own printed data and picture back.
 func printed(c: Card) -> void:
 	if c.data.has("was"):
-		var d := DB.by_name(c.data.was)
-		c.become(d, g.faces[d.name])
+		var d := DB.card(c.data.was)
+		c.become(d, g.faces[d.id])
 		# The card has left play: a creature goes back to its own printed HP, not the
 		# HP of whatever it had turned into.
 		if d.type == "unit":
@@ -779,11 +779,11 @@ func reface(c: Card) -> void:
 	if c == null or c.data.type != "unit" or c.data.get("token", false):
 		return
 	var d := _shown(c)
-	var key := JSON.stringify([d.name, d.elem, d.weak, d.resist, d.get("attacks", []).map(func(k: Dictionary) -> int: return int(k.dmg))])
-	var plain: Dictionary = DB.by_name(d.name)
+	var key := JSON.stringify([d.id, d.elem, d.weak, d.resist, d.get("attacks", []).map(func(k: Dictionary) -> int: return int(k.dmg))])
+	var plain: Dictionary = DB.card(d.id)
 	if not g.alt_faces.has(key):
-		if not plain.is_empty() and key == JSON.stringify([plain.name, plain.elem, DB.weak_of(plain), DB.resist_of(plain), plain.get("attacks", []).map(func(k: Dictionary) -> int: return int(k.dmg))]):
-			g.alt_faces[key] = g.faces[d.name]
+		if not plain.is_empty() and key == JSON.stringify([plain.id, plain.elem, DB.weak_of(plain), DB.resist_of(plain), plain.get("attacks", []).map(func(k: Dictionary) -> int: return int(k.dmg))]):
+			g.alt_faces[key] = g.faces[d.id]
 		else:
 			var vp := CardFace.build(d)
 			g.add_child(vp)
@@ -794,5 +794,5 @@ func reface(c: Card) -> void:
 				g.alt_faces[key] = _bake(vp)
 			vp.queue_free()
 	# Only if it is still in play and still looks like that.
-	if is_instance_valid(c) and (c.zone == "active" or c.zone == "bench") and c.data.name == d.name and _shown(c).hash() == d.hash():
+	if is_instance_valid(c) and (c.zone == "active" or c.zone == "bench") and c.data.id == d.id and _shown(c).hash() == d.hash():
 		c.set_face(g.alt_faces[key])

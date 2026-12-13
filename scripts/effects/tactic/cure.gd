@@ -16,6 +16,11 @@ func run(g: Game, _p: int, c: Card, target: Card) -> void:
 	g.fx.number(target.position + Vector3(0, 0.6, 0), I18n.t("Cured"), col.lightened(0.3))
 
 
+## AI: a curing Crystal goes where there is something to cure.
+func ai_bind(g: Game, _e: Card, u: Card) -> float:
+	return 1.0 if not g.status.status_list(u).is_empty() else 0.0
+
+
 func ai_target(g: Game, p: int, _c: Card, opts: Array) -> Card:
 	var a: Card = g.P[p].active
 	return a if opts.has(a) else opts[0]

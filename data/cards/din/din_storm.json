@@ -1,0 +1,660 @@
+[
+ {
+  "id": "din-085",
+  "name": "Stormruff Sentinel • Lv. 33",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 1,
+  "evolves": "cor-083",
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Lanternflash Lunge",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "flip_bonus",
+      "n": 20
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 10 damage plus 20 more damage."
+   },
+   {
+    "name": "Empty the Stormvault",
+    "cost": [
+     "storm",
+     "storm",
+     "storm"
+    ],
+    "dmg": 60,
+    "fx": [
+     {
+      "op": "discard_self",
+      "n": 99
+     }
+    ],
+    "text": "Discard all crystals bound to Stormruff Sentinel."
+   }
+  ],
+  "text": "Couriers follow the blue sparks caught in its whiskers when fog hides the road.",
+  "art": "din/stormruff_sentinel_lv_33"
+ },
+ {
+  "id": "din-086",
+  "name": "Tesla Lynx Kit • Lv. 30",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 2,
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Lanternbolt",
+    "cost": [
+     "storm",
+     "storm",
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
+   }
+  ],
+  "text": "Gold fittings on its harness draw stray lightning away from the bell tower.",
+  "art": "din/tesla_lynx_kit_lv_30"
+ },
+ {
+  "id": "din-087",
+  "name": "Orrery Swarm • Lv. 30",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 1,
+  "evolves": "cor-092",
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Orrery Pulse",
+    "cost": [
+     "storm",
+     "storm",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 20,
+      "who": "any"
+     },
+     {
+      "op": "discard_foe",
+      "n": 1,
+      "target": true,
+      "flip": "heads"
+     }
+    ],
+    "text": "Does 20 damage to 1 of your opponent's creatures. Don't apply Weakness or Resistance. Then, flip a coin. If heads, discard 1 crystal bound to that creature."
+   }
+  ],
+  "text": "When the observatory clock loses a minute, the motes gather to put it back.",
+  "art": "din/orrery_swarm_lv_30"
+ },
+ {
+  "id": "din-088",
+  "name": "Spark Kit • Lv. 5",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 30,
+  "retreat": 0,
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Lanternbolt",
+    "cost": [
+     "storm"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
+   },
+   {
+    "name": "Quicksilver Step",
+    "cost": [
+     "storm",
+     "storm"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "veil",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, during your opponent's next turn, prevent all effects of attacks, including damage, done to Spark Kit."
+   }
+  ],
+  "text": "Couriers follow the blue sparks caught in its whiskers when fog hides the road.",
+  "art": "din/spark_kit_lv_5"
+ },
+ {
+  "id": "din-089",
+  "name": "Stormruff Sentinel • Lv. 32",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 1,
+  "evolves": "cor-083",
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Broken Stormglass",
+    "cost": [
+     "storm",
+     "storm"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 10,
+      "who": "any",
+      "per": "tide"
+     }
+    ],
+    "text": "Choose 1 of your opponent's creatures. This attack does 10 damage to that creature times the number of Tide Crystals bound to it. Don't apply Weakness or Resistance."
+   },
+   {
+    "name": "Stormstep Kick",
+    "cost": [
+     "storm",
+     "storm",
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
+   }
+  ],
+  "text": "Couriers follow the blue sparks caught in its whiskers when fog hides the road.",
+  "art": "din/stormruff_sentinel_lv_32"
+ },
+ {
+  "id": "din-090",
+  "name": "Lodestone Mote • Lv. 14",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "",
+  "ability": {
+   "name": "Draw the Lodestone",
+   "kind": "active",
+   "op": "call",
+   "card": "Lodestone Mote",
+   "flip": true,
+   "text": "Once during your turn (before your attack), you may flip a coin. If heads, search your deck for a Base creature named Lodestone Mote and put it into your Reserve. Shuffle your deck afterwards. This ability can't be used if your Reserve is full or if Lodestone Mote is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Lodestone Lance",
+    "cost": [
+     "storm"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 10,
+      "who": "any"
+     }
+    ],
+    "text": "Does 10 damage to 1 of your opponent's creatures. Don't apply Weakness or Resistance."
+   }
+  ],
+  "text": "When the observatory clock loses a minute, the motes gather to put it back.",
+  "art": "din/lodestone_mote_lv_14"
+ },
+ {
+  "id": "din-091",
+  "name": "Sparkglass Bead • Lv. 8",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 30,
+  "retreat": 0,
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Lanternbolt",
+    "cost": [
+     "storm"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
+   },
+   {
+    "name": "Bead-String Spark",
+    "cost": [
+     "storm",
+     "storm"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "per_named",
+      "n": 10,
+      "name": "Sparkglass Bead",
+      "who": "all"
+     }
+    ],
+    "text": "This attack does 10 more damage for each Sparkglass Bead in play."
+   }
+  ],
+  "text": "The storm abbey hangs its censers on silk; an iron chain would ring the bells too soon.",
+  "art": "din/sparkglass_bead_lv_8"
+ },
+ {
+  "id": "din-092",
+  "name": "Lodestone Mote • Lv. 12",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Gatehouse Rush",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   },
+   {
+    "name": "Lodestone Chorus",
+    "cost": [
+     "storm",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "per_named",
+      "n": 10,
+      "where": "bench",
+      "name": [
+       "Lodestone Mote",
+       "Orrery Swarm",
+       "Dark Orrery Swarm"
+      ]
+     }
+    ],
+    "text": "Does 10 damage plus 10 more damage for each Lodestone Mote, Orrery Swarm, and Dark Orrery Swarm in your Reserve."
+   }
+  ],
+  "text": "When the observatory clock loses a minute, the motes gather to put it back.",
+  "art": "din/lodestone_mote_lv_12"
+ },
+ {
+  "id": "din-093",
+  "name": "Dark Orrery Swarm • Lv. 26",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 2,
+  "evolves": "cor-092",
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Resonant Fracture",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "pierce"
+     }
+    ],
+    "text": "Don't apply Weakness and Resistance for this attack. (Any other effects that would happen after applying Weakness and Resistance still happen.)"
+   },
+   {
+    "name": "Lines of the Orrery",
+    "cost": [
+     "storm",
+     "storm"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "move_foe_energy",
+      "from": "active"
+     }
+    ],
+    "text": "If the opposing Vanguard has any basic Crystals bound to it, choose 1 of them. If your opponent has any Reserve creatures, choose 1 of them and bind that crystal to it."
+   }
+  ],
+  "text": "Its orrery spins backward, pulling crystals from one rival to another.",
+  "art": "din/dark_orrery_swarm_lv_26"
+ },
+ {
+  "id": "din-094",
+  "name": "Sparkglass Bead • Lv. 13",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Rolling Bead",
+    "cost": [
+     "storm"
+    ],
+    "dmg": 20,
+    "text": ""
+   }
+  ],
+  "text": "The storm abbey hangs its censers on silk; an iron chain would ring the bells too soon.",
+  "art": "din/sparkglass_bead_lv_13"
+ },
+ {
+  "id": "din-095",
+  "name": "Dark Thunder Censer • Lv. 24",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "cor-096",
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Rolling Ram",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Scatter the Censer Sparks",
+    "cost": [
+     "storm",
+     "storm"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "spread_energy"
+     }
+    ],
+    "text": "Take all crystals bound to Dark Thunder Censer and bind them to your Reserve creatures (in any way you choose). If you have no Reserve creatures, discard all crystals bound to Dark Thunder Censer."
+   }
+  ],
+  "text": "When it bursts, it scatters its sparks to every Dark ally in reach.",
+  "art": "din/dark_thunder_censer_lv_24"
+ },
+ {
+  "id": "din-096",
+  "name": "Dark Storm Prism Familiar • Lv. 23",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 1,
+  "hp": 50,
+  "retreat": 1,
+  "evolves": "cor-170",
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Blinding Arc",
+    "cost": [
+     "storm"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "blind"
+     }
+    ],
+    "text": "If the opposing Vanguard tries to attack during your opponent's next turn, your opponent flips a coin. If tails, that attack does nothing."
+   },
+   {
+    "name": "Prism Thunderclap",
+    "cost": [
+     "storm",
+     "storm",
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "either",
+      "heads": [
+       {
+        "op": "status",
+        "s": "paralyzed"
+       }
+      ],
+      "tails": [
+       {
+        "op": "recoil",
+        "n": 10
+       }
+      ]
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed. If tails, Dark Storm Prism Familiar does 10 damage to itself."
+   }
+  ],
+  "text": "Its flash blinds the eye that would judge it.",
+  "art": "din/dark_storm_prism_familiar_lv_23"
+ },
+ {
+  "id": "din-097",
+  "name": "Dark Stormruff Sentinel • Lv. 31",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 1,
+  "evolves": "cor-083",
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Ambush of Thunder",
+    "cost": [
+     "storm",
+     "storm",
+     "storm"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "either",
+      "heads": [
+       {
+        "op": "either",
+        "heads": [
+         {
+          "op": "bench",
+          "n": 20
+         }
+        ],
+        "tails": [
+         {
+          "op": "bench",
+          "n": 10
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "text": "Flip a coin. If heads, flip another coin. If the second coin is heads, this attack does 20 damage to each of your opponent's Reserve creatures. If the second coin is tails, this attack does 10 damage to each of your opponent's Reserve creatures. (Don't apply Weakness and Resistance for Reserve creatures.)"
+   }
+  ],
+  "text": "It hides its storm in a sealed jar until the second coin falls.",
+  "art": "din/dark_stormruff_sentinel_lv_31"
+ },
+ {
+  "id": "din-098",
+  "name": "Anvilcloud Roc Prime • Lv. 28",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 2,
+  "weak": "",
+  "resist": "neutral",
+  "prize": 2,
+  "attacks": [
+   {
+    "name": "Wild Anvil Strike",
+    "cost": [
+     "storm",
+     "storm",
+     "storm"
+    ],
+    "dmg": 50,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 30,
+      "who": "own",
+      "flip": "tails"
+     }
+    ],
+    "text": "Flip a coin. If tails, this attack does 30 damage to 1 of your creatures. (Don't apply Weakness and Resistance.)"
+   },
+   {
+    "name": "Anvil Crash",
+    "cost": [
+     "storm",
+     "storm",
+     "any",
+     "any"
+    ],
+    "dmg": 50,
+    "fx": [
+     {
+      "op": "either",
+      "heads": [
+       {
+        "op": "plus",
+        "n": 20
+       }
+      ],
+      "tails": [
+       {
+        "op": "recoil",
+        "n": 20
+       }
+      ]
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 20 more damage. If tails, Anvilcloud Roc Prime does 20 damage to itself."
+   }
+  ],
+  "text": "Lightning runs from its gold pauldrons into the lanterns hung beneath its wings.",
+  "art": "din/anvilcloud_roc_prime_lv_28"
+ },
+ {
+  "id": "din-099",
+  "name": "Spark Kit • Lv. 13",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Kindle the Spark",
+    "cost": [
+     "storm"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "attach_from_deck",
+      "elem": "storm",
+      "to": "self"
+     }
+    ],
+    "text": "Search your deck for a Storm Crystal and bind it to Spark Kit. Shuffle your deck afterward."
+   },
+   {
+    "name": "Empty the Stormvault",
+    "cost": [
+     "storm",
+     "storm",
+     "storm"
+    ],
+    "dmg": 50,
+    "extra_cost": {
+     "energy": "all"
+    },
+    "text": "Discard all crystals bound to Spark Kit in order to use this attack."
+   }
+  ],
+  "text": "Couriers follow the blue sparks caught in its whiskers when fog hides the road.",
+  "art": "din/spark_kit_lv_13"
+ }
+]

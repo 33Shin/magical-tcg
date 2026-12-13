@@ -25,7 +25,7 @@ func use(g: Game, c: Card, _ab: Dictionary, target: Card) -> void:
 	d.weak = DB.weak_of(c.data)
 	d.resist = DB.resist_of(c.data)
 	d.elem = target.data.elem
-	d.was = c.data.get("was", c.data.name)
+	d.was = c.data.get("was", c.data.id)
 	c.data = d
 	g.table.reface(c)
 	var col: Color = DB.col(d.elem)

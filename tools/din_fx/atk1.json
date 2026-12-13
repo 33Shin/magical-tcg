@@ -1,0 +1,337 @@
+{
+ "005|Will-o'-Wick": [
+  {
+   "op": "pull",
+   "before": true,
+   "may": true
+  }
+ ],
+ "007|Pyre Gallop": [
+  {
+   "op": "discard_for_damage",
+   "elem": "ember",
+   "max": 2,
+   "each": 20
+  }
+ ],
+ "008|Feed the Crucible": [
+  {
+   "op": "discard_for_damage",
+   "elem": "ember",
+   "from": "all",
+   "max": 99,
+   "each": 10
+  }
+ ],
+ "011|Volley of the Black Kiln": [
+  {
+   "op": "flip_times",
+   "n": "attached",
+   "elem": "ember",
+   "each": 50,
+   "discard": true
+  }
+ ],
+ "013|Pillar of the Pyre": [
+  {
+   "op": "discard_for_damage",
+   "elem": "ember",
+   "max": 1,
+   "each": 10,
+   "to": "bench"
+  }
+ ],
+ "015|Riddle of the Vixen": [
+  {
+   "op": "skip_draw"
+  }
+ ],
+ "017|Parch the Wells": [
+  {
+   "op": "discard_foe",
+   "who": "choose",
+   "n": "until",
+   "elem": "tide"
+  }
+ ],
+ "026|Briny Hoard": [
+  {
+   "op": "attach_from_deck",
+   "elem": "tide",
+   "n": 3,
+   "to": "self",
+   "flip": "heads"
+  }
+ ],
+ "026|Two-Edged Claws": [
+  {
+   "op": "expose"
+  }
+ ],
+ "027|Wayfinder's Beam": [
+  {
+   "op": "shelter",
+   "elem": "tide"
+  }
+ ],
+ "031|Long Floe Sleep": [
+  {
+   "op": "heal_self",
+   "all": true,
+   "cure": [
+    "poison",
+    "confused",
+    "paralyzed"
+   ]
+  },
+  {
+   "op": "status",
+   "s": "asleep",
+   "who": "self"
+  }
+ ],
+ "033|Quill Depth Charge": [
+  {
+   "op": "extra_energy",
+   "n": 10,
+   "elem": "tide",
+   "max": 2,
+   "to": "bench"
+  }
+ ],
+ "036|Mirrored Shell": [
+  {
+   "op": "reflect"
+  }
+ ],
+ "038|Leap to the Ninth Wave": [
+  {
+   "op": "evolve_from_deck",
+   "names": [
+    "Ninth Wave Kraken Prime",
+    "Dark Ninth Wave Kraken Prime"
+   ]
+  }
+ ],
+ "044|Star-Shower Spin": [
+  {
+   "op": "random_hits",
+   "n": 20,
+   "min": 1,
+   "max": 2,
+   "strip": 1,
+   "flip": "heads"
+  }
+ ],
+ "047|Oracle's Grasp": [
+  {
+   "op": "flip_draw",
+   "n": "attached",
+   "elem": "tide",
+   "each": 2
+  }
+ ],
+ "055|Deathcap Venom": [
+  {
+   "op": "if_status",
+   "s": "poison",
+   "n": 10
+  },
+  {
+   "op": "status",
+   "s": "poison"
+  }
+ ],
+ "062|Strength of the Briar Court": [
+  {
+   "op": "per_named",
+   "n": 10,
+   "where": "bench",
+   "name": [
+    "Blackthorn Briarling",
+    "Rose Briarling",
+    "Blackthorn Cavalier",
+    "Roseguard Duelist",
+    "King of the Thorn March",
+    "Queen of the Rose Gate"
+   ]
+  }
+ ],
+ "064|Cavalier's Lunge": [
+  {
+   "op": "either",
+   "tails": [
+    {
+     "op": "fail"
+    },
+    {
+     "op": "recoil",
+     "n": 20,
+     "always": true
+    }
+   ]
+  }
+ ],
+ "069|Regrow the Goblet": [
+  {
+   "op": "heal_self",
+   "all": true
+  },
+  {
+   "op": "devolve",
+   "who": "self",
+   "all": true,
+   "to": "grave"
+  },
+  {
+   "op": "discard_self",
+   "n": 99
+  }
+ ],
+ "070|Flue Detonation": [
+  {
+   "op": "recoil",
+   "n": 30
+  },
+  {
+   "op": "promote_status",
+   "s": "poison"
+  }
+ ],
+ "072|Basilisk Stare": [
+  {
+   "op": "snipe",
+   "n": 10,
+   "who": "any"
+  },
+  {
+   "op": "hush",
+   "target": true
+  }
+ ],
+ "075|Thorn Markers": [
+  {
+   "op": "foe_markers",
+   "count": 3,
+   "n": 10
+  }
+ ],
+ "076|Thousand-Ring Blight": [
+  {
+   "op": "flip_table",
+   "n": 2,
+   "results": {
+    "0": [
+     {
+      "op": "status",
+      "s": "paralyzed"
+     },
+     {
+      "op": "status",
+      "s": "poison"
+     }
+    ],
+    "1": [
+     {
+      "op": "status",
+      "s": "asleep"
+     },
+     {
+      "op": "status",
+      "s": "poison"
+     }
+    ],
+    "2": [
+     {
+      "op": "status",
+      "s": "confused"
+     },
+     {
+      "op": "status",
+      "s": "poison"
+     }
+    ]
+   }
+  }
+ ],
+ "083|Chorus of Flues": [
+  {
+   "op": "per_named",
+   "n": 20,
+   "who": "all",
+   "name": [
+    "Soot Bladder",
+    "Twin Flue Fiend",
+    "Dark Twin Flue Fiend"
+   ]
+  },
+  {
+   "op": "hit_named",
+   "n": 20,
+   "names": [
+    "Soot Bladder",
+    "Twin Flue Fiend",
+    "Dark Twin Flue Fiend"
+   ]
+  }
+ ],
+ "087|Orrery Pulse": [
+  {
+   "op": "snipe",
+   "n": 20,
+   "who": "any"
+  },
+  {
+   "op": "discard_foe",
+   "n": 1,
+   "target": true,
+   "flip": "heads"
+  }
+ ],
+ "089|Broken Stormglass": [
+  {
+   "op": "snipe",
+   "n": 10,
+   "who": "any",
+   "per": "tide"
+  }
+ ],
+ "092|Lodestone Chorus": [
+  {
+   "op": "per_named",
+   "n": 10,
+   "where": "bench",
+   "name": [
+    "Lodestone Mote",
+    "Orrery Swarm",
+    "Dark Orrery Swarm"
+   ]
+  }
+ ],
+ "093|Lines of the Orrery": [
+  {
+   "op": "move_foe_energy",
+   "from": "active"
+  }
+ ],
+ "095|Scatter the Censer Sparks": [
+  {
+   "op": "spread_energy"
+  }
+ ],
+ "098|Wild Anvil Strike": [
+  {
+   "op": "snipe",
+   "n": 30,
+   "who": "own",
+   "flip": "tails"
+  }
+ ],
+ "099|Kindle the Spark": [
+  {
+   "op": "attach_from_deck",
+   "elem": "storm",
+   "to": "self"
+  }
+ ]
+}

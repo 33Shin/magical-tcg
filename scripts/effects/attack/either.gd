@@ -1,10 +1,14 @@
 extends Effect
 ## Flip one coin: on heads the steps listed in `heads` happen, on tails the steps in
 ## `tails`. Each is a list of attack steps like `fx` itself; either may be left out.
+## With "foe": true the opponent flips the coin.
 
 
 func power(g: Game, x: Dictionary, op: Dictionary) -> void:
-	var heads: bool = await g.choices.flip(x.a, {"effect": x.atk.name, "purpose": GameChoices.purpose_either(op.get("heads", []), op.get("tails", []))})
+	var why := {"effect": x.atk.name, "purpose": GameChoices.purpose_either(op.get("heads", []), op.get("tails", []))}
+	if op.get("foe", false):
+		why["p"] = 1 - int(x.p)
+	var heads: bool = await g.choices.flip(x.a, why)
 	var ops: Array = x.ops
 	ops.append_array(op.get("heads" if heads else "tails", []))
 

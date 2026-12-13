@@ -326,7 +326,7 @@ game's memory could find the opponent's hand. This is meant for games between fr
 
 ## Where this lives in the project
 
-- Cards: `data/cards/*.json`
+- Cards: `data/cards/<expansion>/*.json`
 - Deck lists: `data/decklists.json`, read and edited through `scripts/decks.gd`
 - Recipe for generated decks: `data/decks.json`
 - Effects: one script each in `scripts/effects/`

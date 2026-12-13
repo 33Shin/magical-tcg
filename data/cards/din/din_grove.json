@@ -1,0 +1,1583 @@
+[
+ {
+  "id": "din-049",
+  "name": "Acorn Fawn • Lv. 12",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Gatehouse Rush",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Leaves of Green Glass",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 30,
+    "text": ""
+   }
+  ],
+  "text": "A lantern hangs from each new tine. Foresters date the oldest roads by the rings of light beneath them.",
+  "art": "din/acorn_fawn_lv_12"
+ },
+ {
+  "id": "din-050",
+  "name": "Amberhart Guardian • Lv. 26",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 2,
+  "evolves": "cor-043",
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Taproot Tithe",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "heal_self",
+      "n": 10,
+      "if_dealt": true,
+      "may": true
+     }
+    ],
+    "text": "Unless all damage from this attack is prevented, you may remove one damage counter from Amberhart Guardian."
+   },
+   {
+    "name": "Living Briar Lash",
+    "cost": [
+     "grove",
+     "grove",
+     "any"
+    ],
+    "dmg": 40,
+    "text": ""
+   }
+  ],
+  "text": "A lantern hangs from each new tine. Foresters date the oldest roads by the rings of light beneath them.",
+  "art": "din/amberhart_guardian_lv_26"
+ },
+ {
+  "id": "din-051",
+  "name": "Inkmoth • Lv. 15",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Ink the Sigil Shut",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "seal",
+      "choose": true,
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, choose 1 of the opposing Vanguard's attacks. That creature can't use that attack during your opponent's next turn."
+   },
+   {
+    "name": "Violet Beam",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "confused",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Confused."
+   }
+  ],
+  "text": "Scribes leave their inkwells uncorked for the velvet wings that dust the margins purple.",
+  "art": "din/inkmoth_lv_15"
+ },
+ {
+  "id": "din-052",
+  "name": "Sporelight Mite • Lv. 15",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Copperclaw",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Scatter the Spores",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "call",
+      "names": [
+       "Sporelight Mite"
+      ]
+     }
+    ],
+    "text": "Search your deck for a Base creature named Sporelight Mite and put it into your Reserve. Shuffle your deck afterward. (You can't use this attack if your Reserve is full.)"
+   }
+  ],
+  "text": "The lanterns on its back share one root with every mushroom in the vault.",
+  "art": "din/sporelight_mite_lv_15"
+ },
+ {
+  "id": "din-053",
+  "name": "Mycelium Knight • Lv. 29",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 2,
+  "evolves": "cor-066",
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Blight Spores",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison"
+     }
+    ],
+    "text": "The opposing Vanguard is now Poisoned."
+   },
+   {
+    "name": "Crimson Tithe",
+    "cost": [
+     "grove",
+     "grove",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "drain"
+     }
+    ],
+    "text": "Heal from Mycelium Knight the same amount of damage you did to the opposing Vanguard."
+   }
+  ],
+  "text": "The lanterns on its back share one root with every mushroom in the vault.",
+  "art": "din/mycelium_knight_lv_29"
+ },
+ {
+  "id": "din-054",
+  "name": "Crescent Mantid • Lv. 23",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 60,
+  "retreat": 1,
+  "weak": "ember",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Mantid's Reaping",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "cooldown"
+     }
+    ],
+    "text": "Crescent Mantid can't use this attack during your next turn. (Moving to the Reserve or ascending Crescent Mantid ends this effect.)"
+   }
+  ],
+  "text": "Gardeners hang silver crescents on the hedge to mark the paths it may prune.",
+  "art": "din/crescent_mantid_lv_23"
+ },
+ {
+  "id": "din-055",
+  "name": "Brocade Basilisk • Lv. 30",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 2,
+  "evolves": "cor-053",
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Coil of Silk",
+    "cost": [
+     "grove",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
+   },
+   {
+    "name": "Deathcap Venom",
+    "cost": [
+     "grove",
+     "grove",
+     "grove"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "if_status",
+      "s": "poison",
+      "n": 10
+     },
+     {
+      "op": "status",
+      "s": "poison"
+     }
+    ],
+    "text": "The opposing Vanguard is now Poisoned. If the opposing Vanguard was already Poisoned, this attack does 10 more damage."
+   }
+  ],
+  "text": "Its scales repeat the forbidden pattern on the last empress’s funeral robe.",
+  "art": "din/brocade_basilisk_lv_30"
+ },
+ {
+  "id": "din-056",
+  "name": "Gloamwing Reaver • Lv. 25",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 50,
+  "retreat": 1,
+  "evolves": "cor-061",
+  "weak": "void",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Crimson Tithe",
+    "cost": [
+     "grove",
+     "grove",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "drain"
+     }
+    ],
+    "text": "Heal from Gloamwing Reaver the same amount of damage you did to the opposing Vanguard."
+   },
+   {
+    "name": "Gloam Plunge",
+    "cost": [
+     "grove",
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 60,
+    "fx": [
+     {
+      "op": "flip_recoil",
+      "n": 40
+     }
+    ],
+    "text": "Flip a coin. If tails, Gloamwing Reaver does 40 damage to itself."
+   }
+  ],
+  "text": "Under the bell tower, echoes cling to its wings like drops of rain.",
+  "art": "din/gloamwing_reaver_lv_25"
+ },
+ {
+  "id": "din-057",
+  "name": "Soot Bladder • Lv. 14",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Toxic Incense",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Poisoned."
+   },
+   {
+    "name": "Bewildering Incense",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "confused",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Confused."
+   }
+  ],
+  "text": "Chimney sweeps recognize its hiding place by the sweetness of the smoke.",
+  "art": "din/soot_bladder_lv_14"
+ },
+ {
+  "id": "din-058",
+  "name": "Lantern Chrysalis • Lv. 20",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 2,
+  "evolves": "cor-047",
+  "weak": "ember",
+  "resist": "",
+  "ability": {
+   "name": "Chrysalis Ward",
+   "kind": "passive",
+   "op": "ward_weak",
+   "elem": "grove",
+   "text": "As long as Lantern Chrysalis is in play, ignore Weakness when any of your Grove creatures are damaged. This ability stops working while Lantern Chrysalis is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Lantern Dust",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "confused",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Confused."
+   }
+  ],
+  "text": "Silk spinners leave empty lanterns in the windows; by morning their wicks have woven wings.",
+  "art": "din/lantern_chrysalis_lv_20"
+ },
+ {
+  "id": "din-059",
+  "name": "Briar Grub • Lv. 15",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Quillprick",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Venom Spur",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison"
+     }
+    ],
+    "text": "The opposing Vanguard is now Poisoned."
+   }
+  ],
+  "text": "Pilgrims bind these thorn cases with gold thread. Nothing cuts the thread from the outside.",
+  "art": "din/briar_grub_lv_15"
+ },
+ {
+  "id": "din-060",
+  "name": "Thorn Reliquary • Lv. 20",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 2,
+  "evolves": "cor-050",
+  "weak": "ember",
+  "resist": "",
+  "ability": {
+   "name": "Reliquary Venom",
+   "kind": "passive",
+   "op": "venom",
+   "s": "poison",
+   "text": "If Thorn Reliquary is damaged by an opponent's attack (even if Thorn Reliquary is defeated), the attacking creature is now Poisoned. This ability stops working while Thorn Reliquary is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Roll Through the Hall",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   }
+  ],
+  "text": "Pilgrims bind these thorn cases with gold thread. Nothing cuts the thread from the outside.",
+  "art": "din/thorn_reliquary_lv_20"
+ },
+ {
+  "id": "din-061",
+  "name": "Rose Briarling • Lv. 12",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Flick of the Tail",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "disarm",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard can't attack Rose Briarling during your opponent's next turn. (Moving either creature to the Reserve ends this effect.)"
+   },
+   {
+    "name": "Belladonna Thorn",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Poisoned."
+   }
+  ],
+  "text": "At the western gate the oath is sworn on a thorn that has never drawn blood.",
+  "art": "din/rose_briarling_lv_12"
+ },
+ {
+  "id": "din-062",
+  "name": "Roseguard Duelist • Lv. 22",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 2,
+  "evolves": "cor-055",
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Strength of the Briar Court",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "per_named",
+      "n": 10,
+      "where": "bench",
+      "name": [
+       "Blackthorn Briarling",
+       "Rose Briarling",
+       "Blackthorn Cavalier",
+       "Roseguard Duelist",
+       "King of the Thorn March",
+       "Queen of the Rose Gate"
+      ]
+     }
+    ],
+    "text": "Does 10 more damage for each of your Reserve Blackthorn Briarling, Rose Briarling, Blackthorn Cavalier, Roseguard Duelist, King of the Thorn March, and Queen of the Rose Gate."
+   },
+   {
+    "name": "Silverclaw Flurry",
+    "cost": [
+     "grove",
+     "grove",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 3,
+      "each": 30
+     }
+    ],
+    "text": "Flip 3 coins. This attack does 30 damage times the number of heads."
+   }
+  ],
+  "text": "At the western gate the oath is sworn on a thorn that has never drawn blood.",
+  "art": "din/roseguard_duelist_lv_22"
+ },
+ {
+  "id": "din-063",
+  "name": "Blackthorn Briarling • Lv. 22",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Center the Facet",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "charge",
+      "mult": 2,
+      "name": "Blackthorn Charge"
+     }
+    ],
+    "text": "During your next turn, Blackthorn Briarling's Blackthorn Charge attack's base damage is doubled."
+   },
+   {
+    "name": "Blackthorn Charge",
+    "cost": [
+     "grove",
+     "any"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "flip_fail"
+     }
+    ],
+    "text": "Flip a coin. If tails, this attack does nothing."
+   }
+  ],
+  "text": "The eastern gate opens only to a crown cut fresh from living blackthorn.",
+  "art": "din/blackthorn_briarling_lv_22"
+ },
+ {
+  "id": "din-064",
+  "name": "Blackthorn Cavalier • Lv. 23",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "cor-058",
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Cavalier's Lunge",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 60,
+    "fx": [
+     {
+      "op": "either",
+      "tails": [
+       {
+        "op": "fail"
+       },
+       {
+        "op": "recoil",
+        "n": 20,
+        "always": true
+       }
+      ]
+     }
+    ],
+    "text": "Flip a coin. If tails, this attack does nothing and Blackthorn Cavalier does 20 damage to itself."
+   }
+  ],
+  "text": "The eastern gate opens only to a crown cut fresh from living blackthorn.",
+  "art": "din/blackthorn_cavalier_lv_23"
+ },
+ {
+  "id": "din-065",
+  "name": "Quillwing Enchanter • Lv. 22",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 0,
+  "evolves": "cor-068",
+  "weak": "ember",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Stir the Ink Winds",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "switch_foe"
+     },
+     {
+      "op": "switch_self"
+     }
+    ],
+    "text": "Your opponent switches the opposing Vanguard with 1 of their Reserve creatures. Then, switch your Vanguard with 1 of your Reserve creatures. (Do the damage before switching the creature.)"
+   },
+   {
+    "name": "Iridescent Dust",
+    "cost": [
+     "grove",
+     "grove",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status_either",
+      "heads": "paralyzed",
+      "tails": "poison"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed. If tails, the opposing Vanguard is now Poisoned."
+   }
+  ],
+  "text": "Scribes leave their inkwells uncorked for the velvet wings that dust the margins purple.",
+  "art": "din/quillwing_enchanter_lv_22"
+ },
+ {
+  "id": "din-066",
+  "name": "Acorn Fawn • Lv. 15",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Lamplighter’s Salve",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "heal_self",
+      "n": 10
+     }
+    ],
+    "text": "Remove 1 damage counter from Acorn Fawn."
+   },
+   {
+    "name": "Bitter Acorn",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison"
+     }
+    ],
+    "text": "The opposing Vanguard is now Poisoned."
+   }
+  ],
+  "text": "A lantern hangs from each new tine. Foresters date the oldest roads by the rings of light beneath them.",
+  "art": "din/acorn_fawn_lv_15"
+ },
+ {
+  "id": "din-067",
+  "name": "Belfry Pip • Lv. 12",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 0,
+  "weak": "void",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Runefang",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Unsettling Peal",
+    "cost": [
+     "grove",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "confused",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Confused."
+   }
+  ],
+  "text": "Under the bell tower, echoes cling to its wings like drops of rain.",
+  "art": "din/belfry_pip_lv_12"
+ },
+ {
+  "id": "din-068",
+  "name": "Pitcher Sprig • Lv. 10",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Bend in the Wind",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "shield",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, prevent all damage done to Pitcher Sprig during your opponent's next turn."
+   },
+   {
+    "name": "Stilling Pollen",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
+   }
+  ],
+  "text": "Golden cups grow along the abbey wall. Guests are warned never to drink from one that tilts toward them.",
+  "art": "din/pitcher_sprig_lv_10"
+ },
+ {
+  "id": "din-069",
+  "name": "Goblet Creeper • Lv. 23",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "cor-070",
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Regrow the Goblet",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "heal_self",
+      "all": true
+     },
+     {
+      "op": "devolve",
+      "who": "self",
+      "all": true,
+      "to": "grave"
+     },
+     {
+      "op": "discard_self",
+      "n": 99
+     }
+    ],
+    "text": "Remove all damage counters from Goblet Creeper. Discard all Ascension cards and crystals bound to Goblet Creeper."
+   },
+   {
+    "name": "Digesting Draught",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "discard_foe",
+      "n": 1,
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, discard 1 crystal bound to the opposing Vanguard."
+   }
+  ],
+  "text": "Golden cups grow along the abbey wall. Guests are warned never to drink from one that tilts toward them.",
+  "art": "din/goblet_creeper_lv_23"
+ },
+ {
+  "id": "din-070",
+  "name": "Twin Flue Fiend • Lv. 26",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 2,
+  "evolves": "cor-077",
+  "weak": "void",
+  "resist": "",
+  "ability": {
+   "name": "Mist of the Twin Flue",
+   "kind": "active",
+   "op": "poison_boost",
+   "n": 20,
+   "flip": true,
+   "text": "Once during your turn (before your attack), you may flip a coin. If heads, until the end of your next turn, all Poisoned creatures take 20 damage instead of 10 damage from Poison after each player's turn. This ability can't be used and stops working while Twin Flue Fiend is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Flue Detonation",
+    "cost": [
+     "grove",
+     "grove",
+     "grove"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "recoil",
+      "n": 30
+     },
+     {
+      "op": "promote_status",
+      "s": "poison"
+     }
+    ],
+    "text": "Twin Flue Fiend does 30 damage to itself. If this attack defeats the opposing Vanguard and your opponent chooses a new Vanguard, your opponent's new Vanguard becomes Poisoned."
+   }
+  ],
+  "text": "Chimney sweeps recognize its hiding place by the sweetness of the smoke.",
+  "art": "din/twin_flue_fiend_lv_26"
+ },
+ {
+  "id": "din-071",
+  "name": "Ribbon Asp • Lv. 15",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Runefang",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Belladonna Thorn",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Poisoned."
+   }
+  ],
+  "text": "Its scales repeat the forbidden pattern on the last empress’s funeral robe.",
+  "art": "din/ribbon_asp_lv_15"
+ },
+ {
+  "id": "din-072",
+  "name": "Dark Brocade Basilisk • Lv. 25",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 2,
+  "evolves": "cor-053",
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Basilisk Stare",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 10,
+      "who": "any"
+     },
+     {
+      "op": "hush",
+      "target": true
+     }
+    ],
+    "text": "Choose 1 of your opponent's creatures. This attack does 10 damage to that creature. Don't apply Weakness and Resistance for this attack. (Any other effects that would happen after applying Weakness and Resistance still happen.) If that creature has an Ability, that power stops working until the end of your opponent's next turn."
+   },
+   {
+    "name": "Basilisk Miasma",
+    "cost": [
+     "grove",
+     "grove",
+     "grove"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison"
+     },
+     {
+      "op": "bench",
+      "n": 10,
+      "who": "foe"
+     }
+    ],
+    "text": "The opposing Vanguard is now Poisoned. This attack does 10 damage to each of your opponent's Reserve creatures. (Don't apply Weakness and Resistance for Reserve creatures.)"
+   }
+  ],
+  "text": "Its brocade scales are woven with stolen thread; its stare pins whole courts in place.",
+  "art": "din/dark_brocade_basilisk_lv_25"
+ },
+ {
+  "id": "din-073",
+  "name": "Gutterwax Ooze • Lv. 10",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Toxic Incense",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "asleep"
+     }
+    ],
+    "text": "The opposing Vanguard is now Asleep."
+   },
+   {
+    "name": "Tallow Grip",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "either",
+      "heads": [
+       {
+        "op": "plus",
+        "n": 20
+       },
+       {
+        "op": "status",
+        "s": "paralyzed"
+       }
+      ]
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 10 damage plus 20 more damage and the opposing Vanguard is now Paralyzed; if tails, this attack does 10 damage."
+   }
+  ],
+  "text": "The wax beneath the chapel floor remembers every candle offered above it.",
+  "art": "din/gutterwax_ooze_lv_10"
+ },
+ {
+  "id": "din-074",
+  "name": "Dark Blackwax Abbot • Lv. 25",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 2,
+  "evolves": "cor-073",
+  "weak": "void",
+  "resist": "",
+  "ability": {
+   "name": "Clinging Wax",
+   "kind": "passive",
+   "op": "foe_retreat",
+   "n": 1,
+   "text": "As long as Dark Blackwax Abbot is your Vanguard, your opponent pays more to withdraw their Vanguard. This ability stops working while Dark Blackwax Abbot is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Wax-Pitch Fist",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison"
+     }
+    ],
+    "text": "The opposing Vanguard is now Poisoned."
+   }
+  ],
+  "text": "It seeps from the gutters beneath the Black Chapel and clings to whatever tries to leave.",
+  "art": "din/dark_blackwax_abbot_lv_25"
+ },
+ {
+  "id": "din-075",
+  "name": "Dark Amberhart Guardian • Lv. 16",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 50,
+  "retreat": 2,
+  "evolves": "cor-043",
+  "weak": "ember",
+  "resist": "",
+  "ability": {
+   "name": "Briar Snare",
+   "kind": "passive",
+   "op": "snare",
+   "text": "Once during your turn when Dark Amberhart Guardian withdraws, if your opponent has any Reserve creatures, they choose 1 of them and switch it with the opposing Vanguard. This ability can't be used if Dark Amberhart Guardian is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Thorn Markers",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "foe_markers",
+      "count": 3,
+      "n": 10
+     }
+    ],
+    "text": "Your opponent puts 3 markers onto their creatures (divided as they choose). (More than 1 marker can be put on the same creature.) Then, this attack does 10 damage to each creature for each marker on it. Don't apply Weakness and Resistance. Remove the markers at the end of the turn."
+   }
+  ],
+  "text": "Its bulb drinks lamp-oil instead of rain, and the briars on its back grow black.",
+  "art": "din/dark_amberhart_guardian_lv_16"
+ },
+ {
+  "id": "din-076",
+  "name": "Dark Thousand-Ring Stag Prime • Lv. 37",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 2,
+  "hp": 70,
+  "retreat": 2,
+  "evolves": "din-075",
+  "weak": "ember",
+  "resist": "",
+  "prize": 2,
+  "attacks": [
+   {
+    "name": "Thousand-Ring Blight",
+    "cost": [
+     "grove",
+     "grove",
+     "grove"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "flip_table",
+      "n": 2,
+      "results": {
+       "0": [
+        {
+         "op": "status",
+         "s": "paralyzed"
+        },
+        {
+         "op": "status",
+         "s": "poison"
+        }
+       ],
+       "1": [
+        {
+         "op": "status",
+         "s": "asleep"
+        },
+        {
+         "op": "status",
+         "s": "poison"
+        }
+       ],
+       "2": [
+        {
+         "op": "status",
+         "s": "confused"
+        },
+        {
+         "op": "status",
+         "s": "poison"
+        }
+       ]
+      }
+     }
+    ],
+    "text": "Flip 2 coins. If 1 is heads, the opposing Vanguard is now Asleep and Poisoned. If both are heads, the opposing Vanguard is now Confused and Poisoned. If both are tails, the opposing Vanguard is now Paralyzed and Poisoned."
+   }
+  ],
+  "text": "When the Black Lanterns are lit, its thousand rings bloom a pollen no ward can filter.",
+  "art": "din/dark_thousand-ring_stag_prime_lv_37"
+ },
+ {
+  "id": "din-077",
+  "name": "Belfry Pip • Lv. 9",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 0,
+  "weak": "void",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Break the Gate",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Runefang",
+    "cost": [
+     "grove",
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   }
+  ],
+  "text": "Under the bell tower, echoes cling to its wings like drops of rain.",
+  "art": "din/belfry_pip_lv_9"
+ },
+ {
+  "id": "din-078",
+  "name": "Dark Gloamwing Reaver • Lv. 25",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 50,
+  "retreat": 0,
+  "evolves": "cor-061",
+  "weak": "void",
+  "resist": "neutral",
+  "ability": {
+   "name": "Ambush from the Belfry",
+   "kind": "enter",
+   "op": "ping",
+   "n": 10,
+   "weak": true,
+   "may": true,
+   "text": "When you play Dark Gloamwing Reaver from your hand, you may choose 1 of your opponent's creatures. If you do, Dark Gloamwing Reaver does 10 damage to that creature. Apply Weakness and Resistance."
+  },
+  "attacks": [
+   {
+    "name": "Gloaming Flutter",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 20,
+      "who": "any"
+     }
+    ],
+    "text": "Choose 1 of your opponent's creatures. This attack does 20 damage to that creature. Don't apply Weakness and Resistance for this attack. (Any other effects that would happen after applying Weakness and Resistance still happen.)"
+   }
+  ],
+  "text": "It nests in the belfries the Society has silenced, and strikes before the bell can ring.",
+  "art": "din/dark_gloamwing_reaver_lv_25"
+ },
+ {
+  "id": "din-079",
+  "name": "Rose Ink Novice • Lv. 21",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Dust of Dreams",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "asleep"
+     }
+    ],
+    "text": "The opposing Vanguard is now Asleep."
+   },
+   {
+    "name": "Widow’s Pollen",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison"
+     }
+    ],
+    "text": "The opposing Vanguard is now Poisoned."
+   }
+  ],
+  "text": "In the garden school a spell is planted, never spoken. A master can make a dead cane flower.",
+  "art": "din/rose_ink_novice_lv_21"
+ },
+ {
+  "id": "din-080",
+  "name": "Dark Thornweaver • Lv. 21",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 50,
+  "retreat": 2,
+  "evolves": "cor-063",
+  "weak": "ember",
+  "resist": "",
+  "ability": {
+   "name": "Stench of the Thornweaver",
+   "kind": "active",
+   "op": "status",
+   "s": "confused",
+   "either": true,
+   "text": "Once during your turn (before your attack), you may flip a coin. If heads, the opposing Vanguard is now Confused; if tails, your Vanguard is now Confused. This ability can't be used if Dark Thornweaver is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Widow’s Pollen",
+    "cost": [
+     "grove",
+     "grove"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison"
+     }
+    ],
+    "text": "The opposing Vanguard is now Poisoned."
+   }
+  ],
+  "text": "The garden it tends is grown from cuttings stolen out of the Rose Gate.",
+  "art": "din/dark_thornweaver_lv_21"
+ },
+ {
+  "id": "din-081",
+  "name": "Dark Sylvara • Lv. 29",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 2,
+  "hp": 60,
+  "retreat": 2,
+  "evolves": "din-080",
+  "weak": "ember",
+  "resist": "",
+  "ability": {
+   "name": "Pollen Interdict",
+   "kind": "passive",
+   "op": "interdict",
+   "text": "No Tactics can be played. This ability stops working while Dark Sylvara is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Whirl of Black Petals",
+    "cost": [
+     "grove",
+     "grove",
+     "grove"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 3,
+      "each": 30
+     },
+     {
+      "op": "status",
+      "s": "confused",
+      "who": "self",
+      "if_heads": 2
+     }
+    ],
+    "text": "Flip 3 coins. This attack does 30 damage times the number of heads. If you get 2 or more heads, Dark Sylvara is now Confused (after doing damage)."
+   }
+  ],
+  "text": "While its petals are open, no charm or writ of the Courts will take hold.",
+  "art": "din/dark_sylvara_lv_29"
+ },
+ {
+  "id": "din-082",
+  "name": "Soot Bladder • Lv. 12",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Gatehouse Rush",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Toxic Incense",
+    "cost": [
+     "grove",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Poisoned."
+   }
+  ],
+  "text": "Chimney sweeps recognize its hiding place by the sweetness of the smoke.",
+  "art": "din/soot_bladder_lv_12"
+ },
+ {
+  "id": "din-083",
+  "name": "Dark Twin Flue Fiend • Lv. 24",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "cor-077",
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Chorus of Flues",
+    "cost": [
+     "grove",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "per_named",
+      "n": 20,
+      "who": "all",
+      "name": [
+       "Soot Bladder",
+       "Twin Flue Fiend",
+       "Dark Twin Flue Fiend"
+      ]
+     },
+     {
+      "op": "hit_named",
+      "n": 20,
+      "names": [
+       "Soot Bladder",
+       "Twin Flue Fiend",
+       "Dark Twin Flue Fiend"
+      ]
+     }
+    ],
+    "text": "Does 20 damage times the total number of Soot Bladders, Twin Flue Fiends, and Dark Twin Flue Fiends in play (Apply Weakness and Resistance.). Then, this attack does 20 damage to each Soot Bladder, Twin Flue Fiend, and Dark Twin Flue Fiend (even your own). Don't apply Weakness and Resistance."
+   },
+   {
+    "name": "Stupefying Smoke",
+    "cost": [
+     "grove",
+     "grove",
+     "grove"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status_either",
+      "heads": "poison",
+      "tails": "paralyzed"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Poisoned; if tails, the opposing Vanguard is now Paralyzed."
+   }
+  ],
+  "text": "Its twin flues breathe the smoke of every lantern the Society has snuffed.",
+  "art": "din/dark_twin_flue_fiend_lv_24"
+ },
+ {
+  "id": "din-084",
+  "name": "Visehorn Scarab • Lv. 15",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "ember",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Vise Throw",
+    "cost": [
+     "grove"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "flip_bonus",
+      "n": 10
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 10 more damage."
+   },
+   {
+    "name": "Crescent Cut",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "text": ""
+   }
+  ],
+  "text": "Its antlers close with the measured precision of a jeweler’s vise.",
+  "art": "din/visehorn_scarab_lv_15"
+ }
+]

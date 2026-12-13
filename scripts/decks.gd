@@ -7,8 +7,8 @@ class_name Decks
 ##   id      unique name used in files and on the command line ("fever-dream")
 ##   name    what the player sees
 ##   about   a sentence or two on how it plays
-##   cards   card name -> how many
-##   foils   card name -> {finish -> how many}: the foil copies among a card's `cards`
+##   cards   card id -> how many
+##   foils   card id -> {finish -> how many}: the foil copies among a card's `cards`
 ##           (Foils). A foil copy plays as the plain card; only its look differs.
 ##   user    true for the player's own decks, which are the only ones that can be
 ##           changed, saved and deleted
@@ -77,26 +77,50 @@ static func _clean(d: Variant, user: bool) -> Dictionary:
 	var cards := {}
 	for n: Variant in d.cards:
 		if int(d.cards[n]) > 0:
-			cards[String(n)] = int(d.cards[n])
+			cards[_card_key(String(n))] = int(d.cards[n])
 	var deck := {"id": String(d.id), "name": String(d.get("name", d.id)), "about": String(d.get("about", "")), "cards": cards, "foils": {}, "user": user}
 	# Foil copies of cards the deck holds, in finishes those cards come in, and no more of
 	# them than the deck has copies.
 	var foils: Variant = d.get("foils")
 	if foils is Dictionary:
-		for n: Variant in foils:
-			if foils[n] is Dictionary and cards.has(String(n)):
-				for f: Variant in foils[n]:
-					if Foils.has(String(n), String(f)) and int(foils[n][f]) > 0:
-						if not deck.foils.has(String(n)):
-							deck.foils[String(n)] = {}
-						deck.foils[String(n)][String(f)] = int(foils[n][f])
-				_trim(deck, String(n))
+		for n0: Variant in foils:
+			var n := _card_key(String(n0))
+			if foils[n0] is Dictionary and cards.has(n):
+				for f: Variant in foils[n0]:
+					if Foils.has(n, String(f)) and int(foils[n0][f]) > 0:
+						if not deck.foils.has(n):
+							deck.foils[n] = {}
+						deck.foils[n][String(f)] = int(foils[n0][f])
+				_trim(deck, n)
 	return deck
 
 
-## The ready-made decks.
+## A card in a deck file: its id. Decks saved before cards had ids list names; those are
+## read as the id of the card with that name.
+static func _card_key(k: String) -> String:
+	if DB.card(k).is_empty() and DB.id_of_name(k) != "":
+		return DB.id_of_name(k)
+	return k
+
+
+## Whether the expansions are switched on (Settings "game/expansions", the switch at the
+## top left of the title screen).
+static func expansions_on() -> bool:
+	return bool(Settings.get_v("game/expansions"))
+
+
+## Whether every card of `deck` is from the Core Set.
+static func core_only(deck: Dictionary) -> bool:
+	for k: String in deck.cards:
+		if String(DB.card(k).get("expansion", "core")) != "core":
+			return false
+	return true
+
+
+## The ready-made decks that are offered: all of them, or with the expansions switched
+## off only those made of Core Set cards.
 static func premade() -> Array:
-	return _premade
+	return _premade if expansions_on() else _premade.filter(core_only)
 
 
 ## The player's own decks, read from disk, by name.
@@ -114,14 +138,16 @@ static func mine() -> Array:
 	return out
 
 
-## Every deck: the player's own first, then the ready-made ones.
+## Every deck offered: the player's own first (whatever cards they hold), then the
+## ready-made ones (see premade()).
 static func all() -> Array:
-	return mine() + _premade
+	return mine() + premade()
 
 
-## The deck with this id, or {} if there is none.
+## The deck with this id, or {} if there is none; also a ready-made deck that is not
+## offered while the expansions are switched off.
 static func find(id: String) -> Dictionary:
-	for d: Dictionary in all():
+	for d: Dictionary in mine() + _premade:
 		if d.id == id:
 			return d
 	return {}
@@ -188,14 +214,14 @@ static func _trim(deck: Dictionary, card: String) -> void:
 		deck.foils.erase(card)
 
 
-## How many cards with `card`'s name the deck holds. A creature's levels and Echo
-## printings all bear one name ("Spark Kit • Lv. 12" and "Spark Kit • Lv. 16" are both
-## Spark Kit), and it is the name the copy limit counts.
+## How many cards with the name of card `card` (an id) the deck holds. A creature's
+## levels and Echo printings all bear one name ("Spark Kit • Lv. 12" and "Spark Kit •
+## Lv. 16" are both Spark Kit), and it is the name the copy limit counts.
 static func named(deck: Dictionary, card: String) -> int:
-	var sp := DB.species(card)
+	var sp := DB.species_of(DB.card(card))
 	var n := 0
 	for k: String in deck.cards:
-		if DB.species(k) == sp:
+		if DB.species_of(DB.card(k)) == sp:
 			n += int(deck.cards[k])
 	return n
 
@@ -203,27 +229,27 @@ static func named(deck: Dictionary, card: String) -> int:
 ## Where a card sorts in a list: creatures by element with each line kept together and
 ## in order, then tactics, Gear, Fields and Energy.
 static func _key(d: Dictionary) -> String:
-	var line := DB.species(d.name)
+	var line := DB.species_of(d)
 	var hops := 0
 	var at := d
 	while at.has("evolves") and hops < 3:
-		at = DB.by_name(at.evolves)
+		at = DB.card(at.evolves)
 		if at.is_empty():
 			break
-		line = DB.species(at.name)
+		line = DB.species_of(at)
 		hops += 1
 	var sub := "%s|%d" % [line, int(d.get("stage", 0))] if d.type == "unit" else String(d.get("kind", ""))
 	# Primes close their element; special Energy follows the basic Lanterns.
 	var late := 1 if int(d.get("prize", 1)) > 1 or d.has("provides") else 0
-	return "%d|%d|%d|%s|%s" % [TYPE_ORDER.find(d.type), ELEM_ORDER.find(d.elem), late, sub, d.name]
+	return "%d|%d|%d|%s|%s|%s" % [TYPE_ORDER.find(d.type), ELEM_ORDER.find(d.elem), late, sub, d.name, d.id]
 
 
 ## The deck's cards in reading order, as {card, n}. `card` is the card's data from DB.
-## Names the catalogue does not know are left out; problems() reports them.
+## Ids the catalogue does not know are left out; problems() reports them.
 static func rows(deck: Dictionary) -> Array:
 	var out: Array = []
 	for k: String in deck.cards:
-		var d := DB.by_name(k)
+		var d := DB.card(k)
 		if not d.is_empty():
 			out.append({"card": d, "n": int(deck.cards[k])})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _key(a.card) < _key(b.card))
@@ -296,14 +322,14 @@ static func key_cards(deck: Dictionary, n: int) -> Array:
 		var ky := int(y.card.stage) * 10 + (15 if int(y.card.get("prize", 1)) > 1 else 0) + int(y.n)
 		return kx > ky
 	)
-	return units.slice(0, n).map(func(r: Dictionary) -> String: return r.card.name)
+	return units.slice(0, n).map(func(r: Dictionary) -> String: return r.card.id)
 
 
 ## The card whose picture stands for the deck: its first key card, or any card it has.
 static func cover(deck: Dictionary) -> Dictionary:
 	var keys := key_cards(deck, 1)
 	if not keys.is_empty():
-		return DB.by_name(keys[0])
+		return DB.card(keys[0])
 	var any := rows(deck)
 	return any[0].card if not any.is_empty() else {}
 
@@ -318,7 +344,7 @@ static func elem_text(deck: Dictionary) -> String:
 
 ## How many cards of one name a deck may hold (see named()).
 static func limit(card: String) -> int:
-	return SIZE if DB.matches(DB.by_name(card), "energy") else COPIES
+	return SIZE if DB.matches(DB.card(card), "energy") else COPIES
 
 
 ## Everything that stops the deck from being played, in words for the player. An empty
@@ -330,24 +356,24 @@ static func problems(deck: Dictionary) -> Array:
 	names.sort()
 	var counted := {}
 	for k: String in names:
-		var d := DB.by_name(k)
+		var d := DB.card(k)
 		var n := copies(deck, k)
 		if d.is_empty():
 			out.append(I18n.t("%s is not a card.") % k)
 			continue
-		var sp := DB.species(k)
+		var sp := DB.species_of(d)
 		if not counted.has(sp):
 			counted[sp] = true
 			var all := named(deck, k)
 			if all > limit(k):
 				if all == n:
-					out.append(I18n.t("%d copies of %s; the most allowed is %d.") % [n, k, limit(k)])
+					out.append(I18n.t("%d copies of %s; the most allowed is %d.") % [n, d.name, limit(k)])
 				else:
 					out.append(I18n.t("%d cards named %s; the most allowed is %d, whatever their level.") % [all, sp, limit(k)])
 		if d.type == "unit" and d.stage == 0:
 			basics += n
 		if d.has("evolves") and not _has_under(deck, d):
-			out.append(I18n.t("%s ascends from %s, which is not in the deck.") % [k, DB.species(d.evolves)])
+			out.append(I18n.t("%s ascends from %s, which is not in the deck.") % [d.name, DB.evolves_species(d)])
 	var total := count(deck)
 	if total != SIZE:
 		out.push_front(I18n.t("The deck has %d cards; it needs exactly %d.") % [total, SIZE])
@@ -364,11 +390,11 @@ static func _has_under(deck: Dictionary, d: Dictionary) -> bool:
 	for hop in 3:
 		if below == "":
 			break
-		var sp := DB.species(below)
+		var sp := DB.species_of(DB.card(below))
 		for o: String in deck.cards:
-			if DB.species(o) == sp and copies(deck, o) > 0:
+			if DB.species_of(DB.card(o)) == sp and copies(deck, o) > 0:
 				return true
-		below = DB.by_name(below).get("evolves", "")
+		below = DB.card(below).get("evolves", "")
 	return false
 
 
@@ -392,14 +418,18 @@ static func text(deck: Dictionary) -> String:
 
 # ── the card pool ────────────────────────────────────────────────────────────
 
-## Every card a deck can be built from, in reading order. `filter` narrows it down:
+## Every card a deck can be built from, in reading order (only the Core Set's while the
+## expansions are switched off). `filter` narrows it down:
 ##   type   "unit", "tactic", "gear", "field" or "energy"
 ##   elem   an element, or "neutral"
 ##   stage  0, 1 or 2 (creatures only)
 ##   text   words that must all appear in the card's name, rules text or attacks
 static func pool(filter := {}) -> Array:
 	var words: PackedStringArray = String(filter.get("text", "")).to_lower().split(" ", false)
+	var core := not expansions_on()
 	var out: Array = DB.CARDS.filter(func(d: Dictionary) -> bool:
+		if core and String(d.get("expansion", "core")) != "core":
+			return false
 		if filter.has("type") and d.type != filter.type:
 			return false
 		if filter.has("elem") and d.elem != filter.elem:
@@ -421,7 +451,7 @@ static func pool(filter := {}) -> Array:
 ## use (so a search works in either).
 static func _search_text(d: Dictionary) -> String:
 	var texts: Array = [d.get("text", "")]
-	var parts: Array = [d.name, d.get("evolves", "")]
+	var parts: Array = [d.name, DB.evolves_species(d), d.id]
 	for atk: Dictionary in d.get("attacks", []):
 		parts.append(atk.name)
 		texts.append(atk.get("text", ""))
@@ -458,16 +488,17 @@ static func rename(deck: Dictionary, name: String, about := "") -> void:
 static func why_not(deck: Dictionary, card: String, finish := "") -> String:
 	if not deck.user:
 		return I18n.t("Ready-made decks cannot be changed. Make a copy first.")
-	if DB.by_name(card).is_empty():
+	var d := DB.card(card)
+	if d.is_empty():
 		return I18n.t("%s is not a card.") % card
 	if finish != "" and not Foils.has(card, finish):
-		return I18n.t("%s does not come in %s.") % [card, Foils.title(finish)]
+		return I18n.t("%s does not come in %s.") % [d.name, Foils.title(finish)]
 	if count(deck) >= SIZE:
 		return I18n.t("The deck is full.")
 	if named(deck, card) >= limit(card):
 		if named(deck, card) == copies(deck, card):
-			return I18n.t("A deck can hold only %d copies of %s.") % [limit(card), card]
-		return I18n.t("A deck can hold only %d cards named %s, whatever their level.") % [limit(card), DB.species(card)]
+			return I18n.t("A deck can hold only %d copies of %s.") % [limit(card), d.name]
+		return I18n.t("A deck can hold only %d cards named %s, whatever their level.") % [limit(card), DB.species_of(d)]
 	return ""
 
 
@@ -521,7 +552,7 @@ static func drop(deck: Dictionary, card: String) -> bool:
 ## levels of it already in the deck leave less room). Unlike add(),
 ## this does not stop at a full deck: problems() will say so.
 static func set_count(deck: Dictionary, card: String, n: int) -> void:
-	if not deck.user or DB.by_name(card).is_empty():
+	if not deck.user or DB.card(card).is_empty():
 		return
 	n = clampi(n, 0, maxi(limit(card) - (named(deck, card) - copies(deck, card)), 0))
 	if n == 0:
@@ -594,7 +625,7 @@ static func build(deck: Dictionary, rng: RandomNumberGenerator = null) -> Array:
 	var out: Array = []
 	for r: Dictionary in rows(deck):
 		var looks: Array = []
-		for v: Dictionary in versions(deck, r.card.name):
+		for v: Dictionary in versions(deck, r.card.id):
 			for i: int in v.n:
 				looks.append(v.finish)
 		for i: int in r.n:

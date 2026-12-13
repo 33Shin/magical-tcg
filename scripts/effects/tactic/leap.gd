@@ -11,9 +11,9 @@ func _pairs(g: Game, p: int) -> Array:
 	for h: Card in g.P[p].hand:
 		if h.data.type != "unit" or int(h.data.stage) != 2:
 			continue
-		var mid: Dictionary = DB.by_name(h.data.evolves)
+		var mid: Dictionary = DB.card(h.data.evolves)
 		for u: Card in g.rules.creatures(p):
-			if not u.fresh and int(u.data.stage) == 0 and DB.species(mid.get("evolves", "")) == DB.species(u.data.name):
+			if not u.fresh and int(u.data.stage) == 0 and DB.evolves_species(mid) == DB.species_of(u.data):
 				out.append([h, u])
 	return out
 

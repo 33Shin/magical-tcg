@@ -1,0 +1,1079 @@
+[
+ {
+  "id": "lab-din-atk1-1",
+  "name": "Lab only_if_energy",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do only_if_energy",
+    "cost": [
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "only_if_energy",
+      "elem": "ember"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-2",
+  "name": "Lab discard_for_damage",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do discard_for_damage",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "discard_for_damage",
+      "elem": "ember",
+      "max": 2,
+      "each": 20
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-3",
+  "name": "Lab discard_for_damage all",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do discard_for_damage all",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "discard_for_damage",
+      "elem": "ember",
+      "from": "all",
+      "max": 99,
+      "each": 10
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-4",
+  "name": "Lab discard_for_damage bench",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do discard_for_damage bench",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "discard_for_damage",
+      "elem": "ember",
+      "max": 1,
+      "each": 10,
+      "to": "bench"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-5",
+  "name": "Lab discard_for_damage any",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do discard_for_damage any",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "discard_for_damage",
+      "elem": "ember",
+      "max": 5,
+      "each": 20,
+      "to": "any"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-6",
+  "name": "Lab flip_times discard",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do flip_times discard",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": "attached",
+      "elem": "ember",
+      "each": 30,
+      "discard": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-7",
+  "name": "Lab skip_draw",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do skip_draw",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "skip_draw"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-8",
+  "name": "Lab discard_foe until",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do discard_foe until",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "discard_foe",
+      "who": "choose",
+      "n": "until",
+      "elem": "tide"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-9",
+  "name": "Lab attach_from_deck self",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do attach_from_deck self",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "attach_from_deck",
+      "elem": "tide",
+      "n": 3,
+      "to": "self",
+      "flip": "heads"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-10",
+  "name": "Lab expose",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do expose",
+    "cost": [
+     "any"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "expose"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-11",
+  "name": "Lab shelter",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do shelter",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "shelter",
+      "elem": "tide"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-12",
+  "name": "Lab heal_self cure",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do heal_self cure",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "heal_self",
+      "all": true,
+      "cure": [
+       "poison",
+       "confused",
+       "paralyzed"
+      ]
+     },
+     {
+      "op": "status",
+      "s": "asleep",
+      "who": "self"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-13",
+  "name": "Lab extra_energy bench",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do extra_energy bench",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "extra_energy",
+      "n": 10,
+      "elem": "tide",
+      "max": 2,
+      "to": "bench"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-14",
+  "name": "Lab reflect",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do reflect",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "reflect"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-15",
+  "name": "Lab random_hits",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do random_hits",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "random_hits",
+      "n": 20,
+      "min": 1,
+      "max": 2,
+      "strip": 1,
+      "flip": "heads"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-16",
+  "name": "Lab flip_draw",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do flip_draw",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_draw",
+      "n": "attached",
+      "elem": "tide",
+      "each": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-17",
+  "name": "Lab draw may",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do draw may",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "draw",
+      "n": 3,
+      "may": true
+     }
+    ],
+    "extra_cost": {
+     "energy": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-18",
+  "name": "Lab flip_fail two",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do flip_fail two",
+    "cost": [
+     "any"
+    ],
+    "dmg": 60,
+    "fx": [
+     {
+      "op": "flip_fail",
+      "n": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-19",
+  "name": "Lab Larva",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 60,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do Larva",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "evolve_from_deck",
+      "names": [
+       "Lab Kraken"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-20",
+  "name": "Lab Kraken",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 110,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do Kraken",
+    "cost": [
+     "any"
+    ],
+    "dmg": 50
+   }
+  ],
+  "evolves": "lab-din-atk1-19"
+ },
+ {
+  "id": "lab-din-atk1-21",
+  "name": "Lab Goblet Seed",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 60,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do Goblet Seed",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-22",
+  "name": "Lab if_status poison",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do if_status poison",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "if_status",
+      "s": "poison",
+      "n": 10
+     },
+     {
+      "op": "status",
+      "s": "poison"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-23",
+  "name": "Lab per_named bench",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do per_named bench",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "per_named",
+      "n": 10,
+      "where": "bench",
+      "name": [
+       "Lab Seed",
+       "Lab Sprout",
+       "Lab Tree"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-24",
+  "name": "Lab per_named all",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do per_named all",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "per_named",
+      "n": 10,
+      "who": "all",
+      "name": [
+       "Lab Seed",
+       "Lab Larva",
+       "Lab Kraken"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-25",
+  "name": "Lab always",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do always",
+    "cost": [
+     "any"
+    ],
+    "dmg": 50,
+    "fx": [
+     {
+      "op": "either",
+      "tails": [
+       {
+        "op": "fail"
+       },
+       {
+        "op": "recoil",
+        "n": 20,
+        "always": true
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-26",
+  "name": "Lab devolve self",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 1,
+  "hp": 100,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do devolve self",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "heal_self",
+      "all": true
+     },
+     {
+      "op": "devolve",
+      "who": "self",
+      "all": true,
+      "to": "grave"
+     },
+     {
+      "op": "discard_self",
+      "n": 99
+     }
+    ]
+   }
+  ],
+  "evolves": "lab-din-atk1-21"
+ },
+ {
+  "id": "lab-din-atk1-27",
+  "name": "Lab promote_status",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do promote_status",
+    "cost": [
+     "any"
+    ],
+    "dmg": 60,
+    "fx": [
+     {
+      "op": "recoil",
+      "n": 10
+     },
+     {
+      "op": "promote_status",
+      "s": "poison"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-28",
+  "name": "Lab hush",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do hush",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 10,
+      "who": "any"
+     },
+     {
+      "op": "hush",
+      "target": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-29",
+  "name": "Lab foe_markers",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do foe_markers",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "foe_markers",
+      "count": 3,
+      "n": 10
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-30",
+  "name": "Lab flip_table",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do flip_table",
+    "cost": [
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "flip_table",
+      "n": 2,
+      "results": {
+       "0": [
+        {
+         "op": "status",
+         "s": "paralyzed"
+        },
+        {
+         "op": "status",
+         "s": "poison"
+        }
+       ],
+       "1": [
+        {
+         "op": "status",
+         "s": "asleep"
+        },
+        {
+         "op": "status",
+         "s": "poison"
+        }
+       ],
+       "2": [
+        {
+         "op": "status",
+         "s": "confused"
+        },
+        {
+         "op": "status",
+         "s": "poison"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-31",
+  "name": "Lab status if_heads",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do status if_heads",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 3,
+      "each": 30
+     },
+     {
+      "op": "status",
+      "s": "confused",
+      "who": "self",
+      "if_heads": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-32",
+  "name": "Lab hit_named",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do hit_named",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "per_named",
+      "n": 20,
+      "who": "all",
+      "name": [
+       "Lab Seed",
+       "Lab Larva"
+      ]
+     },
+     {
+      "op": "hit_named",
+      "n": 20,
+      "names": [
+       "Lab Seed",
+       "Lab Larva"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-33",
+  "name": "Lab snipe per",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do snipe per",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 10,
+      "who": "any",
+      "per": "tide"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-34",
+  "name": "Lab snipe own",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do snipe own",
+    "cost": [
+     "any"
+    ],
+    "dmg": 50,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 30,
+      "who": "own",
+      "flip": "tails"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-35",
+  "name": "Lab discard_foe target",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do discard_foe target",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 20,
+      "who": "any"
+     },
+     {
+      "op": "discard_foe",
+      "n": 1,
+      "target": true,
+      "flip": "heads"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-36",
+  "name": "Lab move_foe_energy",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do move_foe_energy",
+    "cost": [
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "move_foe_energy",
+      "from": "active"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-37",
+  "name": "Lab spread_energy",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do spread_energy",
+    "cost": [
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "spread_energy"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-38",
+  "name": "Lab pull before",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do pull before",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "pull",
+      "before": true,
+      "needs_bench": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk1-39",
+  "name": "Lab pull before may",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do pull before may",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "pull",
+      "before": true,
+      "may": true
+     }
+    ]
+   }
+  ]
+ }
+]

@@ -11,14 +11,14 @@ func _init(game: Game) -> void:
 
 ## The hand card the AI can best do without.
 func spare_card(p: int, opts: Array) -> Card:
-	var names: Array = g.rules.creatures(p).map(func(u: Card) -> String: return DB.species(u.data.name))
+	var names: Array = g.rules.creatures(p).map(func(u: Card) -> String: return DB.species_of(u.data))
 	var energy: int = g.P[p].hand.filter(func(h: Card) -> bool: return h.data.type == "energy").size()
 	var worth := func(h: Card) -> int:
 		match h.data.type:
 			"unit":
 				if h.data.stage == 0:
 					return 3
-				return 5 if names.has(DB.species(h.data.evolves)) else 1
+				return 5 if names.has(DB.evolves_species(h.data)) else 1
 			"energy":
 				return 2 if energy > 2 else 4
 			"tactic":
@@ -41,9 +41,10 @@ func setup(p: int) -> void:
 
 ## How much creature `u` wants Energy card `e`.
 func _energy_score(p: int, e: Card, u: Card) -> float:
-	var atks := g.rules.attacks_of(u)
+	# Attacks another creature's Energy pays for (lent ones) need none on this one.
+	var atks := g.rules.attacks_of(u).filter(func(k: Dictionary) -> bool: return not k.has("payer"))
 	if atks.is_empty():
-		return 0.0
+		return Effects.of("tactic", e.data.bind_fx).ai_bind(g, e, u) if e.data.has("bind_fx") else 0.0
 	# Build towards the biggest attack.
 	var need := g.rules.missing_for(u, atks[-1].cost)
 	var gives := DB.provides(e.data)
@@ -58,6 +59,9 @@ func _energy_score(p: int, e: Card, u: Card) -> float:
 		s = 0.6
 	if u == g.P[p].active:
 		s += 0.5
+	# A Crystal that does something to the creature it is bound to (its "bind_fx").
+	if e.data.has("bind_fx"):
+		s += Effects.of("tactic", e.data.bind_fx).ai_bind(g, e, u)
 	return s
 
 
@@ -68,7 +72,7 @@ func est_damage(a: Card, d: Card, atk: Dictionary) -> float:
 		Effects.of("attack", op.op).ai_power(g, x, op)
 	if float(x.base) <= 0.0:
 		return 0.0
-	return float(g.combat.calc_damage(a, d, int(x.base), x.get("pierce", false))[0]) * float(x.mult)
+	return float(g.combat.calc_damage(a, d, int(x.base), x.get("pierce", false), x.get("no_wr", false))[0]) * float(x.mult)
 
 
 ## The attack the AI likes best right now, or -1 if it cannot attack.
@@ -104,7 +108,7 @@ func reach(p: int, d: Card) -> float:
 	if a == null or g.rules.blocked(a):
 		return 0.0
 	for atk: Dictionary in g.rules.attacks_of(a):
-		if g.rules.missing_for(a, atk.cost).is_empty():
+		if g.rules.missing_for(g.rules.payer_of(a, atk), atk.cost).is_empty():
 			top = maxf(top, est_damage(a, d, atk))
 	return top
 
@@ -130,7 +134,7 @@ func target(p: int, c: Card, opts: Array) -> Card:
 func search(p: int, what: String) -> int:
 	var deck: Array = g.P[p].deck
 	var pick := -1
-	var names: Array = g.rules.creatures(p).map(func(u: Card) -> String: return DB.species(u.data.name))
+	var names: Array = g.rules.creatures(p).map(func(u: Card) -> String: return DB.species_of(u.data))
 	var need: Array = []
 	for u: Card in g.rules.creatures(p):
 		need.append_array(g.rules.missing(u))
@@ -140,7 +144,7 @@ func search(p: int, what: String) -> int:
 			continue
 		if pick < 0:
 			pick = i
-		if what == "evolve" and names.has(DB.species(d.evolves)):
+		if what == "evolve" and names.has(DB.evolves_species(d)):
 			pick = i
 		elif what == "energy" and need.has(d.elem):
 			pick = i

@@ -5,8 +5,8 @@ extends Effect
 
 
 func _opts(g: Game, a: Card) -> Array:
-	var own: String = a.data.get("was", a.data.name)
-	return g.P[a.owner_id].deck.filter(func(d: Dictionary) -> bool: return DB.matches(d, "basic") and d.name != own)
+	var own: String = a.data.get("was", a.data.id)
+	return g.P[a.owner_id].deck.filter(func(d: Dictionary) -> bool: return DB.matches(d, "basic") and d.id != own)
 
 
 func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
@@ -23,13 +23,13 @@ func after(g: Game, x: Dictionary, _op: Dictionary) -> void:
 		g.status.update_status(a)
 		return
 	var d: Dictionary = (g.rules.any_of(opts) as Dictionary).duplicate()
-	d.was = a.data.get("was", a.data.name)
+	d.was = a.data.get("was", a.data.id)
 	g.journal.note(I18n.t("%s becomes a copy of %s") % [a.data.name, d.name])
 	var col: Color = DB.col(d.elem)
 	Sfx.play("transform")
 	a.flash(Color.WHITE, 0.7)
 	g.fx.shockwave(a.position, col, 1.8, 0.55)
-	a.become(d, g.faces[d.name])
+	a.become(d, g.faces[d.id])
 	a.max_hp = int(d.hp)
 	if a.tool != null:
 		Effects.of("passive", a.tool.data.op).equipped(g, a, int(a.tool.data.n), false)

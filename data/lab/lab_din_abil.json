@@ -1,0 +1,934 @@
+[
+ {
+  "id": "lab-din-abil-1",
+  "name": "Lab move_energy self",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab move_energy self",
+   "kind": "active",
+   "op": "move_energy",
+   "text": "",
+   "to": "self"
+  },
+  "attacks": [
+   {
+    "name": "Do move_energy",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 30
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-2",
+  "name": "Lab salvage ab",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab salvage",
+   "kind": "active",
+   "op": "salvage",
+   "text": "",
+   "card": "Lab Seed"
+  },
+  "attacks": [
+   {
+    "name": "Do salvage",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-3",
+  "name": "Lab salvage enter",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab salvage enter",
+   "kind": "enter",
+   "op": "salvage",
+   "text": "",
+   "what": "unit",
+   "n": 3
+  },
+  "attacks": [
+   {
+    "name": "Do salvage",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-4",
+  "name": "Lab poison_boost",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab poison_boost",
+   "kind": "active",
+   "op": "poison_boost",
+   "text": "",
+   "n": 20,
+   "flip": true
+  },
+  "attacks": [
+   {
+    "name": "Do poison_boost",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-5",
+  "name": "Lab line_boost",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab line_boost",
+   "kind": "active",
+   "op": "line_boost",
+   "text": "",
+   "from": "Lab Seed",
+   "n": 10
+  },
+  "attacks": [
+   {
+    "name": "Do line_boost",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-6",
+  "name": "Lab rebirth",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab rebirth",
+   "kind": "active",
+   "op": "rebirth",
+   "text": "",
+   "repeat": true,
+   "card": "Lab rebirth"
+  },
+  "attacks": [
+   {
+    "name": "Do rebirth",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-7",
+  "name": "Lab ping enter",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab ping enter",
+   "kind": "enter",
+   "op": "ping",
+   "text": "",
+   "n": 10,
+   "weak": true,
+   "may": true
+  },
+  "attacks": [
+   {
+    "name": "Do ping",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-8",
+  "name": "Lab status either",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab status either",
+   "kind": "active",
+   "op": "status",
+   "text": "",
+   "s": "confused",
+   "either": true
+  },
+  "attacks": [
+   {
+    "name": "Do status",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-9",
+  "name": "Lab call",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab call",
+   "kind": "active",
+   "op": "call",
+   "text": "",
+   "flip": true,
+   "card": "Lab Seed"
+  },
+  "attacks": [
+   {
+    "name": "Do call",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-10",
+  "name": "Lab call enter",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab call enter",
+   "kind": "enter",
+   "op": "call",
+   "text": "",
+   "n": 2
+  },
+  "attacks": [
+   {
+    "name": "Do call",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-11",
+  "name": "Lab exchange",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab exchange",
+   "kind": "active",
+   "op": "exchange",
+   "text": "",
+   "n": 1
+  },
+  "attacks": [
+   {
+    "name": "Do exchange",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-12",
+  "name": "Lab scramble",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab scramble",
+   "kind": "active",
+   "op": "scramble",
+   "text": ""
+  },
+  "attacks": [
+   {
+    "name": "Do scramble",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-13",
+  "name": "Lab bounce",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab bounce",
+   "kind": "enter",
+   "op": "bounce",
+   "text": "",
+   "flip": true
+  },
+  "attacks": [
+   {
+    "name": "Do bounce",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-14",
+  "name": "Lab cure_one",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab cure_one",
+   "kind": "active",
+   "op": "cure_one",
+   "text": "",
+   "bench_only": true
+  },
+  "attacks": [
+   {
+    "name": "Do cure_one",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-15",
+  "name": "Lab unevolve",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab unevolve",
+   "kind": "active",
+   "op": "unevolve",
+   "text": "",
+   "from": "Lab abil seed"
+  },
+  "attacks": [
+   {
+    "name": "Do unevolve",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-16",
+  "name": "Lab swap_prize",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab swap_prize",
+   "kind": "active",
+   "op": "swap_prize",
+   "text": ""
+  },
+  "attacks": [
+   {
+    "name": "Do swap_prize",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-17",
+  "name": "Lab draw_topdeck",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab draw_topdeck",
+   "kind": "active",
+   "op": "draw_topdeck",
+   "text": ""
+  },
+  "attacks": [
+   {
+    "name": "Do draw_topdeck",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-18",
+  "name": "Lab spite per",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab spite per",
+   "kind": "passive",
+   "op": "spite",
+   "text": "",
+   "n": 20,
+   "per": "tide",
+   "flip": true,
+   "weak": true
+  },
+  "attacks": [
+   {
+    "name": "Do spite",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-19",
+  "name": "Lab guard choir",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab guard choir",
+   "kind": "passive",
+   "op": "guard",
+   "text": "",
+   "attacks_only": true,
+   "while_active": true,
+   "no_status": true
+  },
+  "attacks": [
+   {
+    "name": "Do guard",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-20",
+  "name": "Lab ward_weak",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "ability": {
+   "name": "Ab ward_weak",
+   "kind": "passive",
+   "op": "ward_weak",
+   "text": "",
+   "elem": "grove"
+  },
+  "attacks": [
+   {
+    "name": "Do ward_weak",
+    "cost": [],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-21",
+  "name": "Lab clear_wr",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "ability": {
+   "name": "Ab clear_wr",
+   "kind": "passive",
+   "op": "clear_wr",
+   "text": ""
+  },
+  "attacks": [
+   {
+    "name": "Do clear_wr",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-22",
+  "name": "Lab venom",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "ability": {
+   "name": "Ab venom",
+   "kind": "passive",
+   "op": "venom",
+   "text": "",
+   "s": "poison"
+  },
+  "attacks": [
+   {
+    "name": "Do venom",
+    "cost": [],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-23",
+  "name": "Lab foe_retreat",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab foe_retreat",
+   "kind": "passive",
+   "op": "foe_retreat",
+   "text": "",
+   "n": 1
+  },
+  "attacks": [
+   {
+    "name": "Do foe_retreat",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-24",
+  "name": "Lab snare",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 120,
+  "retreat": 0,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab snare",
+   "kind": "passive",
+   "op": "snare",
+   "text": ""
+  },
+  "attacks": [
+   {
+    "name": "Do snare",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 40
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-25",
+  "name": "Lab withdraw_toll",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab withdraw_toll",
+   "kind": "passive",
+   "op": "withdraw_toll",
+   "text": "",
+   "n": 20
+  },
+  "attacks": [
+   {
+    "name": "Do withdraw_toll",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-26",
+  "name": "Lab interdict",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab interdict",
+   "kind": "passive",
+   "op": "interdict",
+   "text": ""
+  },
+  "attacks": [
+   {
+    "name": "Do interdict",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-27",
+  "name": "Lab lend_attacks",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 10,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab lend_attacks",
+   "kind": "passive",
+   "op": "lend_attacks",
+   "text": "",
+   "to": "Bellstar Effigy"
+  },
+  "attacks": [
+   {
+    "name": "Do lend_attacks",
+    "cost": [
+     "any"
+    ],
+    "dmg": 60
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-28",
+  "name": "Lab double_coin",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab double_coin",
+   "kind": "passive",
+   "op": "double_coin",
+   "text": "",
+   "hi": 20,
+   "lo": 10
+  },
+  "attacks": [
+   {
+    "name": "Do double_coin",
+    "cost": [],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-29",
+  "name": "Lab madness",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab madness",
+   "kind": "passive",
+   "op": "madness",
+   "text": "",
+   "n": 30,
+   "any_cond": true
+  },
+  "attacks": [
+   {
+    "name": "Do madness",
+    "cost": [],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "confused",
+      "who": "self"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-30",
+  "name": "Lab bench_ward",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab bench_ward",
+   "kind": "passive",
+   "op": "bench_ward",
+   "text": ""
+  },
+  "attacks": [
+   {
+    "name": "Do bench_ward",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-31",
+  "name": "Lab block_retreat",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "ability": {
+   "name": "Ab block_retreat",
+   "kind": "passive",
+   "op": "block_retreat",
+   "text": "",
+   "no_status": true
+  },
+  "attacks": [
+   {
+    "name": "Do block_retreat",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-32",
+  "name": "Lab shroud",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "ability": {
+   "name": "Ab shroud",
+   "kind": "passive",
+   "op": "shroud",
+   "text": "",
+   "cuts": [
+    0,
+    10,
+    20
+   ]
+  },
+  "attacks": [
+   {
+    "name": "Do shroud",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-33",
+  "name": "Lab abil seed",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Do seed",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10
+   }
+  ]
+ },
+ {
+  "id": "lab-din-abil-34",
+  "name": "Lab abil sprout",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 80,
+  "retreat": 1,
+  "weak": "",
+  "resist": "",
+  "evolves": "lab-din-abil-33",
+  "attacks": [
+   {
+    "name": "Do sprout",
+    "cost": [
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "status",
+      "s": "confused",
+      "who": "self"
+     }
+    ]
+   }
+  ]
+ }
+]

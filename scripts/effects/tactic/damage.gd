@@ -15,7 +15,7 @@ func run(g: Game, _p: int, c: Card, target: Card) -> void:
 	g.fx.flash(c.position, col, 2.4, 0.25)
 	await g.wait(g.fx.projectile(c.position, target.position, col, 0.4, 2.2, 0.9))
 	# A guarded Bench takes no damage from tactics.
-	if target.zone == "bench" and g.status.guarded(target.owner_id):
+	if target.zone == "bench" and g.status.guarded(target.owner_id, "tactic", target):
 		g.journal.note(I18n.t("%s is guarded in the Reserve") % target.data.name)
 		g.fx.number(target.position + Vector3(0, 0.6, 0), I18n.t("Guarded"), Color(0.8, 0.9, 1.0))
 		await g.wait(0.3)

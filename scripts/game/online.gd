@@ -228,12 +228,12 @@ func state_id() -> String:
 			return []
 		var marks: Array = c.marks.keys()
 		marks.sort()
-		return [c.net_id, c.data.name, c.hp, c.max_hp, c.poison, c.burn, c.cond, c.shield, marks, ids.call(c.attached), ids.call(c.under), c.tool.net_id if c.tool != null else "", ids.call(c.charms)]
+		return [c.net_id, c.data.id, c.hp, c.max_hp, c.poison, c.burn, c.cond, c.shield, marks, ids.call(c.attached), ids.call(c.under), c.tool.net_id if c.tool != null else "", ids.call(c.charms)]
 	var all: Array = [str(g.rng.state), g.field.net_id if g.field != null else ""]
 	for p: int in g.seats():
 		var pl: Dictionary = g.P[p]
 		all.append([
-			pl.deck.map(func(d: Dictionary) -> String: return d.name), ids.call(pl.hand), ids.call(pl.prizes),
+			pl.deck.map(func(d: Dictionary) -> String: return d.id), ids.call(pl.hand), ids.call(pl.prizes),
 			ids.call(pl.grave), unit.call(pl.active), pl.bench.map(unit), pl.turns,
 		])
 	return JSON.stringify(all).md5_text()

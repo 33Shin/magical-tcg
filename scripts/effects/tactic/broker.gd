@@ -33,6 +33,6 @@ func run(g: Game, p: int, _c: Card, _target: Card) -> void:
 func ai_wants(g: Game, p: int, c: Card) -> bool:
 	if not g.rules.deck_has(p, "unit"):
 		return false
-	var names: Array = g.rules.creatures(p).map(func(u: Card) -> String: return DB.species(u.data.name))
+	var names: Array = g.rules.creatures(p).map(func(u: Card) -> String: return DB.species_of(u.data))
 	return _units(g, p, c).any(func(h: Card) -> bool:
-		return int(h.data.stage) > 0 and not names.has(DB.species(h.data.evolves)))
+		return int(h.data.stage) > 0 and not names.has(DB.evolves_species(h.data)))

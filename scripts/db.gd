@@ -94,7 +94,8 @@ const WEAK := {"ember": "tide", "tide": "grove", "grove": "ember", "storm": "voi
 ## elem -> the element whose attacks deal 20 less damage to it.
 const RESIST := {"ember": "grove", "tide": "ember", "grove": "tide"}
 
-const ENERGY := {"ember": "Ember Crystal", "tide": "Tide Crystal", "grove": "Grove Crystal", "storm": "Storm Crystal", "void": "Void Crystal", "neutral": "Stone Crystal"}
+## Each element's basic Crystal, by card id (Ember Crystal, Tide Crystal, ...).
+const ENERGY := {"ember": "cor-223", "tide": "cor-224", "grove": "cor-222", "storm": "cor-225", "void": "cor-227", "neutral": "cor-226"}
 
 const STATUS_COL := {
 	"poison": Color(0.75, 0.4, 1.0), "burn": Color(1.0, 0.5, 0.15), "asleep": Color(0.6, 0.75, 1.0),
@@ -115,8 +116,11 @@ const STATUS_NAME := {
 }
 
 ## The catalogue lives in JSON, read once when the game starts:
-##   data/cards/*.json   every card; each file is a list (how they are split up does
-##                       not matter, a new file is picked up by itself)
+##   data/cards/<expansion>/*.json   every card, one folder per expansion; each file is
+##                       a list (how they are split up does not matter, a new file is
+##                       picked up by itself). Every card has an `id` ("cor-007",
+##                       "din-150"), and everything that points at a card (decks,
+##                       `evolves`, foils, the code) uses that id, never the name
 ##   data/decks.json     how decks are put together:
 ##     sets      each element's creature sets, one of which a deck is built from. A set
 ##               has a name (`set`), a three-stage line, a two-stage line, a lone
@@ -124,10 +128,15 @@ const STATUS_NAME := {
 ##     staples   tactics every deck runs, with how many
 ##     extras    the pool the rest are drawn from, extra_n of them per deck
 ##     twin      the colourless special Energy (name) and twin_n, how many per deck
+##   data/expansions.json   the releases in order (id, name, code, cards); a card's
+##               collector number is its place in its expansion's list. Every card
+##               must be in exactly one. Kept by tools/expansions.py, which also
+##               writes the readable list, docs/expansions.md
 ## Mistakes in those files (bad JSON, a name used twice, a deck naming a card that does
 ## not exist) are reported as errors at start-up.
 const CARD_DIR := "res://data/cards"
 const DECK_FILE := "res://data/decks.json"
+const EXPANSION_FILE := "res://data/expansions.json"
 const LAB_DIR := "res://data/lab"
 
 ## Where a res:// picture sits on disk. Art is read as plain files rather than imported
@@ -139,8 +148,11 @@ static func disk_path(res_path: String) -> String:
 	return ProjectSettings.globalize_path(res_path)
 
 
+## The releases, oldest first, as data/expansions.json has them. _load_cards() fills it
+## and gives every card its `expansion` (id) and `number` (from 1).
+static var EXPANSIONS: Array = []
 static var CARDS: Array = _load_cards()
-static var _by_name: Dictionary = _index(CARDS)
+static var _by_id: Dictionary = _index(CARDS)
 static var _decks: Dictionary = _load_decks()
 static var SETS: Dictionary = _decks.get("sets", {})
 static var STAPLES: Dictionary = _decks.get("staples", {})
@@ -180,25 +192,30 @@ static func _ints(v: Variant) -> Variant:
 
 static func _load_cards() -> Array:
 	var out: Array = []
-	var files := Array(DirAccess.get_files_at(CARD_DIR)).filter(func(n: String) -> bool: return n.ends_with(".json"))
-	files.sort()
-	for n: String in files:
-		var list: Variant = _read(CARD_DIR + "/" + n)
+	var paths: Array = []
+	for sub: String in DirAccess.get_directories_at(CARD_DIR):
+		for n: String in DirAccess.get_files_at(CARD_DIR + "/" + sub):
+			if n.ends_with(".json"):
+				paths.append(CARD_DIR + "/" + sub + "/" + n)
+	paths.sort()
+	for path: String in paths:
+		var list: Variant = _read(path)
 		if not list is Array:
-			push_error("%s/%s must hold a list of cards" % [CARD_DIR, n])
+			push_error("%s must hold a list of cards" % path)
 			continue
 		for c: Variant in list:
-			if not (c is Dictionary and c.has("name") and c.has("type")):
-				push_error("%s/%s: a card needs at least a name and a type: %s" % [CARD_DIR, n, c])
+			if not (c is Dictionary and c.has("id") and c.has("name") and c.has("type")):
+				push_error("%s: a card needs at least an id, a name and a type: %s" % [path, c])
 			elif c.type == "tactic" and c.has("elem"):
-				push_error("%s/%s: %s is a Tactic, which has no element: drop its elem" % [CARD_DIR, n, c.name])
+				push_error("%s: %s is a Tactic, which has no element: drop its elem" % [path, c.id])
 			elif c.type != "tactic" and not ELEM.has(c.get("elem", "")):
-				push_error("%s/%s: %s needs an elem, one of %s" % [CARD_DIR, n, c.name, ", ".join(ELEM.keys())])
+				push_error("%s: %s needs an elem, one of %s" % [path, c.id, ", ".join(ELEM.keys())])
 			else:
 				_fill(c)
 				out.append(c)
 	if out.is_empty():
 		push_error("No cards found in %s" % CARD_DIR)
+	_tag_expansions(out)
 	# `--lab` adds the mechanics lab: plain test cards, one per effect, that are not
 	# part of the game's card pool.
 	if OS.get_cmdline_user_args().has("--lab"):
@@ -208,8 +225,34 @@ static func _load_cards() -> Array:
 				if list is Array:
 					for c: Variant in list:
 						_fill(c)
+						c["expansion"] = "lab"
 						out.append(c)
 	return out
+
+
+## Give each card its expansion and collector number from data/expansions.json.
+static func _tag_expansions(cards: Array) -> void:
+	var list: Variant = _read(EXPANSION_FILE)
+	if not list is Array:
+		push_error("%s must hold a list of expansions" % EXPANSION_FILE)
+		return
+	EXPANSIONS = list
+	var by_id := {}
+	for c: Dictionary in cards:
+		by_id[c.id] = c
+	for x: Dictionary in EXPANSIONS:
+		for i: int in x.cards.size():
+			var n: String = x.cards[i]
+			if not by_id.has(n):
+				push_error("%s: expansion %s lists %s, which is not a card" % [EXPANSION_FILE, x.id, n])
+			elif by_id[n].has("expansion"):
+				push_error("%s: %s is in both %s and %s" % [EXPANSION_FILE, n, by_id[n].expansion, x.id])
+			else:
+				by_id[n]["expansion"] = x.id
+				by_id[n]["number"] = i + 1
+	for c: Dictionary in cards:
+		if not c.has("expansion"):
+			push_error("%s (%s) is in no expansion: add it with python tools/expansions.py --add=<id>" % [c.id, c.name])
 
 
 ## The fields every card has once read: a Tactic's element is "" (it has none), and a
@@ -224,14 +267,14 @@ static func _fill(c: Dictionary) -> void:
 static func _index(cards: Array) -> Dictionary:
 	var out := {}
 	for c: Dictionary in cards:
-		if out.has(c.name):
-			push_error("Two cards are named %s" % c.name)
-		out[c.name] = c
+		if out.has(c.id):
+			push_error("Two cards have the id %s" % c.id)
+		out[c.id] = c
 		if c.type == "unit" and c.get("stage", 0) > 0 and not c.has("evolves"):
-			push_error("%s is an Evolution but has no `evolves`" % c.name)
+			push_error("%s is an Evolution but has no `evolves`" % c.id)
 	for c: Dictionary in cards:
 		if c.has("evolves") and not out.has(c.evolves):
-			push_error("%s evolves from %s, which does not exist" % [c.name, c.evolves])
+			push_error("%s evolves from %s, which is not a card id" % [c.id, c.evolves])
 	return out
 
 
@@ -252,38 +295,56 @@ static func _load_decks() -> Dictionary:
 	names.append_array(d.get("staples", {}).keys())
 	names.append_array(d.get("extras", []))
 	for n: String in names:
-		if not _by_name.has(n):
-			push_error("%s names %s, which is not a card" % [DECK_FILE, n])
+		if not _by_id.has(n):
+			push_error("%s names %s, which is not a card id" % [DECK_FILE, n])
 	return d
 
 
-static func by_name(n: String) -> Dictionary:
-	return _by_name.get(n, {})
+## The card with id `id` ("cor-007"), or {} if there is none.
+static func card(id: String) -> Dictionary:
+	return _by_id.get(id, {})
 
 
-## A card's name without its " • Lv. 16" or " • Echo" tags. Evolution goes by this:
-## a card that evolves from "Spark Kit • Lv. 16" can be played onto any Spark Kit.
+static var _name_ids := {}
+
+## The id of the card printed with name `n`, or "" if none. Only for reading old saved
+## data (decks saved before cards had ids, files from older versions); everything else
+## goes by id.
+static func id_of_name(n: String) -> String:
+	if _name_ids.is_empty():
+		for c: Dictionary in CARDS:
+			_name_ids[c.name] = c.id
+	return String(_name_ids.get(n, ""))
+
+
+## A card's name without its " • Lv. 16" or " • Echo" tags: the creature it is. Rules go
+## by this (a card that ascends from a Spark Kit can be played onto any Spark Kit, a deck
+## holds four cards of one creature whatever their level), as the printed names do.
 static func species(n: String) -> String:
 	return n.get_slice(" • ", 0)
 
 
-## A card name as a file name: lower case, spaces and " • " as underscores, apostrophes
-## and full stops dropped ("Spark Kit • Lv. 16" -> spark_kit_lv_16).
+## The creature card data `d` is, by its printed name (see species()).
+static func species_of(d: Dictionary) -> String:
+	return species(String(d.get("name", "")))
+
+
+## The creature the card with id `id` ascends from, by name ("" if it is a Basic).
+static func evolves_species(d: Dictionary) -> String:
+	return species_of(card(String(d.get("evolves", ""))))
+
+
+## A name as a file name: lower case, spaces and " • " as underscores, apostrophes and
+## full stops dropped ("Spark Kit • Lv. 16" -> spark_kit_lv_16). For files written out.
 static func slug(n: String) -> String:
 	return n.to_lower().replace(" • ", "_").replace(" ", "_").replace("'", "").replace("’", "").replace(".", "")
 
 
-## The names a card's picture is looked for under, most specific first: its own name,
-## the name without its level (every level of a creature shares one picture unless it
-## has its own; an Echo printing has its own), then the bare creature name.
-static func art_names(n: String) -> Array:
-	var out: Array = [n]
-	var parts := n.split(" • ")
-	if parts.size() > 1 and parts[-1].begins_with("Lv."):
-		out.append(" • ".join(parts.slice(0, parts.size() - 1)))
-	if not out.has(species(n)):
-		out.append(species(n))
-	return out
+## Where card data `d`'s picture is, without the extension: its `art` field names the
+## file under art/cards (and art/cards_wide), "core/kiln_newt". "" if it has none.
+static func art_path(d: Dictionary, wide := false) -> String:
+	var a := String(d.get("art", ""))
+	return "" if a == "" else "res://art/%s/%s" % ["cards_wide" if wide else "cards", a]
 
 
 static func weak_of(d: Dictionary) -> String:
@@ -366,13 +427,13 @@ static func deck(elems: Array) -> Array:
 	var out: Array = []
 	for n: String in list:
 		for i: int in list[n]:
-			out.append(by_name(n))
+			out.append(card(n))
 	out.shuffle()
 	var top: Array = []
 	for e: String in elems:
 		for want: String in [sets[e].line3[0], ENERGY[e]]:
 			for i in range(out.size() - 1, -1, -1):
-				if out[i].name == want:
+				if out[i].id == want:
 					top.append(out[i])
 					out.remove_at(i)
 					break

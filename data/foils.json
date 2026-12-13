@@ -7,13 +7,13 @@
   {"finish": "rare", "where": {"type": "unit", "stage": 2}},
   {"finish": "gilt", "where": {"type": "unit", "stage": 2}},
   {"finish": "relic", "where": {"type": "unit", "stage": 2}},
-  {"finish": "rare", "cards": ["Mira the Copyist", "Crystal Dowsing", "Index of the Endless Library", "Relic Seeker’s Rod", "Exchange of Places", "Dewglass Phial", "Deep-Vein Dowsing"]},
-  {"finish": "starfall", "cards": ["Mira the Copyist", "Crystal Dowsing", "Index of the Endless Library", "Relic Seeker’s Rod", "Exchange of Places", "Dewglass Phial", "Deep-Vein Dowsing"]},
-  {"finish": "phantom", "cards": ["Admiral of the Drowned Bells", "King of the Thorn March", "Grandmaster of the Silent Choir"]},
-  {"finish": "rare", "cards": ["Anvilcloud Roc Prime • Lv. 68", "Crown of Ash Phoenix Prime • Lv. 37", "Hoarfrost Swan Prime • Lv. 37"]},
-  {"finish": "relic", "cards": ["Anvilcloud Roc Prime • Lv. 68", "Crown of Ash Phoenix Prime • Lv. 37", "Hoarfrost Swan Prime • Lv. 37"]},
-  {"finish": "phantom", "cards": ["Anvilcloud Roc Prime • Lv. 68", "Crown of Ash Phoenix Prime • Lv. 37", "Hoarfrost Swan Prime • Lv. 37"]},
-  {"finish": "uncommon", "cards": ["Soot Bladder", "Prospector’s Compass"]},
-  {"finish": "rare", "cards": ["Soot Bladder"]},
-  {"finish": "sigil", "cards": ["Soot Bladder"]}
+  {"finish": "rare", "cards": ["cor-189", "cor-194", "cor-203", "cor-207", "cor-199", "cor-210", "cor-195"]},
+  {"finish": "starfall", "cards": ["cor-189", "cor-194", "cor-203", "cor-207", "cor-199", "cor-210", "cor-195"]},
+  {"finish": "phantom", "cards": ["cor-018", "cor-060", "cor-106"]},
+  {"finish": "rare", "cards": ["cor-103", "cor-015", "cor-042"]},
+  {"finish": "relic", "cards": ["cor-103", "cor-015", "cor-042"]},
+  {"finish": "phantom", "cards": ["cor-103", "cor-015", "cor-042"]},
+  {"finish": "uncommon", "cards": ["cor-077", "cor-196"]},
+  {"finish": "rare", "cards": ["cor-077"]},
+  {"finish": "sigil", "cards": ["cor-077"]}
 ]

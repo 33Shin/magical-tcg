@@ -1,0 +1,1015 @@
+[
+ {
+  "id": "din-125",
+  "name": "Cobblekin • Lv. 15",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "grove",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Gatehouse Rush",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Set the Enamel",
+    "cost": [
+     "neutral",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "harden",
+      "n": 20
+     }
+    ],
+    "text": "During your opponent's next turn, if Cobblekin would be damaged by an attack, prevent that attack's damage done to Cobblekin if that damage is 20 or less."
+   }
+  ],
+  "text": "The masons left one stone unchiseled in every wall, so the cathedral could find its feet.",
+  "art": "din/cobblekin_lv_15"
+ },
+ {
+  "id": "din-126",
+  "name": "Ossuary Page • Lv. 14",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "grove",
+  "resist": "storm",
+  "attacks": [
+   {
+    "name": "Cast the Knucklebone",
+    "cost": [
+     "neutral"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "either",
+      "heads": [
+       {
+        "op": "plus",
+        "n": 30
+       }
+      ],
+      "tails": [
+       {
+        "op": "snipe",
+        "n": 10
+       }
+      ]
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 30 damage to the opposing Vanguard. If tails, this attack does 10 damage to 1 of your opponent's Reserve creatures. (Don't apply Weakness and Resistance for Reserve creatures.)"
+   }
+  ],
+  "text": "The oathkeeper returns each borrowed bone to its niche before sunrise.",
+  "art": "din/ossuary_page_lv_14"
+ },
+ {
+  "id": "din-127",
+  "name": "Ribbonstep Initiate • Lv. 23",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Twin Heel Sigil",
+    "cost": [
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 2,
+      "each": 30
+     }
+    ],
+    "text": "Flip 2 coins. This attack does 30 damage times the number of heads."
+   },
+   {
+    "name": "Ribbon Wheel Kick",
+    "cost": [
+     "neutral",
+     "neutral",
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
+   }
+  ],
+  "text": "Its sash traces the arc of each kick in a script taught only at dawn.",
+  "art": "din/ribbonstep_initiate_lv_23"
+ },
+ {
+  "id": "din-128",
+  "name": "Glyphwright Champion • Lv. 24",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 2,
+  "evolves": "cor-129",
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Wicked Rune Jab",
+    "cost": [
+     "neutral",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
+   },
+   {
+    "name": "Rune-Charged Blow",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 20,
+      "who": "any",
+      "weakness": true,
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 20 damage to 1 of your opponent's creatures. Apply Weakness and Resistance."
+   }
+  ],
+  "text": "The guild cuts its vows into keystones. Its grandmaster once held an arch in place barehanded until dawn.",
+  "art": "din/glyphwright_champion_lv_24"
+ },
+ {
+  "id": "din-129",
+  "name": "Basalt Porter • Lv. 27",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 2,
+  "evolves": "cor-132",
+  "weak": "grove",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Scatter the Cairn",
+    "cost": [
+     "neutral",
+     "neutral",
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 10,
+      "coins": 2
+     }
+    ],
+    "text": "Flip 2 coins. For each heads, put 1 damage counter on 1 of your opponent's Reserve creatures."
+   }
+  ],
+  "text": "The masons left one stone unchiseled in every wall, so the cathedral could find its feet.",
+  "art": "din/basalt_porter_lv_27"
+ },
+ {
+  "id": "din-130",
+  "name": "Bastion Lancer • Lv. 37",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 80,
+  "retreat": 3,
+  "evolves": "cor-141",
+  "weak": "grove",
+  "resist": "storm",
+  "attacks": [
+   {
+    "name": "Quarry the Mountain",
+    "cost": [
+     "neutral"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "dig",
+      "n": 5,
+      "elem": "neutral"
+     }
+    ],
+    "text": "Discard the top 5 cards of your deck. If any of those cards are Stone Crystals, put them into your hand."
+   },
+   {
+    "name": "Lancer's Double Thrust",
+    "cost": [
+     "neutral",
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "flip_bonus",
+      "n": 20
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 20 more damage."
+   }
+  ],
+  "text": "The stone clinging to its hide bears the mason’s mark of a long-fallen fort.",
+  "art": "din/bastion_lancer_lv_37"
+ },
+ {
+  "id": "din-131",
+  "name": "Dune Thimble • Lv. 15",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "grove",
+  "resist": "storm",
+  "attacks": [
+   {
+    "name": "Belladonna Thorn",
+    "cost": [
+     "neutral"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Poisoned."
+   },
+   {
+    "name": "Unerring Dune Star",
+    "cost": [
+     "neutral"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "pierce"
+     }
+    ],
+    "text": "This attack's damage isn't affected by Weakness, Resistance, Abilities, or any other effects on the opposing Vanguard."
+   }
+  ],
+  "text": "The dune glows red where its claws have turned sand to glass.",
+  "art": "din/dune_thimble_lv_15"
+ },
+ {
+  "id": "din-132",
+  "name": "Glassblade Burrower • Lv. 35",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 1,
+  "evolves": "cor-125",
+  "weak": "grove",
+  "resist": "storm",
+  "attacks": [
+   {
+    "name": "Veil of Dune Dust",
+    "cost": [
+     "neutral"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "shield",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, prevent all damage done to Glassblade Burrower during your opponent's next turn."
+   },
+   {
+    "name": "Glassblade Roll",
+    "cost": [
+     "neutral",
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 3,
+      "each": 10,
+      "recoil": 10
+     }
+    ],
+    "text": "Flip 3 coins. This attack does 10 more damage for each heads. Then, Glassblade Burrower does 10 damage times the number of heads to itself."
+   }
+  ],
+  "text": "The dune glows red where its claws have turned sand to glass.",
+  "art": "din/glassblade_burrower_lv_35"
+ },
+ {
+  "id": "din-133",
+  "name": "Rune Mason’s Apprentice • Lv. 18",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Measure the Strike",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "either",
+      "heads": [
+       {
+        "op": "charge",
+        "mult": 2,
+        "name": "Spiral Chisel"
+       }
+      ],
+      "tails": [
+       {
+        "op": "cooldown",
+        "name": "Spiral Chisel"
+       }
+      ]
+     }
+    ],
+    "text": "Flip a coin. If heads, during your next turn, Rune Mason’s Apprentice's Spiral Chisel attack's base damage is doubled. If tails, Rune Mason’s Apprentice can't use Spiral Chisel during your next turn."
+   },
+   {
+    "name": "Spiral Chisel",
+    "cost": [
+     "neutral",
+     "any"
+    ],
+    "dmg": 30,
+    "text": ""
+   }
+  ],
+  "text": "The guild cuts its vows into keystones. Its grandmaster once held an arch in place barehanded until dawn.",
+  "art": "din/rune_masons_apprentice_lv_18"
+ },
+ {
+  "id": "din-134",
+  "name": "Glyphwright Champion • Lv. 28",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 2,
+  "evolves": "cor-129",
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Champion's Heel",
+    "cost": [
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 30,
+    "text": ""
+   },
+   {
+    "name": "Measured Fist",
+    "cost": [
+     "neutral",
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "flip_bonus",
+      "n": 20
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 20 more damage."
+   }
+  ],
+  "text": "The guild cuts its vows into keystones. Its grandmaster once held an arch in place barehanded until dawn.",
+  "art": "din/glyphwright_champion_lv_28"
+ },
+ {
+  "id": "din-135",
+  "name": "Basalt Porter • Lv. 28",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 2,
+  "evolves": "cor-132",
+  "weak": "grove",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Rolling Cairn",
+    "cost": [
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_until",
+      "each": 20
+     }
+    ],
+    "text": "Flip a coin until you get tails. This attack does 20 damage times the number of heads."
+   },
+   {
+    "name": "Break the Keystone",
+    "cost": [
+     "neutral",
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 50,
+    "fx": [
+     {
+      "op": "bench",
+      "n": 10,
+      "who": "own"
+     }
+    ],
+    "text": "Does 10 damage to each of your Reserve creatures. (Don't apply Weakness and Resistance for Reserve creatures.)"
+   }
+  ],
+  "text": "The masons left one stone unchiseled in every wall, so the cathedral could find its feet.",
+  "art": "din/basalt_porter_lv_28"
+ },
+ {
+  "id": "din-136",
+  "name": "Sigilfist Initiate • Lv. 23",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 2,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Swift Sigilfist",
+    "cost": [
+     "neutral"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 10,
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 10 damage to 1 of your opponent's Reserve creatures. (Don't apply Weakness and Resistance for Reserve creatures.)"
+   }
+  ],
+  "text": "Fresh warding ink shines across its knuckles before each bout.",
+  "art": "din/sigilfist_initiate_lv_23"
+ },
+ {
+  "id": "din-137",
+  "name": "Pebble Mole • Lv. 15",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 0,
+  "weak": "grove",
+  "resist": "storm",
+  "attacks": [
+   {
+    "name": "Tunnel Beneath the Court",
+    "cost": [
+     "neutral"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 10,
+      "who": "any"
+     }
+    ],
+    "text": "Choose 1 of your opponent's creatures. This attack does 10 damage to that creature. Don't apply Weakness and Resistance for this attack. (Any other effects that would happen after applying Weakness and Resistance still happen.)"
+   },
+   {
+    "name": "Copperclaw",
+    "cost": [
+     "neutral",
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   }
+  ],
+  "text": "A line of trembling flagstones marks the newest passage beneath the mint.",
+  "art": "din/pebble_mole_lv_15"
+ },
+ {
+  "id": "din-138",
+  "name": "Dark Vaultbreaker Pack • Lv. 18",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 50,
+  "retreat": 2,
+  "evolves": "cor-127",
+  "weak": "grove",
+  "resist": "storm",
+  "ability": {
+   "name": "Open the Sinkhole",
+   "kind": "passive",
+   "op": "withdraw_toll",
+   "n": 20,
+   "text": "Whenever your opponent's Vanguard withdraws, your opponent flips a coin. If tails, this ability does 20 damage to that creature. (Don't apply Weakness and Resistance.) This ability stops working while Dark Vaultbreaker Pack is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Topple the Vault",
+    "cost": [
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "either",
+      "tails": [
+       {
+        "op": "plus",
+        "n": 20
+       }
+      ],
+      "foe": true
+     }
+    ],
+    "text": "Your opponent flips a coin. If tails, this attack does 20 damage plus 20 more damage; if heads, this attack does 20 damage."
+   }
+  ],
+  "text": "Where it has tunneled, the road home falls away beneath fleeing feet.",
+  "art": "din/dark_vaultbreaker_pack_lv_18"
+ },
+ {
+  "id": "din-139",
+  "name": "Dark Brazen Bell Ogre • Lv. 23",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "cor-143",
+  "weak": "void",
+  "resist": "",
+  "ability": {
+   "name": "Ogre's Madness",
+   "kind": "passive",
+   "op": "madness",
+   "n": 30,
+   "any_cond": true,
+   "text": "If Dark Brazen Bell Ogre does any damage while it's Confused (even to itself), it does 30 more damage."
+  },
+  "attacks": [
+   {
+    "name": "Brazen Frenzy",
+    "cost": [
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "status",
+      "s": "confused",
+      "who": "self"
+     }
+    ],
+    "text": "Dark Brazen Bell Ogre is now Confused (after doing damage)."
+   }
+  ],
+  "text": "The bell it carries is cracked; every peal drives it further into rage.",
+  "art": "din/dark_brazen_bell_ogre_lv_23"
+ },
+ {
+  "id": "din-140",
+  "name": "Rune Mason’s Apprentice • Lv. 24",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Apprentice's Fist",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   },
+   {
+    "name": "Mason's Heel",
+    "cost": [
+     "neutral",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "text": ""
+   }
+  ],
+  "text": "The guild cuts its vows into keystones. Its grandmaster once held an arch in place barehanded until dawn.",
+  "art": "din/rune_masons_apprentice_lv_24"
+ },
+ {
+  "id": "din-141",
+  "name": "Dark Glyphwright Champion • Lv. 28",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 2,
+  "evolves": "cor-129",
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Haul from the Ranks",
+    "cost": [
+     "neutral",
+     "neutral",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "pull",
+      "before": true,
+      "needs_bench": true
+     }
+    ],
+    "text": "Before doing damage, choose 1 of your opponent's Reserve creatures and switch it with the opposing Vanguard. Do the damage to the new opposing Vanguard. This attack can't be used if your opponent has no Reserve creatures."
+   },
+   {
+    "name": "Shove from the Arch",
+    "cost": [
+     "neutral",
+     "neutral",
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "switch_foe"
+     }
+    ],
+    "text": "If your opponent has any Reserve creatures, they choose 1 of them and switch it with the opposing Vanguard. (Do the damage before switching the creature.)"
+   }
+  ],
+  "text": "It hauls rivals out of the ranks the way a mason hauls stone.",
+  "art": "din/dark_glyphwright_champion_lv_28"
+ },
+ {
+  "id": "din-142",
+  "name": "Dark Grandmaster of the Living Arch • Lv. 30",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 2,
+  "hp": 70,
+  "retreat": 3,
+  "evolves": "din-141",
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Titan’s Signet",
+    "cost": [
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 30,
+    "text": ""
+   },
+   {
+    "name": "Hurl from the Arch",
+    "cost": [
+     "neutral",
+     "neutral",
+     "neutral",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "foe_to_deck",
+      "needs_bench": true
+     }
+    ],
+    "text": "Your opponent shuffles their Vanguard and all cards bound to it into their deck. This attack can't be used if your opponent has no Reserve creatures."
+   }
+  ],
+  "text": "Its arches carry no roof; they only cast the unworthy back into the deck.",
+  "art": "din/dark_grandmaster_of_the_living_arch_lv_30"
+ },
+ {
+  "id": "din-143",
+  "name": "Cairncoil Wyrmling • Lv. 25",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 2,
+  "weak": "grove",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Gilded Fetters",
+    "cost": [
+     "neutral"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
+   },
+   {
+    "name": "Seal with Stone",
+    "cost": [
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "root",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard can't withdraw during your opponent's next turn."
+   }
+  ],
+  "text": "Travelers stack loose stones beside its trail, never realizing who collects them.",
+  "art": "din/cairncoil_wyrmling_lv_25"
+ },
+ {
+  "id": "din-144",
+  "name": "Dark Ivory Oathkeeper • Lv. 27",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "cor-136",
+  "weak": "grove",
+  "resist": "storm",
+  "attacks": [
+   {
+    "name": "Ossuary Ram",
+    "cost": [
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "bench_random",
+      "max": 20
+     },
+     {
+      "op": "switch_foe",
+      "random": true
+     }
+    ],
+    "text": "Does a randomly selected amount of damage (0, 10, or 20) to 1 of your opponent's Reserve creatures chosen at random. Then, the opposing Vanguard is switched with a Reserve creatures chosen at random."
+   }
+  ],
+  "text": "It carries the bones of the oath it broke and swings them at random.",
+  "art": "din/dark_ivory_oathkeeper_lv_27"
+ },
+ {
+  "id": "din-145",
+  "name": "Pebble Mole • Lv. 16",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "grove",
+  "resist": "storm",
+  "attacks": [
+   {
+    "name": "Quillprick",
+    "cost": [
+     "neutral"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Stumble into Stone",
+    "cost": [
+     "neutral",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "flip_bonus",
+      "n": 10
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 20 damage plus 10 more damage."
+   }
+  ],
+  "text": "A line of trembling flagstones marks the newest passage beneath the mint.",
+  "art": "din/pebble_mole_lv_16"
+ },
+ {
+  "id": "din-146",
+  "name": "Vaultbreaker Pack • Lv. 40",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 1,
+  "hp": 80,
+  "retreat": 2,
+  "evolves": "cor-127",
+  "weak": "grove",
+  "resist": "storm",
+  "ability": {
+   "name": "Descent to the Vault",
+   "kind": "passive",
+   "op": "bench_ward",
+   "text": "As long as Vaultbreaker Pack is in your Reserve, prevent all damage done to Vaultbreaker Pack by attacks (both yours and your opponent's)."
+  },
+  "attacks": [
+   {
+    "name": "Tremor Through the Vault",
+    "cost": [
+     "neutral",
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 10,
+      "count": 2
+     }
+    ],
+    "text": "This attack does 10 damage to up to 2 of your opponent's Reserve creatures. (Don't apply Weakness or Resistance for Reserve creatures.)"
+   }
+  ],
+  "text": "A line of trembling flagstones marks the newest passage beneath the mint.",
+  "art": "din/vaultbreaker_pack_lv_40"
+ },
+ {
+  "id": "din-147",
+  "name": "Grandmaster of the Living Arch • Lv. 54",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 2,
+  "hp": 90,
+  "retreat": 3,
+  "evolves": "cor-130",
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Seething Arch",
+    "cost": [
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": "counters",
+      "each": 10
+     }
+    ],
+    "text": "Flip a number of coins equal to the number of damage counters on Grandmaster of the Living Arch. This attack does 20 damage plus 10 more damage for each heads."
+   },
+   {
+    "name": "Hurl from the Arch",
+    "cost": [
+     "neutral",
+     "neutral",
+     "any",
+     "any"
+    ],
+    "dmg": 50,
+    "fx": [
+     {
+      "op": "switch_foe"
+     }
+    ],
+    "text": "If your opponent has any Reserve creatures, they choose 1 of them and switch it with the opposing Vanguard. (Do the damage before switching the creature.)"
+   }
+  ],
+  "text": "The guild cuts its vows into keystones. Its grandmaster once held an arch in place barehanded until dawn.",
+  "art": "din/grandmaster_of_the_living_arch_lv_54"
+ },
+ {
+  "id": "din-148",
+  "name": "Cathedral Colossus • Lv. 37",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 2,
+  "hp": 80,
+  "retreat": 3,
+  "evolves": "cor-133",
+  "weak": "grove",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Roll Through the Hall",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   },
+   {
+    "name": "Cathedral Barrage",
+    "cost": [
+     "neutral",
+     "neutral",
+     "neutral"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "discard_for_damage",
+      "max": 5,
+      "elem": "neutral",
+      "each": 20,
+      "to": "any"
+     }
+    ],
+    "text": "You may discard up to 5 Stone Crystals bound to Cathedral Colossus. For each Stone Crystal you discarded, choose 1 of your opponent's creatures and this attack does 20 damage to it. (You may choose the same creature more than once.) Don't apply Weakness or Resistance."
+   }
+  ],
+  "text": "The masons left one stone unchiseled in every wall, so the cathedral could find its feet.",
+  "art": "din/cathedral_colossus_lv_37"
+ }
+]
