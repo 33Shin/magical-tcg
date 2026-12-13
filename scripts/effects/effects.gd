@@ -35,6 +35,10 @@ static func used() -> Dictionary:
 					out[("passive/" if d.ability.kind == "passive" else "ability/") + d.ability.op] = d.name
 			"tactic":
 				out["tactic/" + d.fx] = d.name
+			"energy":
+				# What a Crystal does when it is bound from the hand (GameMoves.play_card).
+				if d.has("bind_fx"):
+					out["tactic/" + d.bind_fx] = d.name
 			"gear":
 				out["passive/" + d.op] = d.name
 			"field":

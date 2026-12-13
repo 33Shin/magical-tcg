@@ -7,22 +7,40 @@ card uses mechanics that already exist; those are listed in
 
 ## The short version
 
-1. Add the card to a `.json` file in `data/cards/`.
-2. Save its picture as `art/cards/<name>.png`.
-3. Put it in a deck.
-4. Run the game and look at it.
+1. Add the card to a `.json` file in `data/cards/<expansion>/`, with a new `id`.
+2. Put it in an expansion: `python tools/expansions.py --add=<id>` (see below).
+3. Save its picture as `art/cards/<expansion>/<file>.png` (and its 16:10 twin in
+   `art/cards_wide/<expansion>/`), and name it in the card's `art`.
+4. Put it in a deck.
+5. Run the game and look at it.
 
 ## 1. Write the card
 
-Every `.json` file in `data/cards/` is loaded; each holds a list of cards. Add yours to
-one of them or start a new file (`[ {...}, {...} ]`). Card names must be unique: decks,
-evolutions and art all find a card by its name.
+Every `.json` file in `data/cards/<expansion>/` is loaded (one folder per release:
+`core`, `din`); each holds a list of cards. Add yours to one of them or start a new file
+(`[ {...}, {...} ]`). Every card has an **id**, its release's code and collector number
+in lower case (`cor-007`, `din-150`): decks, `evolves`, foils, expansions and the code
+all find a card by its id, never by its name. Names must still be unique, since rules
+text names cards, and the copy limit and what may ascend onto what go by the name.
+
+Every card also belongs to one **expansion** (release), listed in
+`data/expansions.json` in collector-number order; the game reports a card that is in
+none at start-up. The 228 cards the game launched with are the Core Set (`core`, COR); the 211 of
+Darkness Invasion (`din`, DIN) come from `docs/darkness-invasion.cards.json` through
+`python tools/import_din.py` (its hand-written rules are in `tools/din_fx/`), and its
+decks through `python tools/import_din_decks.py`. For a new release, write its cards
+into a new folder `data/cards/<id>/`, then run
+`python tools/expansions.py --add=<id>`: it adds every card not yet in an expansion to
+that one (making it if needed) and rewrites the readable list, `docs/expansions.md`.
+Set the new expansion's `name`, `code` and `about` in `data/expansions.json` by hand.
 
 Every card needs these fields:
 
 | Field | Meaning |
 |---|---|
+| `id` | The card's id: release code and collector number, `cor-007`. Never changes. |
 | `name` | What the card is called. |
+| `art` | Its picture, without the extension: `core/kiln_newt` is `art/cards/core/kiln_newt.png`. |
 | `type` | `unit` (a creature), `tactic`, `gear`, `field` or `energy`. |
 | `elem` | `ember`, `tide`, `grove`, `storm`, `void` or `neutral` (Stone). A creature may instead be `native`: no element, its attacks paid with Raw Aether (`any`). A Tactic has **no** `elem`. |
 
@@ -150,23 +168,15 @@ Afterwards run `python tools/primitives_doc.py` to add it to the catalogue.
 
 ## 3. Add the picture
 
-Save a square picture as `art/cards/<name>.png` (`.jpg` and `.webp` also work). The
-file name is the card's name in lower case, spaces and ` • ` as underscores, apostrophes
-and full stops dropped:
-
-| Card name | File |
-|---|---|
-| Kiln Newt | `art/cards/kiln_newt.png` |
-| Relic Seeker’s Rod | `art/cards/relic_seekers_rod.png` |
-| Spark Kit • Echo • Lv. 16 | `art/cards/spark_kit_echo.png` |
-
-Every level of a creature shares one picture: `spark_kit.png` serves Spark Kit • Lv. 12,
-14 and 16. An Echo printing has its own (`spark_kit_echo.png`) and falls back
-to the creature's usual picture without one. A single level can still be given a
-picture of its own under its full name (`spark_kit_lv_16.png`).
+Save a square picture under its release's folder, `art/cards/<expansion>/<file>.png`
+(`.jpg` and `.webp` also work), and put `"art": "<expansion>/<file>"` on the card. By
+habit the file is the card's name in lower case, spaces and ` • ` as underscores,
+apostrophes and full stops dropped (`core/relic_seekers_rod`), but any name works since
+the card says which. Cards may share a picture: the Core Spark Kit levels all name
+`core/spark_kit`.
 
 A card with a lot of rules text has a short, wide art window. For those the game looks
-first in `art/cards_wide/` for a 16:10 version under the same file name: the same art
+first in `art/cards_wide/` for a 16:10 version under the same `art` path: the same art
 with more background at the left and right, so the whole figure still fits. Without one
 it crops the square picture.
 

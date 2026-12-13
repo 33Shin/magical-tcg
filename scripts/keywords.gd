@@ -105,7 +105,7 @@ static func _build_names() -> RegEx:
 		if d.type != "energy":
 			seen[String(d.name)] = true
 			# Rules text names a creature without its level: "Ember Prism Familiar".
-			seen[DB.species(d.name)] = true
+			seen[DB.species_of(d)] = true
 		var ab: Dictionary = d.get("ability", {})
 		if ab.has("name"):
 			seen[String(ab.name)] = true

@@ -127,11 +127,11 @@ func open_menu(c: Card) -> void:
 	# Every card bound to it, shown small beside the button that lists them.
 	var bound: Array = []
 	for u: Card in c.under:
-		bound.append(g.faces[u.data.name])
+		bound.append(g.faces[u.data.id])
 	if c.tool != null:
-		bound.append(g.faces[c.tool.data.name])
+		bound.append(g.faces[c.tool.data.id])
 	for e: Card in c.attached + c.charms:
-		bound.append(g.faces[e.data.name])
+		bound.append(g.faces[e.data.id])
 	items.append({"id": "view", "kind": "action", "name": tr("View bound cards"), "text": "", "on": true, "cards": bound, "icon": "eye"})
 	if c.data.get("token", false):
 		items.append({"id": "discard", "kind": "action", "name": tr("Discard from play"), "text": "", "on": g.rules.can_act() and g.rules.creatures(0).size() > 1, "icon": "trash"})
@@ -272,7 +272,7 @@ func _field_at_mouse() -> Card:
 
 
 ## A card under the mouse that can be looked at but not played with: the top of either
-## discard pile, or the Field card.
+## discard pile, the Field card, or a Sigil lying face up.
 func _extra_at_mouse() -> Card:
 	var o := g.cam.project_ray_origin(g.mouse_pos)
 	var d := g.cam.project_ray_normal(g.mouse_pos)
@@ -282,6 +282,12 @@ func _extra_at_mouse() -> Card:
 			return pile[-1]
 	if g.field != null and not g.field.in_motion() and _ray_hit(o, d, g.field.global_transform) >= 0.0:
 		return g.field
+	# Sigils played face up (tactic/open_sigils) can be read where they lie.
+	for p in 2:
+		if g.P[p].get("sigils_open", false):
+			for s: Card in g.P[p].prizes:
+				if not s.in_motion() and _ray_hit(o, d, s.global_transform) >= 0.0:
+					return s
 	return null
 
 
@@ -765,7 +771,7 @@ func _wound_demo() -> void:
 	# On the player's own turn (the start can come before the game reaches it).
 	while g.setup or g.turn_p != 0 or g.busy > 0:
 		await g.get_tree().process_frame
-	var gm: Card = g.rules.make_card(DB.by_name("Grandmaster of the Silent Choir"), 0)
+	var gm: Card = g.rules.make_card(DB.card("cor-106"), 0)
 	g.auto = false
 	await g.moves.place_basic(0, gm)
 	var act: Card = g.P[0].active
@@ -817,7 +823,7 @@ func _ui_shot() -> void:
 	if g.ui_demo == "stack":
 		# The opponent plays Mira the Copyist: it waits on the stack beside the hover
 		# preview of the same card; the two should be the same size and float alike.
-		var c: Card = g.rules.make_card(DB.by_name("Mira the Copyist"), 1)
+		var c: Card = g.rules.make_card(DB.card("cor-189"), 1)
 		c.zone = "hand"
 		g.P[1].hand.append(c)
 		c.snap(g.table.hand_slot(1, 0, 1)[0], g.cam_q, 0.42)
@@ -1133,7 +1139,7 @@ func _ui_shot() -> void:
 	if g.ui_demo == "bind2":
 		# The opponent binds two Aegis Brooches to its Vanguard: both should show, fanned.
 		for k in 2:
-			var c: Card = g.rules.make_card(DB.by_name("Aegis Brooch"), 1)
+			var c: Card = g.rules.make_card(DB.card("cor-206"), 1)
 			c.zone = "hand"
 			g.P[1].hand.append(c)
 			c.snap(g.P[1].active.position + Vector3(0, 1.5, -1.0), g.cam_q, DRAG_S)
@@ -1144,7 +1150,7 @@ func _ui_shot() -> void:
 		return
 	if g.ui_demo == "bind":
 		# Ruby Spur dropped as its bubble onto your Active creature: frames as it binds
-		var c: Card = g.rules.make_card(DB.by_name("Ruby Spur"), 0)
+		var c: Card = g.rules.make_card(DB.card("cor-205"), 0)
 		c.zone = "hand"
 		g.P[0].hand.append(c)
 		c.flying = true
@@ -1161,9 +1167,9 @@ func _ui_shot() -> void:
 		# cards that go onto a creature, held over the table: a Crystal's orb beside a
 		# bound Tactic's seal and an Ascending creature's seal; frames as they change
 		var cards: Array = []
-		var names := ["Grove Crystal", "Aegis Brooch", "Amberhart Guardian", "Ruby Spur"]
+		var names := ["cor-222", "cor-206", "cor-044", "cor-205"]
 		for i in names.size():
-			var c: Card = g.rules.make_card(DB.by_name(names[i]), 0)
+			var c: Card = g.rules.make_card(DB.card(names[i]), 0)
 			c.flying = true
 			c.snap(g.cam_xf * Vector3((i - 1 if i < 3 else -0.5) * 2.2, -1.1 if i >= 2 else 0.0, -5.0), g.cam_q, DRAG_S)
 			cards.append(c)

@@ -19,6 +19,11 @@ func ai_wants(g: Game, p: int, _c: Card) -> bool:
 	return g.rules.creatures(p).any(func(u: Card) -> bool: return u.max_hp - u.hp >= 20)
 
 
+## AI: a healing Crystal goes where there is damage to heal.
+func ai_bind(_g: Game, e: Card, u: Card) -> float:
+	return 0.5 if u.max_hp - u.hp >= int(e.data.n) else 0.0
+
+
 func ai_target(_g: Game, _p: int, _c: Card, opts: Array) -> Card:
 	var best: Card = opts[0]
 	for u: Card in opts:

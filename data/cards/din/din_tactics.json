@@ -1,0 +1,213 @@
+[
+ {
+  "id": "din-189",
+  "name": "Unearth the Amber",
+  "type": "tactic",
+  "kind": "normal",
+  "fx": "search",
+  "what": "any",
+  "find_name": "Sealed Amber Fossil",
+  "or_ashes": true,
+  "may": true,
+  "text": "You may search your deck for a Sealed Amber Fossil or choose 1 Sealed Amber Fossil in your Ashes. Show that card to your opponent and put it into your hand. Either way, shuffle your deck afterward.",
+  "art": "din/unearth_the_amber"
+ },
+ {
+  "id": "din-190",
+  "name": "Shard of the Pale Moon",
+  "type": "tactic",
+  "kind": "normal",
+  "fx": "search",
+  "what": "evolve",
+  "of_elem": "native",
+  "may": true,
+  "text": "You may search your deck for a Native Ascension card, show it to your opponent, and put it into your hand. Shuffle your deck afterward.",
+  "art": "din/shard_of_the_pale_moon"
+ },
+ {
+  "id": "din-191",
+  "name": "Ascension from the Ashes",
+  "type": "tactic",
+  "kind": "normal",
+  "fx": "topdeck",
+  "what": "evolve",
+  "text": "Put an Ascension card from your Ashes on top of your deck.",
+  "art": "din/ascension_from_the_ashes"
+ },
+ {
+  "id": "din-192",
+  "name": "Grand Lantern of Calling",
+  "type": "tactic",
+  "kind": "divine",
+  "fx": "search",
+  "what": "unit",
+  "look": 7,
+  "may": true,
+  "text": "Look at 7 cards from the top of your deck. You may choose a Base creature or Ascension card from those cards, show it to your opponent, then put it into your hand. Shuffle the rest into your deck.",
+  "art": "din/grand_lantern_of_calling"
+ },
+ {
+  "id": "din-193",
+  "name": "Grand Rekindling Rite",
+  "type": "tactic",
+  "kind": "divine",
+  "fx": "revive",
+  "cost": {
+   "discard": 2,
+   "what": "anyenergy"
+  },
+  "text": "Discard 2 crystals from your hand in order to put 1 Base creature from your Ashes into your Reserve. (You can't play Grand Rekindling Rite if your Reserve is full.)",
+  "art": "din/grand_rekindling_rite"
+ },
+ {
+  "id": "din-194",
+  "name": "The Lantern Master’s Way",
+  "type": "tactic",
+  "kind": "normal",
+  "fx": "search",
+  "what": "evolve",
+  "dark": true,
+  "text": "Search your deck for a Dark Ascension card. Show it to your opponent and put it into your hand. Shuffle your deck afterward.",
+  "art": "din/the_lantern_masters_way"
+ },
+ {
+  "id": "din-195",
+  "name": "Silver Recall Ribbon",
+  "type": "tactic",
+  "kind": "normal",
+  "fx": "scoop",
+  "to": "hand_all",
+  "flip": true,
+  "text": "Flip a coin. If heads, return 1 of your creatures and all cards bound to it to your hand.",
+  "art": "din/silver_recall_ribbon"
+ },
+ {
+  "id": "din-196",
+  "name": "Gauntlet at the Gate!",
+  "type": "tactic",
+  "kind": "divine",
+  "fx": "challenge",
+  "draw": 2,
+  "text": "Ask your opponent if they accept your challenge. If your opponent declines (or if both Reserves are full), draw 2 cards. If your opponent accepts, each of you searches your decks for any number of Base creature cards and puts them face down onto your Reserves. (A player can't do this if their Reserve is full.) When you both have finished, shuffle your decks and turn those cards face up.",
+  "art": "din/gauntlet_at_the_gate"
+ },
+ {
+  "id": "din-197",
+  "name": "False Archivist’s Revenge",
+  "type": "tactic",
+  "kind": "divine",
+  "fx": "foe_reshuffle",
+  "n": 4,
+  "cost": {
+   "discard": 1
+  },
+  "text": "Discard a card from your hand in order to play this card. Your opponent shuffles their hand into their deck, then draws 4 cards.",
+  "art": "din/false_archivists_revenge"
+ },
+ {
+  "id": "din-198",
+  "name": "Hush!",
+  "type": "tactic",
+  "kind": "normal",
+  "fx": "afflict",
+  "s": "asleep",
+  "flip": true,
+  "text": "Flip a coin. If heads, the opposing Vanguard is now Asleep.",
+  "art": "din/hush"
+ },
+ {
+  "id": "din-199",
+  "name": "The Sexton’s Spade",
+  "type": "tactic",
+  "kind": "normal",
+  "fx": "digger",
+  "n": 10,
+  "text": "Flip a coin. If tails, do 10 damage to your Vanguard. If heads, your opponent flips a coin. If tails, your opponent does 10 damage to their Vanguard. If heads, you flip a coin. Keep doing this until a player gets tails.",
+  "art": "din/the_sextons_spade"
+ },
+ {
+  "id": "din-200",
+  "name": "Smother the Lanterns",
+  "type": "tactic",
+  "kind": "divine",
+  "fx": "silence_all",
+  "text": "All Abilities stop working until the end of your opponent's next turn.",
+  "art": "din/smother_the_lanterns"
+ },
+ {
+  "id": "din-201",
+  "name": "Mira’s Wayward Door",
+  "type": "tactic",
+  "kind": "normal",
+  "fx": "draw",
+  "n": 4,
+  "flip": true,
+  "text": "Flip a coin. If heads, draw 4 cards.",
+  "art": "din/miras_wayward_door"
+ },
+ {
+  "id": "din-202",
+  "name": "Midnight Scavenging",
+  "type": "tactic",
+  "kind": "normal",
+  "fx": "recycle",
+  "what": [
+   "unit",
+   "energy"
+  ],
+  "n": 3,
+  "text": "Choose up to 3 Base creature cards, Ascension cards, and/or basic Crystals from your Ashes. Show them to your opponent and shuffle them into your deck.",
+  "art": "din/midnight_scavenging"
+ },
+ {
+  "id": "din-203",
+  "name": "Black Lantern Ambush",
+  "type": "tactic",
+  "kind": "divine",
+  "fx": "foe_hand_pick",
+  "what": "tactic",
+  "text": "Look at your opponent's hand. If they have any Tactics, choose 1 of them. Your opponent shuffles that card into their deck.",
+  "art": "din/black_lantern_ambush"
+ },
+ {
+  "id": "din-204",
+  "name": "The Black Lantern Snare",
+  "type": "tactic",
+  "kind": "divine",
+  "fx": "foe_hand_shuffle",
+  "n": 3,
+  "flip": true,
+  "text": "Flip a coin. If heads, choose up to 3 cards at random from your opponent's hand (don't look at them). Your opponent shuffles those cards into their deck.",
+  "art": "din/the_black_lantern_snare"
+ },
+ {
+  "id": "din-205",
+  "name": "Misprint in the Index",
+  "type": "tactic",
+  "kind": "divine",
+  "fx": "mutual_draw",
+  "n": 5,
+  "end_turn": true,
+  "text": "You may draw up to 5 cards, then your opponent may draw up to 5 cards. Your turn is over now (you don't get to attack).",
+  "art": "din/misprint_in_the_index"
+ },
+ {
+  "id": "din-206",
+  "name": "Mira’s Ledger",
+  "type": "tactic",
+  "kind": "normal",
+  "fx": "draw",
+  "n": 1,
+  "text": "This card is needed to exchange either a Spiral Reliquary Snail, Shroud Usher, Glyphwright Champion, Basalt Porter, or Hollow Cantor for its corresponding Ascension card.",
+  "art": "din/miras_ledger"
+ },
+ {
+  "id": "din-207",
+  "name": "The Black Lanterns Arrive!",
+  "type": "tactic",
+  "kind": "divine",
+  "fx": "open_sigils",
+  "text": "Each player plays with their Sigils face up for the rest of the game.",
+  "art": "din/the_black_lanterns_arrive"
+ }
+]

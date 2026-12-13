@@ -37,7 +37,7 @@ if not exist "%OUT%\Aetherfall.exe" goto :fail
 if not exist "%OUT%\Aetherfall.pck" goto :fail
 
 echo Copying art...
-robocopy "%ROOT%art" "%OUT%\art" /e /xd sheets /xf *.import *.txt /njh /njs /ndl /nfl >nul
+robocopy "%ROOT%art" "%OUT%\art" /e /xd sheets preview /xf *.import *.txt /njh /njs /ndl /nfl >nul
 if errorlevel 8 goto :fail
 
 echo.

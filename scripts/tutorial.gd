@@ -35,24 +35,26 @@ const PRIZES := 4
 ## The battleground the lesson is played on.
 const GROUND := "hall"
 ## Whose picture the teacher's window shows.
-const PROFESSOR := "High Archivist Oriel"
+## (High Archivist Oriel)
+const PROFESSOR := "cor-218"
 
-const HOUND := "Slagmaw Hound • Lv. 45"
+## (Slagmaw Hound • Lv. 45)
+const HOUND := "cor-009"
 
 ## The player's cards in the order they come: the opening hand, the 4 Sigils, then one
 ## draw a turn (turns 1 to 6), then spares so the deck never runs dry.
 const PLAYER_CARDS := [
-	"Kiln Newt", "Ember Crystal", "Ember Crystal", "Grove Crystal", "Grove Crystal", "Compass Shard", "Tide Crystal",
-	"Grove Crystal", "Tide Crystal", "Grove Crystal", "Tide Crystal",
-	"Grove Crystal", "Tide Crystal", "Cindercrest Drake", "Grove Crystal", "Tide Crystal", "Summon the West Wind",
-	"Grove Crystal", "Grove Crystal", "Tide Crystal", "Tide Crystal", "Grove Crystal", "Grove Crystal",
+	"cor-001", "cor-223", "cor-223", "cor-222", "cor-222", "cor-036", "cor-224",
+	"cor-222", "cor-224", "cor-222", "cor-224",
+	"cor-222", "cor-224", "cor-002", "cor-222", "cor-224", "cor-208",
+	"cor-222", "cor-222", "cor-224", "cor-224", "cor-222", "cor-222",
 ]
 ## The opponent's, the same way (turns 1 to 5).
 const FOE_CARDS := [
-	"Tallow Mouse", "Pebble Mole", "Coalback Pup", "Candlehoof Foal", "Candlehoof Foal", "Ember Crystal", "Stone Crystal",
-	"Ember Crystal", "Ember Crystal", "Ember Crystal", "Ember Crystal",
-	"Stone Crystal", "Ember Crystal", HOUND, "Ember Crystal", "Ember Crystal",
-	"Ember Crystal", "Ember Crystal", "Stone Crystal", "Stone Crystal", "Ember Crystal", "Ember Crystal",
+	"cor-149", "cor-127", "cor-007", "cor-010", "cor-010", "cor-223", "cor-226",
+	"cor-223", "cor-223", "cor-223", "cor-223",
+	"cor-226", "cor-223", HOUND, "cor-223", "cor-223",
+	"cor-223", "cor-223", "cor-226", "cor-226", "cor-223", "cor-223",
 ]
 
 var g: Game
@@ -87,7 +89,7 @@ func _init(game: Game, demo_mode := false) -> void:
 func deck(p: int) -> Dictionary:
 	var out: Array = []
 	for n: String in (PLAYER_CARDS if p == 0 else FOE_CARDS):
-		var d := DB.by_name(n)
+		var d := DB.card(n)
 		if d.is_empty():
 			push_error("Tutorial: no card called %s" % n)
 			continue
@@ -99,12 +101,12 @@ func deck(p: int) -> Dictionary:
 # ───────────────────────────────────────────── what the player may do ──
 
 func may_play(c: Card) -> bool:
-	return c.data.name == _play
+	return c.data.id == _play
 
 
 ## Whether hand card `c` may go onto creature `t`.
 func may_target(c: Card, t: Card) -> bool:
-	return c.data.name == _play and (_onto == "" or t.data.name == _onto)
+	return c.data.id == _play and (_onto == "" or t.data.id == _onto)
 
 
 func may_attack(i: int) -> bool:
@@ -130,14 +132,14 @@ func _allow(play := "", onto := "", attack := -1, retreat := false, end := false
 
 ## The opponent's creature to step up when theirs falls: the next one the lesson needs.
 func promote_pick(p: int) -> Card:
-	var want := "Coalback Pup"
+	var want := "cor-007"
 	match g.P[0].prizes.size():
 		3:
-			want = "Pebble Mole"
+			want = "cor-127"
 		2:
-			want = "Candlehoof Foal"
+			want = "cor-010"
 	for c: Card in g.P[p].bench:
-		if c.data.name == want:
+		if c.data.id == want:
 			return c
 	return g.P[p].bench[0]
 
@@ -185,34 +187,34 @@ func settle() -> void:
 
 func _setup() -> void:
 	await _say(I18n.t("First, set out your creatures. The one in front is your Vanguard: it attacks, and it takes the blows. Others wait behind it, in your Reserve."))
-	await _ask_play(I18n.t("Drag Kiln Newt from your hand onto the table to make it your Vanguard."), "Kiln Newt", "",
+	await _ask_play(I18n.t("Drag Kiln Newt from your hand onto the table to make it your Vanguard."), "cor-001", "",
 		func() -> bool: return g.P[0].active != null)
 	await _ask_end(I18n.t("Well placed. Press Begin to start the duel."))
 
 
 func _turn1() -> void:
 	await _say(I18n.t("Creatures fight with Aether, and Aether comes from Crystals. Once each turn you may bind one Crystal from your hand to one of your creatures."))
-	await _ask_play(I18n.t("Drag an Ember Crystal onto Kiln Newt."), "Ember Crystal", "Kiln Newt", _bound)
+	await _ask_play(I18n.t("Drag an Ember Crystal onto Kiln Newt."), "cor-223", "cor-001", _bound)
 	await _ask_end(I18n.t("Whoever goes first may not attack on the very first turn, so that is all for now. Press End Turn."))
 
 
 func _turn2() -> void:
 	await _say(I18n.t("The Mouse bit your Newt for 20. Damage stays on a creature, and at 0 HP it is defeated. Kiln Newt has 30 HP left."))
-	await _ask_play(I18n.t("Bind your second Ember Crystal to Kiln Newt."), "Ember Crystal", "Kiln Newt", _bound)
+	await _ask_play(I18n.t("Bind your second Ember Crystal to Kiln Newt."), "cor-223", "cor-001", _bound)
 	await _ask_attack(I18n.t("Now attack! Click Kiln Newt to see its attacks. Copperclaw does 10 damage. Cast a Coal does 30, but burns one of the Newt's Ember Crystals. The Mouse has 30 HP: choose Cast a Coal."), 1)
 	await _say(I18n.t("One Sigil broken! Pick the attack that wins the fight, even when it costs you a Crystal."))
 
 
 func _turn3() -> void:
 	await _say(I18n.t("You drew Cindercrest Drake, the Ascended form of Kiln Newt. Ascending lays it over the Newt: the damage stays, but the Drake has 80 HP and stronger attacks."))
-	await _ask_play(I18n.t("Drag Cindercrest Drake onto Kiln Newt to Ascend it."), "Cindercrest Drake", "Kiln Newt",
-		func() -> bool: return g.P[0].active != null and g.P[0].active.data.name == "Cindercrest Drake")
-	await _ask_play(I18n.t("Bind a Grove Crystal to the Drake. Crescent Cut needs 3 Aether of any kind, so it cannot strike yet, but it can take a blow now."), "Grove Crystal", "Cindercrest Drake", _bound)
+	await _ask_play(I18n.t("Drag Cindercrest Drake onto Kiln Newt to Ascend it."), "cor-002", "cor-001",
+		func() -> bool: return g.P[0].active != null and g.P[0].active.data.id == "cor-002")
+	await _ask_play(I18n.t("Bind a Grove Crystal to the Drake. Crescent Cut needs 3 Aether of any kind, so it cannot strike yet, but it can take a blow now."), "cor-222", "cor-002", _bound)
 	await _ask_end(I18n.t("Press End Turn and let the Mole do its worst."))
 
 
 func _turn4() -> void:
-	await _ask_play(I18n.t("Bind another Grove Crystal to the Drake: that makes 3 Aether."), "Grove Crystal", "Cindercrest Drake", _bound)
+	await _ask_play(I18n.t("Bind another Grove Crystal to the Drake: that makes 3 Aether."), "cor-222", "cor-002", _bound)
 	await _ask_attack(I18n.t("Strike with Crescent Cut: 30 damage, exactly the Mole's HP."), 0)
 	await _say(I18n.t("Two Sigils broken! Ascending kept your creature alive and gave it the strength to win the trade."))
 
@@ -220,14 +222,14 @@ func _turn4() -> void:
 func _turn5() -> void:
 	await _say(I18n.t("Crescent Cut does 30, but the Foal has 40 HP. Trade blows and your Drake falls first. A wise duelist does not fight a losing fight."))
 	await _say(I18n.t("Look at the bottom of the Foal's card: it is Weak to Tide. Attacks from a Tide creature do double damage to it."))
-	await _ask_play(I18n.t("Drag Compass Shard, a Tide creature, onto the table. It joins your Reserve."), "Compass Shard", "",
-		func() -> bool: return g.P[0].bench.any(func(u: Card) -> bool: return u.data.name == "Compass Shard"))
+	await _ask_play(I18n.t("Drag Compass Shard, a Tide creature, onto the table. It joins your Reserve."), "cor-036", "",
+		func() -> bool: return g.P[0].bench.any(func(u: Card) -> bool: return u.data.id == "cor-036"))
 	_allow("", "", -1, true)
 	_say(I18n.t("Now Withdraw the Drake to safety: click it and choose Withdraw. It costs 1 Crystal (pick any one if asked), and the Shard takes its place."), false)
 	if demo:
 		await _demo_retreat()
-	await _until(func() -> bool: return g.P[0].active != null and g.P[0].active.data.name == "Compass Shard")
-	await _ask_play(I18n.t("Bind the Tide Crystal to Compass Shard."), "Tide Crystal", "Compass Shard", _bound)
+	await _until(func() -> bool: return g.P[0].active != null and g.P[0].active.data.id == "cor-036")
+	await _ask_play(I18n.t("Bind the Tide Crystal to Compass Shard."), "cor-224", "cor-036", _bound)
 	await _ask_attack(I18n.t("Attack with Ribbon Snap: 20 damage, doubled by Weakness to 40."), 0)
 	await _say(I18n.t("Three Sigils broken, and your Drake rests safe in the Reserve."))
 
@@ -235,14 +237,14 @@ func _turn5() -> void:
 func _turn6() -> void:
 	await _say(I18n.t("You need not beat the Hound to win. Defeating any creature breaks a Sigil, and a small Candlehoof Foal still waits in their Reserve."))
 	await _say(I18n.t("You drew Summon the West Wind, a Tactic. A Tactic is played from your hand for what it says, then discarded. This one swaps the opponent's Vanguard with a creature from their Reserve."))
-	await _ask_play(I18n.t("Drag Summon the West Wind onto the table, then choose their Candlehoof Foal."), "Summon the West Wind", "Candlehoof Foal",
-		func() -> bool: return g.P[1].active != null and g.P[1].active.data.name == "Candlehoof Foal")
+	await _ask_play(I18n.t("Drag Summon the West Wind onto the table, then choose their Candlehoof Foal."), "cor-208", "cor-010",
+		func() -> bool: return g.P[1].active != null and g.P[1].active.data.id == "cor-010")
 	await _ask_attack(I18n.t("Finish it with Ribbon Snap!"), 0)
 
 
 ## The opponent's set-up.
 func opp_setup() -> void:
-	for n: String in ["Tallow Mouse", "Pebble Mole", "Coalback Pup"]:
+	for n: String in ["cor-149", "cor-127", "cor-007"]:
 		await g.moves.play_card(1, _hand(1, n))
 		await g.wait(0.15)
 
@@ -252,24 +254,24 @@ func opp_turn(n: int) -> void:
 	await g.wait(0.5)
 	match n:
 		1:
-			await _foe_play("Candlehoof Foal")
-			await _foe_play("Ember Crystal", "Tallow Mouse")
+			await _foe_play("cor-010")
+			await _foe_play("cor-223", "cor-149")
 			await _foe_attack(0)
 		2:
-			await _foe_play("Candlehoof Foal")
-			await _foe_play("Stone Crystal", "Pebble Mole")
+			await _foe_play("cor-010")
+			await _foe_play("cor-226", "cor-127")
 			await _foe_attack(0)
 			await _say(I18n.t("The Mole hit for 10: Kiln Newt has 20 HP left. Next turn, with a second Stone Crystal, the Mole can use Siltbrand for 30. The Newt will not survive that."))
 		3:
-			await _foe_play("Stone Crystal", "Pebble Mole")
+			await _foe_play("cor-226", "cor-127")
 			await _foe_attack(1)
 			await _say(I18n.t("Siltbrand hit for 30. That would have finished the Newt, but the Drake still stands, with 20 HP."))
 		4:
-			await _foe_play("Ember Crystal", "Candlehoof Foal")
+			await _foe_play("cor-223", "cor-010")
 			await _say(I18n.t("Candlehoof Foal steps up. With one more Ember Crystal it can use Cinderlash for 30 next turn: more than your Drake's 20 HP."))
 		5:
-			await _foe_play(HOUND, "Coalback Pup")
-			await _foe_play("Ember Crystal", HOUND)
+			await _foe_play(HOUND, "cor-007")
+			await _foe_play("cor-223", HOUND)
 			await _say(I18n.t("The opponent Ascended Coalback Pup into Slagmaw Hound: 100 HP. Your Shard's 20 damage would barely scratch it, and the Hound will soon strike for 50."))
 
 
@@ -352,7 +354,7 @@ func _foe_play(card: String, onto := "") -> void:
 	var t: Card = null
 	if onto != "":
 		for u: Card in g.rules.creatures(1):
-			if u.data.name == onto:
+			if u.data.id == onto:
 				t = u
 				break
 	await g.moves.play_card(1, c, t)
@@ -367,7 +369,7 @@ func _foe_attack(i: int) -> void:
 
 func _hand(p: int, card: String) -> Card:
 	for c: Card in g.P[p].hand:
-		if c.data.name == card:
+		if c.data.id == card:
 			return c
 	push_error("Tutorial: P%d has no %s in hand" % [p, card])
 	return null
@@ -376,7 +378,7 @@ func _hand(p: int, card: String) -> Card:
 ## The player's creature called `n`, or the opponent's (for a Tactic aimed at them).
 func _creature(n: String) -> Card:
 	for u: Card in g.rules.creatures(0) + g.rules.creatures(1):
-		if u.data.name == n:
+		if u.data.id == n:
 			return u
 	return null
 
@@ -462,7 +464,7 @@ func _build() -> void:
 	row.add_theme_constant_override("separation", 16)
 	_box.add_child(row)
 	var face := TextureRect.new()
-	face.texture = UiKit.art(DB.by_name(PROFESSOR))
+	face.texture = UiKit.art(DB.card(PROFESSOR))
 	face.custom_minimum_size = Vector2(112, 112)
 	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED

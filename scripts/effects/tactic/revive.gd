@@ -30,4 +30,7 @@ func run(g: Game, p: int, c: Card, _target: Card) -> void:
 
 
 func ai_wants(g: Game, p: int, c: Card) -> bool:
+	# A card that costs two hand cards is kept for a thin Bench.
+	if int(c.data.get("cost", {}).get("discard", 0)) >= 2 and g.P[p].bench.size() > 3:
+		return false
 	return _side(p, c) == p or g.rules.grave_cards(1 - p, "basic").any(func(u: Card) -> bool: return int(u.data.hp) <= 50)

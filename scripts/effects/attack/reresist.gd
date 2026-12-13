@@ -1,7 +1,9 @@
 extends Effect
 ## The attacker's Resistance becomes element `elem` (the Defender's element if none is
 ## given) for as long as it stays in play. With "elem": "choose" the attacker picks
-## the element (never Neutral).
+## the element: any Crystal's, Stone too (the texts say "other than Native", which no
+## Crystal is); with "may": true it may also keep the Resistance it has. The AI picks
+## the Defender's element when it can, else keeps its own.
 
 
 func _elem(x: Dictionary, op: Dictionary) -> String:
@@ -14,11 +16,18 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var a: Card = x.a
 	var el := _elem(x, op)
 	if op.get("elem", "") == "choose":
-		var all: Array = DB.ENERGY.keys().filter(func(k: String) -> bool: return k != "neutral")
+		var all: Array = DB.ENERGY.keys()
 		if g.human(x.p):
-			el = all[await g.choices.choose_option(I18n.t("%s will resist") % a.data.name, all.map(func(k: String) -> String: return I18n.t(DB.elem_name(k))),
-					all.map(func(k: String) -> String: return "elem:" + k))]
-		elif not all.has(el):
+			var labels: Array = all.map(func(k: String) -> String: return I18n.t(DB.elem_name(k)))
+			var icons: Array = all.map(func(k: String) -> String: return "elem:" + k)
+			if op.get("may", false):
+				labels.append(I18n.t("Leave its Resistance"))
+				icons.append("skip")
+			var k: int = await g.choices.choose_option(I18n.t("%s will resist") % a.data.name, labels, icons)
+			if k >= all.size():
+				return
+			el = all[k]
+		elif not all.has(el) or g.status.resist_of(a) == el:
 			return
 	a.resist_as = el
 	g.table.reface(a)
@@ -29,4 +38,5 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 
 
 func ai_score(g: Game, x: Dictionary, op: Dictionary) -> float:
-	return 0.0 if g.status.resist_of(x.a) == _elem(x, op) else 8.0
+	var el := _elem(x, op)
+	return 0.0 if not DB.ENERGY.has(el) or g.status.resist_of(x.a) == el else 8.0

@@ -73,8 +73,8 @@ static func art(d: Dictionary) -> Texture2D:
 	if d.is_empty():
 		return null
 	if not _art.has(d.name):
-		_art[d.name] = CardFace.load_art(d)
-	return _art[d.name]
+		_art[d.id] = CardFace.load_art(d)
+	return _art[d.id]
 
 
 static func flat(bg: Color, border := Color(0, 0, 0, 0), radius := 8, width := 0, margin := 8) -> StyleBoxFlat:

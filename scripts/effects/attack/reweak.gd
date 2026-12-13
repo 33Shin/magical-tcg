@@ -1,7 +1,7 @@
 extends Effect
 ## The Defender's Weakness becomes element `elem` (the attacker's element if none is
 ## given) for as long as it stays in play. With "elem": "choose" the attacker picks
-## the element (never Neutral) or leaves it as it is, and a Defender with no Weakness
+## the element (any Crystal's, Stone too: the texts say "other than Native") or leaves it as it is, and a Defender with no Weakness
 ## is left alone.
 
 
@@ -19,7 +19,7 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	if op.get("elem", "") == "choose":
 		if g.status.weak_of(d) == "":
 			return
-		var all: Array = DB.ENERGY.keys().filter(func(k: String) -> bool: return k != "neutral")
+		var all: Array = DB.ENERGY.keys()
 		if g.human(x.p):
 			var labels: Array = all.map(func(k: String) -> String: return I18n.t(DB.elem_name(k)))
 			labels.append(I18n.t("Leave its Weakness"))
@@ -29,8 +29,10 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 			if k >= all.size():
 				return
 			el = all[k]
-		elif not all.has(el):
-			return
+		else:
+			el = _ai_elem(g, x)
+			if el == "" or g.status.weak_of(d) == el:
+				return
 	d.weak_as = el
 	g.table.reface(d)
 	g.journal.note(I18n.t("%s is now weak to %s") % [d.data.name, I18n.t(DB.elem_name(d.weak_as))])
@@ -39,5 +41,26 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 	await g.wait(0.4)
 
 
+## The AI makes the Defender weak to the attacker's element, or, for an attacker of
+## none (Native), to the element most of its own creatures share; "" if none fits.
+func _ai_elem(g: Game, x: Dictionary) -> String:
+	var a: Card = x.a
+	if DB.ENERGY.has(String(a.data.elem)):
+		return String(a.data.elem)
+	var count := {}
+	for u: Card in g.rules.creatures(x.p):
+		var e := String(u.data.elem)
+		if DB.ENERGY.has(e):
+			count[e] = int(count.get(e, 0)) + 1
+	var best := ""
+	for e: String in count:
+		if best == "" or int(count[e]) > int(count[best]):
+			best = e
+	return best
+
+
 func ai_score(g: Game, x: Dictionary, op: Dictionary) -> float:
-	return 0.0 if g.status.weak_of(x.d) == _elem(x, op) else 18.0
+	var el := _ai_elem(g, x) if op.get("elem", "") == "choose" else _elem(x, op)
+	if g.status.weak_of(x.d) == "" and op.get("elem", "") == "choose":
+		return 0.0
+	return 0.0 if el == "" or g.status.weak_of(x.d) == el else 18.0

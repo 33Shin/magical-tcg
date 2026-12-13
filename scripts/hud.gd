@@ -1433,7 +1433,7 @@ func log_add(e: Dictionary) -> void:
 		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		line.add_child(col)
 		var pic := TextureRect.new()
-		pic.texture = face_of.call(c.name) if face_of.is_valid() else null
+		pic.texture = face_of.call(c.get("id", c.name)) if face_of.is_valid() else null
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		# A coin is round: it gets a square.

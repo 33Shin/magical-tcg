@@ -1,0 +1,858 @@
+[
+ {
+  "id": "lab-din-atk2-1",
+  "name": "Lab no_wr",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do no_wr",
+    "cost": [
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "no_wr"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-2",
+  "name": "Lab elem_bonus",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do elem_bonus",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "elem_bonus",
+      "elem": "void",
+      "mult": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-3",
+  "name": "Lab per_sigil",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do per_sigil",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "per_sigil",
+      "n": 10
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-4",
+  "name": "Lab shuffle_foe_deck",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do shuffle_foe_deck",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "shuffle_foe_deck"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-5",
+  "name": "Lab per_foe_hand",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do per_foe_hand",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "per_foe_hand",
+      "n": 10,
+      "what": "any"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-6",
+  "name": "Lab mend_self",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 60,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do mend_self",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "mend_self",
+      "discard": true,
+      "cure": [
+       "poison",
+       "confused"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-7",
+  "name": "Lab dodge_turn",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do dodge_turn",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "dodge_turn"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-8",
+  "name": "Lab scoop",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do scoop",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "scoop",
+      "to": "deck"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-9",
+  "name": "Lab hand_to_deck",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do hand_to_deck",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "hand_to_deck",
+      "what": "any",
+      "n": 1,
+      "flip": "heads"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-10",
+  "name": "Lab foe_to_deck random",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do foe_to_deck",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "foe_to_deck",
+      "which": "random",
+      "flip": "heads"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-11",
+  "name": "Lab foe_to_deck",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do foe_to_deck",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "foe_to_deck",
+      "needs_bench": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-12",
+  "name": "Lab move_wounds",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do move_wounds",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "move_wounds",
+      "discard": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-13",
+  "name": "Lab dig",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do dig",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "dig",
+      "n": 5
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-14",
+  "name": "Lab bench_random",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do bench_random",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "bench_random",
+      "max": 20
+     },
+     {
+      "op": "switch_foe",
+      "random": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-15",
+  "name": "Lab bounce_cards",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do bounce_cards",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "bounce_cards",
+      "coin": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-16",
+  "name": "Lab larder",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do larder add",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "larder",
+      "do": "add",
+      "max": 2
+     }
+    ]
+   },
+   {
+    "name": "Do larder spend",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "larder",
+      "do": "spend",
+      "n": 30
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-17",
+  "name": "Lab per_foe_energy all",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do per_foe_energy",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "per_foe_energy",
+      "n": 10,
+      "who": "all"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-18",
+  "name": "Lab only_if self",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Doze",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "asleep",
+      "who": "self"
+     }
+    ]
+   },
+   {
+    "name": "Do only_if self",
+    "cost": [
+     "any"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "only_if",
+      "s": "asleep",
+      "who": "self"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-19",
+  "name": "Lab switch_self may",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do switch_self may",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "switch_self",
+      "may": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-20",
+  "name": "Lab Dark flip_times",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do flip_times counters",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": "counters",
+      "each": 10
+     }
+    ]
+   },
+   {
+    "name": "Do flip_times dark_bench",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": "dark_bench",
+      "each": 20
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-21",
+  "name": "Lab flip_times foe tails",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do flip_times foe",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "no_wr"
+     },
+     {
+      "op": "flip_times",
+      "n": "foe_bench",
+      "each": 20,
+      "foe": true,
+      "count": "tails"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-22",
+  "name": "Lab flip_times recoil",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do flip_times recoil",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 3,
+      "each": 10,
+      "recoil": 10
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-23",
+  "name": "Lab snipe weakness",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do snipe weakness",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 20,
+      "who": "any",
+      "weakness": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-24",
+  "name": "Lab snipe coins",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do snipe coins",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 10,
+      "coins": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-25",
+  "name": "Lab cooldown name",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do cooldown name",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "either",
+      "heads": [
+       {
+        "op": "charge",
+        "mult": 2,
+        "name": "Chisel"
+       }
+      ],
+      "tails": [
+       {
+        "op": "cooldown",
+        "name": "Chisel"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Chisel",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "fx": []
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-26",
+  "name": "Lab either foe",
+  "type": "unit",
+  "elem": "neutral",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do either foe",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "either",
+      "tails": [
+       {
+        "op": "plus",
+        "n": 20
+       }
+      ],
+      "foe": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-27",
+  "name": "Lab disarm self",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do disarm self",
+    "cost": [
+     "any"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "disarm",
+      "who": "self"
+     },
+     {
+      "op": "root",
+      "who": "self"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-28",
+  "name": "Lab Dark bench not_dark",
+  "type": "unit",
+  "elem": "ember",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do bench not_dark",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "either",
+      "heads": [
+       {
+        "op": "status",
+        "s": "asleep"
+       },
+       {
+        "op": "bench",
+        "n": 10,
+        "not_dark": true
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-29",
+  "name": "Lab flip_until draw",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do flip_until draw",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_until",
+      "draw": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-30",
+  "name": "Lab mimic coin",
+  "type": "unit",
+  "elem": "grove",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do mimic coin",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "mimic",
+      "choose": true,
+      "coin": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lab-din-atk2-31",
+  "name": "Lab brace from",
+  "type": "unit",
+  "elem": "storm",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 1,
+  "attacks": [
+   {
+    "name": "Do brace from",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "brace",
+      "n": 20,
+      "from": "defender"
+     }
+    ]
+   }
+  ]
+ }
+]

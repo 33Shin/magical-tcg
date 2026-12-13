@@ -272,7 +272,7 @@ func setup(d: Dictionary, face: Texture2D, back: ShaderMaterial) -> void:
 	mesh_i.mesh = CardMesh.get_mesh()
 	var fm: ShaderMaterial
 	if finish != "":
-		fm = Foils.card_material(d.name, finish, face)
+		fm = Foils.card_material(d.id, finish, face)
 	else:
 		fm = ShaderMaterial.new()
 		fm.shader = card_shader()
@@ -532,7 +532,7 @@ func become(d: Dictionary, face: Texture2D) -> void:
 	fm.set_shader_parameter("albedo_tex", face)
 	# A foil lays its finish over the parts of the face it now shows.
 	if finish != "":
-		Foils.apply(fm, d.name, finish, face)
+		Foils.apply(fm, d.id, finish, face)
 	if d.type == "unit" and hp_label == null:
 		_make_labels()
 	set_labels(d.type == "unit")
@@ -542,7 +542,7 @@ func become(d: Dictionary, face: Texture2D) -> void:
 
 ## The card's version for the HUD's preview (Foils.key()): its name, with its finish.
 func foil_key() -> String:
-	return Foils.key(data.name, finish)
+	return Foils.key(data.id, finish)
 
 
 ## Change the picture on the card's face, leaving the card what it is.

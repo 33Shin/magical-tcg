@@ -12,12 +12,13 @@ per-type field validation that the game assumes:
 Check groups
   load     every JSON file parses and holds a list of cards
   schema   each card has the fields its type needs, of the right kinds
-  names    names are unique, evolves/evolve-targets exist
+  names    ids are unique, names are unique, evolves names a card id
   effects  every effect a card names has a script in scripts/effects/
-  decks    data/decks.json (and lab decks) only name cards that exist;
+  decks    data/decks.json, data/decklists.json and the lab decks list card ids
+           that exist; premade decks are legal;
            each element set has its basic Energy; deck size is 60
   text     crystal extra-cost text names a creature that exists
-  art      every card has a picture under art/cards (warning only)
+  art      every card's `art` names a picture in art/cards and art/cards_wide
 """
 import json
 import re
@@ -42,10 +43,13 @@ PROVIDES = ELEM | {"any", "wild"}
 KINDS = {"normal", "divine"}
 ABKINDS = {"active", "passive", "enter"}
 STATUS = {"poison", "burn", "asleep", "paralyzed", "confused"}
-# db.gd ENERGY map: the basic Energy name per element ("neutral" is Stone).
-ENERGY = {"ember": "Ember Crystal", "tide": "Tide Crystal", "grove": "Grove Crystal",
-          "storm": "Storm Crystal", "void": "Void Crystal", "neutral": "Stone Crystal"}
+# db.gd ENERGY map: the basic Energy card id per element ("neutral" is Stone).
+ENERGY = {"ember": "cor-223", "tide": "cor-224", "grove": "cor-222",
+          "storm": "cor-225", "void": "cor-227", "neutral": "cor-226"}
+ENERGY_NAME = {"ember": "Ember", "tide": "Tide", "grove": "Grove", "storm": "Storm",
+               "void": "Void", "neutral": "Stone"}
 
+POOL_IDS = set()
 errors = []   # (group, message)
 warnings = []
 
@@ -104,7 +108,7 @@ def load_pool(files, label):
             if not isinstance(c, dict):
                 err("load", f"{label}/{p.name}: a card must be an object: {c!r}")
                 continue
-            c["_file"] = f"{label}/{p.name}"
+            c["_file"] = f"{label}/{p.parent.name}/{p.name}" if label == "data/cards" else f"{label}/{p.name}"
             cards.append(c)
     return cards
 
@@ -112,7 +116,7 @@ def load_pool(files, label):
 def check_common(c, pool_names):
     """Fields db.gd requires of every card, plus element/type validity."""
     f = c.get("_file")
-    for k in ("name", "type"):
+    for k in ("id", "name", "type"):
         if k not in c or not isinstance(c[k], str) or not c[k]:
             err("schema", f"{f}: card missing a usable {k!r}: {c!r}")
             return False
@@ -145,8 +149,8 @@ def check_unit(c, pool_names, pool_species):
     if num(stage) and num(stage) > 0:
         if not evo:
             err("names", f"{f}: {n}: stage {num(stage)} but no `evolves` (db.gd _index)")
-        elif evo not in pool_names and evo not in pool_species:
-            err("names", f"{f}: {n}: evolves from {evo!r}, which does not exist (db.gd _index)")
+        elif evo not in POOL_IDS:
+            err("names", f"{f}: {n}: evolves from {evo!r}, which is not a card id (db.gd _index)")
     hp = num(c.get("hp"))
     if hp is None or hp <= 0:
         err("schema", f"{f}: {n}: hp must be a positive whole number (got {c.get('hp')!r})")
@@ -204,7 +208,7 @@ def check_unit(c, pool_names, pool_species):
                     # the display name is the first word of the element's Crystal name
                     # ("void" prints as "Void" Crystal, "neutral" as "Stone").
                     if ec.get("elem"):
-                        disp = ENERGY[ec["elem"]].split(" ")[0]
+                        disp = ENERGY_NAME[ec["elem"]]
                         if f"{disp} Crystal" not in text:
                             warn("text", f"{f}: {n} / {an}: extra_cost elem {ec['elem']} but text "
                                           f"names no {disp} Crystal")
@@ -240,6 +244,14 @@ def check_energy(c, pool_names):
     prov = c.get("provides")
     if prov is not None and (not isinstance(prov, list) or not all(p in PROVIDES for p in prov)):
         err("schema", f"{f}: {c['name']}: provides must list elements or any/wild (got {prov!r})")
+    # What it does when bound from the hand: a tactic effect run on that creature.
+    if "bind_fx" in c:
+        if not isinstance(c["bind_fx"], str):
+            err("schema", f"{f}: {c['name']}: bind_fx must name a tactic effect (got {c['bind_fx']!r})")
+        else:
+            need("tactic", c["bind_fx"], f, c["name"])
+    if c.get("returns") not in (None, "hand"):
+        err("schema", f"{f}: {c['name']}: returns must be \"hand\" (got {c['returns']!r})")
 
 
 def check_tactic(c, pool_names):
@@ -326,8 +338,8 @@ def check_lab_decks(deck_path, pool_names, label):
             err("decks", f"{label}: {deck['id']}: needs a non-empty cards map")
             continue
         for name, count in cards.items():
-            if name not in pool_names:
-                err("decks", f"{label}: {deck['id']}: names {name!r}, which is not a card")
+            if name not in POOL_IDS:
+                err("decks", f"{label}: {deck['id']}: lists {name!r}, which is not a card id")
             if num(count) is None or num(count) < 1:
                 err("decks", f"{label}: {deck['id']}: {name!r} count must be a whole number >= 1 (got {count!r})")
 
@@ -368,10 +380,10 @@ def check_decks(deck_path, pool_names, label):
     if d.get("twin"):
         names.append(d["twin"])
     for n in names:
-        if n not in pool_names:
-            err("decks", f"{label}: names {n!r}, which is not a card (db.gd _load_decks)")
+        if n not in POOL_IDS:
+            err("decks", f"{label}: lists {n!r}, which is not a card id (db.gd _load_decks)")
     for e in d.get("sets", {}):
-        if e in ELEM and ENERGY[e] not in pool_names:
+        if e in ELEM and ENERGY[e] not in POOL_IDS:
             err("decks", f"{label}: element {e} has no basic Energy card {ENERGY[e]!r}")
     # db.gd deck(): two element sets (21 cards each, +1 if the set has a Field),
     # the staples, extra_n of the extras and twin_n of the twin Energy = 60.
@@ -382,21 +394,77 @@ def check_decks(deck_path, pool_names, label):
 
 
 def check_art(cards):
-    have = {p.stem for p in ART_DIR.glob("*.png")}
     used = set()
     for c in cards:
-        n = c.get("name", "")
-        hits = [slug(x) for x in art_names(n) if slug(x) in have]
-        used.update(hits)
-        if not hits:
-            warn("art", f"{c.get('_file')}: {n}: no picture in art/cards (looked for "
-                        f"{[slug(x) for x in art_names(n)]})")
-    for stem in sorted(have - used):
-        warn("art", f"art/cards/{stem}.png is not used by any card")
+        a = c.get("art")
+        if not a:
+            warn("art", f"{c.get('_file')}: {c.get('id')} {c.get('name')}: no `art`")
+            continue
+        used.add(a)
+        for d in ("cards", "cards_wide"):
+            if not any((ROOT / "art" / d / (a + ext)).exists() for ext in (".png", ".jpg", ".webp")):
+                (err if d == "cards" else warn)("art", f"{c.get('_file')}: {c['id']} {c['name']}: no art/{d}/{a}")
+    for p in sorted(ART_DIR.glob("*/*.png")):
+        stem = p.parent.name + "/" + p.stem
+        if stem not in used:
+            warn("art", f"art/cards/{stem}.png is not used by any card")
+
+
+def check_decklists(path, cards):
+    """data/decklists.json: the ready-made decks, {id, name, about, cards: {id: n}}. Each
+    must be legal: 60 cards, at most 4 of one name (any number of basic Crystals), every
+    Ascended card's line in the deck, at least one Base creature."""
+    by_id = {c["id"]: c for c in cards if "id" in c}
+    try:
+        lists = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as e:
+        err("load", f"{path.name}: bad JSON ({e})")
+        return
+    seen = set()
+    for d in lists:
+        did = d.get("id")
+        if did in seen:
+            err("decks", f"decklists: two decks have id {did!r}")
+        seen.add(did)
+        total = 0
+        names = {}
+        basics = 0
+        for k, n in d.get("cards", {}).items():
+            c = by_id.get(k)
+            if c is None:
+                err("decks", f"decklists: {did}: lists {k!r}, which is not a card id")
+                continue
+            total += n
+            if not (c["type"] == "energy" and "provides" not in c):
+                sp = species(c["name"])
+                names[sp] = names.get(sp, 0) + n
+            if c["type"] == "unit" and c.get("stage", 0) == 0:
+                basics += n
+        for k in d.get("cards", {}):
+            c = by_id.get(k)
+            if c and c.get("evolves"):
+                below = by_id.get(c["evolves"], {})
+                ok = False
+                for _ in range(3):
+                    if not below:
+                        break
+                    if any(species(by_id[o]["name"]) == species(below["name"]) for o in d["cards"] if o in by_id):
+                        ok = True
+                        break
+                    below = by_id.get(below.get("evolves", ""), {})
+                if not ok:
+                    err("decks", f"decklists: {did}: {c['name']} ascends from a card not in the deck")
+        if total != 60:
+            err("decks", f"decklists: {did}: {total} cards, not 60")
+        for sp, n in names.items():
+            if n > 4:
+                err("decks", f"decklists: {did}: {n} cards named {sp}")
+        if basics == 0:
+            err("decks", f"decklists: {did}: no Base creature")
 
 
 def main():
-    card_files = sorted(CARD_DIR.glob("*.json"))
+    card_files = sorted(CARD_DIR.glob("*/*.json"))
     lab_files = sorted(p for p in LAB_DIR.glob("*.json") if p.name != "decks.json") \
         if LAB_DIR.exists() else []
     pool = load_pool(card_files, "data/cards")
@@ -404,8 +472,15 @@ def main():
     all_cards = pool + lab
     pool_names = {c["name"] for c in all_cards if isinstance(c.get("name"), str)}
     pool_species = {species(n) for n in pool_names}
+    POOL_IDS.update(c["id"] for c in all_cards if isinstance(c.get("id"), str))
 
-    # unique names across the whole pool (db.gd _index reports the second one)
+    seen_ids = set()
+    for c in all_cards:
+        i = c.get("id")
+        if i in seen_ids:
+            err("names", f"{c.get('_file')}: two cards have the id {i!r} (db.gd _index)")
+        seen_ids.add(i)
+    # Names are unique too: a name is what the players read, and rules text names cards.
     seen = set()
     for c in all_cards:
         n = c.get("name")
@@ -421,6 +496,7 @@ def main():
     if lab_decks.exists():
         check_lab_decks(lab_decks, pool_names, "data/lab/decks.json")
     check_art(pool)
+    check_decklists(ROOT / "data" / "decklists.json", pool)
 
     # report
     print(f"cards: {len(pool)} in data/cards, {len(lab)} in data/lab, "

@@ -1,0 +1,1052 @@
+[
+ {
+  "id": "din-100",
+  "name": "Frost Masque Novice • Lv. 27",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 2,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Bell Mallet",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Twofold Rebuke",
+    "cost": [
+     "void",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 2,
+      "each": 20
+     }
+    ],
+    "text": "Flip 2 coins. This attack does 20 damage times the number of heads."
+   }
+  ],
+  "text": "Each ribbon sewn to the masque holds a winter dance in its folds.",
+  "art": "din/frost_masque_novice_lv_27"
+ },
+ {
+  "id": "din-101",
+  "name": "Exiled Mirror Scion • Lv. 54",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 80,
+  "retreat": 2,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Crushing Veil",
+    "cost": [
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "per_foe_energy",
+      "n": 10,
+      "who": "all",
+      "elem": "void"
+     }
+    ],
+    "text": "Does 10 damage times the total number of Void Crystals bound to all of your opponent's creatures."
+   },
+   {
+    "name": "Grand Veil Invocation",
+    "cost": [
+     "void",
+     "void",
+     "any"
+    ],
+    "dmg": 50,
+    "text": ""
+   }
+  ],
+  "text": "The mirror court sealed every looking glass except the one from which its heir escaped.",
+  "art": "din/exiled_mirror_scion_lv_54"
+ },
+ {
+  "id": "din-102",
+  "name": "Votive Wisp • Lv. 13",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 0,
+  "weak": "",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Haunt the Hand",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "ban_tactics"
+     }
+    ],
+    "text": "Your opponent can't play Tactics from their hand during their next turn."
+   },
+   {
+    "name": "Snuff the Votive",
+    "cost": [
+     "void",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "confused",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Confused."
+   }
+  ],
+  "text": "In the empty theater its lantern guides the audience to seats that vanished years ago.",
+  "art": "din/votive_wisp_lv_13"
+ },
+ {
+  "id": "din-103",
+  "name": "Shroud Usher • Lv. 26",
+  "type": "unit",
+  "elem": "void",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 1,
+  "evolves": "cor-110",
+  "weak": "",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Rattle the Hand",
+    "cost": [
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "per_foe_hand",
+      "n": 10,
+      "what": "tactic"
+     }
+    ],
+    "text": "Look at your opponent's hand. This attack does 10 damage times the number of Tactics your opponent has in their hand."
+   },
+   {
+    "name": "Haunted Slumber",
+    "cost": [
+     "void",
+     "void"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status_either",
+      "heads": "asleep",
+      "tails": "confused"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Asleep. If tails, the opposing Vanguard is now Confused."
+   }
+  ],
+  "text": "In the empty theater its lantern guides the audience to seats that vanished years ago.",
+  "art": "din/shroud_usher_lv_26"
+ },
+ {
+  "id": "din-104",
+  "name": "Pendulum Mesmerist • Lv. 30",
+  "type": "unit",
+  "elem": "void",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "cor-115",
+  "weak": "void",
+  "resist": "",
+  "ability": {
+   "name": "Strings of the Effigy",
+   "kind": "passive",
+   "op": "lend_attacks",
+   "to": "Bellstar Effigy",
+   "text": "If a Bellstar Effigy is your Vanguard, it may use any of Pendulum Mesmerist's attacks as long as Pendulum Mesmerist has enough crystals bound to it to pay for that attack's Aether cost. (The Bellstar Effigy can make that attack even if it does not have the appropriate number or type of crystals bound to it necessary to make the attack.)"
+  },
+  "attacks": [
+   {
+    "name": "Shock of the Unseen",
+    "cost": [
+     "void",
+     "void"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "pierce"
+     }
+    ],
+    "text": "This attack's damage isn't affected by Weakness or Resistance."
+   }
+  ],
+  "text": "Its brass pendulum ticks only in the dreams of those who watch it.",
+  "art": "din/pendulum_mesmerist_lv_30"
+ },
+ {
+  "id": "din-105",
+  "name": "Exiled Mirror Scion • Lv. 67",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 80,
+  "retreat": 3,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Mirror Made Whole",
+    "cost": [
+     "void",
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "mend_self",
+      "discard": true,
+      "cure": [
+       "poison",
+       "confused"
+      ]
+     }
+    ],
+    "text": "Discard all crystals bound to Exiled Mirror Scion. Then, remove all damage counters and markers from Exiled Mirror Scion and Exiled Mirror Scion is no longer Poisoned or Confused."
+   },
+   {
+    "name": "Mirror Burst",
+    "cost": [
+     "void",
+     "void",
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "discard_foe",
+      "n": 1,
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, discard 1 crystal bound to the opposing Vanguard."
+   }
+  ],
+  "text": "The mirror court sealed every looking glass except the one from which its heir escaped.",
+  "art": "din/exiled_mirror_scion_lv_67"
+ },
+ {
+  "id": "din-106",
+  "name": "Violet Vesper Novice • Lv. 8",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 30,
+  "retreat": 0,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Vesper Ray",
+    "cost": [
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 10,
+      "who": "any"
+     }
+    ],
+    "text": "Does 10 damage to 1 of your opponent's creatures. Don't apply Weakness or Resistance."
+   }
+  ],
+  "text": "The choir rehearses in silence; only the lantern glass vibrates when a singer misses a note.",
+  "art": "din/violet_vesper_novice_lv_8"
+ },
+ {
+  "id": "din-107",
+  "name": "Hollow Cantor • Lv. 39",
+  "type": "unit",
+  "elem": "void",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 3,
+  "evolves": "cor-104",
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Panic of the Choir",
+    "cost": [
+     "void",
+     "void"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "elem_bonus",
+      "elem": "void",
+      "mult": 2
+     }
+    ],
+    "text": "If the opposing Vanguard is Void, this attack's base damage is doubled."
+   },
+   {
+    "name": "Vanish Between Breaths",
+    "cost": [
+     "void",
+     "void",
+     "void"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "dodge_turn"
+     }
+    ],
+    "text": "If an attack damages Hollow Cantor during your opponent's next turn, flip a coin. If heads, prevent that damage. (Any other effects of attacks still happen.)"
+   }
+  ],
+  "text": "The choir rehearses in silence; only the lantern glass vibrates when a singer misses a note.",
+  "art": "din/hollow_cantor_lv_39"
+ },
+ {
+  "id": "din-108",
+  "name": "Dreamreef Anchorite • Lv. 35",
+  "type": "unit",
+  "elem": "void",
+  "stage": 1,
+  "hp": 90,
+  "retreat": 3,
+  "evolves": "cor-107",
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Yawn of the Deep Reef",
+    "cost": [
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "asleep"
+     },
+     {
+      "op": "status",
+      "s": "asleep",
+      "who": "self"
+     }
+    ],
+    "text": "Both the opposing Vanguard and Dreamreef Anchorite are now Asleep."
+   },
+   {
+    "name": "Thunderous Snore",
+    "cost": [
+     "void",
+     "void"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "only_if",
+      "s": "asleep",
+      "who": "self"
+     }
+    ],
+    "text": "You can only use this attack if Dreamreef Anchorite is Asleep."
+   }
+  ],
+  "text": "The reef keeps time by the bubbles rising from its long afternoon dream.",
+  "art": "din/dreamreef_anchorite_lv_35"
+ },
+ {
+  "id": "din-109",
+  "name": "Shroud Usher • Lv. 25",
+  "type": "unit",
+  "elem": "void",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "cor-110",
+  "weak": "",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Corpse-Candle Glow",
+    "cost": [
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "confused",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Confused."
+   },
+   {
+    "name": "Usher's Grudge",
+    "cost": [
+     "void",
+     "void"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "per_sigil",
+      "n": 10
+     }
+    ],
+    "text": "Does 20 damage plus 10 more damage for each Sigil your opponent has taken."
+   }
+  ],
+  "text": "In the empty theater its lantern guides the audience to seats that vanished years ago.",
+  "art": "din/shroud_usher_lv_25"
+ },
+ {
+  "id": "din-110",
+  "name": "Violet Vesper Novice • Lv. 14",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Fade from the Vesper",
+    "cost": [
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "scoop",
+      "to": "deck"
+     }
+    ],
+    "text": "Shuffle Violet Vesper Novice into your deck. (Discard all cards bound to Violet Vesper Novice.)"
+   },
+   {
+    "name": "Violet Interdict",
+    "cost": [
+     "void"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
+   }
+  ],
+  "text": "The choir rehearses in silence; only the lantern glass vibrates when a singer misses a note.",
+  "art": "din/violet_vesper_novice_lv_14"
+ },
+ {
+  "id": "din-111",
+  "name": "Dark Hollow Cantor • Lv. 24",
+  "type": "unit",
+  "elem": "void",
+  "stage": 1,
+  "hp": 50,
+  "retreat": 2,
+  "evolves": "cor-104",
+  "weak": "void",
+  "resist": "",
+  "ability": {
+   "name": "Cantor's Exchange",
+   "kind": "active",
+   "op": "exchange",
+   "n": 1,
+   "text": "Once during your turn (before your attack), you may discard a card from your hand in order to draw a card. This ability can't be used if Dark Hollow Cantor is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Shock of the Unseen",
+    "cost": [
+     "void",
+     "void"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "pierce"
+     }
+    ],
+    "text": "Don't apply Weakness or Resistance for this attack. (Any other effects that would happen after applying Weakness and Resistance still happen.)"
+   }
+  ],
+  "text": "It trades a thought from its hand for one drawn out of the dark.",
+  "art": "din/dark_hollow_cantor_lv_24"
+ },
+ {
+  "id": "din-112",
+  "name": "Dark Grandmaster of the Silent Choir • Lv. 30",
+  "type": "unit",
+  "elem": "void",
+  "stage": 2,
+  "hp": 60,
+  "retreat": 3,
+  "evolves": "din-111",
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Choir Blink-Strike",
+    "cost": [
+     "void",
+     "void",
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "switch_self",
+      "may": true
+     }
+    ],
+    "text": "You may switch Dark Grandmaster of the Silent Choir with 1 of your Reserve creatures. (Do the damage before switching the creature.)"
+   },
+   {
+    "name": "Shock of the Unseen",
+    "cost": [
+     "void",
+     "void",
+     "void"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "pierce"
+     }
+    ],
+    "text": "Don't apply Weakness and Resistance for this attack. (Any other effects that would happen after applying Weakness and Resistance still happen.)"
+   }
+  ],
+  "text": "Its silent choir sings only the Society's hymns.",
+  "art": "din/dark_grandmaster_of_the_silent_choir_lv_30"
+ },
+ {
+  "id": "din-113",
+  "name": "Glasswall Apprentice • Lv. 20",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "ability": {
+   "name": "Hush of the Glass Wall",
+   "kind": "passive",
+   "op": "clear_wr",
+   "text": "As long as Glasswall Apprentice is in your Reserve, creatures in play (both yours and your opponent's) have no Weakness or Resistance."
+  },
+  "attacks": [
+   {
+    "name": "Glasswall Juggle",
+    "cost": [
+     "void",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 4,
+      "each": 10
+     }
+    ],
+    "text": "Flip 4 coins. This attack does 10 damage for each heads."
+   }
+  ],
+  "text": "A fingertip on empty air leaves a brief print of frost where its ward begins.",
+  "art": "din/glasswall_apprentice_lv_20"
+ },
+ {
+  "id": "din-114",
+  "name": "Frost Masque Novice • Lv. 18",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Frost Knuckle",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
+   },
+   {
+    "name": "Breath of the Ice Masque",
+    "cost": [
+     "tide",
+     "tide"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "asleep",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Asleep."
+   }
+  ],
+  "text": "Each ribbon sewn to the masque holds a winter dance in its folds.",
+  "art": "din/frost_masque_novice_lv_18"
+ },
+ {
+  "id": "din-115",
+  "name": "Drowsy Tide Imp • Lv. 16",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Siesta at Low Tide",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "attach_from_deck",
+      "elem": "void",
+      "to": "self"
+     }
+    ],
+    "text": "Search your deck for a Void Crystal and bind it to Drowsy Tide Imp. Shuffle your deck afterward."
+   },
+   {
+    "name": "Battering Crown",
+    "cost": [
+     "void"
+    ],
+    "dmg": 10,
+    "text": ""
+   }
+  ],
+  "text": "The reef keeps time by the bubbles rising from its long afternoon dream.",
+  "art": "din/drowsy_tide_imp_lv_16"
+ },
+ {
+  "id": "din-116",
+  "name": "Dark Dreamreef Anchorite • Lv. 27",
+  "type": "unit",
+  "elem": "void",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 2,
+  "evolves": "cor-107",
+  "weak": "void",
+  "resist": "",
+  "ability": {
+   "name": "Draw Up the Anchor",
+   "kind": "enter",
+   "op": "salvage",
+   "what": "unit",
+   "n": 3,
+   "text": "When you play Dark Dreamreef Anchorite from your hand, choose up to 3 Base creatures and/or Ascension cards from your Ashes and put them into your hand."
+  },
+  "attacks": [
+   {
+    "name": "Tide-Minded Strike",
+    "cost": [
+     "void",
+     "void"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "flip_fail"
+     }
+    ],
+    "text": "Flip a coin. If tails, this attack does nothing."
+   }
+  ],
+  "text": "Its anchor drags back the fallen from the Ashes, whether they wish it or not.",
+  "art": "din/dark_dreamreef_anchorite_lv_27"
+ },
+ {
+  "id": "din-117",
+  "name": "Dark Shroud Usher • Lv. 23",
+  "type": "unit",
+  "elem": "void",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "cor-110",
+  "weak": "",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Pester the Hand",
+    "cost": [
+     "void",
+     "void"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "hand_to_deck",
+      "what": "tactic",
+      "n": 1,
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, shuffle a randomly selected Tactic from your opponent's hand back into their deck."
+   }
+  ],
+  "text": "It reaches into a rival's hand and steals a writ before it can be read.",
+  "art": "din/dark_shroud_usher_lv_23"
+ },
+ {
+  "id": "din-118",
+  "name": "Dark King Behind the Veil • Lv. 33",
+  "type": "unit",
+  "elem": "void",
+  "stage": 2,
+  "hp": 70,
+  "retreat": 1,
+  "evolves": "din-117",
+  "weak": "",
+  "resist": "neutral",
+  "ability": {
+   "name": "Trick of the Veiled King",
+   "kind": "active",
+   "op": "scramble",
+   "text": "Once during your turn (before your attack), you may choose to have all damage counters on your opponent's creatures randomly rearranged (your opponent's creatures cannot be defeated in this way). This ability can't be used if Dark King Behind the Veil is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Sweep from the Board",
+    "cost": [
+     "void",
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "foe_to_deck",
+      "which": "random",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, your opponent shuffles a random creature and all cards bound to it into their deck."
+   }
+  ],
+  "text": "The Veiled King plays tricks with the wounds of the living.",
+  "art": "din/dark_king_behind_the_veil_lv_33"
+ },
+ {
+  "id": "din-119",
+  "name": "Pillowshade Novice • Lv. 10",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "void",
+  "resist": "",
+  "ability": {
+   "name": "Far-Swinging Pendulum",
+   "kind": "active",
+   "op": "status",
+   "s": "asleep",
+   "either": true,
+   "text": "Once during your turn (before your attack), you may flip a coin. If heads, the opposing Vanguard is now Asleep; if tails, your Vanguard is now Asleep. The ability can't be used if Pillowshade Novice is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "The Unlit Stair",
+    "cost": [
+     "void",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "asleep"
+     }
+    ],
+    "text": "The opposing Vanguard is now Asleep."
+   }
+  ],
+  "text": "Its brass pendulum ticks only in the dreams of those who watch it.",
+  "art": "din/pillowshade_novice_lv_10"
+ },
+ {
+  "id": "din-120",
+  "name": "Dark Pendulum Mesmerist • Lv. 26",
+  "type": "unit",
+  "elem": "void",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 2,
+  "evolves": "cor-115",
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Mesmerist's Fist",
+    "cost": [
+     "void"
+    ],
+    "dmg": 20,
+    "text": ""
+   },
+   {
+    "name": "Pendulum over the Reserve",
+    "cost": [
+     "void",
+     "void",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "no_wr"
+     },
+     {
+      "op": "flip_times",
+      "n": "foe_bench",
+      "each": 20,
+      "foe": true,
+      "count": "tails"
+     }
+    ],
+    "text": "Your opponent flips a number of coins equal to the number of creatures in their Reserve. This attack does 20 damage times the number of tails. Don't apply Weakness and Resistance for this attack. (Any other effects that would happen after applying Weakness and Resistance still happen.)"
+   }
+  ],
+  "text": "Its pendulum swings over the whole Reserve, counting the ones who will fall.",
+  "art": "din/dark_pendulum_mesmerist_lv_26"
+ },
+ {
+  "id": "din-121",
+  "name": "Grandmaster of the Silent Choir • Lv. 45",
+  "type": "unit",
+  "elem": "void",
+  "stage": 2,
+  "hp": 90,
+  "retreat": 3,
+  "evolves": "cor-105",
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Panic of the Choir",
+    "cost": [
+     "void",
+     "void"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "elem_bonus",
+      "elem": "void",
+      "mult": 2
+     }
+    ],
+    "text": "If the opposing Vanguard is Void, this attack's base damage is doubled."
+   },
+   {
+    "name": "Return the Wounds",
+    "cost": [
+     "void",
+     "void",
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "move_wounds",
+      "discard": true
+     }
+    ],
+    "text": "Discard all crystals bound to Grandmaster of the Silent Choir. Move all damage counters from Grandmaster of the Silent Choir to the opposing Vanguard."
+   }
+  ],
+  "text": "The choir rehearses in silence; only the lantern glass vibrates when a singer misses a note.",
+  "art": "din/grandmaster_of_the_silent_choir_lv_45"
+ },
+ {
+  "id": "din-122",
+  "name": "King Behind the Veil • Lv. 40",
+  "type": "unit",
+  "elem": "void",
+  "stage": 2,
+  "hp": 80,
+  "retreat": 2,
+  "evolves": "cor-112",
+  "weak": "",
+  "resist": "neutral",
+  "ability": {
+   "name": "Banish to the Hand",
+   "kind": "enter",
+   "op": "bounce",
+   "flip": true,
+   "text": "When you play King Behind the Veil from your hand, you may flip a coin. If heads, choose 1 of your opponent's creatures. Your opponent returns that creature and all cards bound to it to their hand."
+  },
+  "attacks": [
+   {
+    "name": "Horror Behind the Veil",
+    "cost": [
+     "void",
+     "void",
+     "void"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "status_either",
+      "heads": "asleep",
+      "tails": "confused"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Asleep. If tails, the opposing Vanguard is now Confused."
+   }
+  ],
+  "text": "In the empty theater its lantern guides the audience to seats that vanished years ago.",
+  "art": "din/king_behind_the_veil_lv_40"
+ },
+ {
+  "id": "din-123",
+  "name": "Exiled Mirror Scion • Lv. 30",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 60,
+  "retreat": 2,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Rearrange the Facets",
+    "cost": [
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "move_foe_energy",
+      "from": "any",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, choose a basic Crystal bound to 1 of your opponent's creatures and bind it to another of your opponent's creatures of your choice."
+   },
+   {
+    "name": "Hand of the Unseen",
+    "cost": [
+     "void",
+     "void",
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 30,
+      "who": "any"
+     }
+    ],
+    "text": "Choose 1 of your opponent's creatures. This attack does 30 damage to that creature. Don't apply Weakness and Resistance for this attack. (Any other effects that would happen after applying Weakness and Resistance still happen.)"
+   }
+  ],
+  "text": "The mirror court sealed every looking glass except the one from which its heir escaped.",
+  "art": "din/exiled_mirror_scion_lv_30"
+ },
+ {
+  "id": "din-124",
+  "name": "Grey Reliquary Exiled Mirror Scion • Lv. 35",
+  "type": "unit",
+  "elem": "void",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 2,
+  "weak": "void",
+  "resist": "",
+  "ability": {
+   "name": "Grey Tide of Darkness",
+   "kind": "passive",
+   "op": "double_coin",
+   "named": "Dark",
+   "hi": 20,
+   "lo": 10,
+   "text": "Whenever 1 of your creatures with Dark in their names does damage to any creature with an attack, flip a coin. If heads, flip another coin. If the second coin is heads, that attack does 20 more damage. If the second coin is tails, that attack does 10 more damage. If you have more than 1 Grey Reliquary Exiled Mirror Scion in play, use only 1 Grey Tide of Darkness for an attack. This ability stops working while Grey Reliquary Exiled Mirror Scion is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Amplify the Dark Choir",
+    "cost": [
+     "void",
+     "void"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": "dark_bench",
+      "each": 20
+     }
+    ],
+    "text": "Flip a number of coins equal to the number of creatures with Dark in their names in your Reserve. This attack does 20 damage plus 20 damage times the number of heads."
+   }
+  ],
+  "text": "Recast by the Grey Reliquary, it amplifies every Dark creature that fights beside it.",
+  "art": "din/grey_reliquary_exiled_mirror_scion_lv_35"
+ }
+]

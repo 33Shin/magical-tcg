@@ -176,6 +176,12 @@ func play_card(p: int, c: Card, target: Card = null) -> void:
 			await attach_energy(p, c, target)
 			if free:
 				pl.energy_played = was
+			# A Crystal that does something when it is bound from the hand names a tactic
+			# effect as its "bind_fx": it happens to the creature it went on.
+			if c.data.has("bind_fx") and c.host == target:
+				g.journal.note(tr("%s takes effect on %s") % [c.data.name, target.data.name], target, c)
+				await Effects.of("tactic", c.data.bind_fx).run(g, p, c, target)
+				await g.combat.check_ko()
 		"unit":
 			if c.data.stage == 0:
 				await place_basic(p, c)
@@ -232,6 +238,9 @@ func evolve(p: int, c: Card, t: Card) -> void:
 	t.attached = []
 	t.under = []
 	t.charms = []
+	# Counters (Larder ...) stay with the creature as it ascends.
+	if t.has_meta("counters"):
+		c.set_meta("counters", t.get_meta("counters"))
 	reset_unit(t)
 	for e: Card in c.attached + c.charms:
 		e.host = c
@@ -568,6 +577,15 @@ func attach_from_grave(e: Card, t: Card) -> void:
 ## `dur` is how long the card takes to land on the pile.
 func to_grave(c: Card, dur := 0.5) -> void:
 	var p := c.owner_id
+	# A Crystal with "returns": "hand" that would go to the Ashes from play goes back to
+	# its owner's hand instead (it is in the hand at once; only the flight takes time).
+	if c.zone == "attached" and c.data.get("returns", "") == "hand":
+		c.host = null
+		c.armed = false
+		c.set_glow(Color.WHITE, 0.0)
+		g.journal.note(tr("%s returns to P%d's hand") % [c.data.name, p], c)
+		into_hand(p, c, false, -1.0)
+		return
 	var gp := g.rules.grave_top(p)
 	g.P[p].grave.append(c)
 	c.zone = "grave"
@@ -593,6 +611,8 @@ func reset_unit(c: Card) -> void:
 	c.cond = ""
 	c.shield = false
 	c.marks = {}
+	if c.has_meta("counters"):
+		c.remove_meta("counters")
 	c.poison_n = 10
 	c.weak_as = ""
 	c.resist_as = ""
@@ -604,7 +624,7 @@ func reset_unit(c: Card) -> void:
 	c.armed = false
 	c.ability_used = false
 	if g.faces.has(c.data.name):
-		c.set_face(g.faces[c.data.name])
+		c.set_face(g.faces[c.data.id])
 	c.refresh_stats()
 	g.status.update_status(c)
 
@@ -710,7 +730,7 @@ func pay_cost(p: int, c: Card, target: Card) -> void:
 	var cost: Dictionary = c.data.get("cost", {})
 	var n := int(cost.get("discard", 0))
 	if n > 0:
-		await discard_from_hand(p, await g.choices.pick_hand(p, n, tr("Choose a card to discard")))
+		await discard_from_hand(p, await g.choices.pick_hand(p, n, tr("Choose a card to discard"), cost.get("what", "any")))
 	n = int(cost.get("return", 0))
 	if n > 0:
 		await return_to_deck(p, await g.choices.pick_hand(p, n, tr("Choose a card to shuffle into your deck"), cost.get("what", "any")))

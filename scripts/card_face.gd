@@ -222,16 +222,17 @@ const WIDE_FROM := 1.1
 
 ## `wide` asks for the 16:10 version first; the square picture stands in where none exists.
 static func load_art(d: Dictionary, wide := false) -> Texture2D:
-	for n: String in DB.art_names(d.name):
-		for dir: String in (["cards_wide", "cards"] if wide else ["cards"]):
-			var base := "res://art/%s/%s" % [dir, DB.slug(n)]
-			for ext in [".png", ".jpg", ".webp"]:
-				var gp := DB.disk_path(base + ext)
-				if FileAccess.file_exists(gp):
-					var img := Image.load_from_file(gp)
-					if img != null:
-						img.generate_mipmaps()
-						return ImageTexture.create_from_image(img)
+	for w: bool in ([true, false] if wide else [false]):
+		var base := DB.art_path(d, w)
+		if base == "":
+			return null
+		for ext in [".png", ".jpg", ".webp"]:
+			var gp := DB.disk_path(base + ext)
+			if FileAccess.file_exists(gp):
+				var img := Image.load_from_file(gp)
+				if img != null:
+					img.generate_mipmaps()
+					return ImageTexture.create_from_image(img)
 	return null
 
 
@@ -311,16 +312,27 @@ static func rules_text(parent: Node, r: Rect2, text: String, fsize: int, col: Co
 	return t
 
 
+## Whether `d` is a special Crystal whose rules do not fit on its type line: its face
+## then has a rules box under a shorter art window, as a Tactic's has.
+static func long_crystal(d: Dictionary) -> bool:
+	if d.type != "energy" or not d.has("provides"):
+		return false
+	var line := I18n.t("Crystal  ·  %s") % I18n.card(d.text)
+	return card_word_font().get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x > 442.0
+
+
 static func type_line(d: Dictionary) -> String:
 	var el := I18n.t(DB.elem_name(d.elem))
 	match d.type:
 		"unit":
 			# The stage itself is on the badge in the card's top left corner.
-			var t := el if int(d.stage) == 0 else (I18n.t("%s  ·  ascends from %s") % [el, DB.species(d.evolves)])
+			var t := el if int(d.stage) == 0 else (I18n.t("%s  ·  ascends from %s") % [el, DB.evolves_species(d)])
 			if int(d.get("prize", 1)) > 1:
 				t += I18n.t("  ·  %d Sigils") % int(d.prize)
 			return t
 		"energy":
+			if long_crystal(d):
+				return I18n.t("Crystal  ·  Special")
 			return I18n.t("Crystal  ·  %s") % (I18n.card(d.text) if d.has("provides") else el)
 		"tactic":
 			# That the card is a Tactic is on the badge in its top left corner; this line
@@ -376,7 +388,7 @@ const ENERGY_BODY := Color(0.07, 0.075, 0.09)
 const UNIT_TRIM := Color(0.9, 0.88, 0.82)
 
 static var _frames := {}
-## Card name -> where the parts of its face sit, in face pixels (art_rect, name_rect, inset_rect,
+## Card id -> where the parts of its face sit, in face pixels (art_rect, name_rect, inset_rect,
 ## text_rect, dark_ink: the metas build() puts on the face), kept from the faces built so
 ## far, for looks laid over one part of a baked face (Foils).
 static var layouts := {}
@@ -415,6 +427,9 @@ static func build(d: Dictionary) -> SubViewport:
 	var trim: Color = Color(1.0, 0.82, 0.4) if epic else col.lerp(Color(0.75, 0.75, 0.8), 0.35)
 	var is_shard: bool = d.type == "energy"
 	var is_unit: bool = d.type == "unit"
+	# A card with a rules box under its art: Tactics, Relics, Domains and special Crystals
+	# with long rules.
+	var boxed: bool = d.type == "tactic" or d.type == "gear" or d.type == "field" or long_crystal(d)
 
 	var is_tactic: bool = d.type == "tactic"
 	var plate := TACTIC_PLATE if is_tactic else PLATE
@@ -469,13 +484,13 @@ static func build(d: Dictionary) -> SubViewport:
 	# the full art window; text too long even then makes the art window shorter instead,
 	# and text that does not fit under the shortest window steps down further (to 14).
 	var text_fs := 25
-	if d.type == "tactic" or d.type == "gear" or d.type == "field":
+	if boxed:
 		while text_fs > 18 and _text_h(I18n.card(d.text), text_fs) > 136.0:
 			text_fs -= 1
 		art_r.size.y = clampf(410.0 - maxf(_text_h(I18n.card(d.text), text_fs) - 136.0, 0.0), 230.0, 410.0)
 		while text_fs > 14 and _text_h(I18n.card(d.text), text_fs) > 136.0 + 410.0 - art_r.size.y:
 			text_fs -= 1
-	if is_shard:
+	if is_shard and not boxed:
 		art_r = Rect2(24, 74, 464, 550)
 	elif is_unit:
 		art_r = Rect2(24, 74, 464, clampf(636.0 - 74.0 - 48.0 - by - 2.0, 230.0, 464.0))
@@ -512,7 +527,7 @@ static func build(d: Dictionary) -> SubViewport:
 	vp.set_meta("dark_ink", is_tactic)
 	# Long names step down in size until they fit the plate.
 	var name_fs := 26
-	while name_fs > 14 and card_title_font().get_string_size(d.name, HORIZONTAL_ALIGNMENT_LEFT, -1, name_fs).x > name_w - 24.0:
+	while name_fs > 12 and card_title_font().get_string_size(d.name, HORIZONTAL_ALIGNMENT_LEFT, -1, name_fs).x > name_w - 24.0:
 		name_fs -= 1
 	_label(root, Rect2(name_x + 12.0, 18, name_w - 20.0, 48), d.name, card_title_font(), name_fs, TACTIC_INK if is_tactic else Color(0.97, 0.93, 0.84))
 	if is_unit:
@@ -530,7 +545,7 @@ static func build(d: Dictionary) -> SubViewport:
 		_label(root, Rect2(20, 18, STAGE_W, 48), tactic_w, card_word_font(), _fit(card_word_font(), tactic_w, 17, STAGE_W - 10.0), TACTIC_INK, true)
 
 	# Type line
-	var type_y := art_r.end.y + 6.0 if not is_shard else 634.0
+	var type_y := art_r.end.y + 6.0 if not is_shard or boxed else 634.0
 	_panel(root, Rect2(20, type_y, 472, 36), _box(plate, 10, 2, trim))
 	# A Tactic's line is a short rule the player has to read, so it is set larger.
 	# A creature's and an Energy's line opens with the icon of its element.
@@ -538,10 +553,11 @@ static func build(d: Dictionary) -> SubViewport:
 	if is_unit or (is_shard and not d.has("provides")):
 		_pip(root, Vector2(27, type_y + 6.0), d.elem, 24.0)
 		type_x = 62.0
-	_label(root, Rect2(type_x, type_y, 480.0 - type_x, 36), type_line(d), card_word_font(), 23 if is_tactic else 19, TACTIC_INK if is_tactic else trim.lightened(0.4))
+	var line := type_line(d)
+	_label(root, Rect2(type_x, type_y, 480.0 - type_x, 36), line, card_word_font(), _fit(card_word_font(), line, 23 if is_tactic else 19, 476.0 - type_x), TACTIC_INK if is_tactic else trim.lightened(0.4))
 
 	var ink := Color(0.1, 0.09, 0.08)
-	if d.type == "tactic" or d.type == "gear" or d.type == "field":
+	if boxed:
 		var text_top := type_y + 44.0
 		_panel(root, Rect2(24, text_top, 464, 690.0 - text_top), _box(Color(0.9, 0.87, 0.78), 8, 2, trim.darkened(0.3)))
 		vp.set_meta("text_rect", Rect2(24, text_top, 464, 690.0 - text_top))
@@ -581,7 +597,7 @@ static func build(d: Dictionary) -> SubViewport:
 	for k: String in ["art_rect", "name_rect", "text_rect", "inset_rect", "dark_ink"]:
 		if vp.has_meta(k):
 			kept[k] = vp.get_meta(k)
-	layouts[d.name] = kept
+	layouts[d.id] = kept
 	return vp
 
 
@@ -658,7 +674,7 @@ static func _stage(root: Control, d: Dictionary, col: Color, trim: Color) -> voi
 		return
 	var r := EVO_PIC
 	_panel(root, r.grow(3), _box(Color(0.035, 0.04, 0.06), 9))
-	var prev: Dictionary = DB.by_name(d.evolves)
+	var prev: Dictionary = DB.card(d.evolves)
 	var tex: Texture2D = load_art(prev) if not prev.is_empty() else null
 	if tex == null:
 		tex = placeholder_art(col)

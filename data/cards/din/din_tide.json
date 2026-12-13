@@ -1,0 +1,1283 @@
+[
+ {
+  "id": "din-018",
+  "name": "Brassbell Page • Lv. 14",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Runefang",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Helm Bash",
+    "cost": [
+     "tide",
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   }
+  ],
+  "text": "In the sunken quarter, divers signal through brass helmets. A third peal means the admiral has opened the floodgates.",
+  "art": "din/brassbell_page_lv_14"
+ },
+ {
+  "id": "din-019",
+  "name": "Fathom Diver • Lv. 24",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 2,
+  "evolves": "cor-016",
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Pearl Snare",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
+   },
+   {
+    "name": "Ride the Ninth Wave",
+    "cost": [
+     "tide",
+     "tide"
+    ],
+    "dmg": 30,
+    "text": ""
+   }
+  ],
+  "text": "In the sunken quarter, divers signal through brass helmets. A third peal means the admiral has opened the floodgates.",
+  "art": "din/fathom_diver_lv_24"
+ },
+ {
+  "id": "din-020",
+  "name": "Ferryback Familiar • Lv. 24",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 60,
+  "retreat": 1,
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Chapel Refrain",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "asleep",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Asleep."
+   },
+   {
+    "name": "Ride the Ninth Wave",
+    "cost": [
+     "tide",
+     "tide"
+    ],
+    "dmg": 30,
+    "text": ""
+   }
+  ],
+  "text": "A brass lamp at its prow shows stranded travelers the safe channel.",
+  "art": "din/ferryback_familiar_lv_24"
+ },
+ {
+  "id": "din-021",
+  "name": "Cistern Diviner • Lv. 28",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 2,
+  "evolves": "cor-019",
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Weight of the Unseen",
+    "cost": [
+     "void",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "per_foe_energy",
+      "n": 10
+     }
+    ],
+    "text": "Does 10 more damage for each crystal bound to the opposing Vanguard."
+   },
+   {
+    "name": "Diviner's Wave",
+    "cost": [
+     "tide",
+     "tide",
+     "any"
+    ],
+    "dmg": 40,
+    "text": ""
+   }
+  ],
+  "text": "The order listens for answers by lowering a silver cup into a sealed well.",
+  "art": "din/cistern_diviner_lv_28"
+ },
+ {
+  "id": "din-022",
+  "name": "Eddy Warden • Lv. 30",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 1,
+  "evolves": "cor-021",
+  "weak": "grove",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Eddy Swirl",
+    "cost": [
+     "tide",
+     "tide"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status_either",
+      "heads": "confused",
+      "tails": "asleep"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Confused. If tails, the opposing Vanguard is now Asleep."
+   },
+   {
+    "name": "Rampart Fall",
+    "cost": [
+     "tide",
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
+   }
+  ],
+  "text": "A spiral appears in still water wherever the current court is about to convene.",
+  "art": "din/eddy_warden_lv_30"
+ },
+ {
+  "id": "din-023",
+  "name": "Maelstrom Regent • Lv. 40",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 2,
+  "hp": 80,
+  "retreat": 2,
+  "evolves": "cor-022",
+  "weak": "grove",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Titan’s Signet",
+    "cost": [
+     "tide",
+     "tide"
+    ],
+    "dmg": 30,
+    "text": ""
+   },
+   {
+    "name": "Open the Sluice",
+    "cost": [
+     "tide",
+     "tide",
+     "tide"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "extra_energy",
+      "n": 10,
+      "elem": "tide",
+      "max": 2
+     }
+    ],
+    "text": "Does 10 more damage for each Tide Crystal bound to Maelstrom Regent but not used to pay for this attack's Aether cost. You can't add more than 20 damage in this way."
+   }
+  ],
+  "text": "A spiral appears in still water wherever the current court is about to convene.",
+  "art": "din/maelstrom_regent_lv_40"
+ },
+ {
+  "id": "din-024",
+  "name": "Pearl Latch • Lv. 16",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Pearl Spout",
+    "cost": [
+     "tide",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "extra_energy",
+      "n": 10,
+      "elem": "tide",
+      "max": 2
+     }
+    ],
+    "text": "Does 10 more damage for each Tide Crystal bound to Pearl Latch but not used to pay for this attack's Aether cost. You can't add more than 20 damage in this way."
+   }
+  ],
+  "text": "Pearl fishers know the click of a living gate closing on the tide.",
+  "art": "din/pearl_latch_lv_16"
+ },
+ {
+  "id": "din-025",
+  "name": "Keyclaw Hatchling • Lv. 17",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Pearl Snare",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
+   },
+   {
+    "name": "Fall of the Portcullis",
+    "cost": [
+     "tide",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "text": ""
+   }
+  ],
+  "text": "A locksmith at the harbor pays handsomely for its discarded claws.",
+  "art": "din/keyclaw_hatchling_lv_17"
+ },
+ {
+  "id": "din-026",
+  "name": "Lockbreaker Crab • Lv. 33",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 80,
+  "retreat": 3,
+  "evolves": "cor-030",
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Briny Hoard",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "attach_from_deck",
+      "elem": "tide",
+      "n": 3,
+      "to": "self",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, search your deck for up to 3 Tide Crystals and bind them to Lockbreaker Crab."
+   },
+   {
+    "name": "Two-Edged Claws",
+    "cost": [
+     "tide",
+     "tide",
+     "tide",
+     "tide"
+    ],
+    "dmg": 80,
+    "fx": [
+     {
+      "op": "expose"
+     }
+    ],
+    "text": "During your opponent's next turn, all damage done to Lockbreaker Crab is doubled."
+   }
+  ],
+  "text": "A locksmith at the harbor pays handsomely for its discarded claws.",
+  "art": "din/lockbreaker_crab_lv_33"
+ },
+ {
+  "id": "din-027",
+  "name": "Compass Shard • Lv. 17",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Wayfinder's Beam",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "shelter",
+      "elem": "tide"
+     }
+    ],
+    "text": "During your opponent's next turn, your Tide creatures that have damage counters on them have no Weakness."
+   },
+   {
+    "name": "Compass Spin",
+    "cost": [
+     "tide",
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   }
+  ],
+  "text": "Its facets turn toward a star that appears on no sailor’s chart.",
+  "art": "din/compass_shard_lv_17"
+ },
+ {
+  "id": "din-028",
+  "name": "Brassbell Page • Lv. 15",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Gathered Tide",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "charge",
+      "mult": 3,
+      "name": "Bell Mallet"
+     }
+    ],
+    "text": "During your next turn, Brassbell Page's Bell Mallet attack's base damage is tripled."
+   },
+   {
+    "name": "Bell Mallet",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   }
+  ],
+  "text": "In the sunken quarter, divers signal through brass helmets. A third peal means the admiral has opened the floodgates.",
+  "art": "din/brassbell_page_lv_15"
+ },
+ {
+  "id": "din-029",
+  "name": "Ripple Mote • Lv. 15",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "grove",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Pearl Snare",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
+   }
+  ],
+  "text": "A spiral appears in still water wherever the current court is about to convene.",
+  "art": "din/ripple_mote_lv_15"
+ },
+ {
+  "id": "din-030",
+  "name": "Rimewhisker Pup • Lv. 10",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Wardhound’s Warning",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "brace",
+      "n": 10,
+      "from": "defender"
+     }
+    ],
+    "text": "During your opponent's next turn, any damage done to Rimewhisker Pup by attacks from the opposing Vanguard is reduced by 10 (before applying Weakness and Resistance)."
+   },
+   {
+    "name": "Glacier Needle",
+    "cost": [
+     "tide",
+     "tide"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
+   }
+  ],
+  "text": "Under the ice its song follows the old roads swallowed by the sea.",
+  "art": "din/rimewhisker_pup_lv_10"
+ },
+ {
+  "id": "din-031",
+  "name": "Glacier Selkie • Lv. 24",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 2,
+  "evolves": "cor-026",
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Long Floe Sleep",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "heal_self",
+      "all": true,
+      "cure": [
+       "poison",
+       "confused",
+       "paralyzed"
+      ]
+     },
+     {
+      "op": "status",
+      "s": "asleep",
+      "who": "self"
+     }
+    ],
+    "text": "Remove all damage counters from Glacier Selkie. Glacier Selkie is no longer Confused, Paralyzed, or Poisoned. Glacier Selkie is now Asleep."
+   },
+   {
+    "name": "Polar Tide",
+    "cost": [
+     "tide",
+     "tide",
+     "tide"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "status",
+      "s": "confused",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Confused."
+   }
+  ],
+  "text": "Under the ice its song follows the old roads swallowed by the sea.",
+  "art": "din/glacier_selkie_lv_24"
+ },
+ {
+  "id": "din-032",
+  "name": "Brinequill Fry • Lv. 20",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 0,
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Slip into the Reef",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "veil",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, prevent all effects of attacks, including damage, done to Brinequill Fry during your opponent's next turn."
+   },
+   {
+    "name": "Sluice Bolt",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "extra_energy",
+      "n": 10,
+      "elem": "tide",
+      "max": 2
+     }
+    ],
+    "text": "Does 10 more damage for each Tide Crystal bound to Brinequill Fry but not used to pay for this attack's Aether cost. You can't add more than 20 damage in this way."
+   }
+  ],
+  "text": "Its shed spines serve as pens for charts that must be written underwater.",
+  "art": "din/brinequill_fry_lv_20"
+ },
+ {
+  "id": "din-033",
+  "name": "Reef Quillwyrm • Lv. 26",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 1,
+  "evolves": "cor-032",
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Quill Depth Charge",
+    "cost": [
+     "tide",
+     "tide"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "extra_energy",
+      "n": 10,
+      "elem": "tide",
+      "max": 2,
+      "to": "bench"
+     }
+    ],
+    "text": "Does 10 damage for each Tide Crystal bound to Reef Quillwyrm but not used to pay for this attack's Aether cost to your opponent's Reserve creatures in any way you like. You can't do more than 20 damage in this way. (Don't apply Weakness or Resistance for Reserve creatures.)"
+   }
+  ],
+  "text": "Its shed spines serve as pens for charts that must be written underwater.",
+  "art": "din/reef_quillwyrm_lv_26"
+ },
+ {
+  "id": "din-034",
+  "name": "Spiral Reliquary Snail • Lv. 22",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 50,
+  "retreat": 1,
+  "evolves": "cor-193",
+  "weak": "grove",
+  "resist": "",
+  "ability": {
+   "name": "Lead to the Amber",
+   "kind": "active",
+   "op": "salvage",
+   "card": "Sealed Amber Fossil",
+   "flip": true,
+   "text": "Once during your turn (before your attack), you may flip a coin. If heads, put 1 Sealed Amber Fossil from your Ashes into your hand. This ability can't be used if Spiral Reliquary Snail is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Ride the Ninth Wave",
+    "cost": [
+     "tide",
+     "tide"
+    ],
+    "dmg": 30,
+    "text": ""
+   }
+  ],
+  "text": "The spiral in its shell records a tide older than the moon.",
+  "art": "din/spiral_reliquary_snail_lv_22"
+ },
+ {
+  "id": "din-035",
+  "name": "Brassbell Page • Lv. 16",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Brass Shell Bash",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   }
+  ],
+  "text": "In the sunken quarter, divers signal through brass helmets. A third peal means the admiral has opened the floodgates.",
+  "art": "din/brassbell_page_lv_16"
+ },
+ {
+  "id": "din-036",
+  "name": "Dark Fathom Diver • Lv. 21",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "cor-016",
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Twofold Rebuke",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 2,
+      "each": 10
+     }
+    ],
+    "text": "Flip 2 coins. This attack does 10 damage times the number of heads."
+   },
+   {
+    "name": "Mirrored Shell",
+    "cost": [
+     "tide",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "reflect"
+     }
+    ],
+    "text": "If an attack does damage to Dark Fathom Diver during your opponent's next turn (even if Dark Fathom Diver is defeated), Dark Fathom Diver attacks the opposing Vanguard for an equal amount of damage."
+   }
+  ],
+  "text": "Its brass shell has been polished into a mirror that turns every blow back.",
+  "art": "din/dark_fathom_diver_lv_21"
+ },
+ {
+  "id": "din-037",
+  "name": "Dark Admiral of the Drowned Bells • Lv. 28",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 2,
+  "hp": 70,
+  "retreat": 2,
+  "evolves": "din-036",
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Drowned Bell Cannonade",
+    "cost": [
+     "tide",
+     "tide"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "extra_energy",
+      "n": 20,
+      "elem": "tide",
+      "max": 2
+     }
+    ],
+    "text": "Does 30 damage plus 20 more damage for each Tide Crystal bound to Dark Admiral of the Drowned Bells but not used to pay for this attack. You can't add more than 40 damage in this way."
+   },
+   {
+    "name": "Cannonade Ram",
+    "cost": [
+     "tide",
+     "any",
+     "any"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "recoil",
+      "n": 10
+     },
+     {
+      "op": "shield",
+      "flip": "heads"
+     }
+    ],
+    "text": "Dark Admiral of the Drowned Bells does 10 damage to itself. Flip a coin. If heads, prevent all damage done to Dark Admiral of the Drowned Bells during your opponent's next turn. (Any other effects of attacks still happen.)"
+   }
+  ],
+  "text": "The drowned bells in its cannons ring once, and the harbor walls give way.",
+  "art": "din/dark_admiral_of_the_drowned_bells_lv_28"
+ },
+ {
+  "id": "din-038",
+  "name": "Brinecurl Larva • Lv. 6",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 30,
+  "retreat": 1,
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Helpless Thrash",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Leap to the Ninth Wave",
+    "cost": [
+     "tide",
+     "tide",
+     "tide"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "evolve_from_deck",
+      "names": [
+       "Ninth Wave Kraken Prime",
+       "Dark Ninth Wave Kraken Prime"
+      ]
+     }
+    ],
+    "text": "Search your deck for an Ascension card named Ninth Wave Kraken Prime or Dark Ninth Wave Kraken Prime and put it on Brinecurl Larva. (This counts as ascending Brinecurl Larva.) Shuffle your deck afterward."
+   }
+  ],
+  "text": "On the ninth wave the sea lights up from below, tracing turquoise runes across a mantle of midnight blue.",
+  "art": "din/brinecurl_larva_lv_6"
+ },
+ {
+  "id": "din-039",
+  "name": "Dark Ninth Wave Kraken Prime • Lv. 31",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 2,
+  "evolves": "cor-038",
+  "weak": "grove",
+  "resist": "neutral",
+  "prize": 2,
+  "ability": {
+   "name": "Last Lighthouse Beam",
+   "kind": "passive",
+   "op": "spite",
+   "n": 20,
+   "per": "tide",
+   "flip": true,
+   "weak": true,
+   "text": "When Dark Ninth Wave Kraken Prime is defeated by an attack, flip a coin. If heads, this ability does 20 damage for each Tide Crystal bound to Dark Ninth Wave Kraken Prime to the creature that defeated Dark Ninth Wave Kraken Prime. Apply Weakness and Resistance. This ability doesn't work if Dark Ninth Wave Kraken Prime is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Glacier Needle",
+    "cost": [
+     "tide",
+     "tide",
+     "tide"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
+   }
+  ],
+  "text": "Even defeated, its last breath lights the lighthouse that wrecks the fleet.",
+  "art": "din/dark_ninth_wave_kraken_prime_lv_31"
+ },
+ {
+  "id": "din-040",
+  "name": "Dark Tide Prism Familiar • Lv. 28",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "cor-170",
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Runefang",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "text": ""
+   },
+   {
+    "name": "Drowned Stairwell",
+    "cost": [
+     "tide",
+     "tide",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "discard_foe",
+      "n": 1
+     }
+    ],
+    "text": "If the opposing Vanguard has any crystals bound to it, choose 1 of them and discard it."
+   }
+  ],
+  "text": "It dissolves into the canals and surfaces wherever the Society needs a drowning.",
+  "art": "din/dark_tide_prism_familiar_lv_28"
+ },
+ {
+  "id": "din-041",
+  "name": "Spiral Reliquary Snail • Lv. 20",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 50,
+  "retreat": 1,
+  "evolves": "cor-193",
+  "weak": "grove",
+  "resist": "",
+  "ability": {
+   "name": "Dream of the Amber Age",
+   "kind": "active",
+   "op": "line_boost",
+   "from": "Sealed Amber Fossil",
+   "n": 10,
+   "flip": true,
+   "text": "Once during your turn (before your attack), you may flip a coin. If heads, for the rest of the turn, if an attack by 1 of your creatures that ascends from Sealed Amber Fossil damages the opposing Vanguard, that attack does 10 more damage to the opposing Vanguard. This ability can't be used if Spiral Reliquary Snail is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Rolling Ram",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   }
+  ],
+  "text": "The spiral in its shell records a tide older than the moon.",
+  "art": "din/spiral_reliquary_snail_lv_20"
+ },
+ {
+  "id": "din-042",
+  "name": "Wellwater Novice • Lv. 16",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Wellwater Reverie",
+    "cost": [
+     "void"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "draw",
+      "n": 1
+     }
+    ],
+    "text": "Draw a card."
+   },
+   {
+    "name": "Sluice Bolt",
+    "cost": [
+     "tide",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "extra_energy",
+      "n": 10,
+      "elem": "tide",
+      "max": 2
+     }
+    ],
+    "text": "Does 20 damage plus 10 more damage for each Tide Crystal bound to Wellwater Novice but not used to pay for this attack. You can't add more than 20 damage in this way."
+   }
+  ],
+  "text": "The order listens for answers by lowering a silver cup into a sealed well.",
+  "art": "din/wellwater_novice_lv_16"
+ },
+ {
+  "id": "din-043",
+  "name": "Dark Cistern Diviner • Lv. 23",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 2,
+  "evolves": "cor-019",
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Open the Inner Lantern",
+    "cost": [
+     "void"
+    ],
+    "dmg": 0,
+    "extra_cost": {
+     "energy": 1
+    },
+    "fx": [
+     {
+      "op": "draw",
+      "n": 3,
+      "may": true
+     }
+    ],
+    "text": "Discard 1 crystal bound to Dark Cistern Diviner in order to draw up to 3 cards."
+   },
+   {
+    "name": "Grand Veil Invocation",
+    "cost": [
+     "void",
+     "void",
+     "any"
+    ],
+    "dmg": 50,
+    "text": ""
+   }
+  ],
+  "text": "Its third eye sees the Society's ledgers, never the wellspring.",
+  "art": "din/dark_cistern_diviner_lv_23"
+ },
+ {
+  "id": "din-044",
+  "name": "Dark Astral Wayfinder • Lv. 27",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 1,
+  "evolves": "cor-036",
+  "weak": "storm",
+  "resist": "",
+  "ability": {
+   "name": "Star Reborn",
+   "kind": "active",
+   "op": "rebirth",
+   "card": "Compass Shard",
+   "repeat": true,
+   "text": "As often as you like during your turn (before your attack), you may use this ability. If you don't have any Compass Shard in your deck, this ability does nothing. Discard Dark Astral Wayfinder and all cards bound to it. Then 1 random Compass Shard in your deck is chosen and put onto the same place. Shuffle your deck afterward. This ability can't be used if Dark Astral Wayfinder is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Star-Shower Spin",
+    "cost": [
+     "tide",
+     "tide"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "random_hits",
+      "n": 20,
+      "min": 1,
+      "max": 2,
+      "strip": 1,
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, a number (1 or 2) of your opponent's creatures is chosen randomly, this attack does 20 damage to each of them. (Don't apply Weakness and Resistance.) 1 random crystal bound to each of them is discarded."
+   }
+  ],
+  "text": "When it falls, another star is drawn down from the deck to take its place.",
+  "art": "din/dark_astral_wayfinder_lv_27"
+ },
+ {
+  "id": "din-045",
+  "name": "Hoarfrost Swan Prime • Lv. 34",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 80,
+  "retreat": 2,
+  "weak": "",
+  "resist": "neutral",
+  "prize": 2,
+  "ability": {
+   "name": "Veil of the Northern Choir",
+   "kind": "passive",
+   "op": "guard",
+   "attacks_only": true,
+   "while_active": true,
+   "no_status": true,
+   "text": "As long as Hoarfrost Swan Prime is your Vanguard, your Reserve creatures do not take damage from and are not affected by attacks. This ability cannot be used if Hoarfrost Swan Prime is affected by an affliction."
+  },
+  "attacks": [
+   {
+    "name": "Glacier Needle",
+    "cost": [
+     "tide",
+     "tide",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
+   }
+  ],
+  "text": "Its pinions cast the stained-glass blue of a winter chapel over the lake.",
+  "art": "din/hoarfrost_swan_prime_lv_34"
+ },
+ {
+  "id": "din-046",
+  "name": "Brinecurl Larva • Lv. 10",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 30,
+  "retreat": 1,
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Puddle Splash",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 2,
+      "each": 10
+     }
+    ],
+    "text": "Flip 2 coins. This attack does 10 damage times the number of heads."
+   },
+   {
+    "name": "Wyrm’s Grievance",
+    "cost": [
+     "tide",
+     "tide"
+    ],
+    "dmg": 50,
+    "fx": [
+     {
+      "op": "flip_fail",
+      "n": 2
+     }
+    ],
+    "text": "Flip 2 coins. If either of them is tails, this attack does nothing."
+   }
+  ],
+  "text": "On the ninth wave the sea lights up from below, tracing turquoise runes across a mantle of midnight blue.",
+  "art": "din/brinecurl_larva_lv_10"
+ },
+ {
+  "id": "din-047",
+  "name": "First-Tide Oracle • Lv. 36",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 2,
+  "hp": 80,
+  "retreat": 2,
+  "evolves": "cor-186",
+  "weak": "grove",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Oracle's Grasp",
+    "cost": [
+     "tide"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_draw",
+      "n": "attached",
+      "elem": "tide",
+      "each": 2
+     }
+    ],
+    "text": "Flip a number of coins equal to the number of Tide Crystal bound to First-Tide Oracle. For each heads, draw 2 cards."
+   },
+   {
+    "name": "Brine of Unmaking",
+    "cost": [
+     "tide",
+     "tide",
+     "tide"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "either",
+      "heads": [
+       {
+        "op": "status",
+        "s": "paralyzed"
+       }
+      ],
+      "tails": [
+       {
+        "op": "cooldown"
+       }
+      ]
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed. If tails, you can't use this attack during your next turn."
+   }
+  ],
+  "text": "The spiral in its shell records a tide older than the moon.",
+  "art": "din/first-tide_oracle_lv_36"
+ },
+ {
+  "id": "din-048",
+  "name": "Brook Kit • Lv. 17",
+  "type": "unit",
+  "elem": "tide",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "storm",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Sluice Bolt",
+    "cost": [
+     "tide",
+     "tide"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "extra_energy",
+      "n": 10,
+      "max": 2
+     }
+    ],
+    "text": "Does 20 damage plus 10 more damage for each crystal bound to Brook Kit but not used to pay for this attack's Aether cost. You can't add more than 20 damage in this way."
+   }
+  ],
+  "text": "It floats down the brooks of the Courts on its bubble-bell tail, ringing for rain.",
+  "art": "din/brook_kit_lv_17"
+ }
+]

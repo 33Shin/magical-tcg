@@ -84,8 +84,12 @@ func hostile() -> bool:
 	return false
 
 
+## Playable when the card is not aimed, or when something can be aimed at. The aim is
+## the card's own (GameRules.tactic_aim), so an effect whose cards differ in it (Ruby
+## Spur goes on the Active unaimed, Aegis Brooch is dropped on a creature) is judged
+## by the card in hand.
 func can_play(g: Game, p: int, c: Card) -> bool:
-	return aim() == "" or not g.rules.targets_for(p, c).is_empty()
+	return g.rules.tactic_aim(c) == "" or not g.rules.targets_for(p, c).is_empty()
 
 
 ## Do it. `target` is the creature chosen, or null for a tactic that is not aimed.
@@ -101,6 +105,13 @@ func ai_wants(_g: Game, _p: int, _c: Card) -> bool:
 ## AI: which of the legal targets to choose.
 func ai_target(_g: Game, _p: int, _c: Card, opts: Array) -> Card:
 	return opts[0]
+
+
+## A Crystal can name a tactic effect as its "bind_fx": run() then happens to the
+## creature it is bound to from the hand (c is the Crystal, target that creature).
+## AI: how much that adds to binding Energy card `e` to creature `u`.
+func ai_bind(_g: Game, _e: Card, _u: Card) -> float:
+	return 0.0
 
 
 # ── abilities ────────────────────────────────────────────────────────────────
@@ -167,6 +178,8 @@ func can_afflict(_g: Game, _src: Dictionary, _x: Dictionary) -> void:
 
 
 ## x: p, ok. Set ok if player p's Bench is protected from effects of attacks and tactics.
+## Also in x: by ("attack", "tactic" or "" if not said) and c (the Benched creature it
+## would hit, or null).
 func guards_bench(_g: Game, _src: Dictionary, _x: Dictionary) -> void:
 	pass
 
@@ -210,4 +223,55 @@ func shows_hand(_g: Game, _src: Dictionary, _x: Dictionary) -> void:
 
 ## Player x.p's turn has ended.
 func turn_end(_g: Game, _src: Dictionary, _x: Dictionary) -> void:
+	pass
+
+
+## An active ability that keeps working after it is used (for the rest of a turn, say)
+## returns true: while its creature is in play and its ability works, it is also one of
+## the passives in play and hears the events below and above, `src.def` being its data.
+func listens() -> bool:
+	return false
+
+
+## Player x.p's Active x.c has just withdrawn; x.b took its place. x.cond is the
+## condition (Asleep, Confused, Paralyzed or "") x.c had before it went to the Reserve.
+## May wait. Its damage is knocked out afterwards.
+func withdrew(_g: Game, _src: Dictionary, _x: Dictionary) -> void:
+	pass
+
+
+## x: p, a (that player's Active), ok. Clear ok to stop it withdrawing.
+func can_retreat(_g: Game, _src: Dictionary, _x: Dictionary) -> void:
+	pass
+
+
+## x: p, c (a Tactic card in p's hand), ok. Clear ok to stop it being played.
+func can_play_tactic(_g: Game, _src: Dictionary, _x: Dictionary) -> void:
+	pass
+
+
+## x: c (a creature), elem (its Weakness, "" for none). Change elem.
+func weakness(_g: Game, _src: Dictionary, _x: Dictionary) -> void:
+	pass
+
+
+## x: c (a creature), elem (its Resistance, "" for none). Change elem.
+func resistance(_g: Game, _src: Dictionary, _x: Dictionary) -> void:
+	pass
+
+
+## x: c (a Poisoned Active), n (the damage Poison does to it between turns).
+func poison_dmg(_g: Game, _src: Dictionary, _x: Dictionary) -> void:
+	pass
+
+
+## x: a (a Confused attacker that failed its coin), n (the damage it does to itself).
+func confused_hit(_g: Game, _src: Dictionary, _x: Dictionary) -> void:
+	pass
+
+
+## x: c (a creature), list (its attacks). To lend it attacks, set x.list to a new array
+## with them added (never change the one given: it is the card's data): copies of attack
+## data, each with "payer" (the creature whose Energy pays for it).
+func lend_attacks(_g: Game, _src: Dictionary, _x: Dictionary) -> void:
 	pass

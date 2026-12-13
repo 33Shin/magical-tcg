@@ -47,14 +47,21 @@ func attack_bonus(a: Card) -> int:
 ## Damage an attack with `base` damage does to the Defender, after bonuses, Weakness
 ## (x2), Resistance (-20) and armour. Returns [damage, weak, resisted].
 ## `pierce` ignores Weakness, Resistance and everything protecting the Defender.
-func calc_damage(a: Card, d: Card, base: int, pierce := false) -> Array:
+## `no_wr` ignores only Weakness and Resistance (the `no_wr` attack step).
+func calc_damage(a: Card, d: Card, base: int, pierce := false, no_wr := false) -> Array:
 	if base <= 0:
 		return [0, false, false]
 	var dmg := base + attack_bonus(a) + g.status.marked(a, "charge") - g.status.marked(a, "weaken")
 	if pierce:
 		return [maxi(dmg + (g.status.marked(a, "spur") + g.status.charm(a, "dmg") if dmg > 0 else 0), 0), false, false]
-	var weak: bool = g.status.weak_of(d) == a.data.elem
-	var res: bool = g.status.resist_of(d) == a.data.elem
+	# A plea (the `brace` step with "from": "defender") takes its share off before
+	# Weakness and Resistance, and only from the creature it was made to.
+	if d.marks.has("plea") and a.marks.has("pleaded") and str(d.marks.plea.get("from", "")) == a.net_id:
+		dmg = maxi(dmg - int(d.marks.plea.n), 0)
+	# An attacker of no element (a token swinging a lent attack) meets no Weakness or Resistance.
+	var no_elem: bool = String(a.data.get("elem", "")) == ""
+	var weak: bool = not no_wr and not no_elem and g.status.weak_of(d) == a.data.elem
+	var res: bool = not no_wr and not no_elem and g.status.resist_of(d) == a.data.elem
 	if weak:
 		dmg *= 2
 	if res:
@@ -63,6 +70,9 @@ func calc_damage(a: Card, d: Card, base: int, pierce := false) -> Array:
 	if dmg > 0:
 		dmg += g.status.marked(a, "spur") + g.status.charm(a, "dmg")
 	dmg = int(g.rules.ask("damage_taken", {"a": a, "d": d, "n": dmg}).n)
+	# Damage to a creature left open by its own attack (the `expose` step) is doubled.
+	if d.marks.has("exposed"):
+		dmg *= 2
 	if d.marks.has("halve"):
 		dmg = (dmg / 20) * 10
 	dmg -= g.status.marked(d, "brace") + g.status.charm(d, "armor")
@@ -173,7 +183,11 @@ func retreat(p: int, b: Card) -> void:
 		g.table.layout_field(p, 0.2)
 		await g.wait(0.12)
 	g.journal.note(tr("P%d withdraws %s") % [p, a.data.name], a)
+	var was_cond: String = a.cond
 	await swap_active(p, b)
+	# Passives that answer a withdrawal (Effect.withdrew), then whatever they knocked out.
+	await g.rules.tell("withdrew", {"p": p, "c": a, "b": b, "cond": was_cond})
+	await check_ko()
 	g.busy -= 1
 	g.refresh()
 
@@ -246,7 +260,7 @@ func attack(p: int, idx: int) -> void:
 		if not clear:
 			g.journal.note(tr("%s is confused and hurts itself") % a.data.name, a)
 			Sfx.play("confused_self_hit")
-			g.status.deal(a, 30)
+			g.status.deal(a, int(g.rules.ask("confused_hit", {"a": a, "n": 30}).n))
 			await g.wait(0.6)
 			await check_ko()
 			g.phase = prev
@@ -268,6 +282,8 @@ func attack(p: int, idx: int) -> void:
 	while oi < ops.size():
 		await Effects.of("attack", ops[oi].op).power(g, x, ops[oi])
 		oi += 1
+	# A step may have brought in a new Defender before the blow (`pull` with "before").
+	d = x.d
 	# Passives that can stop the attack hear of it if it does damage or anything else.
 	if x.hit and not x.pierce and (int(x.base) > 0 or not ops.is_empty()):
 		await g.rules.tell("before_hit", x)
@@ -278,9 +294,23 @@ func attack(p: int, idx: int) -> void:
 		Sfx.play("attack_missed")
 		g.fx.number(a.position + Vector3(0, 0.6, 0), tr("Missed"), Color(0.8, 0.8, 0.85))
 		await g.wait(0.6)
+		# A step marked "always" happens even when the attack fails ("does nothing and
+		# takes 20 itself").
+		var always := ops.filter(func(o: Dictionary) -> bool: return o.get("always", false))
+		for op: Dictionary in always:
+			if not g.over:
+				await Effects.of("attack", op.op).after(g, x, op)
+		if not always.is_empty():
+			await check_ko()
 		g.phase = prev
 		return
-	var r := calc_damage(a, d, base, x.pierce)
+	var r := calc_damage(a, d, base, x.pierce, x.get("no_wr", false))
+	# A Defender that may slip away (the `dodge_turn` step) flips for the damage.
+	if int(r[0]) > 0 and not x.pierce and d.marks.has("dodge"):
+		if await g.choices.flip(d, {"effect": String(d.marks.dodge.get("name", "")), "purpose": tr("Dodge Check")}):
+			g.journal.note(tr("%s slips out of the way") % d.data.name, d)
+			g.fx.number(d.position + Vector3(0, 0.6, 0), tr("Dodged"), Color(0.7, 0.9, 1.0))
+			r = [0, r[1], r[2]]
 	var dmg: int = r[0]
 	var weak: bool = r[1]
 	g.journal.note(tr("%s uses %s on %s for %d%s%s (%d hp left)") % [a.data.name, atk.name, d.data.name, dmg, " " + tr("WEAK") if weak else "", " " + tr("RESIST") if r[2] else "", d.hp - dmg], a, d)
@@ -302,6 +332,13 @@ func attack(p: int, idx: int) -> void:
 		g.fx.number(a.position + Vector3(0, 0.6, 0), tr("Bond"), DB.col(d.data.elem))
 		g.status.deal(a, a.hp, true)
 		await g.wait(0.4)
+	# A Defender marked "reflect" (the `reflect` step) hits back for as much, even as it falls.
+	if dmg > 0 and d.marks.has("reflect") and a.hp > 0:
+		g.journal.note(tr("%s strikes back at %s for %d") % [d.data.name, a.data.name, dmg], d, a)
+		Sfx.play("spite")
+		g.fx.impact(a.position, DB.col(d.data.elem), 0.9)
+		g.status.deal(a, dmg)
+		await g.wait(0.4)
 	# Everything the attack does besides damage.
 	for op: Dictionary in ops:
 		if g.over:
@@ -317,6 +354,9 @@ func attack(p: int, idx: int) -> void:
 	d.last_fx = g.status.status_list(d).filter(func(s: String) -> bool: return not had.has(s))
 	await g.wait(0.2)
 	await check_ko()
+	# What the `promote_status` step left for the next Vanguard lasts only this attack.
+	for q: int in g.seats():
+		g.P[q].erase("promote_status")
 	g.phase = prev
 
 
@@ -509,7 +549,8 @@ func _pick_sigils(q: int, n: int, title: String, keep: bool, note := "", show :=
 	for c: Card in prize_row:
 		var s := _prize_slot(c.spot)
 		c.flying = true
-		c.move(s[0], s[1], s[2], 0.5, Vector3(0, 1.6, 0), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
+		# Sigils played face up (tactic/open_sigils) stay face up in the window too.
+		c.move(s[0], g.cam_q if g.P[q].get("sigils_open", false) else s[1], s[2], 0.5, Vector3(0, 1.6, 0), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
 		await g.wait(0.07)
 	await g.wait(0.5)
 	g.hud.set_hint("")
@@ -676,6 +717,13 @@ func promote(p: int) -> void:
 	g.table.layout_field(p, 0.4)
 	g.refresh()
 	await g.wait(0.6)
+	# The attack that defeated the last Vanguard may leave the new one a Special
+	# Condition (the `promote_status` step).
+	var s := String(pl.get("promote_status", ""))
+	if s != "":
+		pl.erase("promote_status")
+		g.status.afflict(c, s)
+		await g.wait(0.4)
 
 
 ## What attack `atk` of `a` would do to `d` right now, for the window it is chosen from:
@@ -701,7 +749,7 @@ func attack_preview(a: Card, d: Card, atk: Dictionary) -> Dictionary:
 			e.preview(g, x, op)
 			if e.flips_after(op):
 				x.coin_after = true
-		var r := calc_damage(a, d, int(x.base), x.pierce) if x.hit else [0, false, false]
+		var r := calc_damage(a, d, int(x.base), x.pierce, x.get("no_wr", false)) if x.hit else [0, false, false]
 		x["r"] = r
 		sides.append(x)
 	var worst: Dictionary = sides[0]
@@ -748,7 +796,7 @@ func attack_why(p: int, i: int) -> String:
 		if a.marks.has(m) and int(a.marks[m].n) == i:
 			return tr("This attack cannot be used this turn")
 	var atk: Dictionary = g.rules.attacks_of(a)[i]
-	var lack := g.rules.missing_for(a, atk.cost)
+	var lack := g.rules.missing_for(g.rules.payer_of(a, atk), atk.cost)
 	if not lack.is_empty():
 		var parts: Array = []
 		for k: String in lack:

@@ -56,6 +56,10 @@ extends Node3D
 ##                                               pile in turn, a frame of each),
 ##                                               save it full size as ui_<name>.png and quit
 ##                             --faces=<dir>     save every card face as a PNG
+##                             --card-check=<f>  play every card whose id starts with f (or the
+##                                               ids listed, comma between) on a staged board,
+##                                               as a person and as the AI; --card-out=<file>
+##                                               names the report (see card_check.gd)
 ##                             --log             print game events to the console
 ##                             --host[=port]     host an online game straight away, with
 ##                                               the deck named by --deck
@@ -225,6 +229,11 @@ var mouse_pos := Vector2(-1000, -1000)
 ## Whether the opponent's hand is lying face up at the moment.
 var _hand_open := false
 var test_mode := false
+## `--card-check=<filter>`: play the cards it names on a staged board (GameCardCheck).
+var card_check := ""
+var card_out := "user://card_check.txt"
+var card_round := 0
+var card_snap := ""
 var verbose := false
 
 ## The battleground this game is played on (see scripts/ground.gd); "" picks one at
@@ -322,6 +331,15 @@ func _ready() -> void:
 			auto = true
 		elif a == "--test":
 			test_mode = true
+		elif a.begins_with("--card-check="):
+			card_check = a.substr(13)
+			auto = true
+		elif a.begins_with("--card-out="):
+			card_out = a.substr(11)
+		elif a.begins_with("--card-snap="):
+			card_snap = a.substr(12)
+		elif a.begins_with("--card-round="):
+			card_round = int(a.substr(13))
 		elif a == "--log":
 			verbose = true
 		elif a == "--fx":
@@ -892,8 +910,8 @@ func loading_wanted() -> bool:
 func _title_faces() -> Array[Texture2D]:
 	var out: Array[Texture2D] = []
 	for d: Dictionary in DB.CARDS:
-		if d.type == "unit" and faces.has(d.name):
-			out.append(faces[d.name])
+		if d.type == "unit" and faces.has(d.id):
+			out.append(faces[d.id])
 	return out
 
 
@@ -929,6 +947,14 @@ func _run() -> void:
 	if tutorial == null:
 		await mulligans()
 	await do_setup()
+	if card_check != "":
+		var cc := GameCardCheck.new(self)
+		cc.round_n = card_round
+		cc.snap_dir = card_snap
+		cc._rng.seed = 7 + card_round
+		await cc.run(card_check, card_out)
+		get_tree().quit()
+		return
 	turn_p = first_p
 	while not over:
 		await take_turn(turn_p)
@@ -1199,10 +1225,17 @@ func take_turn(p: int) -> void:
 	refresh()
 	Sfx.play("turn_start_you" if p == 0 else "turn_start_foe")
 	await wait(0.95)
-	if pl.deck.is_empty():
+	# An effect (the `skip_draw` attack step) may have taken this turn's draw away.
+	var no_draw: bool = pl.get("skip_draw", false)
+	pl.erase("skip_draw")
+	if no_draw:
+		journal.note(tr("P%d does not draw a card this turn") % p)
+		hud.banner(tr("NO DRAW"), Color(0.8, 0.8, 0.85), 0.5)
+	elif pl.deck.is_empty():
 		end_game(1 - p, tr("You have no cards left to draw.") if p == 0 else tr("The opponent has no cards left to draw."))
 		return
-	await moves.draw_card(p)
+	else:
+		await moves.draw_card(p)
 	if over:
 		return
 	clock_on = true
@@ -1239,10 +1272,12 @@ func checkup(p: int) -> void:
 		if a == null:
 			continue
 		if a.poison:
-			journal.note(tr("%s takes %d from poison") % [a.data.name, a.poison_n], a)
+			# Passives may make Poison stronger (Effect.poison_dmg).
+			var pn := int(rules.ask("poison_dmg", {"c": a, "n": a.poison_n}).n)
+			journal.note(tr("%s takes %d from poison") % [a.data.name, pn], a)
 			Sfx.play("poison_tick")
 			a.flash(DB.STATUS_COL.poison, 0.5)
-			status.deal(a, a.poison_n)
+			status.deal(a, pn)
 			await wait(0.5)
 		if a.burn and a.hp > 0:
 			journal.note(tr("%s takes 20 from its burn") % a.data.name, a)
@@ -1270,6 +1305,8 @@ func checkup(p: int) -> void:
 	await rules.tell("turn_end", {"p": p})
 	status.expire_marks(p)
 	P[p].tactic_ban = false
+	# The opponent's `shelter` lasted through this turn.
+	P[1 - p].erase("shelter")
 	for u: Card in rules.creatures(1 - p):
 		if u.shield:
 			u.shield = false

@@ -1,6 +1,7 @@
 extends Effect
 ## Use one of the Defender's attacks as this attack: the one that would do the most, or
-## with "choose": true one the attacker chooses. Its Energy cost is ignored.
+## with "choose": true one the attacker chooses. Its Energy cost is ignored. With
+## "coin": true a coin is flipped first: on tails the attack does nothing.
 
 
 ## The Defender's attacks that can be copied.
@@ -25,6 +26,9 @@ func power(g: Game, x: Dictionary, op: Dictionary) -> void:
 	if atk.is_empty():
 		x.hit = false
 		return
+	if op.get("coin", false) and not await g.choices.flip(x.a, {"effect": x.atk.name, "purpose": I18n.t("Attack Check")}):
+		x.hit = false
+		return
 	var list := _list(g, x)
 	if op.get("choose", false) and g.human(x.p) and list.size() > 1:
 		atk = list[await g.choices.choose_option(I18n.t("Copy which attack?"), list.map(func(k: Dictionary) -> String: return "%s    %d" % [k.name, int(k.dmg)]),
@@ -39,15 +43,19 @@ func power(g: Game, x: Dictionary, op: Dictionary) -> void:
 	ops.append_array(atk.get("fx", []))
 
 
-func ai_power(g: Game, x: Dictionary, _op: Dictionary) -> void:
+func ai_power(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var atk := _best(g, x)
 	if not atk.is_empty():
 		x.base = float(atk.dmg)
+		if op.get("coin", false):
+			x.mult = float(x.get("mult", 1.0)) * 0.5
 
 
-func preview(g: Game, x: Dictionary, _op: Dictionary) -> void:
+func preview(g: Game, x: Dictionary, op: Dictionary) -> void:
 	var atk := _best(g, x)
-	if atk.is_empty():
+	if atk.is_empty() or (op.get("coin", false) and not x.best):
 		x.hit = false
 	else:
 		x.base = int(atk.dmg)
+	if op.get("coin", false):
+		x.coin = true

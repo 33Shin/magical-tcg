@@ -4,6 +4,8 @@ extends RefCounted
 ## coin flips, and showing cards.
 
 var g: Game
+## How many options the open choose_option window offers (for the scripted checks).
+var options_open := 0
 
 
 func _init(game: Game) -> void:
@@ -86,6 +88,10 @@ func choose_cards(title: String, items: Array, need: int, least := -1, order := 
 	need = mini(need, open.size())
 	var picks: Array = []
 	if need <= 0:
+		# A search window (`always`) with nothing to take still opens: the player looks
+		# through the deck, told so, instead of the card doing nothing they can see.
+		if always and not items.is_empty():
+			await look_through(title, items, tr("No card in your deck fits. Look through it, then press Done."))
 		return picks
 	if g.online and g.asking == 1:
 		# An "up to" pick comes padded with -1 for the cards not taken.
@@ -184,9 +190,9 @@ func _lift_deck(q: int, datas: Array) -> Array:
 		var c := Card.new()
 		if d.has("foil"):
 			c.finish = String(d.foil)
-			d = DB.by_name(d.name)
+			d = DB.card(d.id)
 		g.add_child(c)
-		c.setup(d, g.faces[d.name], g.back_mat(q))
+		c.setup(d, g.faces[d.id], g.back_mat(q))
 		c.owner_id = q
 		c.flying = true
 		c.snap(base + Vector3(0, (n - 1 - i) * Game.CARD_STEP, 0), Card.FLAT_DOWN, Game.PILE_S)
@@ -396,6 +402,7 @@ func choose_option(title: String, labels: Array, icons: Array = []) -> int:
 	var items: Array = []
 	for i in labels.size():
 		items.append({"id": "opt:%d" % i, "text": String(labels[i]), "on": true, "icon": String(icons[i]) if i < icons.size() else ""})
+	options_open = labels.size()
 	var vs := g.get_viewport().get_visible_rect().size
 	g.hud.show_menu(title, items, Vector2(vs.x * 0.5 - 140.0, vs.y * 0.36), true)
 	g.refresh()

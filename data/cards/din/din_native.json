@@ -1,0 +1,1670 @@
+[
+ {
+  "id": "din-149",
+  "name": "Silverglass Kitten • Lv. 17",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Runefang",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Silverclaw Flurry",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 3,
+      "each": 10
+     }
+    ],
+    "text": "Flip 3 coins. This attack does 10 damage times the number of heads."
+   }
+  ],
+  "text": "Its reflection wears a jeweled collar even when the cat slips free of its own.",
+  "art": "din/silverglass_kitten_lv_17"
+ },
+ {
+  "id": "din-150",
+  "name": "Needle Rook • Lv. 9",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 0,
+  "weak": "storm",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Quillprick",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Mantle Sweep",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   }
+  ],
+  "text": "The iron weathercocks above the library all point away from the rookery.",
+  "art": "din/needle_rook_lv_9"
+ },
+ {
+  "id": "din-151",
+  "name": "Bellstar Sprite • Lv. 15",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Follow the Bell",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "pull"
+     }
+    ],
+    "text": "Switch the opposing Vanguard with 1 of your opponent's Reserve creatures."
+   },
+   {
+    "name": "Starlit Fingers",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "asleep"
+     }
+    ],
+    "text": "The opposing Vanguard is now Asleep."
+   }
+  ],
+  "text": "It reads the spaces between bell notes as easily as a scribe reads ink.",
+  "art": "din/bellstar_sprite_lv_15"
+ },
+ {
+  "id": "din-152",
+  "name": "Relicwing Predator • Lv. 30",
+  "type": "unit",
+  "elem": "native",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 1,
+  "evolves": "cor-193",
+  "weak": "grove",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Belfry Dissonance",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "confused",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Confused."
+   },
+   {
+    "name": "Relic Spiral Dive",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "recoil",
+      "n": 10
+     }
+    ],
+    "text": "Relicwing Predator does 10 damage to itself. Don't apply Weakness and Resistance."
+   }
+  ],
+  "text": "Broken archways funnel the wind beneath its wings just as the ancient builders intended.",
+  "art": "din/relicwing_predator_lv_30"
+ },
+ {
+  "id": "din-153",
+  "name": "Ribbonjaw Familiar • Lv. 20",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 60,
+  "retreat": 2,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Taste the Seal",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
+   },
+   {
+    "name": "Ring the Flagstones",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "flip_bonus",
+      "n": 10
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 10 more damage."
+   }
+  ],
+  "text": "It tastes the wax on a sealed letter to tell which court sent it.",
+  "art": "din/ribbonjaw_familiar_lv_20"
+ },
+ {
+  "id": "din-154",
+  "name": "Gilded Aurochs • Lv. 35",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 70,
+  "retreat": 2,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Stamp the Flagstones",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "either",
+      "heads": [
+       {
+        "op": "plus",
+        "n": 10
+       }
+      ],
+      "tails": [
+       {
+        "op": "switch_foe"
+       }
+      ]
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 10 more damage. If tails, your opponent switches the opposing Vanguard with 1 of their Reserve creatures."
+   }
+  ],
+  "text": "Three bell ropes trail from its harness, each tuned to a different gate.",
+  "art": "din/gilded_aurochs_lv_35"
+ },
+ {
+  "id": "din-155",
+  "name": "Folded Vellum Imp • Lv. 18",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 0,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Folded Volley",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 3,
+      "each": 10
+     }
+    ],
+    "text": "Flip 3 coins. This attack does 10 damage times the number of heads."
+   },
+   {
+    "name": "Second Vellum Fold",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "reresist",
+      "elem": "choose"
+     }
+    ],
+    "text": "Change Folded Vellum Imp's Resistance to an element of your choice other than Native."
+   }
+  ],
+  "text": "A scrap of spell vellum folded itself into a creature and walked off the scribe’s desk.",
+  "art": "din/folded_vellum_imp_lv_18"
+ },
+ {
+  "id": "din-156",
+  "name": "Pennant Falcon • Lv. 38",
+  "type": "unit",
+  "elem": "native",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 0,
+  "evolves": "cor-145",
+  "weak": "storm",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Pennant Twister",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "bounce_cards",
+      "coin": true
+     }
+    ],
+    "text": "Unless this attack defeats the opposing Vanguard, flip a coin. If heads, return all Tactics and crystals bound to the opposing Vanguard to your opponent's hand."
+   },
+   {
+    "name": "Ride the High Draft",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "either",
+      "heads": [
+       {
+        "op": "veil"
+       }
+      ],
+      "tails": [
+       {
+        "op": "fail"
+       }
+      ]
+     }
+    ],
+    "text": "Flip a coin. If tails, this attack does nothing. If heads, prevent all effects of attacks, including damage, done to Pennant Falcon during your opponent's next turn."
+   }
+  ],
+  "text": "Every pennant in the cliff city bears a feather freely given by the flock.",
+  "art": "din/pennant_falcon_lv_38"
+ },
+ {
+  "id": "din-157",
+  "name": "Needle Rook • Lv. 12",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 0,
+  "weak": "storm",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Briar Onslaught",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 2,
+      "each": 10
+     }
+    ],
+    "text": "Flip 2 coins. This attack does 10 damage times the number of heads."
+   },
+   {
+    "name": "Rook's Gust",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   }
+  ],
+  "text": "The iron weathercocks above the library all point away from the rookery.",
+  "art": "din/needle_rook_lv_12"
+ },
+ {
+  "id": "din-158",
+  "name": "Prism Kit • Lv. 5",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 30,
+  "retreat": 0,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Wicktooth Cut",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Reckless Lunge",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "flip_fail"
+     }
+    ],
+    "text": "Flip a coin. If tails, this attack does nothing."
+   }
+  ],
+  "text": "Its clear collar takes on the color of the first crystal it chooses.",
+  "art": "din/prism_kit_lv_5"
+ },
+ {
+  "id": "din-159",
+  "name": "Giltwing Fledgling • Lv. 10",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "storm",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Rook's Gust",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Lanternflash Lunge",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "flip_bonus",
+      "n": 20
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 20 more damage."
+   }
+  ],
+  "text": "Every pennant in the cliff city bears a feather freely given by the flock.",
+  "art": "din/giltwing_fledgling_lv_10"
+ },
+ {
+  "id": "din-160",
+  "name": "Tallow Mouse • Lv. 15",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Copperclaw",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Flick of the Tail",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "disarm",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard can't attack during your opponent's next turn."
+   }
+  ],
+  "text": "Chandlers leave a saucer of wax out at night to keep little teeth from their best candles.",
+  "art": "din/tallow_mouse_lv_15"
+ },
+ {
+  "id": "din-161",
+  "name": "Spire Impaler • Lv. 24",
+  "type": "unit",
+  "elem": "native",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 0,
+  "evolves": "cor-151",
+  "weak": "storm",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Lanternflash Lunge",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "flip_bonus",
+      "n": 20
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 20 more damage."
+   },
+   {
+    "name": "Spiral Descent",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 50,
+    "fx": [
+     {
+      "op": "flip_fail"
+     }
+    ],
+    "text": "Flip a coin. If tails, this attack does nothing."
+   }
+  ],
+  "text": "The iron weathercocks above the library all point away from the rookery.",
+  "art": "din/spire_impaler_lv_24"
+ },
+ {
+  "id": "din-162",
+  "name": "Velvet Chorister • Lv. 40",
+  "type": "unit",
+  "elem": "native",
+  "stage": 1,
+  "hp": 90,
+  "retreat": 3,
+  "evolves": "cor-155",
+  "weak": "neutral",
+  "resist": "void",
+  "ability": {
+   "name": "Chorister's Aid",
+   "kind": "active",
+   "op": "cure_one",
+   "bench_only": true,
+   "flip": true,
+   "text": "Once during your turn (before your attack), if Velvet Chorister is in your Reserve, you may flip a coin. If heads, remove 1 affliction from your Vanguard. This ability can't be used if Velvet Chorister is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Brocade Mantle",
+    "cost": [
+     "any",
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "brace",
+      "n": 10,
+      "after": true
+     }
+    ],
+    "text": "All damage done to Velvet Chorister by attacks during your opponent's next turn is reduced by 10 (after applying Weakness and Resistance.)"
+   }
+  ],
+  "text": "Caravan guards stuff their ears with wool when the little choir begins its evening round.",
+  "art": "din/velvet_chorister_lv_40"
+ },
+ {
+  "id": "din-163",
+  "name": "Twinquill Runner • Lv. 8",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 0,
+  "weak": "storm",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Wardhound’s Warning",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "brace",
+      "n": 10,
+      "from": "defender"
+     }
+    ],
+    "text": "During your opponent's next turn, any damage done by attacks from the opposing Vanguard is reduced by 10 (before applying Weakness and Resistance)."
+   },
+   {
+    "name": "Quillprick",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   }
+  ],
+  "text": "Gatekeepers stamp a separate travel seal for every head.",
+  "art": "din/twinquill_runner_lv_8"
+ },
+ {
+  "id": "din-164",
+  "name": "Triskelion Outrider • Lv. 25",
+  "type": "unit",
+  "elem": "native",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 0,
+  "evolves": "cor-163",
+  "weak": "storm",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Shatterstep",
+    "cost": [
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   },
+   {
+    "name": "Triskelion Strike",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 3,
+      "each": 20
+     }
+    ],
+    "text": "Flip 3 coins. This attack does 20 damage times the number of heads."
+   }
+  ],
+  "text": "Gatekeepers stamp a separate travel seal for every head.",
+  "art": "din/triskelion_outrider_lv_25"
+ },
+ {
+  "id": "din-165",
+  "name": "Hearthsleep Giantling • Lv. 35",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 90,
+  "retreat": 4,
+  "weak": "neutral",
+  "resist": "void",
+  "ability": {
+   "name": "Block the Hearth Door",
+   "kind": "passive",
+   "op": "block_retreat",
+   "no_status": true,
+   "text": "As long as Hearthsleep Giantling is your Vanguard, the opposing Vanguard can't withdraw. This ability stops working when Hearthsleep Giantling is affected by an affliction."
+  },
+  "attacks": [
+   {
+    "name": "Turn in the Hearth",
+    "cost": [
+     "any",
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "fx": [
+     {
+      "op": "status",
+      "s": "asleep",
+      "who": "self"
+     },
+     {
+      "op": "status",
+      "s": "asleep",
+      "flip": "heads"
+     }
+    ],
+    "text": "Hearthsleep Giantling is now Asleep. Flip a coin. If heads, the opposing Vanguard is now Asleep."
+   }
+  ],
+  "text": "An innkeeper built a hearth around it rather than wake it for the winter.",
+  "art": "din/hearthsleep_giantling_lv_35"
+ },
+ {
+  "id": "din-166",
+  "name": "Clapper Imp • Lv. 14",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 0,
+  "weak": "void",
+  "resist": "",
+  "attacks": [
+   {
+    "name": "Shuffle the Pack",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "shuffle_foe_deck"
+     }
+    ],
+    "text": "Shuffle your opponent's deck."
+   },
+   {
+    "name": "Clapper's Fury",
+    "cost": [
+     "neutral",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "flip_bonus",
+      "n": 20
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 20 damage plus 20 more damage; if tails, this attack does 20 damage."
+   }
+  ],
+  "text": "Bell founders cool their molds before dusk; one cracked note will rouse the ogre.",
+  "art": "din/clapper_imp_lv_14"
+ },
+ {
+  "id": "din-167",
+  "name": "Amber Buckler Beetle • Lv. 22",
+  "type": "unit",
+  "elem": "native",
+  "stage": 1,
+  "hp": 50,
+  "retreat": 1,
+  "evolves": "cor-193",
+  "weak": "grove",
+  "resist": "",
+  "ability": {
+   "name": "Return to Amber",
+   "kind": "active",
+   "op": "unevolve",
+   "from": "Sealed Amber Fossil",
+   "flip": true,
+   "text": "Once during your turn (before your attack), you may flip a coin. If heads, return all Ascension cards from 1 of your creatures in play that ascends from Sealed Amber Fossil to your hand. This ability can't be used if Amber Buckler Beetle is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Amber Claws",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "flip_bonus",
+      "n": 30
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 30 more damage."
+   }
+  ],
+  "text": "An amber seal split open in the armory; the blades inside were still sharp.",
+  "art": "din/amber_buckler_beetle_lv_22"
+ },
+ {
+  "id": "din-168",
+  "name": "Tallow Mouse • Lv. 12",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 0,
+  "weak": "neutral",
+  "resist": "void",
+  "ability": {
+   "name": "Swap the Oath",
+   "kind": "active",
+   "op": "swap_prize",
+   "text": "Once during your turn (before your attack), you may switch 1 of your Sigils with the top card of your deck. This ability can't be used if Tallow Mouse is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Lanternflash Lunge",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "flip_bonus",
+      "n": 10
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 10 damage plus 10 more damage; if tails, this attack does 10 damage."
+   }
+  ],
+  "text": "Chandlers leave a saucer of wax out at night to keep little teeth from their best candles.",
+  "art": "din/tallow_mouse_lv_12"
+ },
+ {
+  "id": "din-169",
+  "name": "Dark Wicktooth Prowler • Lv. 25",
+  "type": "unit",
+  "elem": "native",
+  "stage": 1,
+  "hp": 50,
+  "retreat": 1,
+  "evolves": "cor-149",
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Wicktooth Cut",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   },
+   {
+    "name": "Wicktooth Ravage",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 50,
+    "fx": [
+     {
+      "op": "flip_fail"
+     }
+    ],
+    "text": "Flip a coin. If tails, this attack does nothing."
+   }
+  ],
+  "text": "Its teeth gnaw through lantern wicks and leave whole streets in the dark.",
+  "art": "din/dark_wicktooth_prowler_lv_25"
+ },
+ {
+  "id": "din-170",
+  "name": "Prism Kit • Lv. 9",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Gatehouse Rush",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Pocket of Dune Dust",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "blind"
+     }
+    ],
+    "text": "If the opposing Vanguard tries to attack during your opponent's next turn, your opponent flips a coin. If tails, that attack does nothing."
+   }
+  ],
+  "text": "Its clear collar takes on the color of the first crystal it chooses.",
+  "art": "din/prism_kit_lv_9"
+ },
+ {
+  "id": "din-171",
+  "name": "Dark Spire Impaler • Lv. 25",
+  "type": "unit",
+  "elem": "native",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 0,
+  "evolves": "cor-151",
+  "weak": "storm",
+  "resist": "neutral",
+  "attacks": [
+   {
+    "name": "Climb the Spire",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "charge",
+      "mult": 2,
+      "name": "Impaler's Plunge"
+     }
+    ],
+    "text": "During your next turn, Dark Spire Impaler's Impaler's Plunge attack's base damage is doubled."
+   },
+   {
+    "name": "Impaler's Plunge",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 40,
+    "fx": [
+     {
+      "op": "disarm",
+      "who": "self"
+     },
+     {
+      "op": "root",
+      "who": "self"
+     }
+    ],
+    "text": "During your next turn, Dark Spire Impaler can't attack or withdraw."
+   }
+  ],
+  "text": "It climbs above the spires, then falls on its prey like a dropped spear.",
+  "art": "din/dark_spire_impaler_lv_25"
+ },
+ {
+  "id": "din-172",
+  "name": "Dark Carillon Oracle • Lv. 33",
+  "type": "unit",
+  "elem": "native",
+  "stage": 1,
+  "hp": 70,
+  "retreat": 2,
+  "evolves": "cor-153",
+  "weak": "neutral",
+  "resist": "void",
+  "ability": {
+   "name": "Shroud of Darkness",
+   "kind": "passive",
+   "op": "shroud",
+   "named": "Dark",
+   "cuts": [
+    0,
+    10,
+    20
+   ],
+   "text": "If your Dark creature is the Vanguard, all damage from attacks done to it during your opponent's turn is reduced by a random number (0, 10, 20). This ability stops working if Dark Carillon Oracle is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Dark Carol",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "either",
+      "heads": [
+       {
+        "op": "status",
+        "s": "asleep"
+       },
+       {
+        "op": "bench",
+        "n": 10,
+        "not_dark": true
+       }
+      ]
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Asleep, and this attack also does 10 damage to each of your opponent's Reserve creatures that isn't a Dark creature. (Don't apply Weakness and Resistance for Reserve creatures.)"
+   }
+  ],
+  "text": "Its carol lulls the Courts to sleep while Dark creatures shelter in its shadow.",
+  "art": "din/dark_carillon_oracle_lv_33"
+ },
+ {
+  "id": "din-173",
+  "name": "Silverglass Kitten • Lv. 10",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Fling the Toll Coin",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "snipe",
+      "n": 20,
+      "who": "any",
+      "flip": "heads"
+     }
+    ],
+    "text": "Choose 1 of your opponent's creatures and flip a coin. If heads, this attack does 20 damage to that creature. Don't apply Weakness and Resistance for this attack. (Any other effects that would happen after applying Weakness and Resistance still happen.)"
+   }
+  ],
+  "text": "Its reflection wears a jeweled collar even when the cat slips free of its own.",
+  "art": "din/silverglass_kitten_lv_10"
+ },
+ {
+  "id": "din-174",
+  "name": "Dark Mirror Cat • Lv. 28",
+  "type": "unit",
+  "elem": "native",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 0,
+  "evolves": "cor-159",
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Mesmerizing Gaze",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "pull",
+      "flip": "heads",
+      "needs_bench": true
+     }
+    ],
+    "text": "Flip a coin. If heads, choose 1 of your opponent's Reserve creatures and switch it with the opposing Vanguard. This attack can't be used if your opponent has no Reserve creatures."
+   },
+   {
+    "name": "Venomed Claws",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Poisoned."
+   }
+  ],
+  "text": "Its silver glass shows rivals what they want, then poisons the reflection.",
+  "art": "din/dark_mirror_cat_lv_28"
+ },
+ {
+  "id": "din-175",
+  "name": "Salvebearer Sprite • Lv. 40",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 100,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Chapel Refrain",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "status",
+      "s": "asleep",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Asleep."
+   },
+   {
+    "name": "Twofold Rebuke",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 2,
+      "each": 20
+     }
+    ],
+    "text": "Flip 2 coins. This attack does 20 damage times the number of heads."
+   }
+  ],
+  "text": "Its satchel always holds one clean bandage more than the healer remembers packing.",
+  "art": "din/salvebearer_sprite_lv_40"
+ },
+ {
+  "id": "din-176",
+  "name": "Cradleback Guardian • Lv. 36",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 80,
+  "retreat": 3,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Runefang",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "text": ""
+   },
+   {
+    "name": "Cradle Crush",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 80,
+    "fx": [
+     {
+      "op": "flip_fail",
+      "n": 2
+     }
+    ],
+    "text": "Flip 2 coins. If either of them is tails, this attack does nothing."
+   }
+  ],
+  "text": "It keeps a cradle under its breastplate, safe behind the oldest ward it knows.",
+  "art": "din/cradleback_guardian_lv_36"
+ },
+ {
+  "id": "din-177",
+  "name": "Folded Vellum Imp • Lv. 20",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 0,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "First Vellum Fold",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "reweak",
+      "elem": "choose"
+     }
+    ],
+    "text": "If the opposing Vanguard has a Weakness, you may change it to an element of your choice other than Native."
+   },
+   {
+    "name": "Violet Beam",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "status",
+      "s": "confused",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Confused."
+   }
+  ],
+  "text": "A scrap of spell vellum folded itself into a creature and walked off the scribe’s desk.",
+  "art": "din/folded_vellum_imp_lv_20"
+ },
+ {
+  "id": "din-178",
+  "name": "Bellcoil Wyrmling • Lv. 12",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 40,
+  "retreat": 1,
+  "weak": "",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Coil of Silk",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "paralyzed",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Paralyzed."
+   }
+  ],
+  "text": "When the valley bells fall silent, a single scale continues to ring.",
+  "art": "din/bellcoil_wyrmling_lv_12"
+ },
+ {
+  "id": "din-179",
+  "name": "Dark Chimescale Herald • Lv. 28",
+  "type": "unit",
+  "elem": "native",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 2,
+  "evolves": "cor-179",
+  "weak": "",
+  "resist": "void",
+  "ability": {
+   "name": "Light of Ascension",
+   "kind": "active",
+   "op": "fetch",
+   "what": "evolve",
+   "text": "Once during your turn (before your attack), you may search your deck for an Ascension card. Show it to your opponent and put it into your hand. Shuffle your deck afterward. This ability can't be used if Dark Chimescale Herald is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Chime-Tail Strike",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "flip_bonus",
+      "n": 20
+     }
+    ],
+    "text": "Flip a coin. If heads, this attack does 20 damage plus 20 more damage; if tails, this attack does 20 damage."
+   }
+  ],
+  "text": "Its chimes call the next ascension out of the deck.",
+  "art": "din/dark_chimescale_herald_lv_28"
+ },
+ {
+  "id": "din-180",
+  "name": "Dark Wyrm of the Last Peal • Lv. 33",
+  "type": "unit",
+  "elem": "native",
+  "stage": 2,
+  "hp": 70,
+  "retreat": 2,
+  "evolves": "din-179",
+  "weak": "",
+  "resist": "neutral",
+  "ability": {
+   "name": "Summon the Retinue",
+   "kind": "enter",
+   "op": "call",
+   "n": 2,
+   "text": "When you play Dark Wyrm of the Last Peal from your hand, search your deck for up to 2 Base creatures and put them into your Reserve. Shuffle your deck afterward."
+  },
+  "attacks": [
+   {
+    "name": "Peal of the Great Tail",
+    "cost": [
+     "any",
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 70,
+    "fx": [
+     {
+      "op": "flip_fail"
+     }
+    ],
+    "text": "Flip a coin. If tails, this attack does nothing."
+   }
+  ],
+  "text": "Its last peal summons the Society's retinue from hiding.",
+  "art": "din/dark_wyrm_of_the_last_peal_lv_33"
+ },
+ {
+  "id": "din-181",
+  "name": "Silverglass Kitten • Invasion • Lv. 14",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Copperclaw",
+    "cost": [
+     "any"
+    ],
+    "dmg": 10,
+    "text": ""
+   },
+   {
+    "name": "Silver Windfall",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_until",
+      "draw": 1
+     }
+    ],
+    "text": "Flip a coin until you get tails. For each heads, draw a card."
+   }
+  ],
+  "text": "Its reflection wears a jeweled collar even when the cat slips free of its own.",
+  "art": "din/silverglass_kitten_invasion_lv_14"
+ },
+ {
+  "id": "din-182",
+  "name": "Dark Mirror Cat • Echo • Lv. 28",
+  "type": "unit",
+  "elem": "native",
+  "stage": 1,
+  "hp": 60,
+  "retreat": 0,
+  "evolves": "cor-159",
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Mesmerizing Gaze",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "pull",
+      "flip": "heads",
+      "needs_bench": true
+     }
+    ],
+    "text": "Flip a coin. If heads, choose 1 of your opponent's Reserve creatures and switch it with the opposing Vanguard. This attack can't be used if your opponent has no Reserve creatures."
+   },
+   {
+    "name": "Venomed Claws",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 10,
+    "fx": [
+     {
+      "op": "status",
+      "s": "poison",
+      "flip": "heads"
+     }
+    ],
+    "text": "Flip a coin. If heads, the opposing Vanguard is now Poisoned."
+   }
+  ],
+  "text": "Its silver glass shows rivals what they want, then poisons the reflection.",
+  "art": "din/dark_mirror_cat_echo_lv_28"
+ },
+ {
+  "id": "din-183",
+  "name": "Cradleback Guardian • Lv. 38",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 80,
+  "retreat": 3,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Spinning Knuckles",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 2,
+      "each": 10
+     }
+    ],
+    "text": "Flip 2 coins. This attack does 10 damage times the number of heads."
+   },
+   {
+    "name": "Titan’s Signet",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 30,
+    "text": ""
+   }
+  ],
+  "text": "It keeps a cradle under its breastplate, safe behind the oldest ward it knows.",
+  "art": "din/cradleback_guardian_lv_38"
+ },
+ {
+  "id": "din-184",
+  "name": "Dashing Folded Vellum Imp • Lv. 15",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 50,
+  "retreat": 1,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Rewrite the Vellum",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "reresist",
+      "elem": "choose",
+      "may": true
+     },
+     {
+      "op": "reweak",
+      "elem": "choose"
+     }
+    ],
+    "text": "You may change Dashing Folded Vellum Imp's Resistance to an element of your choice other than Native. If the opposing Vanguard has a Weakness, you may change it to an element of your choice other than Native. (Moving either creature to the Reserve ends the effect on that creature.)"
+   },
+   {
+    "name": "Folded Volley",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 3,
+      "each": 20
+     }
+    ],
+    "text": "Flip 3 coins. This attack does 20 damage times the number of heads."
+   }
+  ],
+  "text": "A scrap of spell vellum folded itself into a creature and walked off the scribe’s desk.",
+  "art": "din/dashing_folded_vellum_imp_lv_15"
+ },
+ {
+  "id": "din-185",
+  "name": "Ravenous Hearthsleep Giantling • Lv. 50",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 100,
+  "retreat": 4,
+  "weak": "neutral",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Raid the Larder",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "larder",
+      "do": "add",
+      "max": 2
+     }
+    ],
+    "text": "Put 1 Larder counter on Ravenous Hearthsleep Giantling. You can't use this attack if Ravenous Hearthsleep Giantling already has 2 Larder counters on it."
+   },
+   {
+    "name": "Roll Through the Hall",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "larder",
+      "do": "spend",
+      "n": 30
+     }
+    ],
+    "text": "You may remove any number of Larder counters from Ravenous Hearthsleep Giantling. If you do, this attack does 20 damage plus 30 damage for each Larder counter you removed. If you don't, this attack does 20 damage."
+   }
+  ],
+  "text": "An innkeeper built a hearth around it rather than wake it for the winter.",
+  "art": "din/ravenous_hearthsleep_giantling_lv_50"
+ },
+ {
+  "id": "din-186",
+  "name": "Wyrm of the Last Peal • Lv. 43",
+  "type": "unit",
+  "elem": "native",
+  "stage": 2,
+  "hp": 90,
+  "retreat": 2,
+  "evolves": "cor-180",
+  "weak": "",
+  "resist": "neutral",
+  "ability": {
+   "name": "Courier of the Last Peal",
+   "kind": "active",
+   "op": "draw_topdeck",
+   "text": "Once during your turn (before your attack), you may draw a card. If you do, choose a card from your hand and put it on top of your deck. This ability can't be used if Wyrm of the Last Peal is Asleep, Confused, or Paralyzed."
+  },
+  "attacks": [
+   {
+    "name": "Flight Beyond the Bell",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 60,
+    "fx": [
+     {
+      "op": "flip_fail"
+     }
+    ],
+    "text": "Flip a coin. If tails, this attack does nothing."
+   }
+  ],
+  "text": "When the valley bells fall silent, a single scale continues to ring.",
+  "art": "din/wyrm_of_the_last_peal_lv_43"
+ },
+ {
+  "id": "din-187",
+  "name": "Eggshell Cherub • Lv. 8",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 30,
+  "retreat": 1,
+  "weak": "",
+  "resist": "void",
+  "attacks": [
+   {
+    "name": "Petitioner’s Plea",
+    "cost": [
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "brace",
+      "n": 20,
+      "from": "defender"
+     }
+    ],
+    "text": "If the opposing Vanguard attacks Eggshell Cherub during your opponent's next turn, any damage done to Eggshell Cherub is reduced by 20 (before applying Weakness and Resistance). (Moving either creature to the Reserve ends this effect.)"
+   },
+   {
+    "name": "Borrowed Lullaby",
+    "cost": [
+     "any",
+     "any"
+    ],
+    "dmg": 0,
+    "fx": [
+     {
+      "op": "mimic",
+      "choose": true,
+      "coin": true
+     }
+    ],
+    "text": "Flip a coin. If heads, choose 1 of the opposing Vanguard's attacks. Borrowed Lullaby copies that attack except for its Aether cost. (You must still do anything else in order to use that attack.) (No matter what element the opposing Vanguard is, Eggshell Cherub's element is still Native.) Eggshell Cherub performs that attack."
+   }
+  ],
+  "text": "It hatched from an egg left on the chapel step, and it borrows whatever song it hears.",
+  "art": "din/eggshell_cherub_lv_8"
+ },
+ {
+  "id": "din-188",
+  "name": "Undertow Seraph Prime • Lv. 55",
+  "type": "unit",
+  "elem": "native",
+  "stage": 0,
+  "hp": 100,
+  "retreat": 2,
+  "weak": "void",
+  "resist": "neutral",
+  "prize": 2,
+  "attacks": [
+   {
+    "name": "Undertow Gale",
+    "cost": [
+     "any",
+     "any",
+     "any"
+    ],
+    "dmg": 20,
+    "fx": [
+     {
+      "op": "flip_times",
+      "n": 2,
+      "each": 20
+     }
+    ],
+    "text": "Flip 2 coins. This attack does 20 damage plus 20 more damage for each heads."
+   }
+  ],
+  "text": "It sleeps beneath the deepest bell of the sea. When it wakes, the undertow rises to meet the sky.",
+  "art": "din/undertow_seraph_prime_lv_55"
+ }
+]

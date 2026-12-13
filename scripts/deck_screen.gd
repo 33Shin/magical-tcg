@@ -509,12 +509,12 @@ func _fill_deck(changed := "", added := true) -> void:
 		head.custom_minimum_size.y = 28
 		head.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		for r: Dictionary in sec.rows:
-			for v: Dictionary in Decks.versions(deck, r.card.name):
+			for v: Dictionary in Decks.versions(deck, r.card.id):
 				rows_box.add_child(_pill(r.card, v.n, v.finish))
 	# Cards the catalogue no longer has still need a way out of the deck.
 	for k: String in deck.cards:
-		if DB.by_name(k).is_empty():
-			rows_box.add_child(_pill({"name": k, "elem": "neutral", "type": "?"}, deck.cards[k]))
+		if DB.card(k).is_empty():
+			rows_box.add_child(_pill({"id": k, "name": k, "elem": "neutral", "type": "?"}, deck.cards[k]))
 	if deck.cards.is_empty():
 		var l := UiKit.label(rows_box, tr("This deck is empty. Click cards on the left to put them in."), 16, UiKit.DIM, false)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -573,7 +573,7 @@ func _pill(d: Dictionary, n: int, finish := "") -> Control:
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.clip_contents = true
 	row.mouse_filter = Control.MOUSE_FILTER_STOP
-	var card_name: String = d.name
+	var card_name: String = d.id
 	var base := STRIP
 	var art: Control = null
 	var bg := Panel.new()
@@ -605,7 +605,7 @@ func _pill(d: Dictionary, n: int, finish := "") -> Control:
 	cnt.custom_minimum_size.x = 30
 	# A Tactic has no element: it shows the Tactic mark, not an element's crystal.
 	line.add_child(UiKit.icon(UiKit.tex("icon_tactic"), 22) if d.type == "tactic" else UiKit.icon(CardFace.energy_icon(d.elem, 44), 22))
-	var nm := UiKit.label(line, card_name, 18, CREAM if d.type != "?" else UiKit.BAD, false)
+	var nm := UiKit.label(line, d.name, 18, CREAM if d.type != "?" else UiKit.BAD, false)
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nm.clip_text = true
 	# A long name ends in "…" before the stage tag, not cut through a letter beside it.
@@ -634,7 +634,7 @@ func _pill(d: Dictionary, n: int, finish := "") -> Control:
 	row.set_meta("glow", glow)
 	row.set_meta("count", cnt)
 	if d.type == "?":
-		row.tooltip_text = tr("%s is not a card. Click to take it out of the deck.") % card_name
+		row.tooltip_text = tr("%s is not a card. Click to take it out of the deck.") % d.name
 	row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	row.mouse_entered.connect(func() -> void:
 		row.create_tween().tween_property(sb, "bg_color", base.lightened(0.14), 0.12)
@@ -680,19 +680,19 @@ func _fill_grid(deal := false) -> void:
 		filter["elem"] = f_elem
 	var cards: Array = Decks.pool(filter)
 	if only_deck:
-		cards = cards.filter(func(d: Dictionary) -> bool: return deck.cards.has(d.name))
+		cards = cards.filter(func(d: Dictionary) -> bool: return deck.cards.has(d.id))
 	_foils = _foils.filter(func(f: Array) -> bool: return is_instance_valid(f[1]) and (f[1] as Node).is_inside_tree())
 	var i := 0
 	for d: Dictionary in cards:
 		# Each version: in the Library every one the card comes in, in the deck the ones it has.
-		var finishes: Array = [""] + Foils.of(d.name)
+		var finishes: Array = [""] + Foils.of(d.id)
 		if only_deck:
-			finishes = Decks.versions(deck, d.name).map(func(v: Dictionary) -> String: return v.finish)
+			finishes = Decks.versions(deck, d.id).map(func(v: Dictionary) -> String: return v.finish)
 		for f: String in finishes:
 			grid.add_child(_cell(d, f))
 			# Only the ones that can be on screen: the rest are far down the list.
 			if deal and i < 28:
-				UiKit.rise(_cells[Foils.key(d.name, f)][0], i * 0.018, 20.0, 0.3)
+				UiKit.rise(_cells[Foils.key(d.id, f)][0], i * 0.018, 20.0, 0.3)
 			i += 1
 	_fit_grid()
 	_badge_all()
@@ -717,14 +717,14 @@ func _cell(d: Dictionary, finish := "") -> Control:
 	hold.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cell.add_child(hold)
 	var tb := TextureButton.new()
-	tb.texture_normal = faces.get(d.name)
+	tb.texture_normal = faces.get(d.id)
 	tb.ignore_texture_size = true
 	tb.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 	tb.size = CELL
 	tb.pivot_offset = CELL * 0.5
 	tb.focus_mode = Control.FOCUS_NONE
 	tb.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var card_name: String = d.name
+	var card_name: String = d.id
 	var key := Foils.key(card_name, finish)
 	if finish != "":
 		_foil_on(tb, card_name, finish)
@@ -885,7 +885,7 @@ func _take(card: String, from: Control = null, finish := "") -> void:
 		_say(Decks.why_not(deck, card), from)
 		return
 	# A card the catalogue does not have can never be played: it goes all at once.
-	var gone := Decks.drop(deck, card) if DB.by_name(card).is_empty() else Decks.remove(deck, card, finish)
+	var gone := Decks.drop(deck, card) if DB.card(card).is_empty() else Decks.remove(deck, card, finish)
 	if gone:
 		_changed(Foils.key(card, finish), false)
 	elif from != null:

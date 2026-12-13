@@ -38,6 +38,18 @@ const MARK_NAME := {
 		"Focused", #i18n
 	"spur":
 		"Bonus damage", #i18n
+	"dodge":
+		"Elusive", #i18n
+	"plea":
+		"Pleading", #i18n
+	"pleaded":
+		"Pleaded with", #i18n
+	"hush":
+		"Ability sealed", #i18n
+	"exposed":
+		"Exposed", #i18n
+	"reflect":
+		"Mirrored", #i18n
 }
 ## The look each mark has on the card (Card.AURAS, shaders/aura.gdshader). Marks that do
 ## much the same share one.
@@ -46,6 +58,14 @@ const MARK_LOOK := {
 	"charge": "power", "focus": "power", "weaken": "weaken", "blind": "blind",
 	"disarm": "disarm", "seal": "seal", "spent": "spent", "root": "root",
 	"bond": "bond", "attune": "attune", "spur": "power",
+	"dodge": "veil", "plea": "armour", "pleaded": "weaken",
+	"hush": "seal", "exposed": "weaken", "reflect": "bond",
+}
+## Counters a creature keeps for as long as it stays in play (meta "counters" on the
+## card, {name: count}; the `larder` attack step): shown as "tr(COUNTER_NAME[k]) ×n".
+const COUNTER_NAME := {
+	"larder":
+		"Larder", #i18n
 }
 
 
@@ -71,6 +91,10 @@ func status_text(c: Card) -> String:
 		parts.append(tr("Shielded"))
 	for m: String in c.marks:
 		parts.append(tr(MARK_NAME.get(m, m)))
+	var counts: Dictionary = c.get_meta("counters", {})
+	for k: String in counts:
+		if int(counts[k]) > 0:
+			parts.append("%s ×%d" % [tr(COUNTER_NAME.get(k, k)), int(counts[k])])
 	for m: String in _charm_marks(c):
 		if not c.marks.has(m):
 			parts.append(tr(MARK_NAME[m]))
@@ -190,13 +214,16 @@ func heal(c: Card, n: int) -> int:
 
 
 ## Whether a passive ability protects player `p`'s Bench from damage.
-func guarded(p: int) -> bool:
-	return g.rules.ask("guards_bench", {"p": p, "ok": false}).ok
+## `by` says what the damage comes from ("attack", "tactic" or "" if not said) and `c`
+## which Benched creature it would hit, if known.
+func guarded(p: int, by := "", c: Card = null) -> bool:
+	return g.rules.ask("guards_bench", {"p": p, "ok": false, "by": by, "c": c}).ok
 
 
-## Damage to a Benched creature: no Weakness or Resistance applies.
-func bench_hit(u: Card, n: int) -> void:
-	if guarded(u.owner_id):
+## Damage to a Benched creature: no Weakness or Resistance applies. `by` is what does
+## it: an attack unless said otherwise.
+func bench_hit(u: Card, n: int, by := "attack") -> void:
+	if guarded(u.owner_id, by, u):
 		Sfx.play("guarded")
 		g.fx.number(u.position + Vector3(0, 0.6, 0), tr("Guarded"), Color(0.8, 0.9, 1.0))
 		return
@@ -254,6 +281,10 @@ func _charm_marks(c: Card) -> Array:
 
 
 func expire_marks(p: int) -> void:
+	# Abilities switched off until the end of this player's turn (tactic/silence_all)
+	# work again, and a turn a Tactic ended early (tactic/mutual_draw) is over.
+	g.P[p].erase("smother")
+	g.P[p].erase("turn_over")
 	for u: Card in g.rules.creatures(p):
 		u.last_hit = 0
 		u.last_fx = []
@@ -289,17 +320,29 @@ func expire_marks(p: int) -> void:
 
 
 func weak_of(c: Card) -> String:
-	return c.weak_as if c.weak_as != "" else DB.weak_of(c.data)
+	# The `shelter` step: the player's hurt creatures of one element have no Weakness.
+	if c.hp < c.max_hp and String(g.P[c.owner_id].get("shelter", "")) == c.data.elem:
+		return ""
+	var w: String = c.weak_as if c.weak_as != "" else DB.weak_of(c.data)
+	# Passives may take it away (or change it).
+	return String(g.rules.ask("weakness", {"c": c, "elem": w}).elem)
 
 
 func resist_of(c: Card) -> String:
-	return c.resist_as if c.resist_as != "" else DB.resist_of(c.data)
+	var r: String = c.resist_as if c.resist_as != "" else DB.resist_of(c.data)
+	return String(g.rules.ask("resistance", {"c": c, "elem": r}).elem)
 
 
 ## Whether another creature's ability is switching this creature's ability off.
 func silenced(c: Card) -> bool:
+	# A creature marked "hush" (the `hush` step) has its own ability switched off.
+	if c.marks.has("hush"):
+		return true
+	# Every ability is off for a while (tactic/silence_all).
+	if g.P[0].get("smother", false) or g.P[1].get("smother", false):
+		return true
 	for p in 2:
 		for u: Card in g.rules.creatures(p):
-			if u != c and u.cond == "" and u.data.get("ability", {}).get("op", "") == "silence":
+			if u != c and u.cond == "" and not u.marks.has("hush") and u.data.get("ability", {}).get("op", "") == "silence":
 				return true
 	return false

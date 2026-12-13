@@ -1,5 +1,6 @@
 [
  {
+  "id": "lab-t_discard_draw",
   "name": "Lab T discard_draw",
   "type": "tactic",
   "kind": "normal",
@@ -7,6 +8,7 @@
   "n": 5
  },
  {
+  "id": "lab-t_foe_reshuffle",
   "name": "Lab T foe_reshuffle",
   "type": "tactic",
   "kind": "normal",
@@ -14,6 +16,7 @@
   "n": 4
  },
  {
+  "id": "lab-t_purge",
   "name": "Lab T purge",
   "type": "tactic",
   "kind": "normal",
@@ -21,12 +24,14 @@
   "what": "tactic"
  },
  {
+  "id": "lab-t_scoop",
   "name": "Lab T scoop",
   "type": "tactic",
   "kind": "normal",
   "fx": "scoop"
  },
  {
+  "id": "lab-t_scoop_deck",
   "name": "Lab T scoop_deck",
   "type": "tactic",
   "kind": "normal",
@@ -34,18 +39,21 @@
   "to": "deck"
  },
  {
+  "id": "lab-t_devolve",
   "name": "Lab T devolve",
   "type": "tactic",
   "kind": "normal",
   "fx": "devolve"
  },
  {
+  "id": "lab-t_revive",
   "name": "Lab T revive",
   "type": "tactic",
   "kind": "normal",
   "fx": "revive"
  },
  {
+  "id": "lab-t_revive_foe",
   "name": "Lab T revive_foe",
   "type": "tactic",
   "kind": "normal",
@@ -54,12 +62,14 @@
   "half": true
  },
  {
+  "id": "lab-t_center",
   "name": "Lab T center",
   "type": "tactic",
   "kind": "normal",
   "fx": "center"
  },
  {
+  "id": "lab-t_plus",
   "name": "Lab T plus",
   "type": "tactic",
   "kind": "normal",
@@ -67,6 +77,7 @@
   "n": 10
  },
  {
+  "id": "lab-t_guard",
   "name": "Lab T guard",
   "type": "tactic",
   "kind": "normal",
@@ -74,6 +85,7 @@
   "n": 20
  },
  {
+  "id": "lab-t_topdeck",
   "name": "Lab T topdeck",
   "type": "tactic",
   "kind": "normal",
@@ -82,6 +94,7 @@
   "flip": true
  },
  {
+  "id": "lab-t_scry",
   "name": "Lab T scry",
   "type": "tactic",
   "kind": "normal",
@@ -89,6 +102,7 @@
   "n": 3
  },
  {
+  "id": "lab-t_afflict",
   "name": "Lab T afflict",
   "type": "tactic",
   "kind": "normal",
@@ -96,12 +110,14 @@
   "s": "poison"
  },
  {
+  "id": "lab-t_leap",
   "name": "Lab T leap",
   "type": "tactic",
   "kind": "normal",
   "fx": "leap"
  },
  {
+  "id": "lab-t_cost_discard",
   "name": "Lab T cost_discard",
   "type": "tactic",
   "kind": "normal",
@@ -113,6 +129,7 @@
   }
  },
  {
+  "id": "lab-t_cost_return",
   "name": "Lab T cost_return",
   "type": "tactic",
   "kind": "normal",
@@ -123,6 +140,7 @@
   }
  },
  {
+  "id": "lab-t_cost_energy",
   "name": "Lab T cost_energy",
   "type": "tactic",
   "kind": "normal",
@@ -133,6 +151,7 @@
   }
  },
  {
+  "id": "lab-t_cost_recover",
   "name": "Lab T cost_recover",
   "type": "tactic",
   "kind": "normal",
@@ -144,6 +163,7 @@
   }
  },
  {
+  "id": "lab-t_recover_support",
   "name": "Lab T recover_support",
   "type": "tactic",
   "kind": "normal",
@@ -152,6 +172,7 @@
   "n": 1
  },
  {
+  "id": "lab-t_support",
   "name": "Lab T support",
   "type": "tactic",
   "kind": "divine",
@@ -159,18 +180,21 @@
   "n": 1
  },
  {
+  "id": "lab-t_broker",
   "name": "Lab T broker",
   "type": "tactic",
   "kind": "divine",
   "fx": "broker"
  },
  {
+  "id": "lab-t_token",
   "name": "Lab T token",
   "type": "tactic",
   "kind": "divine",
   "fx": "token_summon"
  },
  {
+  "id": "lab-t_spur",
   "name": "Lab T spur",
   "type": "tactic",
   "kind": "normal",
@@ -180,6 +204,7 @@
   "expire": "end_own"
  },
  {
+  "id": "lab-t_brooch",
   "name": "Lab T brooch",
   "type": "tactic",
   "kind": "normal",

@@ -1,0 +1,62 @@
+[
+ {
+  "id": "cor-222",
+  "name": "Grove Crystal",
+  "type": "energy",
+  "elem": "grove",
+  "text": "Provides 1 Grove Aether.",
+  "art": "core/grove_crystal"
+ },
+ {
+  "id": "cor-223",
+  "name": "Ember Crystal",
+  "type": "energy",
+  "elem": "ember",
+  "text": "Provides 1 Ember Aether.",
+  "art": "core/ember_crystal"
+ },
+ {
+  "id": "cor-224",
+  "name": "Tide Crystal",
+  "type": "energy",
+  "elem": "tide",
+  "text": "Provides 1 Tide Aether.",
+  "art": "core/tide_crystal"
+ },
+ {
+  "id": "cor-225",
+  "name": "Storm Crystal",
+  "type": "energy",
+  "elem": "storm",
+  "text": "Provides 1 Storm Aether.",
+  "art": "core/storm_crystal"
+ },
+ {
+  "id": "cor-226",
+  "name": "Stone Crystal",
+  "type": "energy",
+  "elem": "neutral",
+  "text": "Provides 1 Stone Aether.",
+  "art": "core/stone_crystal"
+ },
+ {
+  "id": "cor-227",
+  "name": "Void Crystal",
+  "type": "energy",
+  "elem": "void",
+  "text": "Provides 1 Void Aether.",
+  "art": "core/void_crystal"
+ },
+ {
+  "id": "cor-228",
+  "name": "Twin Geode",
+  "type": "energy",
+  "elem": "native",
+  "provides": [
+   "any",
+   "any"
+  ],
+  "text": "Provides 2 Raw Aether.",
+  "art": "core/twin_geode"
+ }
+]

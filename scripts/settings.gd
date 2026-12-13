@@ -31,6 +31,10 @@ const DEFAULTS := {
 	"audio/mute_unfocused": false,
 	# 0 normal, 1 fast, 2 very fast: see SPEEDS.
 	"game/speed": 0,
+	# Whether the expansions' cards are in play (the switch at the top left of the title
+	# screen). Off: only the Core Set's cards are in the deck editor, and ready-made decks
+	# that use an expansion's cards are not offered. The player's own decks always are.
+	"game/expansions": true,
 	"cards/back": "",
 	# The player's avatar, an id from Avatars; "" is the default one. Everything under
 	# "player/" is the player's own and stays when the settings are put back to defaults.

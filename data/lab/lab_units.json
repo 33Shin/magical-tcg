@@ -1,5 +1,6 @@
 [
  {
+  "id": "lab-minus_damage",
   "name": "Lab minus_damage",
   "type": "unit",
   "elem": "ember",
@@ -23,6 +24,7 @@
   ]
  },
  {
+  "id": "lab-flip_recoil",
   "name": "Lab flip_recoil",
   "type": "unit",
   "elem": "tide",
@@ -46,6 +48,7 @@
   ]
  },
  {
+  "id": "lab-flip_until",
   "name": "Lab flip_until",
   "type": "unit",
   "elem": "grove",
@@ -69,6 +72,7 @@
   ]
  },
  {
+  "id": "lab-extra_energy",
   "name": "Lab extra_energy",
   "type": "unit",
   "elem": "storm",
@@ -93,6 +97,7 @@
   ]
  },
  {
+  "id": "lab-brace",
   "name": "Lab brace",
   "type": "unit",
   "elem": "void",
@@ -116,6 +121,7 @@
   ]
  },
  {
+  "id": "lab-harden",
   "name": "Lab harden",
   "type": "unit",
   "elem": "ember",
@@ -139,6 +145,7 @@
   ]
  },
  {
+  "id": "lab-veil",
   "name": "Lab veil",
   "type": "unit",
   "elem": "tide",
@@ -162,6 +169,7 @@
   ]
  },
  {
+  "id": "lab-bond",
   "name": "Lab bond",
   "type": "unit",
   "elem": "grove",
@@ -184,6 +192,7 @@
   ]
  },
  {
+  "id": "lab-weaken",
   "name": "Lab weaken",
   "type": "unit",
   "elem": "storm",
@@ -207,6 +216,7 @@
   ]
  },
  {
+  "id": "lab-blind",
   "name": "Lab blind",
   "type": "unit",
   "elem": "void",
@@ -229,6 +239,7 @@
   ]
  },
  {
+  "id": "lab-disarm",
   "name": "Lab disarm",
   "type": "unit",
   "elem": "ember",
@@ -252,6 +263,7 @@
   ]
  },
  {
+  "id": "lab-root",
   "name": "Lab root",
   "type": "unit",
   "elem": "tide",
@@ -274,6 +286,7 @@
   ]
  },
  {
+  "id": "lab-seal",
   "name": "Lab seal",
   "type": "unit",
   "elem": "grove",
@@ -296,6 +309,7 @@
   ]
  },
  {
+  "id": "lab-charge",
   "name": "Lab charge",
   "type": "unit",
   "elem": "storm",
@@ -319,6 +333,7 @@
   ]
  },
  {
+  "id": "lab-cooldown",
   "name": "Lab cooldown",
   "type": "unit",
   "elem": "void",
@@ -341,6 +356,7 @@
   ]
  },
  {
+  "id": "lab-halve",
   "name": "Lab halve",
   "type": "unit",
   "elem": "ember",
@@ -363,6 +379,7 @@
   ]
  },
  {
+  "id": "lab-pierce",
   "name": "Lab pierce",
   "type": "unit",
   "elem": "tide",
@@ -385,6 +402,7 @@
   ]
  },
  {
+  "id": "lab-per_named",
   "name": "Lab per_named",
   "type": "unit",
   "elem": "grove",
@@ -409,6 +427,7 @@
   ]
  },
  {
+  "id": "lab-status_either",
   "name": "Lab status_either",
   "type": "unit",
   "elem": "storm",
@@ -433,6 +452,7 @@
   ]
  },
  {
+  "id": "lab-snipe",
   "name": "Lab snipe",
   "type": "unit",
   "elem": "void",
@@ -456,6 +476,7 @@
   ]
  },
  {
+  "id": "lab-mill",
   "name": "Lab mill",
   "type": "unit",
   "elem": "ember",
@@ -479,6 +500,7 @@
   ]
  },
  {
+  "id": "lab-scry",
   "name": "Lab scry",
   "type": "unit",
   "elem": "tide",
@@ -502,6 +524,7 @@
   ]
  },
  {
+  "id": "lab-recharge",
   "name": "Lab recharge",
   "type": "unit",
   "elem": "grove",
@@ -525,6 +548,7 @@
   ]
  },
  {
+  "id": "lab-salvage",
   "name": "Lab salvage",
   "type": "unit",
   "elem": "storm",
@@ -549,6 +573,7 @@
   ]
  },
  {
+  "id": "lab-fetch",
   "name": "Lab fetch",
   "type": "unit",
   "elem": "void",
@@ -572,6 +597,7 @@
   ]
  },
  {
+  "id": "lab-devolve",
   "name": "Lab devolve",
   "type": "unit",
   "elem": "ember",
@@ -594,6 +620,7 @@
   ]
  },
  {
+  "id": "lab-mirror",
   "name": "Lab mirror",
   "type": "unit",
   "elem": "tide",
@@ -616,6 +643,7 @@
   ]
  },
  {
+  "id": "lab-mimic",
   "name": "Lab mimic",
   "type": "unit",
   "elem": "grove",
@@ -638,6 +666,7 @@
   ]
  },
  {
+  "id": "lab-pull",
   "name": "Lab pull",
   "type": "unit",
   "elem": "storm",
@@ -660,6 +689,7 @@
   ]
  },
  {
+  "id": "lab-reweak",
   "name": "Lab reweak",
   "type": "unit",
   "elem": "void",
@@ -682,6 +712,7 @@
   ]
  },
  {
+  "id": "lab-reresist",
   "name": "Lab reresist",
   "type": "unit",
   "elem": "ember",
@@ -704,6 +735,7 @@
   ]
  },
  {
+  "id": "lab-only_if",
   "name": "Lab only_if",
   "type": "unit",
   "elem": "tide",
@@ -741,6 +773,7 @@
   ]
  },
  {
+  "id": "lab-self_status",
   "name": "Lab self_status",
   "type": "unit",
   "elem": "grove",
@@ -765,6 +798,7 @@
   ]
  },
  {
+  "id": "lab-fuel",
   "name": "Lab fuel",
   "type": "unit",
   "elem": "ember",
@@ -789,6 +823,7 @@
   }
  },
  {
+  "id": "lab-move_energy",
   "name": "Lab move_energy",
   "type": "unit",
   "elem": "void",
@@ -813,6 +848,7 @@
   }
  },
  {
+  "id": "lab-move_damage",
   "name": "Lab move_damage",
   "type": "unit",
   "elem": "ember",
@@ -838,6 +874,7 @@
   }
  },
  {
+  "id": "lab-hex",
   "name": "Lab hex",
   "type": "unit",
   "elem": "tide",
@@ -862,6 +899,7 @@
   }
  },
  {
+  "id": "lab-step_in",
   "name": "Lab step_in",
   "type": "unit",
   "elem": "grove",
@@ -885,6 +923,7 @@
   }
  },
  {
+  "id": "lab-recall",
   "name": "Lab recall",
   "type": "unit",
   "elem": "storm",
@@ -908,6 +947,7 @@
   }
  },
  {
+  "id": "lab-cure_all",
   "name": "Lab cure_all",
   "type": "unit",
   "elem": "void",
@@ -931,6 +971,7 @@
   }
  },
  {
+  "id": "lab-fetch_enter",
   "name": "Lab fetch_enter",
   "type": "unit",
   "elem": "ember",
@@ -955,6 +996,7 @@
   }
  },
  {
+  "id": "lab-zap",
   "name": "Lab zap",
   "type": "unit",
   "elem": "tide",
@@ -979,6 +1021,7 @@
   }
  },
  {
+  "id": "lab-gust",
   "name": "Lab gust",
   "type": "unit",
   "elem": "grove",
@@ -1002,6 +1045,7 @@
   }
  },
  {
+  "id": "lab-scry_ab",
   "name": "Lab scry_ab",
   "type": "unit",
   "elem": "storm",
@@ -1026,6 +1070,7 @@
   }
  },
  {
+  "id": "lab-dodge",
   "name": "Lab dodge",
   "type": "unit",
   "elem": "void",
@@ -1049,6 +1094,7 @@
   }
  },
  {
+  "id": "lab-wall",
   "name": "Lab wall",
   "type": "unit",
   "elem": "ember",
@@ -1073,6 +1119,7 @@
   }
  },
  {
+  "id": "lab-halve_p",
   "name": "Lab halve_p",
   "type": "unit",
   "elem": "tide",
@@ -1096,6 +1143,7 @@
   }
  },
  {
+  "id": "lab-aloof",
   "name": "Lab aloof",
   "type": "unit",
   "elem": "grove",
@@ -1119,6 +1167,7 @@
   }
  },
  {
+  "id": "lab-spite",
   "name": "Lab spite",
   "type": "unit",
   "elem": "storm",
@@ -1143,6 +1192,7 @@
   }
  },
  {
+  "id": "lab-attune",
   "name": "Lab attune",
   "type": "unit",
   "elem": "tide",
@@ -1168,6 +1218,7 @@
   }
  },
  {
+  "id": "lab-silence",
   "name": "Lab silence",
   "type": "unit",
   "elem": "ember",
@@ -1191,6 +1242,7 @@
   }
  },
  {
+  "id": "lab-stasis",
   "name": "Lab stasis",
   "type": "unit",
   "elem": "tide",
@@ -1214,6 +1266,7 @@
   }
  },
  {
+  "id": "lab-seed",
   "name": "Lab Seed",
   "type": "unit",
   "elem": "grove",
@@ -1231,6 +1284,7 @@
   ]
  },
  {
+  "id": "lab-sprout",
   "name": "Lab Sprout",
   "type": "unit",
   "elem": "grove",
@@ -1246,9 +1300,10 @@
     "dmg": 40
    }
   ],
-  "evolves": "Lab Seed"
+  "evolves": "lab-seed"
  },
  {
+  "id": "lab-tree",
   "name": "Lab Tree",
   "type": "unit",
   "elem": "grove",
@@ -1264,9 +1319,10 @@
     "dmg": 70
    }
   ],
-  "evolves": "Lab Sprout"
+  "evolves": "lab-sprout"
  },
  {
+  "id": "lab-either",
   "name": "Lab either",
   "type": "unit",
   "elem": "ember",
@@ -1301,6 +1357,7 @@
   ]
  },
  {
+  "id": "lab-either_bench",
   "name": "Lab either_bench",
   "type": "unit",
   "elem": "tide",
@@ -1336,6 +1393,7 @@
   ]
  },
  {
+  "id": "lab-drain_half",
   "name": "Lab drain_half",
   "type": "unit",
   "elem": "grove",
@@ -1359,6 +1417,7 @@
   ]
  },
  {
+  "id": "lab-flip_attached",
   "name": "Lab flip_attached",
   "type": "unit",
   "elem": "storm",
@@ -1383,6 +1442,7 @@
   ]
  },
  {
+  "id": "lab-snipe_count",
   "name": "Lab snipe_count",
   "type": "unit",
   "elem": "void",
@@ -1407,6 +1467,7 @@
   ]
  },
  {
+  "id": "lab-devolve_any",
   "name": "Lab devolve_any",
   "type": "unit",
   "elem": "ember",
@@ -1430,6 +1491,7 @@
   ]
  },
  {
+  "id": "lab-bench_elem",
   "name": "Lab bench_elem",
   "type": "unit",
   "elem": "tide",
@@ -1455,6 +1517,7 @@
   ]
  },
  {
+  "id": "lab-call_elem",
   "name": "Lab call_elem",
   "type": "unit",
   "elem": "grove",
@@ -1478,6 +1541,7 @@
   ]
  },
  {
+  "id": "lab-call_names",
   "name": "Lab call_names",
   "type": "unit",
   "elem": "storm",
@@ -1503,6 +1567,7 @@
   ]
  },
  {
+  "id": "lab-call_random",
   "name": "Lab call_random",
   "type": "unit",
   "elem": "void",
@@ -1531,6 +1596,7 @@
   ]
  },
  {
+  "id": "lab-heal_if_dealt",
   "name": "Lab heal_if_dealt",
   "type": "unit",
   "elem": "ember",
@@ -1555,6 +1621,7 @@
   ]
  },
  {
+  "id": "lab-switch_random",
   "name": "Lab switch_random",
   "type": "unit",
   "elem": "tide",
@@ -1591,6 +1658,7 @@
   ]
  },
  {
+  "id": "lab-extra_elem",
   "name": "Lab extra_elem",
   "type": "unit",
   "elem": "grove",
@@ -1615,6 +1683,7 @@
   ]
  },
  {
+  "id": "lab-zap_atk",
   "name": "Lab zap_atk",
   "type": "unit",
   "elem": "storm",
@@ -1638,6 +1707,7 @@
   ]
  },
  {
+  "id": "lab-cure_atk",
   "name": "Lab cure_atk",
   "type": "unit",
   "elem": "void",
@@ -1661,6 +1731,7 @@
   ]
  },
  {
+  "id": "lab-per_foe_damage",
   "name": "Lab per_foe_damage",
   "type": "unit",
   "elem": "ember",
@@ -1684,6 +1755,7 @@
   ]
  },
  {
+  "id": "lab-seal_choose",
   "name": "Lab seal_choose",
   "type": "unit",
   "elem": "tide",
@@ -1707,6 +1779,7 @@
   ]
  },
  {
+  "id": "lab-mimic_choose",
   "name": "Lab mimic_choose",
   "type": "unit",
   "elem": "grove",
@@ -1730,6 +1803,7 @@
   ]
  },
  {
+  "id": "lab-reweak_choose",
   "name": "Lab reweak_choose",
   "type": "unit",
   "elem": "storm",
@@ -1753,6 +1827,7 @@
   ]
  },
  {
+  "id": "lab-reresist_choose",
   "name": "Lab reresist_choose",
   "type": "unit",
   "elem": "void",
@@ -1776,6 +1851,7 @@
   ]
  },
  {
+  "id": "lab-flip_enter",
   "name": "Lab flip_enter",
   "type": "unit",
   "elem": "ember",
@@ -1801,6 +1877,7 @@
   }
  },
  {
+  "id": "lab-flip_heal",
   "name": "Lab flip_heal",
   "type": "unit",
   "elem": "tide",
@@ -1826,6 +1903,7 @@
   }
  },
  {
+  "id": "lab-recall_fresh",
   "name": "Lab recall_fresh",
   "type": "unit",
   "elem": "grove",
@@ -1850,6 +1928,7 @@
   }
  },
  {
+  "id": "lab-cure_active",
   "name": "Lab cure_active",
   "type": "unit",
   "elem": "storm",
@@ -1874,6 +1953,7 @@
   }
  },
  {
+  "id": "lab-foe_unit_shuffle",
   "name": "Lab foe_unit_shuffle",
   "type": "unit",
   "elem": "ember",
@@ -1896,6 +1976,7 @@
   ]
  },
  {
+  "id": "lab-fill_bench",
   "name": "Lab fill_bench",
   "type": "unit",
   "elem": "tide",
@@ -1918,6 +1999,7 @@
   ]
  },
  {
+  "id": "lab-scoop_foe_cond",
   "name": "Lab scoop_foe_cond",
   "type": "unit",
   "elem": "grove",
@@ -1940,6 +2022,7 @@
   ]
  },
  {
+  "id": "lab-spent_permanent",
   "name": "Lab spent_permanent",
   "type": "unit",
   "elem": "storm",
@@ -1971,6 +2054,7 @@
   ]
  },
  {
+  "id": "lab-replace_self",
   "name": "Lab replace_self",
   "type": "unit",
   "elem": "void",
@@ -1993,6 +2077,7 @@
   ]
  },
  {
+  "id": "lab-reattach_random",
   "name": "Lab reattach_random",
   "type": "unit",
   "elem": "ember",
@@ -2015,6 +2100,7 @@
   ]
  },
  {
+  "id": "lab-attach_from_deck",
   "name": "Lab attach_from_deck",
   "type": "unit",
   "elem": "tide",
@@ -2038,6 +2124,7 @@
   ]
  },
  {
+  "id": "lab-halve_turn",
   "name": "Lab halve_turn",
   "type": "unit",
   "elem": "grove",
@@ -2060,6 +2147,7 @@
   ]
  },
  {
+  "id": "lab-per_foe_bench_flip",
   "name": "Lab per_foe_bench_flip",
   "type": "unit",
   "elem": "storm",
@@ -2084,6 +2172,7 @@
   ]
  },
  {
+  "id": "lab-ban_tactics",
   "name": "Lab ban_tactics",
   "type": "unit",
   "elem": "void",
@@ -2106,6 +2195,7 @@
   ]
  },
  {
+  "id": "lab-unwritten",
   "name": "Lab unwritten",
   "type": "unit",
   "elem": "ember",
@@ -2128,6 +2218,7 @@
   ]
  },
  {
+  "id": "lab-plus_either",
   "name": "Lab plus_either",
   "type": "unit",
   "elem": "tide",
@@ -2162,6 +2253,7 @@
   ]
  },
  {
+  "id": "lab-heal_all",
   "name": "Lab heal_all",
   "type": "unit",
   "elem": "grove",
@@ -2185,6 +2277,7 @@
   ]
  },
  {
+  "id": "lab-focus",
   "name": "Lab focus",
   "type": "unit",
   "elem": "storm",
@@ -2217,6 +2310,7 @@
   ]
  },
  {
+  "id": "lab-flip_true",
   "name": "Lab flip_true",
   "type": "unit",
   "elem": "void",
@@ -2241,6 +2335,7 @@
   ]
  },
  {
+  "id": "lab-extra_cost",
   "name": "Lab extra_cost",
   "type": "unit",
   "elem": "ember",
@@ -2268,6 +2363,7 @@
   ]
  },
  {
+  "id": "lab-attune_ab",
   "name": "Lab attune_ab",
   "type": "unit",
   "elem": "tide",
@@ -2293,6 +2389,7 @@
   }
  },
  {
+  "id": "lab-enter_draw",
   "name": "Lab enter_draw",
   "type": "unit",
   "elem": "grove",
@@ -2318,6 +2415,7 @@
   }
  },
  {
+  "id": "lab-shift_elem",
   "name": "Lab shift_elem",
   "type": "unit",
   "elem": "storm",
@@ -2341,6 +2439,7 @@
   }
  },
  {
+  "id": "lab-peek",
   "name": "Lab peek",
   "type": "unit",
   "elem": "void",
@@ -2364,6 +2463,7 @@
   }
  },
  {
+  "id": "lab-dodge_any",
   "name": "Lab dodge_any",
   "type": "unit",
   "elem": "ember",
@@ -2387,6 +2487,7 @@
   }
  },
  {
+  "id": "lab-face_up",
   "name": "Lab face_up",
   "type": "unit",
   "elem": "tide",
