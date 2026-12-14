@@ -20,7 +20,9 @@ extends Node3D
 ##   floor     a picture (3:2) to lie on the table in place of the stone one, with
 ##             floor_size [width, depth] in table units, floor_mid [x, y] where the
 ##             board's centre is in the picture (0..1), and mid_glow / mid_color for a
-##             glow along the line between the two sides (0 = none)
+##             glow along the line between the two sides (0 = none); floor_vignette how
+##             much its edges darken (1 full, 0 none, for a picture with its own light) and
+##             floor_gain its brightness before the light falls on it (1.25)
 ##   active_z, bench_z, active_s   how far the Active spots and the Benches lie from the
 ##             centre line and the size of an Active creature (default 1.5, 3.5, 1.2);
 ##             set them to keep the cards off what the floor has painted in its middle

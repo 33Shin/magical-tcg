@@ -191,6 +191,8 @@ func set_ground(id: String) -> void:
 				var fm: Array = gdef.get("floor_mid", [0.5, 0.5])
 				mid = Vector2(fm[0], fm[1])
 				tm.set_shader_parameter("mid_glow", float(gdef.get("mid_glow", 0.0)))
+				tm.set_shader_parameter("vignette", float(gdef.get("floor_vignette", 1.0)))
+				tm.set_shader_parameter("gain", float(gdef.get("floor_gain", 1.25)))
 				if gdef.has("mid_color"):
 					tm.set_shader_parameter("mid_color", Color.html(gdef.mid_color))
 			tm.set_shader_parameter("center", mid)
