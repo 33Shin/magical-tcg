@@ -16,7 +16,10 @@ void fragment() {
 	// The glow breathes: slowly, and only a little.
 	float pulse = 0.5 + 0.5 * sin(TIME * 2.4);
 	float dist = abs(UV.y);
-	float beam = 1.0 - smoothstep(w * 0.72, w + 0.012, dist);
+	// (Its soft edge is never wider than the beam, so where the head closes to its point
+	// the beam closes too, instead of running on past it as a hairline.)
+	float beam = 1.0 - smoothstep(w * 0.72, w + min(0.012, w * 0.5), dist);
+	beam *= smoothstep(0.0, 0.025, w);
 	float out_d = max(dist - w * 0.8, 0.0) / g;
 	float glow = exp(-out_d * mix(3.9, 2.5, pulse)) * (1.0 - smoothstep(0.75, 1.0, out_d));
 	float heart = 1.0 - smoothstep(0.0, w + 0.02, dist);

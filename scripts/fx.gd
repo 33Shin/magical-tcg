@@ -356,53 +356,84 @@ func projectile(from: Vector3, to: Vector3, col: Color, dur := 0.42, arc := 1.6,
 	return dur
 
 
-## The targeting arrow from `a` to `b`, rebuilt every frame while visible: a big round
-## arc that bows up the screen (or sideways, between cards one above the other), thin as a
-## hair at its source and broad at the head, which dives onto the target.
+## The targeting arrow from `a` to `b`, rebuilt every frame while visible. It is drawn
+## flat on the screen, not in the table: a round arc between the two points as the
+## player sees them, thin as a hair at its source and broad at the head. It always bows
+## up and away from the side the target is on (out to the left while the target is right
+## of the source, and the other way round), so it flips the moment the pointer crosses
+## the source, and it keeps its arc however close the pointer comes.
 func arrow_show(a: Vector3, b: Vector3, col: Color) -> void:
 	arrow_col = col
 	_arrow.visible = true
 	_arrow_mat.set_shader_parameter("color", col)
 	_arrow_im.clear_surfaces()
-	var dist := a.distance_to(b)
-	if dist < 0.05:
+	var sa := cam.unproject_position(a)
+	var sb := cam.unproject_position(b)
+	var d := sb - sa
+	var span := d.length()
+	if span < 3.0:
 		return
-	var flat := Vector3(b.x - a.x, 0, b.z - a.z).normalized()
-	var bow := Vector3(-flat.z, 0, flat.x)
-	if bow.z > 0.0 or (absf(bow.z) < 0.05 and bow.x * (a.x + b.x) > 0.0):
-		bow = -bow
-	# Two control points straight out from both ends give a round arc, about a third
-	# as high as it is long. It is flattened wherever its top would leave the screen.
-	var reach := minf(dist * 0.42, 2.6)
-	var mid := (a + b) * 0.5
-	if bow.z < -0.01:
-		reach = minf(reach, maxf(mid.z + 4.0, 0.0) / (0.75 * -bow.z))
-	if absf(bow.x) > 0.01:
-		var edge := 8.3 * signf(bow.x)
-		reach = minf(reach, maxf((edge - mid.x) / bow.x, 0.0) / 0.75)
-	reach = maxf(reach, minf(dist * 0.12, 0.5))
-	var out := bow * reach + Vector3(0, clampf(dist * 0.2, 0.5, 1.3), 0)
-	var c1 := a + out
-	var c2 := b + out
-	var cam_pos := cam.global_position
-	var n := 120
+	# Screen y runs down: with the target on the right the arc bows out counter-
+	# clockwise (up, then left as the target rises over the source), else clockwise.
+	var bow := Vector2(d.y, -d.x) / span if d.x >= 0.0 else Vector2(-d.y, d.x) / span
+	# A true circle arc through both points, its middle bowed out from the straight line
+	# by a quarter of its length; that middle is kept on the screen.
+	var view := cam.get_viewport().get_visible_rect().size
+	var rise := minf(span * 0.24, view.y * 0.24)
+	var mid := (sa + sb) * 0.5
+	var margin := view.y * 0.04
+	for ax in 2:
+		if absf(bow[ax]) > 0.01:
+			var edge := view[ax] - margin if bow[ax] > 0.0 else margin
+			rise = minf(rise, maxf((edge - mid[ax]) / bow[ax], 0.0))
+	rise = maxf(rise, span * 0.12)
+	var radius := (span * span * 0.25 + rise * rise) / (2.0 * rise)
+	var centre := mid + bow * (rise - radius)
+	var a0 := (sa - centre).angle()
+	var sweep := wrapf((sb - centre).angle() - a0, -PI, PI)
+	var turn := signf(sweep)
+	# Everything lies on one plane square to the camera, as deep as the middle of the
+	# table, so the arrow's width (in world units there) looks the same all over the screen.
+	var depth := -(cam.global_transform.affine_inverse() * Vector3.ZERO).z
+	var bx := cam.global_basis.x
+	var by := cam.global_basis.y
+	var per_px := cam.project_position(Vector2.ZERO, depth).distance_to(cam.project_position(Vector2(100, 0), depth)) / 100.0
+	# The head is a straight triangle on the circle's last stretch, from a point on the
+	# arc to the target, so it points the way the arc is going and never bends with it.
+	var arc_px := radius * absf(sweep)
+	var head_px := minf(clampf(arc_px * per_px * 0.13, 0.32, 0.7) / per_px, arc_px * 0.4)
+	var a_base := a0 + sweep - turn * head_px / radius
+	var base := centre + Vector2.from_angle(a_base) * radius
+	var nb := 100
+	var nh := 20
+	var n := nb + nh
 	var pts: Array[Vector3] = []
 	var sides: Array[Vector3] = []
 	var runs: Array[float] = []
 	var run := 0.0
+	var head_at := 0.0
 	for i in n + 1:
-		var t := float(i) / n
-		var u := 1.0 - t
-		var pt := u * u * u * a + 3.0 * u * u * t * c1 + 3.0 * u * t * t * c2 + t * t * t * b
-		var tan := (3.0 * u * u * (c1 - a) + 6.0 * u * t * (c2 - c1) + 3.0 * t * t * (b - c2)).normalized()
+		var sp: Vector2
+		var tan: Vector2
+		if i <= nb:
+			var ang := lerpf(a0, a_base, float(i) / nb)
+			sp = centre + Vector2.from_angle(ang) * radius
+			tan = Vector2.from_angle(ang).orthogonal() * -turn
+		else:
+			sp = base.lerp(sb, float(i - nb) / nh)
+			tan = sb - base
+		var pt := cam.project_position(sp, depth)
 		if i > 0:
 			run += pt.distance_to(pts[i - 1])
+		if i == nb:
+			head_at = run
 		pts.append(pt)
 		runs.append(run)
-		sides.append(tan.cross(cam_pos - pt).normalized())
+		# Square to the arc on the screen (screen y down, camera y up).
+		sides.append((bx * -tan.y - by * tan.x).normalized())
 	# One strip from source to tip, so beam and head are a single shape: the beam
 	# swells along its length, sweeps out into the head and narrows to the point.
-	var head_len := clampf(run * 0.13, 0.32, 0.7)
+	var head_len := maxf(run - head_at, 0.001)
 	var wide := clampf(run * 0.035, 0.09, 0.17)
 	var head_w := wide * 2.5
 	var glow := clampf(run * 0.04, 0.12, 0.2)
@@ -418,21 +449,15 @@ func arrow_show(a: Vector3, b: Vector3, col: Color) -> void:
 			# A concave sweep out from the beam over the back quarter of the head.
 			w = minf(head_w * h / 0.75, lerpf(wide, head_w, smoothstep(1.0, 0.75, h)))
 		var k := runs[i] / run
-		# The glow is thin where the arrow starts and around the very tip.
-		var gl := glow * lerpf(0.35, 1.0, smoothstep(0.0, 0.5, k)) * lerpf(0.5, 1.0, smoothstep(0.0, head_len * 0.5, left))
+		# The glow is thin where the arrow starts and closes in to the very tip, so the
+		# point stays sharp with nothing running on past it.
+		var gl := glow * lerpf(0.35, 1.0, smoothstep(0.0, 0.5, k)) * lerpf(0.12, 1.0, smoothstep(0.0, head_len * 0.6, left))
 		var col_v := Color(0, k, 0, smoothstep(0.0, 0.05, k))
 		for sgn: float in [1.0, -1.0]:
 			_arrow_im.surface_set_color(col_v)
 			_arrow_im.surface_set_uv(Vector2(runs[i], (w + gl) * sgn))
 			_arrow_im.surface_set_uv2(Vector2(w, w + gl))
 			_arrow_im.surface_add_vertex(pts[i] + sides[i] * (w + gl) * sgn)
-	# A little glow carries on past the point and dies away.
-	var fwd := (pts[n] - pts[n - 1]).normalized()
-	for sgn: float in [1.0, -1.0]:
-		_arrow_im.surface_set_color(Color(0, 1, 0, 0))
-		_arrow_im.surface_set_uv(Vector2(run + glow, glow * 0.5 * sgn))
-		_arrow_im.surface_set_uv2(Vector2(0.0, glow * 0.5))
-		_arrow_im.surface_add_vertex(pts[n] + fwd * glow * 0.6 + sides[n] * glow * 0.5 * sgn)
 	_arrow_im.surface_end()
 
 

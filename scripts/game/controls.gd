@@ -1055,6 +1055,26 @@ func _ui_shot() -> void:
 			_save_shot("%s/ui_hand_%02d.png" % [g.shot_dir, want])
 		g.get_tree().quit()
 		return
+	if g.ui_demo == "arrow":
+		# The targeting arrow from your Vanguard to the pointer at several places around
+		# it: far and near, either side of it and just either side of straight up.
+		while g.setup or g.turn_p != 0 or g.busy > 0:
+			await g.get_tree().process_frame
+		g.auto = false
+		# (Past the turn banner.)
+		await g.get_tree().create_timer(2.5, true, false, true).timeout
+		var spots := [Vector2(320, -260), Vector2(-320, -260), Vector2(70, -50), Vector2(-70, -50),
+				Vector2(6, -230), Vector2(-6, -230), Vector2(260, 70), Vector2(30, 10)]
+		for i in spots.size():
+			g.target_src = g.P[0].active
+			g.target_opts = []
+			g.phase = "target"
+			var at := g.cam.unproject_position(g.target_src.global_position)
+			g.mouse_pos = at + (spots[i] as Vector2)
+			await g.get_tree().create_timer(0.3, true, false, true).timeout
+			_save_shot("%s/ui_arrow_%d.png" % [g.shot_dir, i])
+		g.get_tree().quit()
+		return
 	if g.ui_demo == "menu":
 		# The in-game menu over the battle, then Surrender armed (asks again), then the
 		# settings page laid over the battle.
