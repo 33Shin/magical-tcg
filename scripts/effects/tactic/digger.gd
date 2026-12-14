@@ -21,7 +21,7 @@ func run(g: Game, p: int, c: Card, _target: Card) -> void:
 	if a == null:
 		return
 	g.journal.note(I18n.t("P%d flips tails: %s takes %d damage") % [who, a.data.name, n], a, c)
-	await g.wait(g.fx.projectile(c.position, a.position, Color(0.75, 0.62, 0.45), 0.4, 2.2, 0.8))
+	await g.wait(g.fx.projectile(c.position, a.position, Color(0.75, 0.62, 0.45), 0.4, 2.2, 0.8, false))
 	g.fx.impact(a.position, Color(0.75, 0.62, 0.45), 1.2)
 	Sfx.play("spell_hit")
 	g.table.shake(0.4)

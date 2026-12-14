@@ -194,6 +194,8 @@ var _clock := 0.0
 
 func _process(dt: float) -> void:
 	_clock += dt
+	if _strike_t >= 0.0:
+		_strike_step(dt)
 
 
 ## Floating combat text. Texts over the same creature at the same moment (the attack's
@@ -237,8 +239,9 @@ func number(pos: Vector3, text: String, col: Color, big := false, rise := 0.9) -
 
 
 ## A comet travelling along an arc: a small bright head, a tapering streak of light
-## behind it and a few fine sparks. Returns its flight time.
-func projectile(from: Vector3, to: Vector3, col: Color, dur := 0.42, arc := 1.6, size := 0.7) -> float:
+## behind it and a few fine sparks. Returns its flight time. It bursts where it lands;
+## `splash` false leaves the flash, sparks and ring to the caller's own impact().
+func projectile(from: Vector3, to: Vector3, col: Color, dur := 0.42, arc := 1.6, size := 0.7, splash := true) -> float:
 	Sfx.play("projectile")
 	var root := Node3D.new()
 	add_child(root)
@@ -328,11 +331,20 @@ func projectile(from: Vector3, to: Vector3, col: Color, dur := 0.42, arc := 1.6,
 			past.pop_front()
 		draw_trail.call()
 	, 0.0, 1.0, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	# It does not just vanish on arrival: it bursts on the target. The head swells and
+	# fades as a flash, sparks and a ring break out from where it struck.
 	tw.tween_callback(func() -> void:
+		p.emitting = false
+		if splash:
+			flash(to + Vector3(0, 0.2, 0), hot, size * 2.6, 0.26)
+			burst(to + Vector3(0, 0.2, 0), hot, 16, 3.2, false, 0.4, size * 0.2, Vector3(0, -5, 0))
+			shockwave(to, col, size * 1.7, 0.38)
+		var pop := head.create_tween().set_parallel()
+		pop.tween_property(head, "scale", Vector3.ONE * 2.4, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		for c: Node in head.get_children():
 			if c is MeshInstance3D:
-				c.visible = false
-		p.emitting = false
+				var mat: StandardMaterial3D = (c as MeshInstance3D).mesh.material
+				pop.tween_property(mat, "albedo_color:a", 0.0, 0.18)
 	)
 	# The streak catches up with the head and is gone.
 	tw.tween_method(func(_t: float) -> void:
@@ -348,6 +360,7 @@ func projectile(from: Vector3, to: Vector3, col: Color, dur := 0.42, arc := 1.6,
 ## arc that bows up the screen (or sideways, between cards one above the other), thin as a
 ## hair at its source and broad at the head, which dives onto the target.
 func arrow_show(a: Vector3, b: Vector3, col: Color) -> void:
+	arrow_col = col
 	_arrow.visible = true
 	_arrow_mat.set_shader_parameter("color", col)
 	_arrow_im.clear_surfaces()
@@ -423,8 +436,47 @@ func arrow_show(a: Vector3, b: Vector3, col: Color) -> void:
 	_arrow_im.surface_end()
 
 
+func arrow_shown() -> bool:
+	return _arrow.visible
+
+
 func arrow_hide() -> void:
+	if _strike_t >= 0.0:
+		return
 	_arrow.visible = false
+
+
+## The colour the arrow was last drawn in.
+var arrow_col := Color.WHITE
+## The arrow's strike once its target is picked: [source, target, colour], and how far
+## into it (seconds; < 0: none).
+var _strike: Array = []
+var _strike_t := -1.0
+const STRIKE_DUR := 0.16
+
+
+## The arrow does not just vanish when its target is picked: its tail runs down it into
+## the head, and it breaks on the target as a small impact.
+func arrow_strike(a: Vector3, b: Vector3, col: Color) -> void:
+	_strike = [a, b, col]
+	_strike_t = 0.0
+	arrow_show(a, b, col)
+
+
+func _strike_step(dt: float) -> void:
+	_strike_t += dt
+	var k := _strike_t / STRIKE_DUR
+	var b: Vector3 = _strike[1]
+	var col: Color = _strike[2]
+	if k >= 1.0:
+		_strike_t = -1.0
+		_arrow.visible = false
+		var hot := col.lerp(Color.WHITE, 0.45)
+		flash(b + Vector3(0, 0.2, 0), hot, 1.5, 0.24)
+		burst(b + Vector3(0, 0.2, 0), hot, 14, 3.0, false, 0.4, 0.13, Vector3(0, -5, 0))
+		shockwave(b, col, 1.2, 0.36)
+		return
+	arrow_show((_strike[0] as Vector3).lerp(b, k * k), b, col)
 
 
 # ─────────────────────────────────────────────── whose turn it is ──
