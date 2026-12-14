@@ -136,16 +136,35 @@ func _look(g: Game, p: int, c: Card) -> void:
 		top.append(deck.size() - 1 - k)
 	g.journal.note(I18n.t("P%d looks at the top %d cards of the deck") % [p, n])
 	var pick := -1
+	var from_window: Array = []
 	if g.human(p):
 		Sfx.play("deck_search")
-		var items: Array = top.map(func(i: int) -> Dictionary: return g.table.tile(deck[i], ok.call(deck[i])))
+		# The cards come off the deck while the window is open: they are seen lifting
+		# off it into the window, and the ones not taken drop back as they were.
+		var off: Array = []
+		for i in n:
+			off.append(deck.pop_back())
+		g.choices.arrange_deck = [p, off]
+		var items: Array = off.map(func(d: Dictionary) -> Dictionary: return g.table.tile(d, ok.call(d)))
 		var ks: Array = await g.choices.choose_cards(I18n.t("The top %d cards of your deck  ·  you may choose %s") % [n, _label(c)], items, 1, 0, false, true)
-		if not ks.is_empty() and int(ks[0]) >= 0 and int(ks[0]) < top.size() and ok.call(deck[top[int(ks[0])]]):
-			pick = top[int(ks[0])]
+		var k := int(ks[0]) if not ks.is_empty() else -1
+		if k < 0 or k >= off.size() or not ok.call(off[k]):
+			k = -1
+		from_window = g.choices.lifted_at.get(k, [])
+		g.choices.lifted_at = {}
+		for i in range(off.size() - 1, -1, -1):
+			deck.append(off[i])
+		# The top card is the end of the array: window place k is k down from the top.
+		if k >= 0:
+			pick = deck.size() - 1 - k
+		g.table.update_deck(p)
 	else:
 		pick = _ai_pick(g, p, deck, top, ok)
 	if pick >= 0:
 		var got := g.moves.take_from_deck(p, pick)
+		# A card picked in the window carries on to the hand from its place there.
+		if not from_window.is_empty():
+			got.snap(from_window[0], from_window[1], from_window[2])
 		g.journal.note(I18n.t("P%d takes %s from the top of the deck") % [p, got.data.name], got.data)
 		g.rules.mix(deck)
 		await g.choices.reveal_to_hand(p, [got])

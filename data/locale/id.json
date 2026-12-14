@@ -469,6 +469,7 @@
  "Draw how many cards?": "Tarik berapa kartu?",
  "Your deck  ·  choose a card to ascend %s into": "Dekmu  ·  pilih kartu tujuan kebangkitan %s",
  "No card in your deck fits. Look through it, then press Done.": "Tidak ada kartu yang cocok di dekmu. Lihat isinya, lalu tekan Selesai.",
+ "None of these cards fits. Look through them, then press Done.": "Tidak ada kartu yang cocok di antara kartu-kartu ini. Lihat semuanya, lalu tekan Selesai.",
  "%s takes double damage until the end of the next turn": "%s menerima kerusakan ganda hingga akhir giliran berikutnya",
  "Exposed": "Terbuka",
  "P%d's %s comes out of the deck": "P%d: %s keluar dari dek",

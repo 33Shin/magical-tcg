@@ -372,7 +372,7 @@ func _update_hover() -> void:
 	if hh < 0 and g.drag == null and free and not on_hud:
 		raw = _field_at_mouse()
 		# A face-down creature cannot be looked at or clicked.
-		if raw != null and g.rules.creature_of(raw).hidden:
+		if raw != null and g.rules.creature_of(raw) != null and g.rules.creature_of(raw).hidden:
 			raw = null
 	g.hover = g.rules.creature_of(raw)
 	# Over the opponent's hand: say how many cards they hold.

@@ -469,6 +469,7 @@
  "Draw how many cards?": "要抽幾張牌？",
  "Your deck  ·  choose a card to ascend %s into": "你的牌組  ·  選擇%s要昇華成的卡",
  "No card in your deck fits. Look through it, then press Done.": "你的牌組中沒有符合條件的卡。查看完畢後請按「完成」。",
+ "None of these cards fits. Look through them, then press Done.": "這些卡中沒有符合條件的卡。查看完畢後請按「完成」。",
  "%s takes double damage until the end of the next turn": "直到下個回合結束前，%s受到的傷害加倍",
  "Exposed": "破綻",
  "P%d's %s comes out of the deck": "P%d的%s從牌組中登場",

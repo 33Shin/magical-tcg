@@ -469,6 +469,7 @@
  "Draw how many cards?": "何枚引く？",
  "Your deck  ·  choose a card to ascend %s into": "あなたのデッキ  ·  %sの昇華先のカードを選択",
  "No card in your deck fits. Look through it, then press Done.": "デッキに条件に合うカードがありません。中を確かめたら「完了」を押してください。",
+ "None of these cards fits. Look through them, then press Done.": "この中に条件に合うカードはありません。確かめたら「完了」を押してください。",
  "%s takes double damage until the end of the next turn": "%sは次のターンの終わりまで受けるダメージが2倍になる",
  "Exposed": "無防備",
  "P%d's %s comes out of the deck": "P%dの%sがデッキから出てくる",
