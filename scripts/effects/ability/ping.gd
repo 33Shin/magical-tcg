@@ -61,7 +61,7 @@ func use(g: Game, c: Card, ab: Dictionary, target: Card) -> void:
 			return
 	var n := dmg_to(g, c, ab, target)
 	var col: Color = DB.col(c.data.elem)
-	await g.wait(g.fx.projectile(c.position, target.position, col, 0.35, 1.6, 0.6))
+	await g.wait(g.fx.projectile(c.position, target.position, col, 0.35, 1.6, 0.6, false))
 	g.fx.impact(target.position, col, 0.8)
 	Sfx.play("ping_hit")
 	g.journal.note(I18n.t("%s does %d damage to %s") % [c.data.name, n, target.data.name], c, target)

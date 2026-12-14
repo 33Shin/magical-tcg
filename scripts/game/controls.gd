@@ -678,10 +678,9 @@ func process(dt: float) -> void:
 			# Over the table an Energy card is drawn through a vortex into an orb of
 			# its element, small enough to see exactly which creature it is held over;
 			# a card bound to a creature, or Ascending one, into a bigger seal of its art.
-			# Only when there is more than one creature it could go to: a card with one
-			# place to go (Ruby Spur, always on the Vanguard) stays a card.
-			if (g.drag.data.type == "energy" or DB.seals(g.drag.data)) \
-					and (g.drag.is_orb() or g.rules.targets_for(0, g.drag).size() > 1):
+			# Also when there is only one creature it could go to (Ruby Spur on the Vanguard,
+			# a Crystal with only the Vanguard in play).
+			if g.drag.data.type == "energy" or DB.seals(g.drag.data):
 				g.drag.set_orb(ready)
 				Sfx.play("orb_form" if ready else "orb_unform")
 				if ready:
@@ -726,7 +725,7 @@ func process(dt: float) -> void:
 			g.fx.arrow_show(Vector3(0, 0.3, g.table.active_z), Vector3(5.5 * sw, 0.3, -g.bench_z), Color(1.0, 0.4, 0.2))
 		else:
 			g.fx.arrow_show(Vector3(-4.4, 0.3, g.bench_z), Vector3(4.0 + sw, 0.3, g.bench_z), Color(0.3, 0.7, 1.0))
-		if _fx_t >= _fx_next:
+		if _fx_t >= _fx_next and not g.P.is_empty():
 			_fx_next = _fx_t + 1.6
 			g.table.fx_draw()
 	else:

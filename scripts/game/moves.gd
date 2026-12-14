@@ -606,7 +606,7 @@ func to_grave(c: Card, dur := 0.5) -> void:
 	g.table.printed(c)
 	if g.field == c:
 		g.field = null
-	c.move(gp, Card.FLAT_UP, Game.PILE_S, dur, Vector3(0, 1.5, 0), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
+	c.land(gp, Card.FLAT_UP, Game.PILE_S, dur, Vector3(0, 1.5, 0))
 
 
 ## Return a creature card to its printed state when it leaves play.
