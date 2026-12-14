@@ -10,6 +10,13 @@ uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 instance uniform vec4 color : source_color = vec4(1.0, 0.5, 0.1, 1.0);
 instance uniform float appear = 0.0;
 instance uniform float swirl = 0.0;
+// A Crystal that counts as every element (Sevenfold Geode): its colour turns round the
+// orb through every hue and drifts slowly, inside and in the halo.
+instance uniform float rainbow = 0.0;
+
+vec3 hue(float h) {
+	return clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);
+}
 
 const float R = 0.36;
 
@@ -18,7 +25,7 @@ void fragment() {
 	p.y = -p.y;
 	float r = length(p);
 	float ang = atan(p.y, p.x);
-	vec3 base = color.rgb;
+	vec3 base = mix(color.rgb, mix(vec3(1.0), hue(fract(ang / 6.28318 + TIME * 0.12)), 0.8), rainbow);
 
 	// The orb: a sphere lit from the upper left.
 	float inside = smoothstep(R, R - 0.012, r);

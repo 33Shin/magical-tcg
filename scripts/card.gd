@@ -306,6 +306,11 @@ func setup(d: Dictionary, face: Texture2D, back: ShaderMaterial) -> void:
 
 
 func _process(dt: float) -> void:
+	# The icons of its bound cards stay off while the card is in the air (it rears up and
+	# slams down as it ascends, lunges to attack ...) and come back once it has landed.
+	if not _icons.is_empty():
+		for box: Node3D in _icons.values():
+			box.visible = not flying
 	if dt > 0.0:
 		if _fresh:
 			_fresh = false
@@ -626,6 +631,82 @@ func _aura_step(dt: float) -> void:
 		aura.set_instance_shader_parameter("g%d" % (g + 1), Vector4(_aura[g * 4], _aura[g * 4 + 1], _aura[g * 4 + 2], _aura[g * 4 + 3]))
 
 
+## The icons beside a creature for the cards bound to it when fanned out they would
+## overlap something (GameTable._place_stack): one per kind, a quarter of it over the
+## card's edge, in a column centred on the card's right side (Crystals, `side` 1: the
+## art in a round glass marble) or its left side (bound Tactics and Gear, `side` -1: the
+## art in a cut gem like a bound card's seal). From two of a kind, "×N" is a badge on
+## the icon's lower right corner, so a column never reaches past its icons. They do
+## not glow, and shrink only when too many kinds to fit down the card.
+## `groups` are {data, n}; [] takes them away.
+const ICON_D := 0.4
+var _icons := {}
+var _icon_key := {}
+
+
+func set_bound_icons(side: int, groups: Array) -> void:
+	var key := ",".join(groups.map(func(gr: Dictionary) -> String: return "%s×%d" % [gr.data.id, gr.n]))
+	if _icon_key.get(side, "") == key:
+		return
+	_icon_key[side] = key
+	if _icons.has(side):
+		(_icons[side] as Node).queue_free()
+		_icons.erase(side)
+	if groups.is_empty() or pivot == null:
+		return
+	var box := Node3D.new()
+	box.visible = not flying
+	_icons[side] = box
+	pivot.add_child(box)
+	var n := groups.size()
+	const GAP := 0.03
+	var d := minf(ICON_D, (CardMesh.H - GAP * (n - 1)) / n)
+	var step := d + GAP
+	var x := side * (CardMesh.W * 0.5 + d * 0.25)
+	for i in n:
+		var gr: Dictionary = groups[i]
+		var y := ((n - 1) * 0.5 - i) * step
+		var gem := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		# The seal's stone is 0.405 of its quad across (seal.gdshader R).
+		# The marble fills 0.96 of its quad, the gem 0.405 (seal.gdshader).
+		q.size = Vector2.ONE * d / (0.96 if side > 0 else 0.405)
+		gem.mesh = q
+		var sm := ShaderMaterial.new()
+		sm.shader = load("res://shaders/seal.gdshader")
+		sm.render_priority = OVER_LABELS
+		sm.set_shader_parameter("noise_tex", noise())
+		sm.set_shader_parameter("marble", side > 0)
+		sm.set_shader_parameter("gem", side < 0)
+		sm.set_shader_parameter("halo_k", 0.0)
+		var art := CardFace.load_art(gr.data)
+		sm.set_shader_parameter("has_art", art != null)
+		if art != null:
+			sm.set_shader_parameter("art_tex", art)
+			sm.set_shader_parameter("art_aspect", float(art.get_width()) / float(art.get_height()))
+		gem.material_override = sm
+		gem.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		gem.set_instance_shader_parameter("color", DB.col(gr.data.elem) if DB.typed(gr.data.elem) else UiKit.GOLD)
+		gem.set_instance_shader_parameter("appear", 1.0)
+		gem.position = Vector3(x, y, CardMesh.T * 0.5 + 0.02)
+		box.add_child(gem)
+		var lb := Label3D.new()
+		lb.font = CardFace.card_title_font()
+		# The count keeps its size when the icons shrink (too many kinds), to stay readable.
+		lb.font_size = 80
+		lb.pixel_size = 0.0023
+		lb.outline_size = 22
+		lb.outline_modulate = Color(0, 0, 0, 0.95)
+		lb.double_sided = false
+		lb.shaded = false
+		lb.render_priority = OVER_LABELS + 2
+		lb.outline_render_priority = OVER_LABELS + 1
+		# A lone card needs no count: only "×2" and up are written on its icon.
+		lb.text = "×%d" % int(gr.n) if int(gr.n) > 1 else ""
+		lb.position = Vector3(x + d * 0.3, y - d * 0.3, CardMesh.T * 0.5 + 0.022)
+		box.add_child(lb)
+
+
 func set_labels(v: bool) -> void:
 	if hp_label != null:
 		_labels_on = v
@@ -921,6 +1002,7 @@ func set_orb(on: bool, instant := false) -> void:
 		orb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		orb.position = Vector3(0, 0, CardMesh.T * 0.5 + 0.02)
 		orb.set_instance_shader_parameter("color", DB.col(data.elem))
+		orb.set_instance_shader_parameter("rainbow", 1.0 if (data.get("provides", []) as Array).has("wild") else 0.0)
 		orb.visible = false
 		pivot.add_child(orb)
 	if _orb_tw != null and _orb_tw.is_valid():

@@ -20,6 +20,12 @@ uniform float art_aspect = 1.0;
 uniform float aurora = 0.0;
 // True for a bound card's cut gem in place of the bubble.
 uniform bool gem = false;
+// True for a Crystal's icon beside a creature (Card.set_bound_icons): a round glass
+// marble with the art inside, a glossy highlight and a rim of the card's colour; it
+// does not glow and nothing on it moves.
+uniform bool marble = false;
+// 0 takes away the halo around it (a bound card's icon beside a creature does not glow).
+uniform float halo_k = 1.0;
 
 instance uniform vec4 color : source_color = vec4(1.0, 0.8, 0.45, 1.0);
 instance uniform float appear = 0.0;
@@ -46,6 +52,31 @@ void fragment() {
 
 	float inside;
 	vec3 c;
+	if (marble) {
+		// The marble fills the quad, its edge just inside it.
+		const float M = 0.96;
+		float km = r / M;
+		inside = smoothstep(1.0, 0.985, km);
+		float z = sqrt(max(1.0 - km * km, 0.0));
+		// The art seen through the glass: magnified in the middle, bent in at the edge.
+		vec2 qm = p / M;
+		c = art_at(qm * (0.62 + 0.3 * z), base);
+		// Shading of a lit ball: darker toward the rim and the lower right, a tint of its
+		// colour in the glass at the edge, a ring of light on the rim.
+		vec3 nrm = vec3(qm, z);
+		float lit = clamp(dot(nrm, normalize(vec3(-0.45, 0.55, 0.7))), 0.0, 1.0);
+		c *= 0.55 + 0.55 * lit;
+		c = mix(c, base * 0.75, pow(1.0 - z, 2.2) * 0.85);
+		c += mix(base, vec3(1.0), 0.5) * exp(-pow((km - 0.965) / 0.025, 2.0)) * 0.45;
+		// The gloss: a soft window highlight up and to the left, a small sharp spot in it,
+		// and a faint bounce of light low on the far side.
+		float hl = smoothstep(0.42, 0.0, length(qm - vec2(-0.36, 0.42)));
+		c += vec3(1.0) * pow(hl, 1.8) * 0.55;
+		c += vec3(1.0) * smoothstep(0.13, 0.0, length(qm - vec2(-0.4, 0.46))) * 0.7;
+		c += mix(base, vec3(1.0), 0.6) * smoothstep(0.35, 0.0, length(qm - vec2(0.42, -0.5))) * 0.18;
+		ALBEDO = c;
+		ALPHA = inside * appear;
+	} else {
 	if (gem) {
 		// The gem: the art lies clear and whole in an eight-sided stone with a fine bevelled
 		// border. Its facets stay hidden until light catches one in a brief flash, and a star
@@ -104,7 +135,7 @@ void fragment() {
 	float halo = exp(-max(r - R, 0.0) * 9.0) * (0.5 + 0.1 * sin(t * 2.0));
 	float arms = pow(0.5 + 0.5 * sin(ang * 3.0 + r * 13.0 + t * 13.0), 2.5);
 	arms *= smoothstep(1.0, 0.45, r) * smoothstep(R * 0.7, R * 1.25, r);
-	float outer = clamp(halo + arms * swirl * 0.9, 0.0, 1.0) * (1.0 - inside) * smoothstep(1.0, 0.8, r);
+	float outer = clamp(halo + arms * swirl * 0.9, 0.0, 1.0) * (1.0 - inside) * smoothstep(1.0, 0.8, r) * halo_k;
 
 	// The aurora: patchy curtains of light that drift, brighten and fade round the bubble.
 	float pz = smoothstep(0.3, 0.75, texture(noise_tex, vec2(ang / TAU * 2.0 + t * 0.05, t * 0.03)).r);
@@ -116,4 +147,5 @@ void fragment() {
 
 	ALBEDO = mix(mix(base * 2.4, ac, clamp(cur * 1.4, 0.0, 1.0)), c, inside);
 	ALPHA = clamp(max(inside, max(outer * 0.75, cur)) * appear, 0.0, 1.0);
+	}
 }

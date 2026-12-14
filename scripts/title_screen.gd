@@ -42,6 +42,8 @@ const SINGLE := [
 
 ## The size every scene is laid out for; the whole scene is scaled to cover the window.
 const SIZE := Vector2(1600, 900)
+## The widest a row of options may be (a margin of 60 each side).
+const ROW_MOST := 1480.0
 const CREAM := Color(0.97, 0.94, 0.85)
 const NAVY := Color(0.11, 0.12, 0.25)
 ## The midnight navy of scene 29's words and logo (measured from its design).
@@ -594,8 +596,8 @@ func _show(page: String, wait := 0.0) -> void:
 		c.queue_free()
 	_opts.clear()
 	_hot = -1
-	var sc: Dictionary = SCENES[_scene]
 	var items: Array = SINGLE if page == "single" else MAIN
+	var sc := _fit_row(SCENES[_scene], items)
 	var at: Vector2 = sc.at
 	var size: Vector2 = sc.size
 	var gap: int = sc.gap
@@ -641,6 +643,28 @@ func _show(page: String, wait := 0.0) -> void:
 		_head.position = Vector2(at.x - 300.0, at.y - size.y / 2.0 - (88.0 if star else 50.0))
 	if _head.text != "":
 		UiKit.appear(_head, wait, 0.2)
+
+
+## A row of options as wide as their words (`fit`), set smaller all over (letters, the
+## space round them and between them) when the words of a language would not fit in
+## ROW_MOST.
+func _fit_row(sc: Dictionary, items: Array) -> Dictionary:
+	if sc.flow != "h" or not sc.get("fit", false):
+		return sc
+	var font: Font = CardFace.text_font() if sc.get("face", "") == "text" else CardFace.title_font()
+	var out := sc.duplicate()
+	var k := 1.0
+	while k > 0.6:
+		out.font = roundi(float(sc.font) * k)
+		out.pad = float(sc.get("pad", 20)) * k
+		out.gap = roundi(float(sc.gap) * k)
+		var wide: float = (items.size() - 1) * out.gap
+		for item: Array in items:
+			wide += ceilf(font.get_string_size(tr(item[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, out.font).x + out.pad * 2.0)
+		if wide <= ROW_MOST:
+			break
+		k -= 0.02
+	return out
 
 
 ## One option of the menu: bare words, or words on the scene's own plate. The picture of

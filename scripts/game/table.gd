@@ -310,6 +310,7 @@ func _draw_faces(report: Callable, still: Callable) -> bool:
 		while not drawing.is_empty() and (not ok or frame - int(drawing[0][2]) >= 2):
 			var w: Array = drawing.pop_front()
 			if ok:
+				UiAudit.audit_face(w[0], w[1])
 				g.faces[w[0]] = _bake(w[1])
 				done += 1
 			(w[1] as Node).queue_free()
@@ -677,39 +678,120 @@ func layout_hand(p: int, dur := 0.28) -> void:
 func layout_field(p: int, dur := 0.3, skip: Card = null) -> void:
 	var pl: Dictionary = g.P[p]
 	if pl.active != null:
-		_place_stack(pl.active, Vector3(0, 0, active_z * signf(ACTIVE_Z[p])), active_s, dur, skip)
+		var a: Card = pl.active
+		_place_stack(a, Vector3(0, 0, active_z * signf(ACTIVE_Z[p])), active_s, dur, skip,
+				a.attached.size() >= ICONS_FROM, _left_n(a) >= ICONS_FROM)
 	var n: int = pl.bench.size()
+	var icons := _bench_icons(pl.bench)
 	for i in n:
-		_place_stack(pl.bench[i], Vector3(BENCH_X + (i - (n - 1) * 0.5) * BENCH_STEP, 0, g.bench_z * signf(Game.BENCH_Z[p])), BENCH_S, dur, skip)
+		_place_stack(pl.bench[i], Vector3(BENCH_X + (i - (n - 1) * 0.5) * BENCH_STEP, 0, g.bench_z * signf(Game.BENCH_Z[p])), BENCH_S, dur, skip, icons[i][0], icons[i][1])
+
+
+## Which Reserve creatures show their bound cards as icons, [right, left] each: their
+## cards stay fanned out unless they would overlap something. The Crystals on the right
+## turn into icons when their fan would reach the next creature's card or the cards
+## fanned out on its left; if even the icons would reach those, that creature's bound
+## cards on the left turn into icons too. With no creature beside it, a side turns into
+## icons from ICONS_FROM cards, as the Vanguard's do.
+func _bench_icons(bench: Array) -> Array:
+	var n := bench.size()
+	var out: Array = []
+	for c: Card in bench:
+		out.append([c.attached.size() >= ICONS_FROM, _left_n(c) >= ICONS_FROM])
+	for i in n - 1:
+		var a: Card = bench[i]
+		var b: Card = bench[i + 1]
+		out[i][0] = false
+		out[i + 1][1] = _left_n(b) >= ICONS_FROM
+		if _reach_right(a, false) + _reach_left(b, out[i + 1][1]) <= BENCH_STEP - BENCH_GAP:
+			continue
+		out[i][0] = true
+		if _reach_right(a, true) + _reach_left(b, false) > BENCH_STEP - BENCH_GAP:
+			out[i + 1][1] = true
+	if n > 0:
+		out[n - 1][0] = (bench[n - 1] as Card).attached.size() >= ICONS_FROM
+	return out
+
+
+## How many bound cards lie on a creature's left: its Gear and bound Tactics.
+func _left_n(c: Card) -> int:
+	return c.charms.size() + (1 if c.tool != null else 0)
+
+
+## How far out from a Reserve creature's middle its right side reaches: its card's
+## edge, the fan of its Crystals, or (`icons`) the column of their icons.
+func _reach_right(c: Card, icons: bool) -> float:
+	var s := BENCH_S
+	var na := c.attached.size()
+	var edge := CardMesh.W * 0.5 * s
+	if na == 0:
+		return edge
+	if icons:
+		# (Their counts are badges on the icons, not beside them.)
+		return edge + Card.ICON_D * 0.75 * s
+	return (FAN_OUT + FAN * (na - 1)) * s + CardMesh.W * s * ENERGY_K * 0.5
+
+
+## How far out from a Reserve creature's middle its left side reaches: its card's edge
+## (or the earlier stages peeking out past it), the fan of its Gear and bound Tactics,
+## or (`icons`) the column of their icons.
+func _reach_left(c: Card, icons: bool) -> float:
+	var s := BENCH_S
+	var nl := _left_n(c)
+	var edge := (CardMesh.W * 0.5 + 0.06 * c.under.size()) * s
+	if nl == 0:
+		return edge
+	if icons:
+		var left: Array = c.charms.duplicate()
+		if c.tool != null:
+			left.append(c.tool)
+		# (Their counts are badges on the gems, not beside them.)
+		return maxf(edge, CardMesh.W * 0.5 * s + Card.ICON_D * 0.75 * s)
+	return maxf(edge, (GEAR_OUT + FAN * (nl - 1)) * s + CardMesh.W * s * ENERGY_K * 0.5)
 
 
 ## Lay out one creature with everything tucked beneath it: attached Energy fans out
 ## from under its right edge, Gear peeks out on the left, earlier stages out to the left
 ## and past the edge away from the centre line (above the opponent's creatures, below
 ## the player's), so they never reach over the middle of the table.
-func _place_stack(c: Card, base: Vector3, s: float, dur: float, skip: Card) -> void:
+func _place_stack(c: Card, base: Vector3, s: float, dur: float, skip: Card, icons_r: bool, icons_l: bool) -> void:
 	var na := c.attached.size()
 	var nu := c.under.size()
+	# Crystals fan out from under its right edge, each one further out lying a step lower
+	# so every one shows a strip. With `icons_r` they all go under the creature instead,
+	# and an icon for each kind with its count stands beside it.
+	var step_r := -1.0 if icons_r else FAN * s
 	for i in na:
 		var e: Card = c.attached[i]
-		var pos := base + Vector3((0.5 + 0.17 * i) * s, 0.012 + (na - 1 - i) * Game.CARD_STEP, 0.12 * s)
+		var x := 0.0 if step_r < 0.0 else FAN_OUT * s + step_r * i
+		var pos := base + Vector3(x, 0.012 + (na - 1 - i) * Game.CARD_STEP, 0.12 * s if step_r >= 0.0 else 0.0)
 		_send(e, pos, s * ENERGY_K, dur, skip)
+	# (A face-down creature gives nothing away.)
+	c.set_bound_icons(1, _kinds(c.attached) if step_r < 0.0 and not c.hidden else [])
 	# Gear peeks out on the left, and short-lived Tactic cards bound to it fan out further
-	# left past the Gear. As with the Energy, each card further out lies a step lower, so
-	# every one shows a strip from under the one before it.
+	# left past the Gear, the same way (with `icons_l`, icons on the left, Gear among them).
 	var nc: int = c.charms.size()
 	var nl := nc + (1 if c.tool != null else 0)
+	var step_l := -1.0 if icons_l else FAN * s
 	if c.tool != null:
-		_send(c.tool, base + Vector3(-0.52 * s, 0.012 + nc * Game.CARD_STEP, 0.12 * s), s * ENERGY_K, dur, skip)
+		var gx := 0.0 if icons_l else -GEAR_OUT * s
+		_send(c.tool, base + Vector3(gx, 0.012 + nc * Game.CARD_STEP, 0.0 if icons_l else 0.12 * s), s * ENERGY_K, dur, skip)
 	var k0 := 1 if c.tool != null else 0
 	for i in nc:
-		_send(c.charms[i], base + Vector3(-(0.52 + 0.17 * (k0 + i)) * s, 0.012 + (nc - 1 - i) * Game.CARD_STEP, 0.12 * s), s * ENERGY_K, dur, skip)
+		var x := 0.0 if step_l < 0.0 else -(GEAR_OUT * s + step_l * (k0 + i))
+		_send(c.charms[i], base + Vector3(x, 0.012 + (nc - 1 - i) * Game.CARD_STEP, 0.12 * s if step_l >= 0.0 else 0.0), s * ENERGY_K, dur, skip)
+	var left: Array = c.charms.duplicate()
+	if icons_l and c.tool != null:
+		left.push_front(c.tool)
+	c.set_bound_icons(-1, _kinds(left) if step_l < 0.0 and not c.hidden else [])
 	# Earlier stages lie above all of those.
 	var nb := maxi(na, nl)
 	var away := 1.0 if base.z > 0.0 else -1.0
 	for j in nu:
 		var u: Card = c.under[j]
 		var pos := base + Vector3(-0.06 * s * (nu - j), 0.012 + (nb + j) * Game.CARD_STEP, 0.06 * s * (nu - j) * away)
+		u.set_bound_icons(1, [])
+		u.set_bound_icons(-1, [])
 		_send(u, pos, s, dur, skip)
 	# The creature rests a little above what is tucked under it: its aura is a sheet just
 	# beneath it (Card.glow) and must clear the tops of the Energy and earlier stages, or
@@ -721,6 +803,32 @@ func _place_stack(c: Card, base: Vector3, s: float, dur: float, skip: Card) -> v
 		top += Vector3(0, 0.33, 0.0 if c.owner_id == 0 else 0.3)
 	_send(c, top, s, dur, skip)
 
+
+
+## How far out from a creature's middle (at size 1) its first bound card on the right
+## (a Crystal) and on the left (Gear) lies, and how far apart the fan spreads them.
+const FAN_OUT := 0.5
+const GEAR_OUT := 0.52
+const FAN := 0.17
+## From this many bound cards on a side with nothing beside it (the Vanguard's, the
+## last Reserve creature's right), they show as icons by kind.
+const ICONS_FROM := 5
+## The room kept between what two Reserve creatures put out towards each other.
+const BENCH_GAP := 0.04
+
+
+## Bound cards counted by kind, in the order first bound: [{data, n}].
+func _kinds(cards: Array) -> Array:
+	var out: Array = []
+	var at := {}
+	for b: Card in cards:
+		var id: String = b.data.id
+		if at.has(id):
+			out[at[id]].n += 1
+		else:
+			at[id] = out.size()
+			out.append({"data": b.data, "n": 1})
+	return out
 
 
 func _send(c: Card, pos: Vector3, s: float, dur: float, skip: Card) -> void:

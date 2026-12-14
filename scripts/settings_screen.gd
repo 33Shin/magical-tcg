@@ -86,6 +86,10 @@ func _build() -> void:
 
 
 func _style() -> String:
+	# `--settings-style=card|book` shows that look for this run, the saved one untouched.
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--settings-style="):
+			return "card" if a.substr(17) == "card" else "book"
 	return "card" if String(Settings.get_v("ui/settings_style")) == "card" else "book"
 
 
@@ -188,6 +192,7 @@ func _build_book() -> void:
 	for p: String in PAGES:
 		var b := _plate_button(tr(p), "ribbon", "ribbon_on", Vector2(330, 65), 23, CREAM, CREAM)
 		b.position = Vector2(-62, y)
+		b.set_meta("ui_overhang", 64.0)
 		b.pressed.connect(func() -> void: _show(p))
 		left.add_child(b)
 		_tabs[p] = b
@@ -426,7 +431,9 @@ func _row(title: String, about: String, control: Control) -> void:
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hb.add_child(words)
-	UiKit.label(words, title, 22, INK)
+	# It wraps, so a long name (German) cannot widen the page past the book's edge.
+	var name_lbl := UiKit.label(words, title, 22, INK)
+	name_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if about != "":
 		var a := UiKit.label(words, about, 15, INK_SOFT, false)
 		a.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

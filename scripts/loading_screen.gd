@@ -34,6 +34,8 @@ const SHADOW_PAD := 57.0
 const ART_BOX := Rect2(43, 40, 775, 681)
 const STRIP_BOX := Rect2(320, 33, 1025, 147)
 const TEXT_BOX := Rect2(150, 232, 1277, 590)
+## How much of the title strip the title's ink may fill, across and up.
+const HEAD_FILL := Vector2(0.8, 0.78)
 const GOLD := Color(0.96, 0.82, 0.47)
 const INK := Color(0.14, 0.11, 0.09)
 ## How fast the shown progress may catch up with the real one, per second: a whole
@@ -190,16 +192,7 @@ func _build() -> void:
 	# The tip note.
 	var note := _piece("loading/note", NOTE_AT)
 	_picture(note, "loading/note", Vector2.ZERO)
-	var head := Label.new()
-	head.text = tr("Tip")
-	head.position = STRIP_BOX.position
-	head.size = STRIP_BOX.size
-	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	head.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	head.add_theme_font_override("font", CardFace.card_word_font())
-	head.add_theme_font_size_override("font_size", 120)
-	head.add_theme_color_override("font_color", GOLD)
-	note.add_child(head)
+	note.add_child(_head(tr("Tip")))
 	var body := Label.new()
 	body.text = tr(TIPS.pick_random())
 	body.position = TEXT_BOX.position
@@ -209,30 +202,65 @@ func _build() -> void:
 	body.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var f := CardFace.card_strong_font()
 	body.add_theme_font_override("font", f)
-	body.add_theme_font_size_override("font_size", _fit_size(f, body.text, 90, 48))
 	body.add_theme_constant_override("line_spacing", -6)
+	body.set_meta("ui_frame", TEXT_BOX)
+	_fit_label(body, 90, 48)
 	body.add_theme_color_override("font_color", INK)
 	note.add_child(body)
 	tip_label = body
 	_show(0.0)
 
 
+## The note's title: its inked letters, marks above and below included (Vietnamese
+## "Mẹo", Thai), centred in the navy strip, at up to 120 and smaller only if they would
+## not fit it. A label is never shorter than its font's line, which is taller than the
+## strip: so the label is placed by where its baseline must go, not by the strip's box.
+func _head(text: String) -> Label:
+	var f := CardFace.card_word_font()
+	var sz := 120
+	var ink := UiKit.ink_rect(f, text, sz)
+	while sz > 56 and (ink.size.y > STRIP_BOX.size.y * HEAD_FILL.y or ink.size.x > STRIP_BOX.size.x * HEAD_FILL.x):
+		sz -= 4
+		ink = UiKit.ink_rect(f, text, sz)
+	var head := Label.new()
+	head.text = text
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	head.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	head.add_theme_font_override("font", f)
+	head.add_theme_font_size_override("font_size", sz)
+	head.add_theme_color_override("font_color", GOLD)
+	head.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	head.set_meta("ui_frame", STRIP_BOX.grow_individual(-24, -12, -24, -12))
+	var mid := STRIP_BOX.get_center()
+	var baseline := mid.y - (ink.position.y + ink.size.y / 2.0)
+	head.position = Vector2(STRIP_BOX.position.x, baseline - f.get_ascent(sz))
+	head.size = Vector2(STRIP_BOX.size.x, f.get_height(sz))
+	# Centred by its inked width, not its advance (a trailing mark or space would shift it).
+	head.position.x += (STRIP_BOX.size.x - ink.size.x) / 2.0 - ink.position.x - (STRIP_BOX.size.x - f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x) / 2.0
+	return head
+
+
 ## Show tip `text` (already translated), at the largest size that fits the note.
 func set_tip(text: String) -> void:
 	tip_label.text = text
-	tip_label.add_theme_font_size_override("font_size", _fit_size(tip_label.get_theme_font("font"), text, 90, 48))
+	_fit_label(tip_label, 90, 48)
 
 
-## The largest font size from `big` down to `least` at which `text` fits the text box.
-func _fit_size(f: Font, text: String, big: int, least: int) -> int:
+## The largest font size from `big` down to `least` at which label `l`'s text fits the
+## text box. Measured by the label itself: its lines are taller than the font's own
+## line height (a font it falls back on for a glyph can be taller), so a size the font
+## alone says fits could still grow the label past the note's edge.
+func _fit_label(l: Label, big: int, least: int) -> void:
 	var sz := big
-	while sz > least:
-		var need := f.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, TEXT_BOX.size.x, sz,
-				-1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND)
-		if need.y <= TEXT_BOX.size.y and need.x <= TEXT_BOX.size.x:
+	var gap: int = l.get_theme_constant("line_spacing")
+	while true:
+		l.add_theme_font_size_override("font_size", sz)
+		var n := l.get_line_count()
+		var h := n * l.get_line_height() + maxi(n - 1, 0) * gap
+		if sz <= least or h <= TEXT_BOX.size.y:
 			break
 		sz -= 4
-	return sz
+	l.size = TEXT_BOX.size
 
 
 ## A picture from art/ui at its own size, added to `parent` at `at`.

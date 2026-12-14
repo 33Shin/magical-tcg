@@ -246,6 +246,13 @@ func _ready() -> void:
 		# Every stack on screen shows the new back.
 		for bx: ColorRect in _backs:
 			UiKit.paint(bx, {"tex": _back_tex}))
+	# A picker would be as wide as its longest item, and with a long label beside it (in
+	# French, say) push the panel off the screen: it shortens its words instead.
+	for pick: OptionButton in [foe_pick, ground_pick, back_pick]:
+		pick.fit_to_longest_item = false
+		pick.clip_text = true
+		pick.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		pick.custom_minimum_size.x = 120
 	battle_btn = UiKit.button(tr("Use this deck") if for_online else tr("Battle"), 32 if for_online else 36, true)
 	battle_btn.custom_minimum_size.y = 76
 	battle_btn.set_meta("cue", "deck_confirm" if for_online else "battle_start")
@@ -449,6 +456,9 @@ func _tile_name(b: Button, text: String, col: Color) -> void:
 	nm.custom_minimum_size = Vector2(TILE.x + 8, TILE.y - BOX.y - 2)
 	nm.position = Vector2(-4, BOX.y + 2)
 	nm.size = nm.custom_minimum_size
+	# 4 px past the card on each side on purpose (less wraps onto a second line); the
+	# gap between tiles is wider. --ui-audit is told so.
+	nm.set_meta("ui_overhang", 4.0)
 
 
 func _tile(d: Dictionary) -> Button:

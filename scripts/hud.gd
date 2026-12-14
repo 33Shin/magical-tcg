@@ -114,6 +114,8 @@ const MENU_LAYER := 15
 const BANNER_LAYER := 12
 var menu: PanelContainer
 var browser: PanelContainer
+## The title of the card window (see _fit_head).
+var _browser_head: Label
 var browser_items: Array = []
 var browser_pick := false
 ## The card picking window: how many cards it asks for, the indices selected so far
@@ -151,6 +153,11 @@ var pick_refly := false
 var tucked := false
 var _tuck_tab: Button
 var _tuck_x := 0.0
+## The dark see-through sheet over the table while a card choice window is up; only the
+## window, the main button (which settles the choice), the card preview and the
+## players' corner panels are drawn over it (_set_shade).
+var _pick_shade: ColorRect
+var _shade_tw: Tween
 ## The card picker that was put away, kept here while a viewer (a discard pile, a
 ## creature) is open in its place.
 var _stash: PanelContainer
@@ -237,7 +244,7 @@ func _ready() -> void:
 	energy_lbl = _mk_label(root, 26, Color(0.6, 0.9, 1.0))
 	energy_lbl.size = Vector2(220, 40)
 
-	btn = UiKit.button(tr("End Turn"), 26, true)
+	btn = UiKit.button(tr("End Turn"), BTN_FONT, true)
 	btn.set_meta("cue", "")
 	btn.custom_minimum_size = Vector2(230, 66)
 	btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -359,6 +366,14 @@ var btn_hidden := false
 
 func set_button(text: String, enabled: bool) -> void:
 	btn.text = text
+	if btn.get_meta("fit_for", "") != text:
+		btn.set_meta("fit_for", text)
+		# Long words (Italian "Gioco automatico") are set smaller, clear of the frame.
+		var font := btn.get_theme_font("font")
+		var fs := BTN_FONT
+		while fs > 18 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > BTN_TEXT_W:
+			fs -= 1
+		btn.add_theme_font_size_override("font_size", fs)
 	# With nothing to say (before the game is laid out) there is no button.
 	btn.visible = text != "" and not btn_hidden
 	if btn.disabled == enabled or not btn.has_meta("set"):
@@ -382,6 +397,11 @@ func set_hint(text: String) -> void:
 	var font := hint_lbl.get_theme_font("font")
 	var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, hint_lbl.get_theme_font_size("font_size")).x + 32.0
 	hint_lbl.size = Vector2(minf(wide, root.size.x - HINT_X - 300.0), 0.0)
+
+
+## The main button's letters, and the most room they may take (the button is 230 wide).
+const BTN_FONT := 26
+const BTN_TEXT_W := 176.0
 
 
 ## Where the hint line starts: clear of the opponent's corner panel.
@@ -1552,22 +1572,15 @@ func set_tucked(on: bool) -> void:
 		return
 	tucked = on
 	Sfx.play("window_tuck" if on else "window_untuck")
+	if win == browser:
+		_set_shade(not on)
 	var vs := get_viewport().get_visible_rect().size
 	if on:
 		show_preview(null)
 	if pick_hand and win == browser:
 		# The cards leave the window for the hand as it fades, and fly back into it
 		# before it shows again: it does not slide over them.
-		if _tuck_tab == null:
-			_tuck_tab = _mk_button("«")
-			_tuck_tab.tooltip_text = tr("Back to the choice")
-			_tuck_tab.add_theme_font_size_override("font_size", 34)
-			_tuck_tab.custom_minimum_size = Vector2(52, 130)
-			_tuck_tab.set_meta("cue", "")
-			_tuck_tab.pressed.connect(set_tucked.bind(false))
-			root.add_child(_tuck_tab)
-		_tuck_tab.position = Vector2(vs.x - 58.0, vs.y * 0.5 - 65.0)
-		_tuck_tab.visible = on
+		_show_tuck_tab(on, vs)
 		if on:
 			tuck_changed.emit(true)
 			var out := browser.create_tween()
@@ -1584,18 +1597,69 @@ func set_tucked(on: bool) -> void:
 		return
 	if on:
 		_tuck_x = win.position.x
+	_show_tuck_tab(on, vs)
+	var tw := win.create_tween()
+	tw.tween_property(win, "position:x", vs.x + 20.0 if on else _tuck_x, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+## The round button on the right edge that brings a put-away choice window back: a gold
+## disc with a « arrow, two lights chasing round its rim and its glow breathing, so it
+## is not missed.
+const TUCK_TAB := 76.0
+
+
+func _show_tuck_tab(on: bool, vs: Vector2) -> void:
 	if _tuck_tab == null:
-		_tuck_tab = _mk_button("«")
+		_tuck_tab = UiKit.button("«", 40, true)
 		_tuck_tab.tooltip_text = tr("Back to the choice")
-		_tuck_tab.add_theme_font_size_override("font_size", 34)
-		_tuck_tab.custom_minimum_size = Vector2(52, 130)
+		_tuck_tab.custom_minimum_size = Vector2(TUCK_TAB, TUCK_TAB)
+		_tuck_tab.size = _tuck_tab.custom_minimum_size
+		_tuck_tab.pivot_offset = _tuck_tab.size * 0.5
+		# The arrow sits a little high in the title font's line.
+		var st := StyleBoxEmpty.new()
+		st.content_margin_bottom = 6
+		for k: String in ["normal", "hover", "pressed", "hover_pressed"]:
+			_tuck_tab.add_theme_stylebox_override(k, st)
+		UiKit.paint(_tuck_tab.get_meta("bg"), {"radius": TUCK_TAB * 0.5, "chase": 1.0,
+				"glow": Color(1.0, 0.72, 0.25, 0.85), "glow_r": UiKit.PAD})
 		_tuck_tab.set_meta("cue", "")
 		_tuck_tab.pressed.connect(set_tucked.bind(false))
 		root.add_child(_tuck_tab)
-	_tuck_tab.position = Vector2(vs.x - 58.0, vs.y * 0.5 - 65.0)
+	_tuck_tab.position = Vector2(vs.x - TUCK_TAB - 18.0, (vs.y - TUCK_TAB) * 0.5)
 	_tuck_tab.visible = on
-	var tw := win.create_tween()
-	tw.tween_property(win, "position:x", vs.x + 20.0 if on else _tuck_x, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if on:
+		UiKit.pop(_tuck_tab, 0.6, 0.3)
+
+
+## Lay the dark sheet over the table under the card choice window, or lift it.
+func _set_shade(on: bool) -> void:
+	if _pick_shade == null:
+		if not on:
+			return
+		_pick_shade = ColorRect.new()
+		_pick_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_pick_shade.color = Color(0.0, 0.01, 0.03, 0.6)
+		_pick_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_pick_shade.z_index = 1
+		_pick_shade.modulate.a = 0.0
+		_pick_shade.visible = false
+		root.add_child(_pick_shade)
+	# What stays over it is drawn a step higher while it is up.
+	var over: Array = [btn, browser]
+	over.append_array(duelists)
+	for c: Variant in over:
+		if c != null and is_instance_valid(c):
+			(c as Control).z_index = 2 if on else 0
+	if prize_ui == null:
+		_preview_show.z_index = 2 if on else 0
+	if _shade_tw != null and _shade_tw.is_valid():
+		_shade_tw.kill()
+	if on:
+		_pick_shade.visible = true
+	_shade_tw = _pick_shade.create_tween()
+	_shade_tw.tween_property(_pick_shade, "modulate:a", 1.0 if on else 0.0, 0.18 if on else 0.14)
+	if not on:
+		_shade_tw.tween_callback(func() -> void: _pick_shade.visible = false)
 
 
 func _tuck_reset() -> void:
@@ -1920,11 +1984,20 @@ func _show_pick() -> void:
 		_arr_lay()
 		pick_changed.emit()
 		return
+	# With as many cards selected as the choice asks for, the rest look disabled and
+	# can't be picked until one is let go of. (With one card asked for, a click on
+	# another moves the selection there instead.)
+	var full := pick_need > 1 and pick_sel.size() >= pick_need
 	for k: int in _pick_frames:
 		var frame: Panel = _pick_frames[k]
 		var at := pick_sel.find(k)
 		frame.visible = at >= 0
 		(frame.get_child(0) as Label).text = str(at + 1) if at >= 0 and pick_need > 1 else ""
+		var tb := frame.get_parent() as TextureButton
+		var off := full and at < 0
+		tb.disabled = off
+		tb.mouse_default_cursor_shape = Control.CURSOR_ARROW if off else Control.CURSOR_POINTING_HAND
+		tb.create_tween().tween_property(tb, "modulate", Color(0.36, 0.36, 0.4) if off else Color.WHITE, 0.12)
 	pick_changed.emit()
 
 
@@ -1990,6 +2063,10 @@ func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1,
 	var t := _mk_label(head, 24, Color(0.85, 0.93, 1.0))
 	t.text = title
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	# Not counted in the window's width: _fit_head sets it to the room beside its button.
+	t.clip_text = true
+	_browser_head = t
 	if pick:
 		pick_need = need
 		pick_least = need if least < 0 else mini(least, need)
@@ -2012,6 +2089,7 @@ func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1,
 	if pick and order:
 		_arrange_window(vb, cols)
 		_place_browser(left)
+		_set_shade(true)
 		pick_changed.emit()
 		return
 	# A pick from a whole pile (a deck search) shows every card, the ones that cannot be
@@ -2103,6 +2181,7 @@ func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1,
 		show_all.call(true)
 	_place_browser(left, sc)
 	if pick:
+		_set_shade(true)
 		pick_changed.emit()
 
 
@@ -2111,6 +2190,7 @@ func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1,
 ## gives up height from its scrolling grid of cards.
 func _place_browser(left: float, sc: ScrollContainer = null) -> void:
 	const TOP := 76.0
+	_fit_head()
 	var vs := get_viewport().get_visible_rect().size
 	var bottom := btn.position.y - 16.0
 	var sz := browser.get_combined_minimum_size()
@@ -2118,6 +2198,27 @@ func _place_browser(left: float, sc: ScrollContainer = null) -> void:
 		sc.custom_minimum_size.y = maxf(sc.custom_minimum_size.y - (sz.y - (bottom - TOP)), 240.0)
 		sz = browser.get_combined_minimum_size()
 	browser.position = Vector2(left, maxf(TOP, minf((vs.y - sz.y) * 0.5 - 30.0, bottom - sz.y)))
+
+
+## A card window's title in the room its cards leave beside the button: a long one
+## (French, Indonesian) is set smaller, and only if it still does not fit goes on to a
+## second line, so it neither widens the window nor pushes the button out of it.
+func _fit_head() -> void:
+	var t := _browser_head
+	if t == null or not is_instance_valid(t):
+		return
+	var head := t.get_parent() as HBoxContainer
+	# The window is as wide as its cards; the title gets what the button leaves.
+	var room := (head.get_parent() as Control).get_combined_minimum_size().x - head.get_combined_minimum_size().x
+	var font := t.get_theme_font("font")
+	var fs := 24
+	while fs > 18 and font.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room - 4.0:
+		fs -= 1
+	t.add_theme_font_size_override("font_size", fs)
+	t.clip_text = false
+	if font.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room - 4.0:
+		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.custom_minimum_size.x = room
 
 
 ## The arranging window's two rows: the cards to arrange, and under them a numbered slot
@@ -2343,6 +2444,7 @@ func hide_cards() -> void:
 		if browser_pick:
 			_tuck_reset()
 			_arr_end()
+			_set_shade(false)
 		browser.queue_free()
 		browser = null
 		browser_items = []

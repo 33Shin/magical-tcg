@@ -256,6 +256,32 @@ static func label(parent: Node, text: String, fsize: int, col: Color, title := t
 	return l
 
 
+## The box one line of `text` actually inks at `fsize`, accents and marks above and below
+## included, relative to its baseline's left end (y negative above the baseline). The
+## font's line box (ascent + descent) is taller than most words and shorter than some:
+## Vietnamese and Thai stack marks past it.
+static func ink_rect(font: Font, text: String, fsize: int) -> Rect2:
+	var ts := TextServerManager.get_primary_interface()
+	var line := TextLine.new()
+	line.add_string(text, font, fsize)
+	var x := 0.0
+	var box := Rect2()
+	var any := false
+	for gl: Dictionary in ts.shaped_text_get_glyphs(line.get_rid()):
+		var rid: RID = gl.get("font_rid", RID())
+		var idx: int = gl.get("index", 0)
+		if rid.is_valid() and idx != 0:
+			var sz := Vector2i(int(gl.get("font_size", fsize)), 0)
+			var off: Vector2 = ts.font_get_glyph_offset(rid, sz, idx)
+			var gs: Vector2 = ts.font_get_glyph_size(rid, sz, idx)
+			if gs.x > 0.0 and gs.y > 0.0:
+				var r := Rect2(Vector2(x, 0) + gl.get("offset", Vector2.ZERO) + off, gs)
+				box = r if not any else box.merge(r)
+				any = true
+		x += float(gl.get("advance", 0.0)) * int(gl.get("repeat", 1))
+	return box if any else Rect2(0, -fsize * 0.7, x, fsize * 0.7)
+
+
 ## Make a one-line label's text smaller, down to `least`, until it is no wider than `width`.
 static func fit(l: Label, fsize: int, least: int, width: float) -> void:
 	var font := l.get_theme_font("font")
