@@ -678,7 +678,10 @@ func process(dt: float) -> void:
 			# Over the table an Energy card is drawn through a vortex into an orb of
 			# its element, small enough to see exactly which creature it is held over;
 			# a card bound to a creature, or Ascending one, into a bigger seal of its art.
-			if g.drag.data.type == "energy" or DB.seals(g.drag.data):
+			# Only when there is more than one creature it could go to: a card with one
+			# place to go (Ruby Spur, always on the Vanguard) stays a card.
+			if (g.drag.data.type == "energy" or DB.seals(g.drag.data)) \
+					and (g.drag.is_orb() or g.rules.targets_for(0, g.drag).size() > 1):
 				g.drag.set_orb(ready)
 				Sfx.play("orb_form" if ready else "orb_unform")
 				if ready:
@@ -763,6 +766,101 @@ func _bare() -> void:
 			n.visible = false
 
 
+## --ui=crowd: three Reserve creatures a side with 4 Crystals of one kind (a fan, or
+## icons if it would overlap), 5 of 2 kinds and 9 of all 7 kinds (smaller icons), the
+## last also with five bound Tactics (icons on its left), and 6 Crystals on the Vanguard
+## (the opponent's middle one also has a Ruby Spur, which the 4 would overlap); an Ascension from the hand onto a Reserve creature (frames as it rears up over
+## the hand); then a choice of two cards from the hand with two picked (the rest greyed,
+## the table under a dark sheet), and the window put away (the round tab).
+func _crowd_demo() -> void:
+	g.auto = false
+	var kinds := ["cor-222", "cor-223", "cor-224", "cor-225", "cor-226", "cor-227", "cor-228"]
+	var unit: Dictionary = {}
+	for d: Dictionary in DB.CARDS:
+		if d.type == "unit" and int(d.get("stage", 0)) == 0:
+			unit = d
+			break
+	for p in 2:
+		var pl: Dictionary = g.P[p]
+		while pl.bench.size() < 3:
+			var u := g.rules.make_card(unit, p)
+			u.zone = "bench"
+			pl.bench.append(u)
+		for k in 3:
+			var host: Card = pl.bench[k]
+			var want: int = [4, 5, 9][k]
+			while host.attached.size() < want:
+				var e := g.rules.make_card(DB.card(kinds[host.attached.size() % ([1, 2, 7][k])]), p)
+				e.zone = "attached"
+				e.host = host
+				host.attached.append(e)
+			# The opponent's middle one also wears a Ruby Spur, which the 4 Crystals
+			# beside it would overlap.
+			for t: String in (["cor-205", "cor-205", "cor-206", "cor-205", "cor-206"] if k == 2 else (["cor-205"] if k == 1 and p == 1 else [])):
+				var b := g.rules.make_card(DB.card(t), p)
+				b.zone = "attached"
+				b.host = host
+				host.charms.append(b)
+		var top: Card = pl.active
+		while top.attached.size() < 6:
+			var e := g.rules.make_card(DB.card(kinds[top.attached.size() % 3]), p)
+			e.zone = "attached"
+			e.host = top
+			top.attached.append(e)
+		g.table.layout_field(p, 0.0)
+	await g.get_tree().create_timer(1.2, true, false, true).timeout
+	_save_shot("%s/ui_crowd_0.png" % g.shot_dir)
+	await _crowd_ascend()
+	await g.get_tree().create_timer(1.0, true, false, true).timeout
+	var items: Array = g.P[0].hand.map(func(c: Card) -> Dictionary: return g.table.tile(c))
+	g.choices.choose_cards("Choose 2 cards from your hand", items, 2, -1, false, true)
+	await g.get_tree().create_timer(1.2, true, false, true).timeout
+	g.hud._toggle_pick(0)
+	g.hud._toggle_pick(1)
+	await g.get_tree().create_timer(0.4, true, false, true).timeout
+	_save_shot("%s/ui_crowd_1.png" % g.shot_dir)
+	g.hud.set_tucked(true)
+	await g.get_tree().create_timer(0.8, true, false, true).timeout
+	_save_shot("%s/ui_crowd_2.png" % g.shot_dir)
+
+
+func _crowd_ascend() -> void:
+	var pl: Dictionary = g.P[0]
+	for d: Dictionary in DB.CARDS:
+		if d.type != "unit" or int(d.get("stage", 0)) != 1:
+			continue
+		var from := DB.evolves_species(d)
+		var base: Dictionary = {}
+		for b: Dictionary in DB.CARDS:
+			if b.type == "unit" and int(b.get("stage", 0)) == 0 and DB.species_of(b) == from:
+				base = b
+				break
+		if base.is_empty():
+			continue
+		var u := g.rules.make_card(base, 0)
+		u.zone = "bench"
+		u.fresh = false
+		pl.bench.insert(0, u)
+		# with Crystals enough to show as icons, which stay off while it ascends
+		for k in 5:
+			var e := g.rules.make_card(DB.card("cor-223"), 0)
+			e.zone = "attached"
+			e.host = u
+			u.attached.append(e)
+		var c := g.rules.make_card(d, 0)
+		c.zone = "hand"
+		pl.hand.append(c)
+		g.table.layout_field(0, 0.0)
+		g.table.layout_hand(0, 0.0)
+		await g.get_tree().create_timer(0.6, true, false, true).timeout
+		pl.turns = 3
+		g.moves.play_card(0, c, u)
+		for i in 14:
+			await g.get_tree().create_timer(0.06, true, false, true).timeout
+			_save_shot("%s/ui_crowd_up_%02d.png" % [g.shot_dir, i])
+		return
+
+
 ## --ui=wound: Grandmaster of the Silent Choir joins your Reserve, your Vanguard and it
 ## take some damage, and Pass the Wound is used by hand: frames with the counters big,
 ## one lifted off the Vanguard and carried over the Grandmaster, dropped on it, and the
@@ -784,7 +882,7 @@ func _wound_demo() -> void:
 	await g.get_tree().create_timer(1.2, true, false, true).timeout
 	var save := func(k: String) -> void:
 		await RenderingServer.frame_post_draw
-		g.get_viewport().get_texture().get_image().save_png("%s/ui_wound_%s.png" % [g.shot_dir, k])
+		_save_shot("%s/ui_wound_%s.png" % [g.shot_dir, k])
 	await save.call("0_big")
 	var a := g.cam.unproject_position(act.dmg_disc.global_position)
 	var b := g.cam.unproject_position(gm.position)
@@ -810,6 +908,12 @@ func _wound_demo() -> void:
 
 
 ## --ui: open a real window over the game in progress and save it full size (for UI design).
+## Save the screen to `path`, after checking its text fits (--ui-audit: the window is up now).
+func _save_shot(path: String) -> void:
+	UiAudit.audit_now()
+	g.get_viewport().get_texture().get_image().save_png(path)
+
+
 func _ui_shot() -> void:
 	if g.ui_demo == "discard":
 		# the opponent throws away three cards: frames through their flight to the Ash pile
@@ -817,7 +921,7 @@ func _ui_shot() -> void:
 		g.moves.discard_from_hand(1, cards)
 		for i in 12:
 			await g.get_tree().create_timer(0.15, true, false, true).timeout
-			g.get_viewport().get_texture().get_image().save_png("%s/ui_discard_%02d.png" % [g.shot_dir, i])
+			_save_shot("%s/ui_discard_%02d.png" % [g.shot_dir, i])
 		g.get_tree().quit()
 		return
 	if g.ui_demo == "stack":
@@ -837,7 +941,7 @@ func _ui_shot() -> void:
 			g.hud._preview_show.modulate.a = 1.0
 			g.hud._process(0.0)
 			await RenderingServer.frame_post_draw
-			g.get_viewport().get_texture().get_image().save_png("%s/ui_stack_%d.png" % [g.shot_dir, i])
+			_save_shot("%s/ui_stack_%d.png" % [g.shot_dir, i])
 			await g.get_tree().create_timer(0.5, true, false, true).timeout
 		g.get_tree().quit()
 		return
@@ -853,10 +957,10 @@ func _ui_shot() -> void:
 				deck.remove_at(i)
 		g.moves.search_deck(0, "basic")
 		await g.get_tree().create_timer(0.8, true, false, true).timeout
-		g.get_viewport().get_texture().get_image().save_png("%s/ui_nofind_0.png" % g.shot_dir)
+		_save_shot("%s/ui_nofind_0.png" % g.shot_dir)
 		g.hud.main_pressed.emit()
 		await g.get_tree().create_timer(1.5, true, false, true).timeout
-		g.get_viewport().get_texture().get_image().save_png("%s/ui_nofind_1.png" % g.shot_dir)
+		_save_shot("%s/ui_nofind_1.png" % g.shot_dir)
 		g.get_tree().quit()
 		return
 	if g.ui_demo == "ko":
@@ -879,7 +983,7 @@ func _ui_shot() -> void:
 				landed = ms
 			if opened < 0 and g.phase == "prize":
 				opened = ms
-			g.get_viewport().get_texture().get_image().save_png("%s/ui_ko_%02d.png" % [g.shot_dir, i])
+			_save_shot("%s/ui_ko_%02d.png" % [g.shot_dir, i])
 		print("ko: on the Ashes by %d ms, Sigil window by %d ms" % [landed, opened])
 		g.get_tree().quit()
 		return
@@ -949,7 +1053,7 @@ func _ui_shot() -> void:
 			g.mouse_pos = g.cam.unproject_position((g.P[0].hand[want / 2] as Card).global_position) + Vector2(0, 30)
 			_update_hover()
 			await g.get_tree().create_timer(0.6, true, false, true).timeout
-			g.get_viewport().get_texture().get_image().save_png("%s/ui_hand_%02d.png" % [g.shot_dir, want])
+			_save_shot("%s/ui_hand_%02d.png" % [g.shot_dir, want])
 		g.get_tree().quit()
 		return
 	if g.ui_demo == "menu":
@@ -960,15 +1064,15 @@ func _ui_shot() -> void:
 		g.auto = false
 		g.hud.toggle_settings()
 		await g.get_tree().create_timer(0.8, true, false, true).timeout
-		g.get_viewport().get_texture().get_image().save_png("%s/ui_menu_0.png" % g.shot_dir)
+		_save_shot("%s/ui_menu_0.png" % g.shot_dir)
 		g.hud._armed = "surrender"
 		g.hud._refresh_settings()
 		await g.get_tree().create_timer(0.4, true, false, true).timeout
-		g.get_viewport().get_texture().get_image().save_png("%s/ui_menu_1.png" % g.shot_dir)
+		_save_shot("%s/ui_menu_1.png" % g.shot_dir)
 		g.hud._armed = ""
 		g.hud._open_settings_page()
 		await g.get_tree().create_timer(1.2, true, false, true).timeout
-		g.get_viewport().get_texture().get_image().save_png("%s/ui_menu_2.png" % g.shot_dir)
+		_save_shot("%s/ui_menu_2.png" % g.shot_dir)
 		g.get_tree().quit()
 		return
 	if g.ui_demo == "win" or g.ui_demo == "lose":
@@ -980,7 +1084,7 @@ func _ui_shot() -> void:
 		g.end_game(0 if g.ui_demo == "win" else 1, tr("The opponent broke their last Sigil.") if g.ui_demo == "win" else tr("You broke your last Sigil."))
 		for i in 4:
 			await g.get_tree().create_timer(0.3 if i == 0 else 1.1, true, false, true).timeout
-			g.get_viewport().get_texture().get_image().save_png("%s/ui_%s_%d.png" % [g.shot_dir, g.ui_demo, i])
+			_save_shot("%s/ui_%s_%d.png" % [g.shot_dir, g.ui_demo, i])
 		g.get_tree().quit()
 		return
 	if g.ui_demo == "conds":
@@ -1002,7 +1106,7 @@ func _ui_shot() -> void:
 		for c: Card in [foe, mine]:
 			g.mouse_pos = _screen_rect(c).get_center()
 			await g.get_tree().create_timer(0.6, true, false, true).timeout
-			g.get_viewport().get_texture().get_image().save_png("%s/ui_conds_%d.png" % [g.shot_dir, i])
+			_save_shot("%s/ui_conds_%d.png" % [g.shot_dir, i])
 			print("conds frame %d tall, preview %d" % [g.hud.cond_fit.x, g.hud.cond_fit.y])
 			i += 1
 		g.mouse_pos = Vector2(-100, -100)
@@ -1011,7 +1115,7 @@ func _ui_shot() -> void:
 		g.phase = "choose"
 		g.hud.show_preview(foe.face_tex, foe.max_hp, foe.max_hp - foe.hp, g.status.status_text(foe), g.hud.preview_box(), foe.foil_key(), g.status.explain(foe))
 		await g.get_tree().create_timer(0.6, true, false, true).timeout
-		g.get_viewport().get_texture().get_image().save_png("%s/ui_conds_2.png" % g.shot_dir)
+		_save_shot("%s/ui_conds_2.png" % g.shot_dir)
 		g.get_tree().quit()
 		return
 	if g.ui_demo == "masq" or g.ui_demo == "masq0":
@@ -1028,7 +1132,7 @@ func _ui_shot() -> void:
 			g.table.layout_hand(1, 0.0)
 		Effects.of("attack", "foe_unit_shuffle").after(g, {"p": 0}, {})
 		await g.get_tree().create_timer(0.8, true, false, true).timeout
-		g.get_viewport().get_texture().get_image().save_png("%s/ui_%s.png" % [g.shot_dir, g.ui_demo])
+		_save_shot("%s/ui_%s.png" % [g.shot_dir, g.ui_demo])
 		g.get_tree().quit()
 		return
 	if g.ui_demo == "find1":
@@ -1046,7 +1150,7 @@ func _ui_shot() -> void:
 				kept = true
 		g.moves.search_deck(0, "basic")
 		await g.get_tree().create_timer(0.8, true, false, true).timeout
-		g.get_viewport().get_texture().get_image().save_png("%s/ui_find1.png" % g.shot_dir)
+		_save_shot("%s/ui_find1.png" % g.shot_dir)
 		g.get_tree().quit()
 		return
 	if g.ui_demo == "arrange":
@@ -1061,7 +1165,7 @@ func _ui_shot() -> void:
 		await g.get_tree().create_timer(1.0, true, false, true).timeout
 		var shot := func(name: String) -> void:
 			await RenderingServer.frame_post_draw
-			g.get_viewport().get_texture().get_image().save_png("%s/ui_arrange_%s.png" % [g.shot_dir, name])
+			_save_shot("%s/ui_arrange_%s.png" % [g.shot_dir, name])
 		var before: Array = g.P[0].deck.slice(-5)
 		before.reverse()
 		print("arrange: deck top was ", before.map(func(d: Dictionary) -> String: return d.name))
@@ -1133,7 +1237,7 @@ func _ui_shot() -> void:
 		await g.hud.coin_toss(res, g.coin_tex[0], g.coin_tex[1], info, tags)
 		await g.get_tree().create_timer(0.75).timeout
 		await RenderingServer.frame_post_draw
-		g.get_viewport().get_texture().get_image().save_png("%s/ui_%s.png" % [g.shot_dir, g.ui_demo])
+		_save_shot("%s/ui_%s.png" % [g.shot_dir, g.ui_demo])
 		g.get_tree().quit()
 		return
 	if g.ui_demo == "bind2":
@@ -1145,7 +1249,7 @@ func _ui_shot() -> void:
 			c.snap(g.P[1].active.position + Vector3(0, 1.5, -1.0), g.cam_q, DRAG_S)
 			await g.moves.play_card(1, c, g.P[1].active)
 		await g.get_tree().create_timer(0.4, true, false, true).timeout
-		g.get_viewport().get_texture().get_image().save_png("%s/ui_bind2.png" % g.shot_dir)
+		_save_shot("%s/ui_bind2.png" % g.shot_dir)
 		g.get_tree().quit()
 		return
 	if g.ui_demo == "bind":
@@ -1159,7 +1263,7 @@ func _ui_shot() -> void:
 		await g.get_tree().create_timer(0.3, true, false, true).timeout
 		g.moves.play_card(0, c, g.P[0].active)
 		for i in 14:
-			g.get_viewport().get_texture().get_image().save_png("%s/ui_bind_%02d.png" % [g.shot_dir, i])
+			_save_shot("%s/ui_bind_%02d.png" % [g.shot_dir, i])
 			await g.get_tree().create_timer(0.1, true, false, true).timeout
 		g.get_tree().quit()
 		return
@@ -1178,7 +1282,11 @@ func _ui_shot() -> void:
 			c.set_orb(true)
 		for i in 6:
 			await g.get_tree().create_timer(0.08 if i < 4 else 0.6, true, false, true).timeout
-			g.get_viewport().get_texture().get_image().save_png("%s/ui_seal_%02d.png" % [g.shot_dir, i])
+			_save_shot("%s/ui_seal_%02d.png" % [g.shot_dir, i])
+		g.get_tree().quit()
+		return
+	if g.ui_demo == "crowd":
+		await _crowd_demo()
 		g.get_tree().quit()
 		return
 	if g.ui_demo == "wound":
@@ -1212,15 +1320,15 @@ func _ui_shot() -> void:
 			await g.get_tree().process_frame
 		g.combat.look_at_sigil(1, tr("One of the opponent's Sigils"), tr("Look at which Sigil?"))
 		await g.get_tree().create_timer(1.3, true, false, true).timeout
-		g.get_viewport().get_texture().get_image().save_png("%s/ui_look_pick.png" % g.shot_dir)
+		_save_shot("%s/ui_look_pick.png" % g.shot_dir)
 		g.combat.toggle_prize(g.P[1].prizes[at])
 		g.prize_confirmed.emit()
 		await g.get_tree().create_timer(0.9, true, false, true).timeout
-		g.get_viewport().get_texture().get_image().save_png("%s/ui_look_flip.png" % g.shot_dir)
+		_save_shot("%s/ui_look_flip.png" % g.shot_dir)
 		# with the mouse on it, for its preview
 		g.mouse_pos = g.cam.unproject_position(g.P[1].prizes[at].position)
 		await g.get_tree().create_timer(0.7, true, false, true).timeout
-		g.get_viewport().get_texture().get_image().save_png("%s/ui_look_hover.png" % g.shot_dir)
+		_save_shot("%s/ui_look_hover.png" % g.shot_dir)
 		# and after a click outside the window, which closes it
 		g.mouse_pos = Vector2(12, g.get_viewport().get_visible_rect().size.y - 12)
 		_press()
@@ -1230,7 +1338,7 @@ func _ui_shot() -> void:
 		if g.combat.prize_shown != null:
 			g.prize_confirmed.emit()
 		await g.get_tree().create_timer(1.5, true, false, true).timeout
-		g.get_viewport().get_texture().get_image().save_png("%s/ui_look_closed.png" % g.shot_dir)
+		_save_shot("%s/ui_look_closed.png" % g.shot_dir)
 	elif g.ui_demo == "log":
 		g.hud.toggle_log()
 	elif g.ui_demo == "piles":
@@ -1242,14 +1350,14 @@ func _ui_shot() -> void:
 				g.mouse_pos = g.cam.unproject_position(spots[i] + Vector3(0, 0.05, 0))
 				await g.get_tree().process_frame
 			await RenderingServer.frame_post_draw
-			g.get_viewport().get_texture().get_image().save_png("%s/ui_piles_%d.png" % [g.shot_dir, i])
+			_save_shot("%s/ui_piles_%d.png" % [g.shot_dir, i])
 		# and with the log open over the player's deck: the deck under it says nothing.
 		g.hud.toggle_log()
 		for f in 6:
 			g.mouse_pos = g.cam.unproject_position(spots[0] + Vector3(0, 0.05, 0))
 			await g.get_tree().process_frame
 		await RenderingServer.frame_post_draw
-		g.get_viewport().get_texture().get_image().save_png("%s/ui_piles_log.png" % g.shot_dir)
+		_save_shot("%s/ui_piles_log.png" % g.shot_dir)
 		print("piles: over the log %s, tip shown %s" % [g.hud.over_ui(g.mouse_pos), g.hud._tip != null and g.hud._tip.visible])
 		g.get_tree().quit()
 		return
@@ -1265,14 +1373,14 @@ func _ui_shot() -> void:
 		var items: Array = g.P[0].hand.map(func(c: Card) -> Dictionary: return g.table.tile(c))
 		g.choices.choose_cards(tr("Choose a card from your hand"), items, 1, -1, false, true)
 		await g.get_tree().create_timer(0.2, true, false, true).timeout
-		g.get_viewport().get_texture().get_image().save_png("%s/ui_%s_fly.png" % [g.shot_dir, g.ui_demo])
+		_save_shot("%s/ui_%s_fly.png" % [g.shot_dir, g.ui_demo])
 	await g.get_tree().create_timer(0.7, true, false, true).timeout
-	g.get_viewport().get_texture().get_image().save_png("%s/ui_%s.png" % [g.shot_dir, g.ui_demo])
+	_save_shot("%s/ui_%s.png" % [g.shot_dir, g.ui_demo])
 	if g.ui_demo == "table":
 		# and again 8 s later, to see what moves (leaf light and shadow, water)
 		await g.get_tree().create_timer(8.0, true, false, true).timeout
 		_bare()  # (cards dealt since)
 		await g.get_tree().process_frame
 		await g.get_tree().process_frame
-		g.get_viewport().get_texture().get_image().save_png("%s/ui_table_8s.png" % g.shot_dir)
+		_save_shot("%s/ui_table_8s.png" % g.shot_dir)
 	g.get_tree().quit()

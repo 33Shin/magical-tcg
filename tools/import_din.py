@@ -32,7 +32,7 @@ CURLY = {"The Lantern Master's Way", "False Archivist's Revenge", "The Sexton's 
 # Tactics that count as the turn's one Divine Tactic.
 DIVINE = {192, 193, 196, 197, 200, 203, 204, 205, 207}
 
-# Corrections of the source notation (TODO_darkness_invasion.md section 1).
+# Corrections of the source notation (the reading check of 2026-12-13; its to-do list is in git history).
 FIX = {
     "001|Cast a Coal": {"extra_cost": {"energy": 1, "elem": "ember"}, "fx": []},
     "006|Festival Sparks": [{"op": "discard_self", "n": 1, "flip": "tails"}],

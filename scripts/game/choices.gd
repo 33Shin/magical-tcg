@@ -242,6 +242,14 @@ const LEND_FLY := 0.34
 var _fly: FlyLayer
 
 
+## The layer that draws cards over the hand and the HUD (made the first time it is asked for).
+func fly_layer() -> FlyLayer:
+	if _fly == null:
+		_fly = FlyLayer.new(g)
+		g.add_child(_fly)
+	return _fly
+
+
 ## Fly `cards` from the hand up into the choice window's places for them; the window
 ## shows itself around them as they arrive.
 func _lend_hand(cards: Array) -> void:
@@ -268,9 +276,7 @@ func _fly_up(cards: Array, refly: bool) -> bool:
 		return false
 	var rects := g.hud.pick_slots()
 	Sfx.play("cards_reveal")
-	if _fly == null:
-		_fly = FlyLayer.new(g)
-		g.add_child(_fly)
+	fly_layer()
 	var lands: Array[float] = []
 	for i in cards.size():
 		var c: Card = cards[i]

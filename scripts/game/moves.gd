@@ -268,7 +268,14 @@ func evolve(p: int, c: Card, t: Card) -> void:
 	g.fx.burst(t.position + Vector3(0, 0.15, 0), col.lerp(Color.WHITE, 0.4), 34, 2.6, false, 0.9, 0.18, Vector3(0, 4.5, 0))
 	g.fx.light(t.position, col, 5.0, 0.7)
 	g.table.layout_field(p, 0.3, c)
+	# The player's own creatures lie behind their hand: the card rearing up from one
+	# (most of all from the Reserve) is drawn over the hand, not hidden behind it.
+	var over := p == 0 and not c.hidden
+	if over:
+		g.choices.fly_layer().lift(c)
 	await slam(c, big)
+	if over:
+		g.choices.fly_layer().drop(c)
 	c.hp = c.max_hp - taken
 	c.refresh_stats()
 	c.flash(col.lerp(Color.WHITE, 0.5), 0.5)
@@ -620,6 +627,8 @@ func reset_unit(c: Card) -> void:
 	c.last_fx = []
 	c.locked = []
 	c.tool = null
+	c.set_bound_icons(1, [])
+	c.set_bound_icons(-1, [])
 	c.fresh = false
 	c.armed = false
 	c.ability_used = false

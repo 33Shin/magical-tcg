@@ -55,12 +55,12 @@ test run, `-- --lang=<code>` shows another language without saving it.
 
 ## Card text
 
-A card's rules text (attacks, abilities, Tactics, Crystals) is built from about 190
+A card's rules text (attacks, abilities, Tactics, Crystals) is built from about 470
 English sentence patterns, `tools/l10n/templates.py`: every text on a card is a run of
 them, one after another. Each language translates every pattern once, in
 `tools/l10n/<code>.json` (`"templates"`), and every flavour line (`"flavour"`);
-`tools/l10n/en.json` is the English to copy from. Placeholders: `{c}` a card, attack or
-ability name (kept in English), `{n}` a number, `{e}` an element and `{s}` an
+`tools/l10n/en.json` is the English to copy from. Placeholders: `{c}` (`{c2}`..`{c6}`)
+a card, attack or ability name (kept in English), `{n}` a number, `{e}` an element and `{s}` an
 Affliction (both put in with the interface's own word for them, so the cards and the
 menus agree).
 

@@ -54,6 +54,9 @@ extends Node3D
 ##                                               hand first (masq0: a hand with no creature),
 ##                                               --ui=piles: the mouse over each deck and Ashes
 ##                                               pile in turn, a frame of each),
+##                                               --ui=crowd: Reserve creatures crowded with
+##                                               Crystals and bound Tactics, an Ascension over
+##                                               the hand, a two-card choice (frames of each),
 ##                                               save it full size as ui_<name>.png and quit
 ##                             --faces=<dir>     save every card face as a PNG
 ##                             --card-check=<f>  play every card whose id starts with f (or the
@@ -75,6 +78,11 @@ extends Node3D
 ##                                               shield and marks: shield,veil,armour,
 ##                                               power,weaken,blind,disarm,seal,spent,
 ##                                               root,bond,attune
+##                             --ui-audit=<file> report interface text that does not fit its box,
+##                                               frame or the window (see ui_audit.gd);
+##                                               --ui-audit-tag=<name> names the run
+##                             --bg              keep the window from taking the focus (test,
+##                                               shot and bot runs do this without it)
 ##                             --lang=<code>     show the interface in this language for this run
 ##                                               (en, ja, fr, de, it, es), not saved
 ##                             --ground=<id>     the battleground: an id from data/grounds, e.g. hall, forge05 (default: random)
@@ -253,8 +261,10 @@ var shot_dir := ""
 var ui_demo := ""
 ## The window size for shots (--shot-size=WxH), to see the game on other screen shapes.
 var shot_size := Vector2i(1600, 900)
-## The monitor the shot window opens on (--shot-screen=N, from 0).
-var shot_screen := 0
+## The monitor the shot window opens on (--shot-screen=N, from 0); by default the one
+## the window was started on (Godot's own `--screen N`), so test runs started on a
+## second screen stay there.
+var shot_screen := -1
 var shot_dt := 0.5
 ## Save shots at the window's own size (--shot-full), not shrunk to 630 tall.
 var shot_full := false
@@ -295,6 +305,12 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	# The window opens without taking focus (display/window/size/no_focus), so test and
+	# screenshot runs stay behind whatever you are using. A game you start yourself
+	# takes the focus here.
+	if not Settings.background_run():
+		get_window().set_flag(Window.FLAG_NO_FOCUS, false)
+		DisplayServer.window_move_to_foreground()
 	randomize()
 	rng.randomize()
 	# The menus start with the plain pointer (a duel left another one up).
@@ -348,6 +364,12 @@ func _ready() -> void:
 			show_status = Array(a.substr(9).split(",", false))
 		elif a.begins_with("--lang="):
 			I18n.set_lang(a.substr(7))
+		elif a.begins_with("--ui-audit="):
+			var at := ""
+			for t: String in OS.get_cmdline_user_args():
+				if t.begins_with("--ui-audit-tag="):
+					at = t.substr(15)
+			UiAudit.start(get_tree(), a.substr(11), at)
 		elif a.begins_with("--ground="):
 			ground_want = a.substr(9)
 		elif a.begins_with("--set="):
@@ -390,6 +412,7 @@ func _ready() -> void:
 	if shot_dir != "" and snap_at >= 0.0:
 		get_tree().create_timer(snap_at, true, false, true).timeout.connect(func() -> void:
 			await RenderingServer.frame_post_draw
+			UiAudit.audit_now()
 			get_viewport().get_texture().get_image().save_png(shot_dir + "/snap.png")
 			get_tree().quit())
 	if shot_dir != "":
@@ -397,7 +420,8 @@ func _ready() -> void:
 		# in a window of their own, whatever the screen (a portrait one would stretch them) and the settings.
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 		DisplayServer.window_set_size(shot_size)
-		var scr := clampi(shot_screen, 0, DisplayServer.get_screen_count() - 1)
+		var scr := DisplayServer.window_get_current_screen() if shot_screen < 0 else shot_screen
+		scr = clampi(scr, 0, DisplayServer.get_screen_count() - 1)
 		DisplayServer.window_set_position(DisplayServer.screen_get_position(scr))
 	ground_id = ground_want
 	# The loading screen covers the table until the first screen is up (not in the AI

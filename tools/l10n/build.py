@@ -24,9 +24,9 @@ sys.path.insert(0, HERE)
 from templates import T  # noqa: E402
 
 LANGS = ["ja", "fr", "de", "it", "es", "es_419", "pt_BR", "ko", "zh_CN", "zh_TW", "th", "id", "vi"]
-ELEMENTS = ["Ember", "Tide", "Grove", "Storm", "Void", "Stone"]
+ELEMENTS = ["Ember", "Tide", "Grove", "Storm", "Void", "Stone", "Native"]
 STATUSES = ["Asleep", "Burned", "Confused", "Paralyzed", "Poisoned"]
-PH = re.compile(r"\{(c2?|n[23]?|e2?|s2?)\}")
+PH = re.compile(r"\{(c[2-6]?|n[23]?|e2?|s2?)\}")
 
 
 def load(path):
@@ -36,10 +36,13 @@ def load(path):
 
 def cards():
     out = []
+    # One folder per expansion (data/cards/core, data/cards/din, ...).
     folder = os.path.join(ROOT, "data", "cards")
-    for name in sorted(os.listdir(folder)):
-        if name.endswith(".json"):
-            out += load(os.path.join(folder, name))
+    for top, dirs, files in os.walk(folder):
+        dirs.sort()
+        for name in sorted(files):
+            if name.endswith(".json"):
+                out += load(os.path.join(top, name))
     return out
 
 

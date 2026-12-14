@@ -752,7 +752,9 @@ static func _measure(text: String, font: Font, w: float, fs: int) -> float:
 	else:
 		para.add_string(text, font, fs)
 	var lines := maxi(para.get_line_count(), 1)
-	return ceilf(lines * font.get_height(fs) + (lines - 1) * 3.0 + 2.0)
+	# A line holding a word from a taller fallback font (Thai terms in bold) is taller
+	# than the plain font's line: the paragraph's own height counts it.
+	return ceilf(maxf(lines * font.get_height(fs), para.get_size().y) + (lines - 1) * 3.0 + 2.0)
 
 
 ## Thai writes no spaces between words, and Godot's guess at where its words end splits

@@ -137,11 +137,27 @@ static func start() -> void:
 	tree.root.add_child.call_deferred(_runtime)
 	_buses()
 	I18n.start()
-	# The window is left as it opened unless the player has chosen otherwise.
-	if int(get_v("display/mode")) != 0 or _file().has_section_key("display", "resolution"):
+	# The window is left as it opened unless the player has chosen otherwise; a run
+	# started by a script keeps it where it opened (on the screen `--screen` chose).
+	if background_run():
+		pass
+	elif int(get_v("display/mode")) != 0 or _file().has_section_key("display", "resolution"):
 		apply("display/mode")
 	for key: String in ["display/vsync", "display/max_fps", "display/show_fps", "graphics/msaa", "graphics/render_scale", "audio/master"]:
 		apply(key)
+
+
+## True for a run started by a script (--bg, or a test, screenshot or bot run): its
+## window must not take the focus from the app you are using, nor take on the saved
+## window mode (fullscreen on your main screen).
+static func background_run() -> bool:
+	for a in OS.get_cmdline_user_args():
+		if a == "--bg" or a == "--test" or a == "--auto" or a.begins_with("--net-bot") \
+				or a.begins_with("--shots=") or a.begins_with("--snap=") \
+				or a.begins_with("--ui-audit=") or a.begins_with("--faces=") \
+				or a.begins_with("--card-check"):
+			return true
+	return false
 
 
 static func apply(key: String) -> void:
