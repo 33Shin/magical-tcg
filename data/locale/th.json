@@ -469,6 +469,7 @@
  "Draw how many cards?": "จะจับการ์ดกี่ใบ",
  "Your deck  ·  choose a card to ascend %s into": "กองการ์ดของคุณ  ·  เลือกการ์ดที่%s จะยกระดับเป็น",
  "No card in your deck fits. Look through it, then press Done.": "กองการ์ดของคุณไม่มีการ์ดที่ตรงเงื่อนไข ดูให้ครบแล้วกด เสร็จสิ้น",
+ "None of these cards fits. Look through them, then press Done.": "ไม่มีการ์ดใบไหนในนี้ที่ตรงเงื่อนไข ดูให้ครบแล้วกด เสร็จสิ้น",
  "%s takes double damage until the end of the next turn": "%s ได้รับความเสียหายสองเท่าจนจบตาถัดไป",
  "Exposed": "เปิดช่อง",
  "P%d's %s comes out of the deck": "P%d: %s ออกมาจากกองการ์ด",

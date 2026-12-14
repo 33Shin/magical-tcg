@@ -469,6 +469,7 @@
  "Draw how many cards?": "¿Cuántas cartas robas?",
  "Your deck  ·  choose a card to ascend %s into": "Tu mazo  ·  elige la carta en la que asciende %s",
  "No card in your deck fits. Look through it, then press Done.": "Ninguna carta de tu mazo sirve. Revísalo y luego presiona Listo.",
+ "None of these cards fits. Look through them, then press Done.": "Ninguna de estas cartas sirve. Revísalas y luego presiona Listo.",
  "%s takes double damage until the end of the next turn": "%s recibe el doble de daño hasta el final del próximo turno",
  "Exposed": "Expuesta",
  "P%d's %s comes out of the deck": "P%d: %s sale del mazo",

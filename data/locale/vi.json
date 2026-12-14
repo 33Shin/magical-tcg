@@ -469,6 +469,7 @@
  "Draw how many cards?": "Rút bao nhiêu lá?",
  "Your deck  ·  choose a card to ascend %s into": "Bộ bài của bạn  ·  chọn lá để %s thăng cấp thành",
  "No card in your deck fits. Look through it, then press Done.": "Trong bộ bài không có lá nào phù hợp. Hãy xem qua rồi bấm Xong.",
+ "None of these cards fits. Look through them, then press Done.": "Không có lá nào trong số này phù hợp. Hãy xem qua rồi bấm Xong.",
  "%s takes double damage until the end of the next turn": "%s chịu gấp đôi sát thương đến hết lượt tới",
  "Exposed": "Sơ Hở",
  "P%d's %s comes out of the deck": "P%d: %s rời khỏi bộ bài",

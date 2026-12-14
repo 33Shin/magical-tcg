@@ -469,6 +469,7 @@
  "Draw how many cards?": "Wie viele Karten ziehen?",
  "Your deck  ·  choose a card to ascend %s into": "Dein Deck  ·  wähle eine Karte, zu der %s aufsteigt",
  "No card in your deck fits. Look through it, then press Done.": "Keine Karte in deinem Deck passt. Sieh es durch und drücke dann auf Fertig.",
+ "None of these cards fits. Look through them, then press Done.": "Keine dieser Karten passt. Sieh sie durch und drücke dann auf Fertig.",
  "%s takes double damage until the end of the next turn": "%s erleidet bis zum Ende des nächsten Zugs doppelten Schaden",
  "Exposed": "Entblößt",
  "P%d's %s comes out of the deck": "P%d: %s kommt aus dem Deck",

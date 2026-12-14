@@ -469,6 +469,7 @@
  "Draw how many cards?": "Pescare quante carte?",
  "Your deck  ·  choose a card to ascend %s into": "Il tuo mazzo  ·  scegli la carta in cui %s ascende",
  "No card in your deck fits. Look through it, then press Done.": "Nessuna carta del tuo mazzo è adatta. Sfoglialo, poi premi Fatto.",
+ "None of these cards fits. Look through them, then press Done.": "Nessuna di queste carte è adatta. Sfogliale, poi premi Fatto.",
  "%s takes double damage until the end of the next turn": "%s subisce danni doppi fino alla fine del prossimo turno",
  "Exposed": "Esposto",
  "P%d's %s comes out of the deck": "P%d: %s esce dal mazzo",

@@ -31,7 +31,7 @@ var round_n := 0
 ## `--card-snap=<dir>`: a screenshot of each card window as it opens, named by the play.
 var snap_dir := ""
 ## Attack and ability steps that look through the deck.
-const DECK_OPS := ["call", "evolve_from_deck", "attach_from_deck", "search", "dig", "topdeck", "scry"]
+const DECK_OPS := ["call", "evolve_from_deck", "attach_from_deck", "search", "fetch", "rebirth", "dig", "topdeck", "scry"]
 
 
 func _init(game: Game) -> void:

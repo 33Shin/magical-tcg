@@ -8,6 +8,10 @@ uniform vec2 center = vec2(0.5, 0.5);
 // Strength of the glowing line between the two sides.
 uniform float mid_glow = 1.0;
 uniform vec3 mid_color : source_color = vec3(0.25, 0.55, 1.0);
+// How much the edges darken (1 full, 0 none: a picture that brings its own light).
+uniform float vignette = 1.0;
+// Brightness of a picture before the scene's light falls on it.
+uniform float gain = 1.25;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -32,10 +36,10 @@ void fragment() {
 		base = mix(cool, warm, smoothstep(-1.5, 1.5, p.y)) * (0.7 + 0.6 * n);
 	}
 	float vig = smoothstep(17.0, 6.0, length(p * vec2(1.0, 1.55)));
-	base *= mix(0.3, 1.0, vig);
+	base *= mix(1.0, mix(0.3, 1.0, vig), vignette);
 	float mid = exp(-abs(p.y) * (has_tex ? 14.0 : 7.0)) * smoothstep(9.0, 5.5, abs(p.x));
 	float pulse = 0.75 + 0.25 * sin(TIME * 1.3);
-	ALBEDO = base * (has_tex ? 1.25 : 1.0);
+	ALBEDO = base * (has_tex ? gain : 1.0);
 	EMISSION = mid_color * mid * mid_glow * (has_tex ? 0.3 * pulse : 0.55);
 	ROUGHNESS = 0.85;
 	SPECULAR = 0.2;

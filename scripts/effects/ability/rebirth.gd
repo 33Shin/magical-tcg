@@ -1,9 +1,10 @@
 extends Effect
 ## Discard this creature and every card on it (its earlier stages too), then put a card
 ## named `card`, picked at random from the deck, into play in its place (Active or
-## Bench), and shuffle the deck. Not a Knock Out: no Prize card is taken. Cannot be used
-## while the deck holds no card of that name. Give the ability "repeat": true for "as
-## often as you like".
+## Bench), and shuffle the deck. Not a Knock Out: no Prize card is taken. It can be used
+## while the deck holds no card of that name, as the player cannot know that: it then
+## does nothing (the card says so). Give the ability "repeat": true for "as often as you
+## like".
 
 
 func _opts(g: Game, p: int, ab: Dictionary) -> Array:
@@ -11,8 +12,8 @@ func _opts(g: Game, p: int, ab: Dictionary) -> Array:
 	return range(deck.size()).filter(func(i: int) -> bool: return DB.species_of(deck[i]) == str(ab.get("card", "")))
 
 
-func can_use(g: Game, c: Card, ab: Dictionary) -> bool:
-	return not _opts(g, c.owner_id, ab).is_empty()
+func can_use(_g: Game, _c: Card, _ab: Dictionary) -> bool:
+	return true
 
 
 ## Start again from a fresh card rather than give the opponent a Prize: when the
@@ -34,7 +35,11 @@ func use(g: Game, c: Card, ab: Dictionary, _target: Card) -> void:
 	var p := c.owner_id
 	var pl: Dictionary = g.P[p]
 	var opts := _opts(g, p, ab)
-	if opts.is_empty() or (pl.active != c and not pl.bench.has(c)):
+	if pl.active != c and not pl.bench.has(c):
+		return
+	if opts.is_empty():
+		# No such card in the deck: the creature stays, and nothing happens.
+		g.journal.note(I18n.t("P%d searches the deck and finds nothing") % p)
 		return
 	var loose: Array = c.attached + c.under + c.charms
 	if c.tool != null:

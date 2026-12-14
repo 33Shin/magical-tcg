@@ -469,6 +469,7 @@
  "Draw how many cards?": "Comprar quantas cartas?",
  "Your deck  ·  choose a card to ascend %s into": "Seu baralho  ·  escolha a carta em que %s vai ascender",
  "No card in your deck fits. Look through it, then press Done.": "Nenhuma carta do seu baralho serve. Veja-o e depois clique em Concluir.",
+ "None of these cards fits. Look through them, then press Done.": "Nenhuma destas cartas serve. Veja-as e depois clique em Concluir.",
  "%s takes double damage until the end of the next turn": "%s sofre dano em dobro até o fim do próximo turno",
  "Exposed": "Exposta",
  "P%d's %s comes out of the deck": "P%d: %s sai do baralho",

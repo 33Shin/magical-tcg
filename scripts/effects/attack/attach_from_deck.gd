@@ -76,6 +76,12 @@ func after(g: Game, x: Dictionary, op: Dictionary) -> void:
 		pl.energy_played = played
 		took += 1
 	if took == 0 and not looked:
+		# Nothing to find: a person still looks through the deck, told so.
+		if g.human(p) and not deck.is_empty() and not g.over:
+			var tiles: Array = []
+			for i in range(deck.size() - 1, -1, -1):
+				tiles.append(g.table.tile(deck[i], false))
+			await g.choices.look_through(I18n.t("Your deck  ·  choose %s to bind") % I18n.t(GameMoves.WHAT_NAME[what]), tiles, I18n.t("No card in your deck fits. Look through it, then press Done."))
 		g.journal.note(I18n.t("P%d searches the deck and finds nothing") % p)
 	g.rules.mix(deck)
 	await g.table.shuffle_anim(p)

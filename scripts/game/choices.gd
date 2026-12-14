@@ -79,7 +79,9 @@ func choose_card(title: String, items: Array, always := false) -> int:
 ## confirmed (never more than can be picked). Returns their indices in the order picked.
 ## With `order`, the window asks for every card in an order (see Hud.show_cards).
 ## With `always`, the window opens even when there is nothing to choose between: a
-## search of the deck is also the player's look at what the deck holds.
+## search of the deck is also the player's look at what the deck holds. A pick from the
+## player's own hand always opens too: the hand is theirs alone to look at, so a card
+## is never taken from it for them (public cards, as in play or the Ashes, are).
 func choose_cards(title: String, items: Array, need: int, least := -1, order := false, always := false) -> Array:
 	# Taken at once: a choice made elsewhere (online, the bot) leaves none for the next.
 	var arrange: Array = arrange_deck
@@ -91,7 +93,8 @@ func choose_cards(title: String, items: Array, need: int, least := -1, order := 
 		# A search window (`always`) with nothing to take still opens: the player looks
 		# through the deck, told so, instead of the card doing nothing they can see.
 		if always and not items.is_empty():
-			await look_through(title, items, tr("No card in your deck fits. Look through it, then press Done."))
+			var note := tr("None of these cards fits. Look through them, then press Done.") if not arrange.is_empty() else tr("No card in your deck fits. Look through it, then press Done.")
+			await look_through(title, items, note, arrange)
 		return picks
 	if g.online and g.asking == 1:
 		# An "up to" pick comes padded with -1 for the cards not taken.
@@ -107,7 +110,10 @@ func choose_cards(title: String, items: Array, need: int, least := -1, order := 
 			g.net.send(["c", i])
 		return picks
 	# Every card that can be picked must be: nothing to choose, so they are taken at once.
-	if not always and open.size() == need and (least < 0 or least >= need) and not (order and need > 1):
+	# Not cards from the player's hand: only they know what it holds, so they pick
+	# those themselves (the table shows the opponent no more than a card being played).
+	var private := not hand_cards(items).is_empty()
+	if not always and not private and open.size() == need and (least < 0 or least >= need) and not (order and need > 1):
 		if g.online:
 			for i: int in open:
 				g.net.send(["c", i])
@@ -120,11 +126,11 @@ func choose_cards(title: String, items: Array, need: int, least := -1, order := 
 	# A pick from the hand: the hand's own cards fly up into the window. The choice is
 	# caught even if it is made while they are still on their way.
 	var hand := [] if order else hand_cards(items)
-	# Putting the top of a deck in order (arrange_deck): its cards lift off the deck
-	# into the window.
+	# Cards taken off the top of a deck (arrange_deck), to put in order or to look at:
+	# they lift off the deck into the window.
 	var lift: Array = []
 	var deck_q := -1
-	if order and not arrange.is_empty():
+	if not arrange.is_empty():
 		deck_q = arrange[0]
 		lift = _lift_deck(deck_q, arrange[1])
 	var got: Array = []
@@ -147,7 +153,7 @@ func choose_cards(title: String, items: Array, need: int, least := -1, order := 
 	elif not lift.is_empty():
 		var rects := g.hud.pick_slots()
 		g.hud.hide_cards()
-		await _drop_deck(deck_q, lift, rects, picks)
+		await _drop_deck(deck_q, lift, rects, picks, order)
 	else:
 		g.hud.hide_cards()
 	g.phase = prev
@@ -172,10 +178,15 @@ func hand_cards(items: Array) -> Array:
 	return out
 
 
-## Set just before an ordering choose_cards() of the top of a deck: [the deck's player,
-## the cards taken off its top (card data, the top card first)]. The cards are shown
-## lifting off that deck into the window and dropping back onto it in the new order.
+## Set just before a choose_cards() of the top of a deck: [the deck's player, the cards
+## taken off its top (card data, the top card first)]. The cards are shown lifting off
+## that deck into the window and dropping back onto it: in the new order for an ordering
+## choice, otherwise as they were, less the cards picked (their places in the window are
+## left in `lifted_at`, so the picked card can carry on from there).
 var arrange_deck: Array = []
+## The window places of the cards picked from the last arrange_deck choice: pick index ->
+## [position, rotation, scale], as _pose_at gives them.
+var lifted_at: Dictionary = {}
 
 
 ## Stand-ins for `datas` (the top card first) lying on player `q`'s deck, face down,
@@ -202,20 +213,27 @@ func _lift_deck(q: int, datas: Array) -> Array:
 
 ## The arranged cards leave the window from their slots (`rects`, by item) and drop back
 ## onto player `q`'s deck one at a time: the last slot's first, slot 1's (the new top
-## card) last, each turning face down on the way. Then the stand-ins go.
-func _drop_deck(q: int, cards: Array, rects: Array[Rect2], picks: Array) -> void:
+## card) last, each turning face down on the way. Then the stand-ins go. With `arranged`
+## false the cards were only looked at: the ones not picked drop back as they were, while
+## the picked ones wait in their places (left in `lifted_at`) until the stand-ins go.
+func _drop_deck(q: int, cards: Array, rects: Array[Rect2], picks: Array, arranged := true) -> void:
 	_lend_run += 1
 	_land_all(cards)
-	var order: Array = picks.duplicate()
+	lifted_at = {}
+	var order: Array = picks.duplicate() if arranged else []
 	for i in cards.size():
-		if not order.has(i):
+		if not order.has(i) and (arranged or not picks.has(i)):
 			order.append(i)
 	for i in cards.size():
 		var c: Card = cards[i]
-		c.visible = true
+		var pose: Array = []
 		if i < rects.size() and rects[i].size != Vector2.ZERO:
-			var pose := _pose_at(rects[i])
+			pose = _pose_at(rects[i])
 			c.snap(pose[0], pose[1], pose[2])
+		# A picked card waits in its place while the rest drop back.
+		c.visible = true
+		if not order.has(i) and not pose.is_empty():
+			lifted_at[i] = pose
 	var base := g.rules.deck_top(q)
 	var m := 0
 	for k in range(order.size() - 1, -1, -1):
@@ -373,7 +391,7 @@ func _pose_at(r: Rect2) -> Array:
 ## at its top, and wait for the main button (Done). Used when a search finds nothing:
 ## the player still sees the deck. Nothing is sent online, and only the person at this
 ## screen sees it.
-func look_through(title: String, items: Array, note: String) -> void:
+func look_through(title: String, items: Array, note: String, arrange: Array = []) -> void:
 	if g.auto or (g.online and (g.asking == 1 or g.bot)):
 		return
 	var prev := g.phase
@@ -381,8 +399,19 @@ func look_through(title: String, items: Array, note: String) -> void:
 	g.controls.close_menu()
 	g.hud.show_cards(title, items, true, 0, 0, false, note)
 	g.refresh()
+	# Cards off the top of a deck (arrange_deck) lift off it into the window, and drop
+	# back onto it once it closes.
+	var lift: Array = []
+	if not arrange.is_empty():
+		lift = _lift_deck(arrange[0], arrange[1])
+		_fly_up(lift, false)
 	await g.cards_chosen
-	g.hud.hide_cards()
+	if not lift.is_empty():
+		var rects := g.hud.pick_slots()
+		g.hud.hide_cards()
+		await _drop_deck(arrange[0], lift, rects, [], false)
+	else:
+		g.hud.hide_cards()
 	g.phase = prev
 	g.refresh()
 

@@ -42,7 +42,6 @@
   "fx": "search",
   "what": "unit",
   "look": 7,
-  "may": true,
   "text": "Look at 7 cards from the top of your deck. You may choose a Base creature or Ascension card from those cards, show it to your opponent, then put it into your hand. Shuffle the rest into your deck.",
   "art": "din/grand_lantern_of_calling"
  },

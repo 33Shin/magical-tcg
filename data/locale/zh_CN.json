@@ -469,6 +469,7 @@
  "Draw how many cards?": "要抽几张卡？",
  "Your deck  ·  choose a card to ascend %s into": "你的卡组  ·  选择%s要升华成的卡",
  "No card in your deck fits. Look through it, then press Done.": "你的卡组中没有符合条件的卡。查看完毕后请按“完成”。",
+ "None of these cards fits. Look through them, then press Done.": "这些卡中没有符合条件的卡。查看完毕后请按“完成”。",
  "%s takes double damage until the end of the next turn": "直到下个回合结束，%s受到的伤害翻倍",
  "Exposed": "破绽",
  "P%d's %s comes out of the deck": "P%d的%s从卡组中登场",
