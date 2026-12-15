@@ -357,11 +357,12 @@ func projectile(from: Vector3, to: Vector3, col: Color, dur := 0.42, arc := 1.6,
 
 
 ## The targeting arrow from `a` to `b`, rebuilt every frame while visible. It is drawn
-## flat on the screen, not in the table: a round arc between the two points as the
-## player sees them, thin as a hair at its source and broad at the head. It always bows
-## up and away from the side the target is on (out to the left while the target is right
-## of the source, and the other way round), so it flips the moment the pointer crosses
-## the source, and it keeps its arc however close the pointer comes.
+## flat on the screen, not in the table: a deep bow between the two points as the player
+## sees them, turning hardest over its first third, thin as a hair at its source and
+## broad at the head. It always bows up and away from the side the target is on (out to
+## the left while the target is right of the source, and the other way round), so it
+## flips the moment the pointer crosses the source, and it keeps its bow however close
+## the pointer comes.
 func arrow_show(a: Vector3, b: Vector3, col: Color) -> void:
 	arrow_col = col
 	_arrow.visible = true
@@ -376,34 +377,43 @@ func arrow_show(a: Vector3, b: Vector3, col: Color) -> void:
 	# Screen y runs down: with the target on the right the arc bows out counter-
 	# clockwise (up, then left as the target rises over the source), else clockwise.
 	var bow := Vector2(d.y, -d.x) / span if d.x >= 0.0 else Vector2(-d.y, d.x) / span
-	# A true circle arc through both points, its middle bowed out from the straight line
-	# by a quarter of its length; that middle is kept on the screen.
+	# A lopsided bow through both points: it leaves the source steeply and does most of
+	# its turning over the first third, then runs on in a gentler sweep to the target. Its
+	# highest point, about a third of its length off the straight line, is kept on the screen.
 	var view := cam.get_viewport().get_visible_rect().size
-	var rise := minf(span * 0.24, view.y * 0.24)
-	var mid := (sa + sb) * 0.5
+	var rise := minf(span * ARROW_RISE, view.y * 0.32)
+	var peak := sa + d * ARROW_PEAK_T
 	var margin := view.y * 0.04
 	for ax in 2:
 		if absf(bow[ax]) > 0.01:
 			var edge := view[ax] - margin if bow[ax] > 0.0 else margin
-			rise = minf(rise, maxf((edge - mid[ax]) / bow[ax], 0.0))
-	rise = maxf(rise, span * 0.12)
-	var radius := (span * span * 0.25 + rise * rise) / (2.0 * rise)
-	var centre := mid + bow * (rise - radius)
-	var a0 := (sa - centre).angle()
-	var sweep := wrapf((sb - centre).angle() - a0, -PI, PI)
-	var turn := signf(sweep)
+			rise = minf(rise, maxf((edge - peak[ax]) / bow[ax], 0.0))
+	rise = maxf(rise, span * 0.16)
 	# Everything lies on one plane square to the camera, as deep as the middle of the
 	# table, so the arrow's width (in world units there) looks the same all over the screen.
 	var depth := -(cam.global_transform.affine_inverse() * Vector3.ZERO).z
 	var bx := cam.global_basis.x
 	var by := cam.global_basis.y
 	var per_px := cam.project_position(Vector2.ZERO, depth).distance_to(cam.project_position(Vector2(100, 0), depth)) / 100.0
-	# The head is a straight triangle on the circle's last stretch, from a point on the
-	# arc to the target, so it points the way the arc is going and never bends with it.
-	var arc_px := radius * absf(sweep)
+	# The bow's length along the way, to find where the head starts.
+	var ns := 240
+	var lens: Array[float] = [0.0]
+	var prev := sa
+	for j in range(1, ns + 1):
+		var q := _arrow_at(sa, d, bow, rise, float(j) / ns)
+		lens.append(lens[j - 1] + q.distance_to(prev))
+		prev = q
+	# The head is a straight triangle on the bow's last stretch, from a point on the
+	# bow to the target, so it points the way the bow is going and never bends with it.
+	var arc_px := lens[ns]
 	var head_px := minf(clampf(arc_px * per_px * 0.13, 0.32, 0.7) / per_px, arc_px * 0.4)
-	var a_base := a0 + sweep - turn * head_px / radius
-	var base := centre + Vector2.from_angle(a_base) * radius
+	var at_base := arc_px - head_px
+	var t_base := 1.0
+	for j in range(1, ns + 1):
+		if lens[j] >= at_base:
+			t_base = (j - 1 + (at_base - lens[j - 1]) / maxf(lens[j] - lens[j - 1], 0.0001)) / ns
+			break
+	var base := _arrow_at(sa, d, bow, rise, t_base)
 	var nb := 100
 	var nh := 20
 	var n := nb + nh
@@ -416,9 +426,9 @@ func arrow_show(a: Vector3, b: Vector3, col: Color) -> void:
 		var sp: Vector2
 		var tan: Vector2
 		if i <= nb:
-			var ang := lerpf(a0, a_base, float(i) / nb)
-			sp = centre + Vector2.from_angle(ang) * radius
-			tan = Vector2.from_angle(ang).orthogonal() * -turn
+			var t := t_base * float(i) / nb
+			sp = _arrow_at(sa, d, bow, rise, t)
+			tan = d + bow * rise * _arrow_bend_d(t)
 		else:
 			sp = base.lerp(sb, float(i - nb) / nh)
 			tan = sb - base
@@ -459,6 +469,35 @@ func arrow_show(a: Vector3, b: Vector3, col: Color) -> void:
 			_arrow_im.surface_set_uv2(Vector2(w, w + gl))
 			_arrow_im.surface_add_vertex(pts[i] + sides[i] * (w + gl) * sgn)
 	_arrow_im.surface_end()
+
+
+## How far the arrow bows out at its highest, as a share of the straight line between its
+## ends (before the screen edges cut it down).
+const ARROW_RISE := 0.34
+## How much of the bow is the lopsided part that turns hard near the source (0: an even
+## arch, 1: all of its turning at the start).
+const ARROW_LEAN := 0.65
+## Where along the straight line (0 at the source, 1 at the target) the bow is highest.
+const ARROW_PEAK_T := 0.45
+
+
+## The point `t` of the way along the arrow's bow on the screen.
+func _arrow_at(sa: Vector2, d: Vector2, bow: Vector2, rise: float, t: float) -> Vector2:
+	return sa + d * t + bow * rise * _arrow_bend(t)
+
+
+## How far off the straight line the bow is at `t`, about 1 at its highest: an even arch
+## mixed with a lopsided one (u - u³, u = 1 - t) that bends hardest at the source and
+## eases to nothing at the target. Both arch the same way, so the bow never kinks back.
+func _arrow_bend(t: float) -> float:
+	var u := 1.0 - t
+	return (1.0 - ARROW_LEAN) * 4.0 * t * u + ARROW_LEAN * 1.5 * sqrt(3.0) * (u - u * u * u)
+
+
+## How fast `_arrow_bend` changes along `t`.
+func _arrow_bend_d(t: float) -> float:
+	var u := 1.0 - t
+	return (1.0 - ARROW_LEAN) * 4.0 * (1.0 - 2.0 * t) + ARROW_LEAN * 1.5 * sqrt(3.0) * (3.0 * u * u - 1.0)
 
 
 func arrow_shown() -> bool:
