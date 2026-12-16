@@ -194,6 +194,8 @@ var _clock := 0.0
 
 func _process(dt: float) -> void:
 	_clock += dt
+	if _strike_t >= 0.0:
+		_strike_step(dt)
 
 
 ## Floating combat text. Texts over the same creature at the same moment (the attack's
@@ -237,8 +239,9 @@ func number(pos: Vector3, text: String, col: Color, big := false, rise := 0.9) -
 
 
 ## A comet travelling along an arc: a small bright head, a tapering streak of light
-## behind it and a few fine sparks. Returns its flight time.
-func projectile(from: Vector3, to: Vector3, col: Color, dur := 0.42, arc := 1.6, size := 0.7) -> float:
+## behind it and a few fine sparks. Returns its flight time. It bursts where it lands;
+## `splash` false leaves the flash, sparks and ring to the caller's own impact().
+func projectile(from: Vector3, to: Vector3, col: Color, dur := 0.42, arc := 1.6, size := 0.7, splash := true) -> float:
 	Sfx.play("projectile")
 	var root := Node3D.new()
 	add_child(root)
@@ -328,11 +331,20 @@ func projectile(from: Vector3, to: Vector3, col: Color, dur := 0.42, arc := 1.6,
 			past.pop_front()
 		draw_trail.call()
 	, 0.0, 1.0, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	# It does not just vanish on arrival: it bursts on the target. The head swells and
+	# fades as a flash, sparks and a ring break out from where it struck.
 	tw.tween_callback(func() -> void:
+		p.emitting = false
+		if splash:
+			flash(to + Vector3(0, 0.2, 0), hot, size * 2.6, 0.26)
+			burst(to + Vector3(0, 0.2, 0), hot, 16, 3.2, false, 0.4, size * 0.2, Vector3(0, -5, 0))
+			shockwave(to, col, size * 1.7, 0.38)
+		var pop := head.create_tween().set_parallel()
+		pop.tween_property(head, "scale", Vector3.ONE * 2.4, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		for c: Node in head.get_children():
 			if c is MeshInstance3D:
-				c.visible = false
-		p.emitting = false
+				var mat: StandardMaterial3D = (c as MeshInstance3D).mesh.material
+				pop.tween_property(mat, "albedo_color:a", 0.0, 0.18)
 	)
 	# The streak catches up with the head and is gone.
 	tw.tween_method(func(_t: float) -> void:
@@ -344,52 +356,94 @@ func projectile(from: Vector3, to: Vector3, col: Color, dur := 0.42, arc := 1.6,
 	return dur
 
 
-## The targeting arrow from `a` to `b`, rebuilt every frame while visible: a big round
-## arc that bows up the screen (or sideways, between cards one above the other), thin as a
-## hair at its source and broad at the head, which dives onto the target.
+## The targeting arrow from `a` to `b`, rebuilt every frame while visible. It is drawn
+## flat on the screen, not in the table: a deep bow between the two points as the player
+## sees them, turning hardest over its first third, thin as a hair at its source and
+## broad at the head. It always bows up and away from the side the target is on (out to
+## the left while the target is right of the source, and the other way round), so it
+## flips the moment the pointer crosses the source, and it keeps its bow however close
+## the pointer comes.
 func arrow_show(a: Vector3, b: Vector3, col: Color) -> void:
+	arrow_col = col
 	_arrow.visible = true
 	_arrow_mat.set_shader_parameter("color", col)
 	_arrow_im.clear_surfaces()
-	var dist := a.distance_to(b)
-	if dist < 0.05:
+	var sa := cam.unproject_position(a)
+	var sb := cam.unproject_position(b)
+	var d := sb - sa
+	var span := d.length()
+	if span < 3.0:
 		return
-	var flat := Vector3(b.x - a.x, 0, b.z - a.z).normalized()
-	var bow := Vector3(-flat.z, 0, flat.x)
-	if bow.z > 0.0 or (absf(bow.z) < 0.05 and bow.x * (a.x + b.x) > 0.0):
-		bow = -bow
-	# Two control points straight out from both ends give a round arc, about a third
-	# as high as it is long. It is flattened wherever its top would leave the screen.
-	var reach := minf(dist * 0.42, 2.6)
-	var mid := (a + b) * 0.5
-	if bow.z < -0.01:
-		reach = minf(reach, maxf(mid.z + 4.0, 0.0) / (0.75 * -bow.z))
-	if absf(bow.x) > 0.01:
-		var edge := 8.3 * signf(bow.x)
-		reach = minf(reach, maxf((edge - mid.x) / bow.x, 0.0) / 0.75)
-	reach = maxf(reach, minf(dist * 0.12, 0.5))
-	var out := bow * reach + Vector3(0, clampf(dist * 0.2, 0.5, 1.3), 0)
-	var c1 := a + out
-	var c2 := b + out
-	var cam_pos := cam.global_position
-	var n := 120
+	# Screen y runs down: with the target on the right the arc bows out counter-
+	# clockwise (up, then left as the target rises over the source), else clockwise.
+	var bow := Vector2(d.y, -d.x) / span if d.x >= 0.0 else Vector2(-d.y, d.x) / span
+	# A lopsided bow through both points: it leaves the source steeply and does most of
+	# its turning over the first third, then runs on in a gentler sweep to the target. Its
+	# highest point, about a third of its length off the straight line, is kept on the screen.
+	var view := cam.get_viewport().get_visible_rect().size
+	var rise := minf(span * ARROW_RISE, view.y * 0.32)
+	var peak := sa + d * ARROW_PEAK_T
+	var margin := view.y * 0.04
+	for ax in 2:
+		if absf(bow[ax]) > 0.01:
+			var edge := view[ax] - margin if bow[ax] > 0.0 else margin
+			rise = minf(rise, maxf((edge - peak[ax]) / bow[ax], 0.0))
+	rise = maxf(rise, span * 0.16)
+	# Everything lies on one plane square to the camera, as deep as the middle of the
+	# table, so the arrow's width (in world units there) looks the same all over the screen.
+	var depth := -(cam.global_transform.affine_inverse() * Vector3.ZERO).z
+	var bx := cam.global_basis.x
+	var by := cam.global_basis.y
+	var per_px := cam.project_position(Vector2.ZERO, depth).distance_to(cam.project_position(Vector2(100, 0), depth)) / 100.0
+	# The bow's length along the way, to find where the head starts.
+	var ns := 240
+	var lens: Array[float] = [0.0]
+	var prev := sa
+	for j in range(1, ns + 1):
+		var q := _arrow_at(sa, d, bow, rise, float(j) / ns)
+		lens.append(lens[j - 1] + q.distance_to(prev))
+		prev = q
+	# The head is a straight triangle on the bow's last stretch, from a point on the
+	# bow to the target, so it points the way the bow is going and never bends with it.
+	var arc_px := lens[ns]
+	var head_px := minf(clampf(arc_px * per_px * 0.13, 0.32, 0.7) / per_px, arc_px * 0.4)
+	var at_base := arc_px - head_px
+	var t_base := 1.0
+	for j in range(1, ns + 1):
+		if lens[j] >= at_base:
+			t_base = (j - 1 + (at_base - lens[j - 1]) / maxf(lens[j] - lens[j - 1], 0.0001)) / ns
+			break
+	var base := _arrow_at(sa, d, bow, rise, t_base)
+	var nb := 100
+	var nh := 20
+	var n := nb + nh
 	var pts: Array[Vector3] = []
 	var sides: Array[Vector3] = []
 	var runs: Array[float] = []
 	var run := 0.0
+	var head_at := 0.0
 	for i in n + 1:
-		var t := float(i) / n
-		var u := 1.0 - t
-		var pt := u * u * u * a + 3.0 * u * u * t * c1 + 3.0 * u * t * t * c2 + t * t * t * b
-		var tan := (3.0 * u * u * (c1 - a) + 6.0 * u * t * (c2 - c1) + 3.0 * t * t * (b - c2)).normalized()
+		var sp: Vector2
+		var tan: Vector2
+		if i <= nb:
+			var t := t_base * float(i) / nb
+			sp = _arrow_at(sa, d, bow, rise, t)
+			tan = d + bow * rise * _arrow_bend_d(t)
+		else:
+			sp = base.lerp(sb, float(i - nb) / nh)
+			tan = sb - base
+		var pt := cam.project_position(sp, depth)
 		if i > 0:
 			run += pt.distance_to(pts[i - 1])
+		if i == nb:
+			head_at = run
 		pts.append(pt)
 		runs.append(run)
-		sides.append(tan.cross(cam_pos - pt).normalized())
+		# Square to the arc on the screen (screen y down, camera y up).
+		sides.append((bx * -tan.y - by * tan.x).normalized())
 	# One strip from source to tip, so beam and head are a single shape: the beam
 	# swells along its length, sweeps out into the head and narrows to the point.
-	var head_len := clampf(run * 0.13, 0.32, 0.7)
+	var head_len := maxf(run - head_at, 0.001)
 	var wide := clampf(run * 0.035, 0.09, 0.17)
 	var head_w := wide * 2.5
 	var glow := clampf(run * 0.04, 0.12, 0.2)
@@ -405,26 +459,88 @@ func arrow_show(a: Vector3, b: Vector3, col: Color) -> void:
 			# A concave sweep out from the beam over the back quarter of the head.
 			w = minf(head_w * h / 0.75, lerpf(wide, head_w, smoothstep(1.0, 0.75, h)))
 		var k := runs[i] / run
-		# The glow is thin where the arrow starts and around the very tip.
-		var gl := glow * lerpf(0.35, 1.0, smoothstep(0.0, 0.5, k)) * lerpf(0.5, 1.0, smoothstep(0.0, head_len * 0.5, left))
+		# The glow is thin where the arrow starts and closes in to the very tip, so the
+		# point stays sharp with nothing running on past it.
+		var gl := glow * lerpf(0.35, 1.0, smoothstep(0.0, 0.5, k)) * lerpf(0.12, 1.0, smoothstep(0.0, head_len * 0.6, left))
 		var col_v := Color(0, k, 0, smoothstep(0.0, 0.05, k))
 		for sgn: float in [1.0, -1.0]:
 			_arrow_im.surface_set_color(col_v)
 			_arrow_im.surface_set_uv(Vector2(runs[i], (w + gl) * sgn))
 			_arrow_im.surface_set_uv2(Vector2(w, w + gl))
 			_arrow_im.surface_add_vertex(pts[i] + sides[i] * (w + gl) * sgn)
-	# A little glow carries on past the point and dies away.
-	var fwd := (pts[n] - pts[n - 1]).normalized()
-	for sgn: float in [1.0, -1.0]:
-		_arrow_im.surface_set_color(Color(0, 1, 0, 0))
-		_arrow_im.surface_set_uv(Vector2(run + glow, glow * 0.5 * sgn))
-		_arrow_im.surface_set_uv2(Vector2(0.0, glow * 0.5))
-		_arrow_im.surface_add_vertex(pts[n] + fwd * glow * 0.6 + sides[n] * glow * 0.5 * sgn)
 	_arrow_im.surface_end()
 
 
+## How far the arrow bows out at its highest, as a share of the straight line between its
+## ends (before the screen edges cut it down).
+const ARROW_RISE := 0.34
+## How much of the bow is the lopsided part that turns hard near the source (0: an even
+## arch, 1: all of its turning at the start).
+const ARROW_LEAN := 0.65
+## Where along the straight line (0 at the source, 1 at the target) the bow is highest.
+const ARROW_PEAK_T := 0.45
+
+
+## The point `t` of the way along the arrow's bow on the screen.
+func _arrow_at(sa: Vector2, d: Vector2, bow: Vector2, rise: float, t: float) -> Vector2:
+	return sa + d * t + bow * rise * _arrow_bend(t)
+
+
+## How far off the straight line the bow is at `t`, about 1 at its highest: an even arch
+## mixed with a lopsided one (u - u³, u = 1 - t) that bends hardest at the source and
+## eases to nothing at the target. Both arch the same way, so the bow never kinks back.
+func _arrow_bend(t: float) -> float:
+	var u := 1.0 - t
+	return (1.0 - ARROW_LEAN) * 4.0 * t * u + ARROW_LEAN * 1.5 * sqrt(3.0) * (u - u * u * u)
+
+
+## How fast `_arrow_bend` changes along `t`.
+func _arrow_bend_d(t: float) -> float:
+	var u := 1.0 - t
+	return (1.0 - ARROW_LEAN) * 4.0 * (1.0 - 2.0 * t) + ARROW_LEAN * 1.5 * sqrt(3.0) * (3.0 * u * u - 1.0)
+
+
+func arrow_shown() -> bool:
+	return _arrow.visible
+
+
 func arrow_hide() -> void:
+	if _strike_t >= 0.0:
+		return
 	_arrow.visible = false
+
+
+## The colour the arrow was last drawn in.
+var arrow_col := Color.WHITE
+## The arrow's strike once its target is picked: [source, target, colour], and how far
+## into it (seconds; < 0: none).
+var _strike: Array = []
+var _strike_t := -1.0
+const STRIKE_DUR := 0.16
+
+
+## The arrow does not just vanish when its target is picked: its tail runs down it into
+## the head, and it breaks on the target as a small impact.
+func arrow_strike(a: Vector3, b: Vector3, col: Color) -> void:
+	_strike = [a, b, col]
+	_strike_t = 0.0
+	arrow_show(a, b, col)
+
+
+func _strike_step(dt: float) -> void:
+	_strike_t += dt
+	var k := _strike_t / STRIKE_DUR
+	var b: Vector3 = _strike[1]
+	var col: Color = _strike[2]
+	if k >= 1.0:
+		_strike_t = -1.0
+		_arrow.visible = false
+		var hot := col.lerp(Color.WHITE, 0.45)
+		flash(b + Vector3(0, 0.2, 0), hot, 1.5, 0.24)
+		burst(b + Vector3(0, 0.2, 0), hot, 14, 3.0, false, 0.4, 0.13, Vector3(0, -5, 0))
+		shockwave(b, col, 1.2, 0.36)
+		return
+	arrow_show((_strike[0] as Vector3).lerp(b, k * k), b, col)
 
 
 # ─────────────────────────────────────────────── whose turn it is ──

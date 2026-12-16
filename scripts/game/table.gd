@@ -682,7 +682,7 @@ func layout_field(p: int, dur := 0.3, skip: Card = null) -> void:
 	if pl.active != null:
 		var a: Card = pl.active
 		_place_stack(a, Vector3(0, 0, active_z * signf(ACTIVE_Z[p])), active_s, dur, skip,
-				a.attached.size() >= ICONS_FROM, _left_n(a) >= ICONS_FROM)
+				a.attached.size() >= VANGUARD_ICONS_FROM, _left_n(a) >= ICONS_FROM)
 	var n: int = pl.bench.size()
 	var icons := _bench_icons(pl.bench)
 	for i in n:
@@ -694,7 +694,7 @@ func layout_field(p: int, dur := 0.3, skip: Card = null) -> void:
 ## turn into icons when their fan would reach the next creature's card or the cards
 ## fanned out on its left; if even the icons would reach those, that creature's bound
 ## cards on the left turn into icons too. With no creature beside it, a side turns into
-## icons from ICONS_FROM cards, as the Vanguard's do.
+## icons from ICONS_FROM cards, as the Vanguard's left does.
 func _bench_icons(bench: Array) -> Array:
 	var n := bench.size()
 	var out: Array = []
@@ -812,9 +812,11 @@ func _place_stack(c: Card, base: Vector3, s: float, dur: float, skip: Card, icon
 const FAN_OUT := 0.5
 const GEAR_OUT := 0.52
 const FAN := 0.17
-## From this many bound cards on a side with nothing beside it (the Vanguard's, the
+## From this many bound cards on a side with nothing beside it (the Vanguard's left, the
 ## last Reserve creature's right), they show as icons by kind.
 const ICONS_FROM := 5
+## The Vanguard's Crystals stay fanned out up to 6 and show as icons only past that.
+const VANGUARD_ICONS_FROM := 7
 ## The room kept between what two Reserve creatures put out towards each other.
 const BENCH_GAP := 0.04
 

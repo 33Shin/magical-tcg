@@ -33,7 +33,11 @@ func pick_target(src: Card, opts: Array, share := true) -> Card:
 		g.phase = prev
 		g.target_src = null
 		g.target_opts = []
-		g.fx.arrow_hide()
+		# Picked: the arrow strikes the target (as Controls draws it, over the card).
+		if t is Card and opts.has(t) and g.fx.arrow_shown():
+			g.fx.arrow_strike(src.position, (t as Card).position + Vector3(0, 0.15, 0), g.fx.arrow_col)
+		else:
+			g.fx.arrow_hide()
 		g.hud.set_hint("")
 		g.refresh()
 	if g.online and share:
@@ -81,7 +85,8 @@ func choose_card(title: String, items: Array, always := false) -> int:
 ## With `always`, the window opens even when there is nothing to choose between: a
 ## search of the deck is also the player's look at what the deck holds. A pick from the
 ## player's own hand always opens too: the hand is theirs alone to look at, so a card
-## is never taken from it for them (public cards, as in play or the Ashes, are).
+## is never taken from it for them (public cards, as in play or the Ashes, are). Only a
+## pick of the whole hand is public, and pick_hand() takes that without a window.
 func choose_cards(title: String, items: Array, need: int, least := -1, order := false, always := false) -> Array:
 	# Taken at once: a choice made elsewhere (online, the bot) leaves none for the next.
 	var arrange: Array = arrange_deck
@@ -653,12 +658,17 @@ func flips(n: int, at: Card = null, why := {}, tags: Array = []) -> Array:
 	return res
 
 
-## Have player `p` choose up to `n` cards of kind `what` from their hand.
+## Have player `p` choose up to `n` cards of kind `what` from their hand. When it takes
+## the whole hand (`n` or fewer cards, all of kind `what`) there is nothing to choose and
+## both players know which cards go: they are taken at once, for a person too.
 func pick_hand(p: int, n: int, title: String, what := "any") -> Array:
 	var out: Array = []
+	var hand: Array = g.P[p].hand
+	if not hand.is_empty() and hand.size() <= n and hand.all(func(h: Card) -> bool: return DB.matches(h.data, what)):
+		return hand.duplicate()
 	# A person picks all of them in one window.
 	if g.human(p):
-		var all: Array = g.P[p].hand.filter(func(h: Card) -> bool: return DB.matches(h.data, what))
+		var all: Array = hand.filter(func(h: Card) -> bool: return DB.matches(h.data, what))
 		var take := mini(n, all.size())
 		if take > 0:
 			var label := title if take == 1 else tr("%s  (%d cards)") % [title, take]

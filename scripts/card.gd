@@ -849,6 +849,33 @@ func move(pos: Vector3, quat: Quaternion, scl: float, dur: float, arc := Vector3
 	_move_tw.tween_callback(_rest)
 
 
+## move() onto a pile (the Ashes): the card lands flat on `pos`, the top of the pile,
+## without cutting into it. It has turned to `quat` by three quarters of the way, and on
+## the way down its lowest corner (lean included) is kept above `pos`.
+func land(pos: Vector3, quat: Quaternion, scl: float, dur: float, arc := Vector3.ZERO, trans := Tween.TRANS_CUBIC, ease := Tween.EASE_IN_OUT) -> void:
+	stop()
+	calm = false
+	_aim(pos, quat, scl)
+	var p0 := position
+	var q0 := quaternion
+	var s0 := scale.x
+	var ctrl := (p0 + pos) * 0.5 + arc
+	_move_tw = create_tween()
+	_move_tw.tween_method(func(t: float) -> void:
+		var u := 1.0 - t
+		var at := u * u * p0 + 2.0 * u * t * ctrl + t * t * pos
+		quaternion = q0.slerp(quat, smoothstep(0.0, 0.75, t))
+		var s := maxf(lerpf(s0, scl, t), 0.01)
+		scale = Vector3.ONE * s
+		# How far below its middle the card reaches, tipped as it is now.
+		var b := Basis(quaternion * lean.quaternion)
+		var reach := s * (CardMesh.W * 0.5 * absf(b.x.y) + CardMesh.H * 0.5 * absf(b.y.y))
+		at.y = lerpf(at.y, maxf(at.y, pos.y + reach), smoothstep(0.3, 0.7, t))
+		position = at
+	, 0.0, 1.0, dur).set_trans(trans).set_ease(ease)
+	_move_tw.tween_callback(_rest)
+
+
 ## One unbroken flight to `pos` that passes through `mid` halfway: the card turns to
 ## `mid_q` (and grows to `mid_s`) on the way in, slows to under half speed as it crosses
 ## `mid` so it can be read there, and never stops until it lands.

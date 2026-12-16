@@ -678,10 +678,9 @@ func process(dt: float) -> void:
 			# Over the table an Energy card is drawn through a vortex into an orb of
 			# its element, small enough to see exactly which creature it is held over;
 			# a card bound to a creature, or Ascending one, into a bigger seal of its art.
-			# Only when there is more than one creature it could go to: a card with one
-			# place to go (Ruby Spur, always on the Vanguard) stays a card.
-			if (g.drag.data.type == "energy" or DB.seals(g.drag.data)) \
-					and (g.drag.is_orb() or g.rules.targets_for(0, g.drag).size() > 1):
+			# Also when there is only one creature it could go to (Ruby Spur on the Vanguard,
+			# a Crystal with only the Vanguard in play).
+			if g.drag.data.type == "energy" or DB.seals(g.drag.data):
 				g.drag.set_orb(ready)
 				Sfx.play("orb_form" if ready else "orb_unform")
 				if ready:
@@ -726,7 +725,7 @@ func process(dt: float) -> void:
 			g.fx.arrow_show(Vector3(0, 0.3, g.table.active_z), Vector3(5.5 * sw, 0.3, -g.bench_z), Color(1.0, 0.4, 0.2))
 		else:
 			g.fx.arrow_show(Vector3(-4.4, 0.3, g.bench_z), Vector3(4.0 + sw, 0.3, g.bench_z), Color(0.3, 0.7, 1.0))
-		if _fx_t >= _fx_next:
+		if _fx_t >= _fx_next and not g.P.is_empty():
 			_fx_next = _fx_t + 1.6
 			g.table.fx_draw()
 	else:
@@ -1054,6 +1053,26 @@ func _ui_shot() -> void:
 			_update_hover()
 			await g.get_tree().create_timer(0.6, true, false, true).timeout
 			_save_shot("%s/ui_hand_%02d.png" % [g.shot_dir, want])
+		g.get_tree().quit()
+		return
+	if g.ui_demo == "arrow":
+		# The targeting arrow from your Vanguard to the pointer at several places around
+		# it: far and near, either side of it and just either side of straight up.
+		while g.setup or g.turn_p != 0 or g.busy > 0:
+			await g.get_tree().process_frame
+		g.auto = false
+		# (Past the turn banner.)
+		await g.get_tree().create_timer(2.5, true, false, true).timeout
+		var spots := [Vector2(320, -260), Vector2(-320, -260), Vector2(70, -50), Vector2(-70, -50),
+				Vector2(6, -230), Vector2(-6, -230), Vector2(260, 70), Vector2(30, 10)]
+		for i in spots.size():
+			g.target_src = g.P[0].active
+			g.target_opts = []
+			g.phase = "target"
+			var at := g.cam.unproject_position(g.target_src.global_position)
+			g.mouse_pos = at + (spots[i] as Vector2)
+			await g.get_tree().create_timer(0.3, true, false, true).timeout
+			_save_shot("%s/ui_arrow_%d.png" % [g.shot_dir, i])
 		g.get_tree().quit()
 		return
 	if g.ui_demo == "menu":
