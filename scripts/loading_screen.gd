@@ -50,7 +50,6 @@ const TIPS := [
 	"Attacking ends your turn, so play your Tactics and bind your Crystal first.", #i18n
 	"Play as many Cantrips as you like, but only one Divine each turn.", #i18n
 	"Each creature you defeat breaks a Sigil. Break your last one to win.", #i18n
-	"A Prime creature is stronger, but gives up 2 Sigils when it is defeated.", #i18n
 	"A creature takes double damage from the element it is weak to.", #i18n
 	"A creature cannot ascend on the turn it was summoned.", #i18n
 	"The Duelist who goes first cannot attack on their first turn.", #i18n

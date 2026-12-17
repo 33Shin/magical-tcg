@@ -15,7 +15,7 @@ func run(g: Game, p: int, c: Card, _target: Card) -> void:
 	var hp := int(d.get("hp", 10))
 	var unit := {
 		"id": d.id, "name": d.name, "type": "unit", "elem": d.elem, "stage": 0, "hp": hp, "retreat": 0,
-		"weak": "", "resist": "", "attacks": [], "prize": 0, "token": true, "was": d.id,
+		"weak": "", "resist": "", "attacks": [], "token": true, "was": d.id,
 		"text": d.get("text", ""),
 	}
 	c.become(unit, g.faces[d.id])

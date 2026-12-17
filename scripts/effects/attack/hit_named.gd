@@ -34,6 +34,6 @@ func ai_score(g: Game, x: Dictionary, op: Dictionary) -> float:
 	var n := int(op.n)
 	var s := 0.0
 	for t: Card in _hit(g, x, op):
-		var v := 0.5 * float(n) + (40.0 * float(t.data.get("prize", 1)) if t.hp <= n else 0.0)
+		var v := 0.5 * float(n) + (40.0 * float(DB.sigils(t.data)) if t.hp <= n else 0.0)
 		s += -v if t.owner_id == int(x.p) else v
 	return s

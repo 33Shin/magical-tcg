@@ -84,7 +84,6 @@
   "evolves": "cor-044",
   "weak": "ember",
   "resist": "",
-  "prize": 2,
   "ability": {
    "name": "Noon Benediction",
    "kind": "active",
@@ -125,7 +124,6 @@
   "evolves": "cor-044",
   "weak": "ember",
   "resist": "",
-  "prize": 2,
   "ability": {
    "name": "Walk the Rootways",
    "kind": "active",

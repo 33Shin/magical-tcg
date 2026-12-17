@@ -4,7 +4,8 @@ class_name DB
 ## Card types
 ##   unit    A creature. Fights from the Active spot, waits on the Bench and evolves up
 ##           its line: stage 0 (Basic) -> 1 -> 2. Has one or two `attacks` and maybe an
-##           `ability`. `prize` (default 1) is how many Prize cards its knock-out is worth.
+##           `ability`. How many Sigils its defeat breaks comes from its type, never its
+##           name: see sigils().
 ##   energy  Attached once per turn to pay for attacks and retreating. `provides` lists
 ##           what a special Energy counts as ("any" = colourless, "wild" = any element).
 ##   tactic  One-shot effect. `kind` is "normal" (any number per turn) or "divine" (one
@@ -47,6 +48,24 @@ const NONE_COL := Color(0.84, 0.74, 0.55)
 ## Gear, and the Tactics that stay bound for a while (Ruby Spur, Aegis Brooch ...).
 static func binds(d: Dictionary) -> bool:
 	return d.type == "gear" or (d.type == "tactic" and d.get("fx", "") == "expiring_gear")
+
+
+## Creature types whose defeat breaks more than 1 Sigil: the card flag that marks the
+## type -> how many Sigils. Empty for now (every creature breaks 1); a new type goes
+## in here, e.g. "colossus": 2 for cards marked "colossus": true.
+const SIGIL_TYPES := {}
+
+
+## How many Sigils the defeat of creature `d` breaks: 0 for a token, else the count of
+## its type in SIGIL_TYPES, else 1. Counted by type, never by the card's name.
+static func sigils(d: Dictionary) -> int:
+	if d.get("token", false):
+		return 0
+	var n := 1
+	for t: String in SIGIL_TYPES:
+		if d.get(t, false):
+			n = maxi(n, int(SIGIL_TYPES[t]))
+	return n
 
 
 ## Whether card data `d`, held over the table, turns into a round seal of its art: the

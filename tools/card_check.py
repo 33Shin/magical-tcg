@@ -234,9 +234,10 @@ def check_unit(c, pool_names, pool_species):
             err("schema", f"{f}: {n}: ability elem {ab['elem']!r} is not an element")
         if not isinstance(ab.get("name"), str) or not ab["name"]:
             err("schema", f"{f}: {n}: ability needs a name")
-    pz = c.get("prize")
-    if pz is not None and (num(pz) is None or num(pz) < 1):
-        err("schema", f"{f}: {n}: prize must be a whole number of 1 or more (got {pz!r})")
+    # How many Sigils a defeat breaks comes from the creature's type (DB.SIGIL_TYPES
+    # in scripts/db.gd), never from the card itself or its name.
+    if "prize" in c:
+        err("schema", f"{f}: {n}: prize is gone: Sigils are counted by creature type (DB.SIGIL_TYPES), not per card")
 
 
 def check_energy(c, pool_names):

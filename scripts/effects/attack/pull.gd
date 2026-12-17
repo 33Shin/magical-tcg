@@ -64,7 +64,7 @@ func _ai_pick(g: Game, x: Dictionary, op: Dictionary) -> Card:
 	if not kos.is_empty():
 		t = kos[0]
 		for u: Card in kos:
-			if int(u.data.get("prize", 1)) > int(t.data.get("prize", 1)):
+			if DB.sigils(u.data) > DB.sigils(t.data):
 				t = u
 		return t
 	if not op.get("may", false):

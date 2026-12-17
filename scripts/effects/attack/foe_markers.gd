@@ -56,7 +56,7 @@ func _ai_place(g: Game, q: int, opts: Array, placed: Dictionary, n: int) -> Card
 			s = 10000.0
 		elif left <= 0:
 			# Defeated: the cheapest loss, in Sigils and in what is bound to it.
-			s = -1000.0 - 500.0 * float(u.data.get("prize", 1)) - 10.0 * float(u.attached.size() + u.under.size())
+			s = -1000.0 - 500.0 * float(DB.sigils(u.data)) - 10.0 * float(u.attached.size() + u.under.size())
 		if s > top:
 			top = s
 			best = u

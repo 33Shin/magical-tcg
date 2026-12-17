@@ -373,7 +373,7 @@ func _as_unit(d: Dictionary) -> Dictionary:
 	if d.type != "tactic" or d.get("fx", "") != "token_summon":
 		return d
 	return {"id": d.id, "name": d.name, "type": "unit", "elem": d.get("elem", ""), "stage": 0, "hp": int(d.get("hp", 10)),
-		"retreat": 0, "weak": "", "resist": "", "attacks": [], "prize": 0, "token": true, "was": d.id, "text": d.get("text", "")}
+		"retreat": 0, "weak": "", "resist": "", "attacks": [], "token": true, "was": d.id, "text": d.get("text", "")}
 
 
 func _unit(p: int, d: Dictionary, zone: String, dmg: int) -> Card:

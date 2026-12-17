@@ -410,7 +410,7 @@ func check_ko() -> void:
 	var going := [ko.size()]
 	for c: Card in ko:
 		var p := c.owner_id
-		owed[1 - p] += int(c.data.get("prize", 1))
+		owed[1 - p] += DB.sigils(c.data)
 		if g.P[p].active == c:
 			g.P[p].active = null
 		else:

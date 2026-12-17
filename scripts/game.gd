@@ -27,7 +27,7 @@ extends Node3D
 ## doubles damage, Resistance takes 20 off. Creatures evolve up their line (not on the
 ## turn they came into play) and may have abilities. Gear attaches to a creature; a
 ## Field stays in play for both sides. Knocking out a creature lets you take a Prize
-## card (two for a Prime); take all six, or leave the opponent with no creatures or no
+## card; take all six, or leave the opponent with no creatures or no
 ## card to draw, and you win.
 ##
 ## Command line (after `--`):  --auto            both sides are played by the AI
