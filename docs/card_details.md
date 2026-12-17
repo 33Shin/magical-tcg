@@ -30,8 +30,8 @@ engine primitive and its numbers ([primitives.md](primitives.md)).
 - [Darkness Invasion — Void creatures](#darkness-invasion--void-creatures) (25)
 - [Darkness Invasion — Stone creatures](#darkness-invasion--stone-creatures) (24)
 - [Darkness Invasion — Native creatures](#darkness-invasion--native-creatures) (40)
-- [Darkness Invasion — Tactics](#darkness-invasion--tactics) (10)
-- [Darkness Invasion — Divine Tactics](#darkness-invasion--divine-tactics) (9)
+- [Darkness Invasion — Tactics](#darkness-invasion--tactics) (15)
+- [Darkness Invasion — Divine Tactics](#darkness-invasion--divine-tactics) (4)
 - [Darkness Invasion — Energy](#darkness-invasion--energy) (4)
 
 ## Core Set — Ember creatures
@@ -5222,7 +5222,7 @@ Effect: `stasis`
 
 | Attack | Cost | Damage | Text | Effect |
 |---|---|---|---|---|
-| **Wardhound’s Warning** | 1 Raw | — | During your opponent's next turn, any damage done by attacks from the opposing Vanguard is reduced by 10 (before applying Weakness and Resistance). | `brace` n=10 |
+| **Wardhound’s Warning** | 1 Raw | — | During your opponent's next turn, any damage done by attacks from the opposing Vanguard is reduced by 10 (before applying Weakness and Resistance). | `brace` n=10, from=defender |
 | **Cinderlash** | 2 Ember | 30 | — | — |
 
 *The first kiln was built around a sleeping egg. Its descendants still answer the potters’ bells.*
@@ -5835,7 +5835,7 @@ Effect: `move_energy` elem=ember, to=self
 
 | Attack | Cost | Damage | Text | Effect |
 |---|---|---|---|---|
-| **Wardhound’s Warning** | 1 Raw | — | During your opponent's next turn, any damage done to Rimewhisker Pup by attacks from the opposing Vanguard is reduced by 10 (before applying Weakness and Resistance). | `brace` n=10 |
+| **Wardhound’s Warning** | 1 Raw | — | During your opponent's next turn, any damage done to Rimewhisker Pup by attacks from the opposing Vanguard is reduced by 10 (before applying Weakness and Resistance). | `brace` n=10, from=defender |
 | **Glacier Needle** | 2 Tide | 20 | Flip a coin. If heads, the opposing Vanguard is now Paralyzed. | `status` s=paralyzed, flip=heads |
 
 *Under the ice its song follows the old roads swallowed by the sea.*
@@ -9089,7 +9089,7 @@ Effect: `cure_one` bench_only=true, flip=true
 
 | Attack | Cost | Damage | Text | Effect |
 |---|---|---|---|---|
-| **Wardhound’s Warning** | 1 Raw | — | During your opponent's next turn, any damage done by attacks from the opposing Vanguard is reduced by 10 (before applying Weakness and Resistance). | `brace` n=10 |
+| **Wardhound’s Warning** | 1 Raw | — | During your opponent's next turn, any damage done by attacks from the opposing Vanguard is reduced by 10 (before applying Weakness and Resistance). | `brace` n=10, from=defender |
 | **Quillprick** | 2 Raw | 20 | — | — |
 
 *Gatekeepers stamp a separate travel seal for every head.*
@@ -9609,7 +9609,7 @@ Effect: `call` n=2
 
 | Attack | Cost | Damage | Text | Effect |
 |---|---|---|---|---|
-| **Rewrite the Vellum** | 3 Raw | — | You may change Dashing Folded Vellum Imp's Resistance to an element of your choice other than Native. If the opposing Vanguard has a Weakness, you may change it to an element of your choice other than Native. (Moving either creature to the Reserve ends the effect on that creature.) | `reresist` elem=choose; `reweak` elem=choose |
+| **Rewrite the Vellum** | 3 Raw | — | You may change Dashing Folded Vellum Imp's Resistance to an element of your choice other than Native. If the opposing Vanguard has a Weakness, you may change it to an element of your choice other than Native. (Moving either creature to the Reserve ends the effect on that creature.) | `reresist` elem=choose, may=true; `reweak` elem=choose |
 | **Folded Volley** | 3 Raw | — | Flip 3 coins. This attack does 20 damage times the number of heads. | `flip_times` n=3, each=20 |
 
 *A scrap of spell vellum folded itself into a creature and walked off the scribe’s desk.*
@@ -9758,6 +9758,35 @@ Effect: `draw_topdeck`
 
 <img src="../art/cards/din/ascension_from_the_ashes.png" width="160" alt="Ascension from the Ashes">
 
+### DIN 192/211 · Grand Lantern of Calling
+
+**Tactic**
+
+| | |
+|---|---|
+| Effect | `search` id=din-192, what=unit, look=7, art=din/grand_lantern_of_calling |
+| Finishes | Common |
+| Picture | `art/cards/din/grand_lantern_of_calling.png` |
+
+> Look at 7 cards from the top of your deck. You may choose a Base creature or Ascension card from those cards, show it to your opponent, then put it into your hand. Shuffle the rest into your deck.
+
+<img src="../art/cards/din/grand_lantern_of_calling.png" width="160" alt="Grand Lantern of Calling">
+
+### DIN 193/211 · Grand Rekindling Rite
+
+**Tactic**
+
+| | |
+|---|---|
+| Extra cost | discard 2 other cards from your hand |
+| Effect | `revive` id=din-193, art=din/grand_rekindling_rite |
+| Finishes | Common |
+| Picture | `art/cards/din/grand_rekindling_rite.png` |
+
+> Discard 2 crystals from your hand in order to put 1 Base creature from your Ashes into your Reserve. (You can't play Grand Rekindling Rite if your Reserve is full.)
+
+<img src="../art/cards/din/grand_rekindling_rite.png" width="160" alt="Grand Rekindling Rite">
+
 ### DIN 194/211 · The Lantern Master’s Way
 
 **Tactic**
@@ -9785,6 +9814,21 @@ Effect: `draw_topdeck`
 > Flip a coin. If heads, return 1 of your creatures and all cards bound to it to your hand.
 
 <img src="../art/cards/din/silver_recall_ribbon.png" width="160" alt="Silver Recall Ribbon">
+
+### DIN 197/211 · False Archivist’s Revenge
+
+**Tactic**
+
+| | |
+|---|---|
+| Extra cost | discard 1 other card from your hand |
+| Effect | `foe_reshuffle` id=din-197, n=4, art=din/false_archivists_revenge |
+| Finishes | Common |
+| Picture | `art/cards/din/false_archivists_revenge.png` |
+
+> Discard a card from your hand in order to play this card. Your opponent shuffles their hand into their deck, then draws 4 cards.
+
+<img src="../art/cards/din/false_archivists_revenge.png" width="160" alt="False Archivist’s Revenge">
 
 ### DIN 198/211 · Hush!
 
@@ -9842,6 +9886,20 @@ Effect: `draw_topdeck`
 
 <img src="../art/cards/din/midnight_scavenging.png" width="160" alt="Midnight Scavenging">
 
+### DIN 203/211 · Black Lantern Ambush
+
+**Tactic**
+
+| | |
+|---|---|
+| Effect | `foe_hand_pick` id=din-203, what=tactic, art=din/black_lantern_ambush |
+| Finishes | Common |
+| Picture | `art/cards/din/black_lantern_ambush.png` |
+
+> Look at your opponent's hand. If they have any Tactics, choose 1 of them. Your opponent shuffles that card into their deck.
+
+<img src="../art/cards/din/black_lantern_ambush.png" width="160" alt="Black Lantern Ambush">
+
 ### DIN 206/211 · Mira’s Ledger
 
 **Tactic**
@@ -9856,36 +9914,21 @@ Effect: `draw_topdeck`
 
 <img src="../art/cards/din/miras_ledger.png" width="160" alt="Mira’s Ledger">
 
+### DIN 207/211 · The Black Lanterns Arrive!
+
+**Tactic**
+
+| | |
+|---|---|
+| Effect | `open_sigils` id=din-207, art=din/the_black_lanterns_arrive |
+| Finishes | Common |
+| Picture | `art/cards/din/the_black_lanterns_arrive.png` |
+
+> Each player plays with their Sigils face up for the rest of the game.
+
+<img src="../art/cards/din/the_black_lanterns_arrive.png" width="160" alt="The Black Lanterns Arrive!">
+
 ## Darkness Invasion — Divine Tactics
-
-### DIN 192/211 · Grand Lantern of Calling
-
-**Divine Tactic**
-
-| | |
-|---|---|
-| Effect | `search` id=din-192, what=unit, look=7, may=true, art=din/grand_lantern_of_calling |
-| Finishes | Common, Rare, Sigil |
-| Picture | `art/cards/din/grand_lantern_of_calling.png` |
-
-> Look at 7 cards from the top of your deck. You may choose a Base creature or Ascension card from those cards, show it to your opponent, then put it into your hand. Shuffle the rest into your deck.
-
-<img src="../art/cards/din/grand_lantern_of_calling.png" width="160" alt="Grand Lantern of Calling">
-
-### DIN 193/211 · Grand Rekindling Rite
-
-**Divine Tactic**
-
-| | |
-|---|---|
-| Extra cost | discard 2 other cards from your hand |
-| Effect | `revive` id=din-193, art=din/grand_rekindling_rite |
-| Finishes | Common, Rare, Sigil |
-| Picture | `art/cards/din/grand_rekindling_rite.png` |
-
-> Discard 2 crystals from your hand in order to put 1 Base creature from your Ashes into your Reserve. (You can't play Grand Rekindling Rite if your Reserve is full.)
-
-<img src="../art/cards/din/grand_rekindling_rite.png" width="160" alt="Grand Rekindling Rite">
 
 ### DIN 196/211 · Gauntlet at the Gate!
 
@@ -9901,21 +9944,6 @@ Effect: `draw_topdeck`
 
 <img src="../art/cards/din/gauntlet_at_the_gate.png" width="160" alt="Gauntlet at the Gate!">
 
-### DIN 197/211 · False Archivist’s Revenge
-
-**Divine Tactic**
-
-| | |
-|---|---|
-| Extra cost | discard 1 other card from your hand |
-| Effect | `foe_reshuffle` id=din-197, n=4, art=din/false_archivists_revenge |
-| Finishes | Common, Rare, Sigil |
-| Picture | `art/cards/din/false_archivists_revenge.png` |
-
-> Discard a card from your hand in order to play this card. Your opponent shuffles their hand into their deck, then draws 4 cards.
-
-<img src="../art/cards/din/false_archivists_revenge.png" width="160" alt="False Archivist’s Revenge">
-
 ### DIN 200/211 · Smother the Lanterns
 
 **Divine Tactic**
@@ -9929,20 +9957,6 @@ Effect: `draw_topdeck`
 > All Abilities stop working until the end of your opponent's next turn.
 
 <img src="../art/cards/din/smother_the_lanterns.png" width="160" alt="Smother the Lanterns">
-
-### DIN 203/211 · Black Lantern Ambush
-
-**Divine Tactic**
-
-| | |
-|---|---|
-| Effect | `foe_hand_pick` id=din-203, what=tactic, art=din/black_lantern_ambush |
-| Finishes | Common, Rare, Sigil |
-| Picture | `art/cards/din/black_lantern_ambush.png` |
-
-> Look at your opponent's hand. If they have any Tactics, choose 1 of them. Your opponent shuffles that card into their deck.
-
-<img src="../art/cards/din/black_lantern_ambush.png" width="160" alt="Black Lantern Ambush">
 
 ### DIN 204/211 · The Black Lantern Snare
 
@@ -9971,20 +9985,6 @@ Effect: `draw_topdeck`
 > You may draw up to 5 cards, then your opponent may draw up to 5 cards. Your turn is over now (you don't get to attack).
 
 <img src="../art/cards/din/misprint_in_the_index.png" width="160" alt="Misprint in the Index">
-
-### DIN 207/211 · The Black Lanterns Arrive!
-
-**Divine Tactic**
-
-| | |
-|---|---|
-| Effect | `open_sigils` id=din-207, art=din/the_black_lanterns_arrive |
-| Finishes | Common, Rare, Sigil |
-| Picture | `art/cards/din/the_black_lanterns_arrive.png` |
-
-> Each player plays with their Sigils face up for the rest of the game.
-
-<img src="../art/cards/din/the_black_lanterns_arrive.png" width="160" alt="The Black Lanterns Arrive!">
 
 ## Darkness Invasion — Energy
 
