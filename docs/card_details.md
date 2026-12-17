@@ -356,7 +356,6 @@ Effect: `attune` elem=ember, repeat=true
 | Withdraw cost | 2 Raw Aether |
 | Finishes | Common |
 | Picture | `art/cards/core/crown_of_ash_phoenix_prime.png` |
-| Other data | prize=2 |
 
 **Attacks**
 
@@ -380,7 +379,6 @@ Effect: `attune` elem=ember, repeat=true
 | Withdraw cost | 2 Raw Aether |
 | Finishes | Common, Rare, Relic, Phantom |
 | Picture | `art/cards/core/crown_of_ash_phoenix_prime.png` |
-| Other data | prize=2 |
 
 **Ability: Bequest of Ash** (On summon)
 
@@ -1006,7 +1004,6 @@ Effect: `recall` not_fresh=true
 | Withdraw cost | 3 Raw Aether |
 | Finishes | Common, Uncommon |
 | Picture | `art/cards/core/ninth_wave_kraken_prime.png` |
-| Other data | prize=2 |
 
 **Attacks**
 
@@ -1053,7 +1050,6 @@ Effect: `recall` not_fresh=true
 | Withdraw cost | 2 Raw Aether |
 | Finishes | Common |
 | Picture | `art/cards/core/hoarfrost_swan_prime.png` |
-| Other data | prize=2 |
 
 **Attacks**
 
@@ -1077,7 +1073,6 @@ Effect: `recall` not_fresh=true
 | Withdraw cost | 2 Raw Aether |
 | Finishes | Common, Rare, Relic, Phantom |
 | Picture | `art/cards/core/hoarfrost_swan_prime.png` |
-| Other data | prize=2 |
 
 **Ability: First Frost Edict** (On summon)
 
@@ -1256,7 +1251,6 @@ Effect: `face_up`
 | Withdraw cost | 2 Raw Aether |
 | Finishes | Common, Rare, Relic, Gilt |
 | Picture | `art/cards/core/thousand-ring_stag_prime.png` |
-| Other data | prize=2 |
 
 **Ability: Noon Benediction** (Once a turn)
 
@@ -1286,7 +1280,6 @@ Effect: `cure_all` who=active
 | Withdraw cost | 2 Raw Aether |
 | Finishes | Common, Rare, Relic, Gilt |
 | Picture | `art/cards/core/thousand-ring_stag_prime.png` |
-| Other data | prize=2 |
 
 **Ability: Walk the Rootways** (As often as you like)
 
@@ -2590,7 +2583,6 @@ Effect: `silence`
 | Withdraw cost | 2 Raw Aether |
 | Finishes | Common |
 | Picture | `art/cards/core/anvilcloud_roc_prime.png` |
-| Other data | prize=2 |
 
 **Attacks**
 
@@ -2613,7 +2605,6 @@ Effect: `silence`
 | Withdraw cost | 3 Raw Aether |
 | Finishes | Common |
 | Picture | `art/cards/core/anvilcloud_roc_prime.png` |
-| Other data | prize=2 |
 
 **Attacks**
 
@@ -2637,7 +2628,6 @@ Effect: `silence`
 | Withdraw cost | 2 Raw Aether |
 | Finishes | Common, Rare, Relic, Phantom |
 | Picture | `art/cards/core/anvilcloud_roc_prime.png` |
-| Other data | prize=2 |
 
 **Ability: Roc’s Arrival** (On summon)
 
@@ -5525,7 +5515,6 @@ Effect: `move_energy` elem=ember, to=self
 | Withdraw cost | 1 Raw Aether |
 | Finishes | Common |
 | Picture | `art/cards/din/crown_of_ash_phoenix_prime_lv_40.png` |
-| Other data | prize=2 |
 
 **Attacks**
 
@@ -6046,7 +6035,6 @@ Effect: `salvage` card=Sealed Amber Fossil, flip=true
 | Withdraw cost | 2 Raw Aether |
 | Finishes | Common, Uncommon |
 | Picture | `art/cards/din/dark_ninth_wave_kraken_prime_lv_31.png` |
-| Other data | prize=2 |
 
 **Ability: Last Lighthouse Beam** (Always on)
 
@@ -6204,7 +6192,6 @@ Effect: `rebirth` card=Compass Shard, repeat=true
 | Withdraw cost | 2 Raw Aether |
 | Finishes | Common |
 | Picture | `art/cards/din/hoarfrost_swan_prime_lv_34.png` |
-| Other data | prize=2 |
 
 **Ability: Veil of the Northern Choir** (Always on)
 
@@ -6963,7 +6950,6 @@ Effect: `snare`
 | Withdraw cost | 2 Raw Aether |
 | Finishes | Common, Rare, Relic, Gilt |
 | Picture | `art/cards/din/dark_thousand-ring_stag_prime_lv_37.png` |
-| Other data | prize=2 |
 
 **Attacks**
 
@@ -7498,7 +7484,6 @@ Effect: `call` card=Lodestone Mote, flip=true
 | Withdraw cost | 2 Raw Aether |
 | Finishes | Common |
 | Picture | `art/cards/din/anvilcloud_roc_prime_lv_28.png` |
-| Other data | prize=2 |
 
 **Attacks**
 
@@ -9702,7 +9687,6 @@ Effect: `draw_topdeck`
 | Withdraw cost | 2 Raw Aether |
 | Finishes | Common |
 | Picture | `art/cards/din/undertow_seraph_prime_lv_55.png` |
-| Other data | prize=2 |
 
 **Attacks**
 

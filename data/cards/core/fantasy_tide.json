@@ -926,7 +926,6 @@
   "evolves": "cor-038",
   "weak": "grove",
   "resist": "neutral",
-  "prize": 2,
   "attacks": [
    {
     "name": "Wyrm’s Grievance",
@@ -1194,7 +1193,6 @@
   "retreat": 2,
   "weak": "",
   "resist": "neutral",
-  "prize": 2,
   "attacks": [
    {
     "name": "Rimebound Breath",
@@ -1256,7 +1254,6 @@
   "retreat": 2,
   "weak": "",
   "resist": "neutral",
-  "prize": 2,
   "ability": {
    "name": "First Frost Edict",
    "kind": "enter",

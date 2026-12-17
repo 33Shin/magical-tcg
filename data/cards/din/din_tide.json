@@ -861,7 +861,6 @@
   "evolves": "cor-038",
   "weak": "grove",
   "resist": "neutral",
-  "prize": 2,
   "ability": {
    "name": "Last Lighthouse Beam",
    "kind": "passive",
@@ -1113,7 +1112,6 @@
   "retreat": 2,
   "weak": "",
   "resist": "neutral",
-  "prize": 2,
   "ability": {
    "name": "Veil of the Northern Choir",
    "kind": "passive",

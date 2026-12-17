@@ -214,8 +214,6 @@ def main():
                 card["evolves"] = ev
             card["weak"] = c.get("weakness") or ""
             card["resist"] = c.get("resistance") or ""
-            if "Prime" in n:
-                card["prize"] = 2
             for ab in c.get("abilities", []):
                 key = "%s|%s" % (num, ab["name"])
                 r, how = rules(key, ab["text"], ab.get("effect", ""))

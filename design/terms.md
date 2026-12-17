@@ -15,7 +15,6 @@ the rules. Decided 2026-12-01. The code's own names (`unit`, `tactic`, `void`,
 | **Ascended** | Stage 1 | |
 | **Exalted** | Stage 2 | |
 | **Ascension** card | Evolution card | An Ascended or Exalted creature card. |
-| **Prime** | Prime | One per legend; worth 2 Sigils. |
 | **Crystal** | Energy card, Lantern | The card. You bind it, discard it, search for it. |
 | **Aether** | Energy | What a bound crystal gives. Costs are paid in Aether. A crystal gives 1, a Twin Geode gives 2. |
 | **basic Crystal** | basic Energy | Ember Crystal, Tide Crystal … |

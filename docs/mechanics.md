@@ -97,7 +97,6 @@ A deck is built from two elements.
   extra effect.
 - **Ability** — some creatures have one (see below).
 - **Withdraw cost** — the Aether to pay to move it to the Reserve.
-- **Prime** creatures are stronger, but give up 2 Sigils when defeated.
 
 Ascending: a creature cannot ascend on the turn it was summoned or ascended, and nobody
 can ascend on their own first turn. The ascended creature keeps its damage, crystals
@@ -201,7 +200,7 @@ takes these names too.
 ## Defeat and Sigils
 
 A creature at 0 HP is defeated: it and everything bound to it go to its owner's Ashes.
-The Duelist who defeated it breaks 1 of the opponent's Sigils (2 for a Prime): they
+The Duelist who defeated it breaks 1 of the opponent's Sigils: they
 choose which face-down card to take into their hand. If the defeated creature was the
 Vanguard, its owner promotes a Reserve creature.
 

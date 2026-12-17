@@ -856,7 +856,6 @@
   "retreat": 2,
   "weak": "",
   "resist": "neutral",
-  "prize": 2,
   "attacks": [
    {
     "name": "Storm over the Aerie",
@@ -890,7 +889,6 @@
   "retreat": 3,
   "weak": "",
   "resist": "neutral",
-  "prize": 2,
   "attacks": [
    {
     "name": "Anvilcloud Judgment",
@@ -937,7 +935,6 @@
   "retreat": 2,
   "weak": "",
   "resist": "neutral",
-  "prize": 2,
   "ability": {
    "name": "Roc’s Arrival",
    "kind": "enter",

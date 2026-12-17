@@ -1185,7 +1185,6 @@
   "evolves": "din-075",
   "weak": "ember",
   "resist": "",
-  "prize": 2,
   "attacks": [
    {
     "name": "Thousand-Ring Blight",
