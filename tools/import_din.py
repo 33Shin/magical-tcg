@@ -30,7 +30,7 @@ STAGE = {"base": 0, "ascended": 1, "exalted": 2}
 CURLY = {"The Lantern Master's Way", "False Archivist's Revenge", "The Sexton's Spade",
          "Mira's Wayward Door", "Mira's Ledger"}
 # Tactics that count as the turn's one Divine Tactic.
-DIVINE = {192, 193, 196, 197, 200, 203, 204, 205, 207}
+DIVINE = {196, 200, 204, 205}
 
 # Corrections of the source notation (the reading check of 2026-12-13; its to-do list is in git history).
 FIX = {
