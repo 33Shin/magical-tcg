@@ -1189,6 +1189,8 @@ func _build_settings() -> void:
 	_word(close, "Back to the game") #i18n
 	_item_icon(close, "play")
 	close.pressed.connect(toggle_settings)
+	# Where a controller's pointer starts in the menu (Pad).
+	close.set_meta("pad_first", true)
 	box.add_child(close)
 	_refresh_settings()
 
@@ -1674,6 +1676,8 @@ func _mk_tuck_button() -> Button:
 	var b := _mk_button(tr("Hide »"))
 	b.tooltip_text = tr("Put this window aside to look at the table")
 	b.set_meta("cue", "")
+	# Not where a controller's pointer starts in the window (Pad).
+	b.set_meta("pad_skip", true)
 	b.pressed.connect(set_tucked.bind(true))
 	return b
 
@@ -1824,6 +1828,9 @@ func _action_row(it: Dictionary) -> Control:
 	var base := PAPER if on else PAPER.darkened(0.38)
 	var edge := Color(0.35, 0.3, 0.22, 0.9)
 	var row := PanelContainer.new()
+	# A controller's pointer starts on the first attack or ability (Pad), even one that
+	# cannot be used yet, unless one further down can.
+	row.set_meta("pad_first", true)
 	var sb := UiKit.flat(base, edge, 8, 2, 12)
 	row.add_theme_stylebox_override("panel", sb)
 	row.custom_minimum_size.x = ACTION_W + 26.0

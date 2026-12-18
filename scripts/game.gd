@@ -288,6 +288,7 @@ var ai: GameAI
 var controls: GameControls
 var netplay: GameOnline
 var tester: GameTest
+var padplay: GamePadPlay
 
 
 func _init() -> void:
@@ -302,6 +303,7 @@ func _init() -> void:
 	controls = GameControls.new(self)
 	netplay = GameOnline.new(self)
 	tester = GameTest.new(self)
+	padplay = GamePadPlay.new(self)
 
 
 func _ready() -> void:
@@ -321,6 +323,7 @@ func _ready() -> void:
 	Effects.check()
 	Settings.start()
 	Settings.in_battle = false
+	PadDemo.maybe_start(self)
 	var want := ["", ""]
 	var net_mode := ""
 	var net_addr := ""
@@ -1412,3 +1415,33 @@ func time_out(p: int) -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	controls.unhandled_input(e)
+
+
+# ── what a controller asks (see Pad and GamePadPlay) ─────────────────────────
+
+func pad_points() -> Array:
+	return padplay.points()
+
+
+func pad_cycle() -> Array:
+	return padplay.cycle()
+
+
+func pad_dragging() -> bool:
+	return padplay.dragging()
+
+
+func pad_lift_spot() -> Vector2:
+	return padplay.lift_spot()
+
+
+func pad_back() -> String:
+	return padplay.back()
+
+
+func pad_main() -> bool:
+	return padplay.main()
+
+
+func pad_focus() -> Array:
+	return padplay.focus()
