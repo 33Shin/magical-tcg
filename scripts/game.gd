@@ -991,7 +991,8 @@ func _run() -> void:
 
 
 ## The coin toss for who goes first. One player, picked at random, calls heads or
-## tails; a coin is flipped, and whoever is right takes the first turn.
+## tails; a coin is flipped, and whoever wins it (the caller if the call was right,
+## else the other player) chooses to go first or second. The AI always goes first.
 func first_toss() -> void:
 	var caller: int = seats()[rng.randi() % 2]
 	var heads := true
@@ -1002,7 +1003,12 @@ func first_toss() -> void:
 	var call_name := tr("Heads") if heads else tr("Tails")
 	journal.note(tr("P%d calls %s") % [caller, call_name])
 	var came: bool = (await choices.flips(1, null, {"p": caller, "purpose": tr("Who Goes First")}, [(tr("Your call: %s") if mine(caller) else tr("Opponent: %s")) % call_name]))[0]
-	first_p = caller if came == heads else 1 - caller
+	var winner: int = caller if came == heads else 1 - caller
+	journal.note(tr("P%d wins the toss") % winner)
+	first_p = winner
+	if human(winner) and not test_mode:
+		if await choices.choose_option(tr("You won the toss: go first or second?"), [tr("Go first"), tr("Go second")], ["play", "clock"]) == 1:
+			first_p = 1 - winner
 	journal.note(tr("P%d goes first") % first_p)
 	if not auto:
 		hud.banner(tr("You go first") if first_p == 0 else tr("The opponent goes first"), COL_TURN, 1.2)
