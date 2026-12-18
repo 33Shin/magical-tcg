@@ -141,7 +141,7 @@ func spread(g: Game, x: Dictionary, times: int, n: int, who: String) -> void:
 			return u.hp > 0 and not u.marks.has("veil"))
 		if opts.is_empty():
 			return
-		var worth := func(u: Card) -> int: return (1000 + 100 * int(u.data.get("prize", 1)) if u.hp <= n else 0) - u.hp
+		var worth := func(u: Card) -> int: return (1000 + 100 * DB.sigils(u.data) if u.hp <= n else 0) - u.hp
 		var t: Card = opts[0]
 		for u: Card in opts:
 			if worth.call(u) > worth.call(t):

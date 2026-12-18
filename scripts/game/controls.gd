@@ -1055,6 +1055,21 @@ func _ui_shot() -> void:
 			_save_shot("%s/ui_hand_%02d.png" % [g.shot_dir, want])
 		g.get_tree().quit()
 		return
+	if g.ui_demo == "board":
+		# The battleground in play: both decks, Vanguards and Sigils dealt, and a card on
+		# each Ashes pile. Saved as <ground id>.png.
+		while g.setup or g.turn_p != 0 or g.busy > 0 or g.P[0].prizes.size() < 6 or g.P[1].prizes.size() < 6:
+			await g.get_tree().process_frame
+		g.auto = false
+		for p in 2:
+			if not g.P[p].hand.is_empty():
+				await g.moves.discard_from_hand(p, [g.P[p].hand[0]])
+		# (Past the turn banner and the flight to the Ashes.)
+		await g.get_tree().create_timer(2.5, true, false, true).timeout
+		await RenderingServer.frame_post_draw
+		_save_shot("%s/%s.png" % [g.shot_dir, g.ground_id])
+		g.get_tree().quit()
+		return
 	if g.ui_demo == "arrow":
 		# The targeting arrow from your Vanguard to the pointer at several places around
 		# it: far and near, either side of it and just either side of straight up.

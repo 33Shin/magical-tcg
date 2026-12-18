@@ -82,7 +82,7 @@ func _own_pick(g: Game, x: Dictionary, op: Dictionary, opts: Array) -> Card:
 	var t: Card = opts[0]
 	var worth := func(u: Card) -> float:
 		var lives: bool = u.hp > _dmg(g, x, op, u)
-		return (1000.0 if lives else 0.0) + float(u.hp) - 100.0 * float(u.data.get("prize", 1)) - float(u.attached.size()) * (0.0 if lives else 20.0)
+		return (1000.0 if lives else 0.0) + float(u.hp) - 100.0 * float(DB.sigils(u.data)) - float(u.attached.size()) * (0.0 if lives else 20.0)
 	for u: Card in opts:
 		if worth.call(u) > worth.call(t):
 			t = u

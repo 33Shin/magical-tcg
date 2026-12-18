@@ -1644,7 +1644,6 @@
   "retreat": 2,
   "weak": "void",
   "resist": "neutral",
-  "prize": 2,
   "attacks": [
    {
     "name": "Undertow Gale",

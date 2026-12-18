@@ -562,7 +562,6 @@
   "retreat": 2,
   "weak": "",
   "resist": "neutral",
-  "prize": 2,
   "attacks": [
    {
     "name": "Wild Anvil Strike",

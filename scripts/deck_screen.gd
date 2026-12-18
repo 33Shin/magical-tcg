@@ -615,7 +615,7 @@ func _pill(d: Dictionary, n: int, finish := "") -> Control:
 	nm.add_theme_constant_override("shadow_offset_y", 1)
 	var info := ""
 	if d.type == "unit":
-		info = tr("Prime") if int(d.get("prize", 1)) > 1 else tr(STAGE_NAME[clampi(int(d.stage), 0, 2)])
+		info = tr(STAGE_NAME[clampi(int(d.stage), 0, 2)])
 	elif d.type == "tactic":
 		info = tr("Divine") if d.kind == "divine" else ""
 	if finish != "":

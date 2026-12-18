@@ -327,8 +327,6 @@ static func type_line(d: Dictionary) -> String:
 		"unit":
 			# The stage itself is on the badge in the card's top left corner.
 			var t := el if int(d.stage) == 0 else (I18n.t("%s  ·  ascends from %s") % [el, DB.evolves_species(d)])
-			if int(d.get("prize", 1)) > 1:
-				t += I18n.t("  ·  %d Sigils") % int(d.prize)
 			return t
 		"energy":
 			if long_crystal(d):

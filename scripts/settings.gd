@@ -49,6 +49,19 @@ const DEFAULTS := {
 	"keys/menu": KEY_ESCAPE,
 	"keys/fullscreen": KEY_F11,
 	"keys/auto": KEY_F1,
+	# A controller (Pad): whether it is used, how fast its stick moves the pointer (in
+	# percent), and its buttons. The buttons are numbered by where they sit (the engine's
+	# JOY_BUTTON_*): the bottom one is A on an Xbox pad, Cross on a PlayStation one.
+	"pad/on": true,
+	"pad/speed": 100,
+	"pad/click": JOY_BUTTON_A,
+	"pad/back": JOY_BUTTON_B,
+	"pad/look": JOY_BUTTON_X,
+	"pad/main": JOY_BUTTON_Y,
+	"pad/menu": JOY_BUTTON_START,
+	"pad/prev": JOY_BUTTON_LEFT_SHOULDER,
+	"pad/next": JOY_BUTTON_RIGHT_SHOULDER,
+	"pad/auto": JOY_BUTTON_BACK,
 }
 
 const RESOLUTIONS := ["1280x720", "1366x768", "1600x900", "1920x1080", "2560x1440", "3840x2160"]
@@ -63,6 +76,39 @@ const KEYS := [
 	["keys/auto",
 		"Let the computer play your turn (not online)"], #i18n
 ]
+## The controller buttons that can be changed: [action (Pad), what it does].
+const PAD_KEYS := [
+	["click",
+		"Click: choose a card or a button; hold to drag"], #i18n
+	["back",
+		"Cancel a choice, or go back"], #i18n
+	["look",
+		"Look closely at a card (a right click)"], #i18n
+	["main",
+		"The main button: end your turn, confirm"], #i18n
+	["menu",
+		"Open the menu, or go back"], #i18n
+	["prev",
+		"The card before in your hand"], #i18n
+	["next",
+		"The card after in your hand"], #i18n
+	["auto",
+		"Let the computer play your turn (not online)"], #i18n
+]
+## What the sticks and the D-pad do: they cannot be changed.
+const PAD_FIXED := [
+	["Left stick", "Move the pointer"], #i18n
+	["D-pad", "Jump to the nearest card or button"], #i18n
+	["Right stick", "Scroll a list"], #i18n
+]
+## The buttons' names on each kind of controller, by where they sit.
+const PAD_NAMES := {
+	"xbox": ["A", "B", "X", "Y", "View", "Xbox", "Menu", "LS", "RS", "LB", "RB"],
+	"ps": ["Cross", "Circle", "Square", "Triangle", "Create", "PS", "Options", "L3", "R3", "L1", "R1"],
+	"nintendo": ["B", "A", "Y", "X", "−", "Home", "+", "LS", "RS", "L", "R"],
+}
+const PAD_MORE := {JOY_BUTTON_MISC1: "Share", JOY_BUTTON_PADDLE1: "P1", JOY_BUTTON_PADDLE2: "P2",
+	JOY_BUTTON_PADDLE3: "P3", JOY_BUTTON_PADDLE4: "P4", JOY_BUTTON_TOUCHPAD: "Touchpad"}
 ## The sound buses under Master: what the game plays, and music.
 const BUS_SFX := "SFX"
 const BUS_MUSIC := "Music"
@@ -135,6 +181,7 @@ static func start() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	_runtime = Runtime.new()
 	tree.root.add_child.call_deferred(_runtime)
+	tree.root.add_child.call_deferred(Pad.new())
 	_buses()
 	I18n.start()
 	# The window is left as it opened unless the player has chosen otherwise; a run
@@ -154,7 +201,7 @@ static func background_run() -> bool:
 	for a in OS.get_cmdline_user_args():
 		if a == "--bg" or a == "--test" or a == "--auto" or a.begins_with("--net-bot") \
 				or a.begins_with("--shots=") or a.begins_with("--snap=") \
-				or a.begins_with("--ui-audit=") or a.begins_with("--faces=") \
+				or a.begins_with("--ui-audit=") or a.begins_with("--faces=") or a.begins_with("--pad-demo=") \
 				or a.begins_with("--card-check"):
 			return true
 	return false
@@ -285,6 +332,40 @@ static func key(action: String) -> int:
 
 static func key_name(code: int) -> String:
 	return OS.get_keycode_string(code) if code != KEY_NONE else I18n.t("None")
+
+
+## The controller button for `action` (one of PAD_KEYS).
+static func pad(action: String) -> int:
+	return int(get_v("pad/" + action))
+
+
+## What a controller button is called on the controller in use: "A" on an Xbox pad,
+## "Cross" on a PlayStation one, "B" on a Switch one (the same, bottom, button).
+static func pad_name(b: int) -> String:
+	var names: Array = PAD_NAMES[pad_kind()]
+	if b >= 0 and b < names.size():
+		return names[b]
+	if PAD_MORE.has(b):
+		return PAD_MORE[b]
+	return I18n.t("Button %d") % b
+
+
+## The kind of controller connected first (Xbox's names when there is none).
+static func pad_kind() -> String:
+	for d: int in Input.get_connected_joypads():
+		var n := Input.get_joy_name(d).to_lower()
+		var vendor := int(Input.get_joy_info(d).get("vendor_id", 0))
+		if vendor == 0x054c or "playstation" in n or "dualsense" in n or "dualshock" in n or n.begins_with("ps"):
+			return "ps"
+		if vendor == 0x057e or "nintendo" in n or "switch" in n or "joy-con" in n:
+			return "nintendo"
+		return "xbox"
+	return "xbox"
+
+
+## Whether the game is the window in front.
+static func focused() -> bool:
+	return _runtime == null or _runtime.focused
 
 
 ## Where the frames-per-second counter is drawn: its usual corner, or `at` while

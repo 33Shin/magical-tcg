@@ -617,7 +617,6 @@
   "retreat": 2,
   "weak": "",
   "resist": "neutral",
-  "prize": 2,
   "attacks": [
    {
     "name": "Burn the Archive",
@@ -664,7 +663,6 @@
   "retreat": 2,
   "weak": "",
   "resist": "neutral",
-  "prize": 2,
   "ability": {
    "name": "Bequest of Ash",
    "kind": "enter",

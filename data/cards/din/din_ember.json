@@ -666,7 +666,6 @@
   "retreat": 1,
   "weak": "",
   "resist": "neutral",
-  "prize": 2,
   "attacks": [
    {
     "name": "Parch the Wells",

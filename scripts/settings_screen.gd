@@ -23,7 +23,7 @@ const ABOUT := {
 	"Graphics": "How the table and the cards are drawn.", #i18n
 	"Audio": "How loud the game is.", #i18n
 	"Gameplay": "How a battle plays and what your cards look like.", #i18n
-	"Controls": "The keys and the mouse.", #i18n
+	"Controls": "The keys, the mouse and the controller.", #i18n
 }
 ## What the mouse does: it cannot be changed.
 const MOUSE := [
@@ -266,6 +266,7 @@ func _plate_button(text: String, plate: String, plate_on: String, size: Vector2,
 
 
 func _close() -> void:
+	Pad.listen = Callable()
 	closed.emit()
 
 
@@ -284,6 +285,7 @@ func _on_reset() -> void:
 func _show(page: String, keep_scroll := false) -> void:
 	_page = page
 	_listening = ""
+	Pad.listen = Callable()
 	_reset_armed = false
 	_reset_btn.text = tr("Restore defaults")
 	for p: String in _tabs:
@@ -406,6 +408,44 @@ func _page_controls() -> void:
 		l.custom_minimum_size.x = 240
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_row(tr(m[1]), "", l)
+	# The controller: whether it is used, how fast it moves the pointer, its buttons
+	# (named as on the controller connected), and what its sticks and D-pad do.
+	_row(tr("Play with a controller"), tr("Any gamepad: Xbox, PlayStation, Switch and others. Turn it off if a controller moves the pointer by itself."),
+		_toggle("pad/on"))
+	_row(tr("Pointer speed"), tr("How fast the left stick moves the pointer."), _slide("pad/speed", 50, 200, 5, "%"))
+	for k: Array in Settings.PAD_KEYS:
+		var key := "pad/" + String(k[0])
+		var b := _plate_button(Settings.pad_name(int(Settings.get_v(key))), "button", "", Vector2(240, 42), 18, CREAM, CREAM)
+		b.tooltip_text = tr("Press, then press the controller button to use")
+		b.pressed.connect(func() -> void:
+			if _listening != "":
+				_show(_page, true)
+				return
+			_listening = key
+			_listen_btn = b
+			b.text = tr("Press a button ...")
+			Pad.listen = _bind_pad.bind(key))
+		_row(tr(k[1]), "", b)
+	for m: Array in Settings.PAD_FIXED:
+		var l := UiKit.label(null, tr(m[0]), 19, BRONZE)
+		l.custom_minimum_size.x = 240
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_row(tr(m[1]), "", l)
+
+
+## The controller button pressed for `key`: it does that now. A button another action
+## already uses changes places with it.
+func _bind_pad(button: int, key: String) -> void:
+	if _listening != key:
+		return
+	var old := int(Settings.get_v(key))
+	for k: Array in Settings.PAD_KEYS:
+		var other := "pad/" + String(k[0])
+		if other != key and int(Settings.get_v(other)) == button:
+			Settings.set_v(other, old)
+	Settings.set_v(key, button)
+	Sfx.play("key_bound")
+	_show(_page, true)
 
 
 # ── the pieces ───────────────────────────────────────────────────────────────
@@ -570,6 +610,12 @@ func _slide(key: String, from: float, to: float, step: float, unit: String, soun
 ## setting already uses changes places with it. Otherwise the menu key goes back.
 func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	if _listening.begins_with("pad/"):
+		# Waiting for a controller button: the menu key stops waiting.
+		get_viewport().set_input_as_handled()
+		if Settings.pressed(event, "menu"):
+			_show(_page, true)
 		return
 	if _listening != "":
 		get_viewport().set_input_as_handled()

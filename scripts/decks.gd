@@ -239,8 +239,8 @@ static func _key(d: Dictionary) -> String:
 		line = DB.species_of(at)
 		hops += 1
 	var sub := "%s|%d" % [line, int(d.get("stage", 0))] if d.type == "unit" else String(d.get("kind", ""))
-	# Primes close their element; special Energy follows the basic Lanterns.
-	var late := 1 if int(d.get("prize", 1)) > 1 or d.has("provides") else 0
+	# Special Energy follows the basic Lanterns.
+	var late := 1 if d.has("provides") else 0
 	return "%d|%d|%d|%s|%s|%s" % [TYPE_ORDER.find(d.type), ELEM_ORDER.find(d.elem), late, sub, d.name, d.id]
 
 
@@ -314,12 +314,12 @@ static func elems(deck: Dictionary) -> Array:
 	return out
 
 
-## The cards that show what a deck is about: its Primes and its highest evolutions.
+## The cards that show what a deck is about: its highest evolutions.
 static func key_cards(deck: Dictionary, n: int) -> Array:
 	var units := rows(deck).filter(func(r: Dictionary) -> bool: return r.card.type == "unit")
 	units.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
-		var kx := int(x.card.stage) * 10 + (15 if int(x.card.get("prize", 1)) > 1 else 0) + int(x.n)
-		var ky := int(y.card.stage) * 10 + (15 if int(y.card.get("prize", 1)) > 1 else 0) + int(y.n)
+		var kx := int(x.card.stage) * 10 + int(x.n)
+		var ky := int(y.card.stage) * 10 + int(y.n)
 		return kx > ky
 	)
 	return units.slice(0, n).map(func(r: Dictionary) -> String: return r.card.id)

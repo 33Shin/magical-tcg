@@ -30,7 +30,7 @@ STAGE = {"base": 0, "ascended": 1, "exalted": 2}
 CURLY = {"The Lantern Master's Way", "False Archivist's Revenge", "The Sexton's Spade",
          "Mira's Wayward Door", "Mira's Ledger"}
 # Tactics that count as the turn's one Divine Tactic.
-DIVINE = {192, 193, 196, 197, 200, 203, 204, 205, 207}
+DIVINE = {196, 200, 204, 205}
 
 # Corrections of the source notation (the reading check of 2026-12-13; its to-do list is in git history).
 FIX = {
@@ -214,8 +214,6 @@ def main():
                 card["evolves"] = ev
             card["weak"] = c.get("weakness") or ""
             card["resist"] = c.get("resistance") or ""
-            if "Prime" in n:
-                card["prize"] = 2
             for ab in c.get("abilities", []):
                 key = "%s|%s" % (num, ab["name"])
                 r, how = rules(key, ab["text"], ab.get("effect", ""))
