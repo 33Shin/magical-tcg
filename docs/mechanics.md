@@ -39,7 +39,9 @@ You win when any of these happens:
 3. Attack with your Vanguard. Attacking ends your turn. You may also end the turn
    without attacking.
 
-The Duelist who goes first cannot attack on their first turn.
+Before the game a coin decides who goes first: one Duelist, picked at random, calls heads
+or tails, and whoever wins the toss chooses to go first or second (the AI always goes
+first). The Duelist who goes first cannot attack on their first turn.
 
 Each Duelist has 30 minutes for the whole game (`Game.PLAYER_TIME`;
 `--player-time=<s>` for a test run, 0 for none). A Duelist's time runs during their own
