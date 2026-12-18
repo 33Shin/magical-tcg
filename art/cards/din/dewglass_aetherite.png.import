@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://mambqi4ivcdm"
-path="res://.godot/imported/returning_geode.png-fa46dc4722cedd2394fbef2e65294187.ctex"
+uid="uid://b8wvtcagb5o5f"
+path="res://.godot/imported/dewglass_aetherite.png-82cacc1ad58734b2e33a659108b7b475.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/cards/din/returning_geode.png"
-dest_files=["res://.godot/imported/returning_geode.png-fa46dc4722cedd2394fbef2e65294187.ctex"]
+source_file="res://art/cards/din/dewglass_aetherite.png"
+dest_files=["res://.godot/imported/dewglass_aetherite.png-82cacc1ad58734b2e33a659108b7b475.ctex"]
 
 [params]
 

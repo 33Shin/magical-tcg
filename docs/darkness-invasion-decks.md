@@ -205,7 +205,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Open from the start |
 | Elements | Ember / Stone |
 
-27 creatures · 7 Tactics · 26 Crystals and Geodes
+27 creatures · 7 Tactics · 26 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -236,7 +236,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Open from the start |
 | Elements | Ember / Storm |
 
-25 creatures · 9 Tactics · 26 Crystals and Geodes
+25 creatures · 9 Tactics · 26 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -267,7 +267,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Open from the start |
 | Elements | Tide / Stone |
 
-23 creatures · 8 Tactics · 29 Crystals and Geodes
+23 creatures · 8 Tactics · 29 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -297,7 +297,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Open from the start |
 | Elements | Grove / Void |
 
-25 creatures · 8 Tactics · 27 Crystals and Geodes
+25 creatures · 8 Tactics · 27 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -328,7 +328,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Counter-decks against the Masks |
 | Elements | Stone / Grove |
 
-26 creatures · 7 Tactics · 27 Crystals and Geodes
+26 creatures · 7 Tactics · 27 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -358,7 +358,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Counter-decks against the Masks |
 | Elements | Grove / Tide |
 
-26 creatures · 8 Tactics · 26 Crystals and Geodes
+26 creatures · 8 Tactics · 26 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -390,7 +390,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Counter-decks against the Masks |
 | Elements | Tide / Ember |
 
-27 creatures · 6 Tactics · 27 Crystals and Geodes
+27 creatures · 6 Tactics · 27 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -423,7 +423,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Counter-decks against the Masks |
 | Elements | Void / Storm |
 
-26 creatures · 7 Tactics · 27 Crystals and Geodes
+26 creatures · 7 Tactics · 27 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -443,7 +443,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Dewglass Phial](card_details.md#cor-210228--dewglass-phial) | COR 210 | Tactic | — |
 | 1 | [Panacea Bell](card_details.md#cor-212228--panacea-bell) | COR 212 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 1 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 1 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 13 | [Storm Crystal](card_details.md#cor-225228--storm-crystal) | COR 225 | Crystal | Storm |
 | 13 | [Void Crystal](card_details.md#cor-227228--void-crystal) | COR 227 | Crystal | Void |
 
@@ -455,7 +455,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Reliquary token shard, Guild of the Living Arch |
 | Elements | Stone / Native |
 
-18 creatures · 11 Tactics · 31 Crystals and Geodes
+18 creatures · 11 Tactics · 31 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -474,7 +474,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 4 | [Sealed Amber Fossil](card_details.md#cor-193228--sealed-amber-fossil) | COR 193 | Tactic | — |
 | 3 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 27 | [Stone Crystal](card_details.md#cor-226228--stone-crystal) | COR 226 | Crystal | Stone |
 
 ### 010 · The Mason’s New Apprentice
@@ -485,7 +485,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Reliquary token shard, Guild of the Living Arch |
 | Elements | Stone / Native |
 
-22 creatures · 10 Tactics · 28 Crystals and Geodes
+22 creatures · 10 Tactics · 28 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -505,7 +505,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 1 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 1 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 1 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 21 | [Stone Crystal](card_details.md#cor-226228--stone-crystal) | COR 226 | Crystal | Stone |
 | 6 | [Void Crystal](card_details.md#cor-227228--void-crystal) | COR 227 | Crystal | Void |
 
@@ -517,7 +517,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Reliquary token shard, Guild of the Living Arch |
 | Elements | Stone |
 
-21 creatures · 14 Tactics · 25 Crystals and Geodes
+21 creatures · 14 Tactics · 25 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -554,7 +554,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Reliquary token shard, Guild of the Living Arch |
 | Elements | Stone / Native |
 
-18 creatures · 18 Tactics · 24 Crystals and Geodes
+18 creatures · 18 Tactics · 24 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -585,7 +585,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Grove Court token |
 | Elements | Grove |
 
-23 creatures · 14 Tactics · 23 Crystals and Geodes
+23 creatures · 14 Tactics · 23 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -612,7 +612,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Grove Court token |
 | Elements | Grove / Native |
 
-24 creatures · 11 Tactics · 25 Crystals and Geodes
+24 creatures · 11 Tactics · 25 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -633,7 +633,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Rite of Coronation](card_details.md#cor-221228--rite-of-coronation) | COR 221 | Divine Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 2 | [Lantern of Calling](card_details.md#cor-201228--lantern-of-calling) | COR 201 | Tactic | — |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 23 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
 
 ### 015 · The King’s Wild Garden
@@ -644,7 +644,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Grove Court token |
 | Elements | Grove |
 
-22 creatures · 14 Tactics · 24 Crystals and Geodes
+22 creatures · 14 Tactics · 24 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -663,8 +663,8 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 1 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
 | 3 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 2 | [Lantern of Calling](card_details.md#cor-201228--lantern-of-calling) | COR 201 | Tactic | — |
-| 2 | [Dewglass Geode](darkness-invasion.md#din-208211--dewglass-geode) | DIN 208 | Geode | Native |
-| 2 | [Panacea Geode](darkness-invasion.md#din-209211--panacea-geode) | DIN 209 | Geode | Native |
+| 2 | [Dewglass Aetherite](darkness-invasion.md#din-208211--dewglass-aetherite) | DIN 208 | Aetherite | Native |
+| 2 | [Panacea Aetherite](darkness-invasion.md#din-209211--panacea-aetherite) | DIN 209 | Aetherite | Native |
 | 20 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
 
 ### 016 · The Breeder’s Hedge
@@ -675,7 +675,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Grove Court token |
 | Elements | Grove |
 
-20 creatures · 16 Tactics · 24 Crystals and Geodes
+20 creatures · 16 Tactics · 24 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -708,7 +708,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Tide Court token |
 | Elements | Tide / Native |
 
-24 creatures · 10 Tactics · 26 Crystals and Geodes
+24 creatures · 10 Tactics · 26 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -736,7 +736,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Tide Court token |
 | Elements | Tide |
 
-22 creatures · 14 Tactics · 24 Crystals and Geodes
+22 creatures · 14 Tactics · 24 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -767,7 +767,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Tide Court token |
 | Elements | Tide |
 
-20 creatures · 18 Tactics · 22 Crystals and Geodes
+20 creatures · 18 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -798,7 +798,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Tide Court token |
 | Elements | Tide / Void |
 
-20 creatures · 14 Tactics · 26 Crystals and Geodes
+20 creatures · 14 Tactics · 26 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -820,8 +820,8 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 3 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 2 | [Dewglass Geode](darkness-invasion.md#din-208211--dewglass-geode) | DIN 208 | Geode | Native |
-| 2 | [Returning Geode](darkness-invasion.md#din-211211--returning-geode) | DIN 211 | Geode | Native |
+| 2 | [Dewglass Aetherite](darkness-invasion.md#din-208211--dewglass-aetherite) | DIN 208 | Aetherite | Native |
+| 2 | [Returning Aetherite](darkness-invasion.md#din-211211--returning-aetherite) | DIN 211 | Aetherite | Native |
 | 18 | [Tide Crystal](card_details.md#cor-224228--tide-crystal) | COR 224 | Crystal | Tide |
 | 4 | [Void Crystal](card_details.md#cor-227228--void-crystal) | COR 227 | Crystal | Void |
 
@@ -833,7 +833,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Ember Court token |
 | Elements | Ember / Native |
 
-23 creatures · 11 Tactics · 26 Crystals and Geodes
+23 creatures · 11 Tactics · 26 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -861,7 +861,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Ember Court token |
 | Elements | Ember / Storm |
 
-22 creatures · 10 Tactics · 28 Crystals and Geodes
+22 creatures · 10 Tactics · 28 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -890,7 +890,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Ember Court token |
 | Elements | Ember / Storm |
 
-20 creatures · 16 Tactics · 24 Crystals and Geodes
+20 creatures · 16 Tactics · 24 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -922,7 +922,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Ember Court token |
 | Elements | Ember / Void |
 
-18 creatures · 18 Tactics · 24 Crystals and Geodes
+18 creatures · 18 Tactics · 24 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -943,10 +943,10 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Rite of Coronation](card_details.md#cor-221228--rite-of-coronation) | COR 221 | Divine Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 2 | [Lantern of Calling](card_details.md#cor-201228--lantern-of-calling) | COR 201 | Tactic | — |
-| 4 | [Dewglass Geode](darkness-invasion.md#din-208211--dewglass-geode) | DIN 208 | Geode | Native |
-| 4 | [Panacea Geode](darkness-invasion.md#din-209211--panacea-geode) | DIN 209 | Geode | Native |
-| 4 | [Returning Geode](darkness-invasion.md#din-211211--returning-geode) | DIN 211 | Geode | Native |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 4 | [Dewglass Aetherite](darkness-invasion.md#din-208211--dewglass-aetherite) | DIN 208 | Aetherite | Native |
+| 4 | [Panacea Aetherite](darkness-invasion.md#din-209211--panacea-aetherite) | DIN 209 | Aetherite | Native |
+| 4 | [Returning Aetherite](darkness-invasion.md#din-211211--returning-aetherite) | DIN 211 | Aetherite | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 8 | [Ember Crystal](card_details.md#cor-223228--ember-crystal) | COR 223 | Crystal | Ember |
 
 ### 025 · The Roc’s Dynamo
@@ -957,7 +957,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Storm Court token |
 | Elements | Storm / Native |
 
-19 creatures · 21 Tactics · 20 Crystals and Geodes
+19 creatures · 21 Tactics · 20 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -996,7 +996,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Storm Court token |
 | Elements | Storm |
 
-20 creatures · 18 Tactics · 22 Crystals and Geodes
+20 creatures · 18 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1024,7 +1024,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Storm Court token |
 | Elements | Storm / Native |
 
-24 creatures · 11 Tactics · 25 Crystals and Geodes
+24 creatures · 11 Tactics · 25 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1044,7 +1044,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Ascension from the Ashes](darkness-invasion.md#din-191211--ascension-from-the-ashes) | DIN 191 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 23 | [Storm Crystal](card_details.md#cor-225228--storm-crystal) | COR 225 | Crystal | Storm |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 
 ### 028 · Three Rocs in Thunder
 
@@ -1054,7 +1054,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Storm Court token |
 | Elements | Storm / Native |
 
-19 creatures · 12 Tactics · 29 Crystals and Geodes
+19 creatures · 12 Tactics · 29 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1075,8 +1075,8 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Aegis Brooch](card_details.md#cor-206228--aegis-brooch) | COR 206 | Tactic | — |
 | 2 | [Grand Lantern of Calling](darkness-invasion.md#din-192211--grand-lantern-of-calling) | DIN 192 | Tactic | — |
 | 2 | [Lantern of Calling](card_details.md#cor-201228--lantern-of-calling) | COR 201 | Tactic | — |
-| 2 | [Dewglass Geode](darkness-invasion.md#din-208211--dewglass-geode) | DIN 208 | Geode | Native |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Dewglass Aetherite](darkness-invasion.md#din-208211--dewglass-aetherite) | DIN 208 | Aetherite | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 25 | [Storm Crystal](card_details.md#cor-225228--storm-crystal) | COR 225 | Crystal | Storm |
 
 ### 029 · The Glasswall Ward
@@ -1087,7 +1087,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Reliquary token shard, Void Court |
 | Elements | Void |
 
-22 creatures · 14 Tactics · 24 Crystals and Geodes
+22 creatures · 14 Tactics · 24 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1120,7 +1120,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Reliquary token shard, Void Court |
 | Elements | Void / Native |
 
-17 creatures · 18 Tactics · 25 Crystals and Geodes
+17 creatures · 18 Tactics · 25 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1144,8 +1144,8 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 3 | [Sealed Amber Fossil](card_details.md#cor-193228--sealed-amber-fossil) | COR 193 | Tactic | — |
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 2 | [Returning Geode](darkness-invasion.md#din-211211--returning-geode) | DIN 211 | Geode | Native |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Returning Aetherite](darkness-invasion.md#din-211211--returning-aetherite) | DIN 211 | Aetherite | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 19 | [Void Crystal](card_details.md#cor-227228--void-crystal) | COR 227 | Crystal | Void |
 
 ### 031 · Procession Behind the Veil
@@ -1157,7 +1157,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Elements | Void / Native |
 | Continues | Core Set deck 69, Procession Behind the Veil |
 
-21 creatures · 13 Tactics · 26 Crystals and Geodes
+21 creatures · 13 Tactics · 26 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1181,7 +1181,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 24 | [Void Crystal](card_details.md#cor-227228--void-crystal) | COR 227 | Crystal | Void |
 
 ### 032 · The Pendulum’s Puppets
@@ -1192,7 +1192,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Reliquary token shard, Void Court |
 | Elements | Void |
 
-16 creatures · 20 Tactics · 24 Crystals and Geodes
+16 creatures · 20 Tactics · 24 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1220,7 +1220,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Prize of the Grey King |
 | Elements | Void / Native |
 
-22 creatures · 15 Tactics · 23 Crystals and Geodes
+22 creatures · 15 Tactics · 23 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1238,7 +1238,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 4 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 3 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 2 | [Grand Lantern of Calling](darkness-invasion.md#din-192211--grand-lantern-of-calling) | DIN 192 | Tactic | — |
-| 4 | [Returning Geode](darkness-invasion.md#din-211211--returning-geode) | DIN 211 | Geode | Native |
+| 4 | [Returning Aetherite](darkness-invasion.md#din-211211--returning-aetherite) | DIN 211 | Aetherite | Native |
 | 19 | [Void Crystal](card_details.md#cor-227228--void-crystal) | COR 227 | Crystal | Void |
 
 ### 034 · Return of the Thousand-Ring Stag
@@ -1249,7 +1249,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Prize of the Grey King |
 | Elements | Grove / Native |
 
-21 creatures · 15 Tactics · 24 Crystals and Geodes
+21 creatures · 15 Tactics · 24 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1267,7 +1267,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 3 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 2 | [Rite of Coronation](card_details.md#cor-221228--rite-of-coronation) | COR 221 | Divine Tactic | — |
 | 3 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 4 | [Returning Geode](darkness-invasion.md#din-211211--returning-geode) | DIN 211 | Geode | Native |
+| 4 | [Returning Aetherite](darkness-invasion.md#din-211211--returning-aetherite) | DIN 211 | Aetherite | Native |
 | 8 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
 | 6 | [Tide Crystal](card_details.md#cor-224228--tide-crystal) | COR 224 | Crystal | Tide |
 | 6 | [Stone Crystal](card_details.md#cor-226228--stone-crystal) | COR 226 | Crystal | Stone |
@@ -1280,7 +1280,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Prize of the Grey King |
 | Elements | Storm |
 
-20 creatures · 19 Tactics · 21 Crystals and Geodes
+20 creatures · 19 Tactics · 21 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1307,7 +1307,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Prize of the Grey King |
 | Elements | Tide / Native |
 
-21 creatures · 19 Tactics · 20 Crystals and Geodes
+21 creatures · 19 Tactics · 20 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1340,7 +1340,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Grove Bastion token |
 | Elements | Grove / Native |
 
-26 creatures · 8 Tactics · 26 Crystals and Geodes
+26 creatures · 8 Tactics · 26 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1361,7 +1361,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Panacea Bell](card_details.md#cor-212228--panacea-bell) | COR 212 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 2 | [Grand Lantern of Calling](darkness-invasion.md#din-192211--grand-lantern-of-calling) | DIN 192 | Tactic | — |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 24 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
 
 ### 038 · Delving the Belfry Caves
@@ -1372,7 +1372,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Grove Bastion token |
 | Elements | Grove / Native |
 
-20 creatures · 17 Tactics · 23 Crystals and Geodes
+20 creatures · 17 Tactics · 23 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1399,7 +1399,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 2 | [The Lantern Master’s Way](darkness-invasion.md#din-194211--the-lantern-masters-way) | DIN 194 | Tactic | — |
 | 3 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 21 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
 
 ### 039 · The Ominous Meadow
@@ -1410,7 +1410,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Grove Bastion token |
 | Elements | Grove / Native |
 
-21 creatures · 18 Tactics · 21 Crystals and Geodes
+21 creatures · 18 Tactics · 21 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1430,7 +1430,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 3 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 3 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 19 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
 
 ### 040 · The Twin Flue Atrocity
@@ -1441,7 +1441,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Grove Bastion token |
 | Elements | Grove / Native |
 
-18 creatures · 19 Tactics · 23 Crystals and Geodes
+18 creatures · 19 Tactics · 23 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1470,7 +1470,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Storm Bastion token |
 | Elements | Storm / Tide |
 
-19 creatures · 14 Tactics · 27 Crystals and Geodes
+19 creatures · 14 Tactics · 27 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1487,7 +1487,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 4 | [Sevenfold Geode](darkness-invasion.md#din-210211--sevenfold-geode) | DIN 210 | Geode | Native |
+| 4 | [Sevenfold Aetherite](darkness-invasion.md#din-210211--sevenfold-aetherite) | DIN 210 | Aetherite | Native |
 | 8 | [Tide Crystal](card_details.md#cor-224228--tide-crystal) | COR 224 | Crystal | Tide |
 | 15 | [Storm Crystal](card_details.md#cor-225228--storm-crystal) | COR 225 | Crystal | Storm |
 
@@ -1499,7 +1499,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Storm Bastion token |
 | Elements | Storm / Native |
 
-18 creatures · 20 Tactics · 22 Crystals and Geodes
+18 creatures · 20 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1531,7 +1531,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Storm Bastion token |
 | Elements | Storm / Native |
 
-23 creatures · 15 Tactics · 22 Crystals and Geodes
+23 creatures · 15 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1561,7 +1561,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Storm Bastion token |
 | Elements | Native / Storm |
 
-18 creatures · 18 Tactics · 24 Crystals and Geodes
+18 creatures · 18 Tactics · 24 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1587,7 +1587,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Index of the Endless Library](card_details.md#cor-203228--index-of-the-endless-library) | COR 203 | Tactic | — |
 | 3 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 20 | [Storm Crystal](card_details.md#cor-225228--storm-crystal) | COR 225 | Crystal | Storm |
 
 ### 045 · Black Water Cistern
@@ -1598,7 +1598,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Tide Bastion token |
 | Elements | Tide / Void |
 
-20 creatures · 20 Tactics · 20 Crystals and Geodes
+20 creatures · 20 Tactics · 20 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1633,7 +1633,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Tide Bastion token |
 | Elements | Tide |
 
-24 creatures · 14 Tactics · 22 Crystals and Geodes
+24 creatures · 14 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1666,7 +1666,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Tide Bastion token |
 | Elements | Tide / Storm |
 
-21 creatures · 16 Tactics · 23 Crystals and Geodes
+21 creatures · 16 Tactics · 23 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1678,7 +1678,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 4 | [Prism Kit • Lv. 9](darkness-invasion.md#din-170211--prism-kit--lv-9) | DIN 170 | Base creature | Native |
 | 4 | [Sever the Facet](card_details.md#cor-197228--sever-the-facet) | COR 197 | Tactic | — |
 | 2 | [Prospector’s Compass](card_details.md#cor-196228--prospectors-compass) | COR 196 | Tactic | — |
-| 2 | [Shatter the Geode](card_details.md#cor-198228--shatter-the-geode) | COR 198 | Tactic | — |
+| 2 | [Shatter the Aetherite](card_details.md#cor-198228--shatter-the-aetherite) | COR 198 | Tactic | — |
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 2 | [Lantern of Calling](card_details.md#cor-201228--lantern-of-calling) | COR 201 | Tactic | — |
@@ -1692,7 +1692,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Tide Bastion token |
 | Elements | Tide |
 
-20 creatures · 18 Tactics · 22 Crystals and Geodes
+20 creatures · 18 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1727,7 +1727,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Ember Bastion token |
 | Elements | Ember / Native |
 
-20 creatures · 18 Tactics · 22 Crystals and Geodes
+20 creatures · 18 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1741,7 +1741,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 3 | [Sever the Facet](card_details.md#cor-197228--sever-the-facet) | COR 197 | Tactic | — |
 | 2 | [Prospector’s Compass](card_details.md#cor-196228--prospectors-compass) | COR 196 | Tactic | — |
 | 1 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
-| 1 | [Shatter the Geode](card_details.md#cor-198228--shatter-the-geode) | COR 198 | Tactic | — |
+| 1 | [Shatter the Aetherite](card_details.md#cor-198228--shatter-the-aetherite) | COR 198 | Tactic | — |
 | 2 | [Aegis Brooch](card_details.md#cor-206228--aegis-brooch) | COR 206 | Tactic | — |
 | 3 | [Recall Ribbon](card_details.md#cor-202228--recall-ribbon) | COR 202 | Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
@@ -1756,7 +1756,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Ember Bastion token |
 | Elements | Ember / Native |
 
-20 creatures · 12 Tactics · 28 Crystals and Geodes
+20 creatures · 12 Tactics · 28 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1784,7 +1784,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Ember Bastion token |
 | Elements | Ember / Native |
 
-20 creatures · 16 Tactics · 24 Crystals and Geodes
+20 creatures · 16 Tactics · 24 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1805,8 +1805,8 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 3 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 2 | [Returning Geode](darkness-invasion.md#din-211211--returning-geode) | DIN 211 | Geode | Native |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Returning Aetherite](darkness-invasion.md#din-211211--returning-aetherite) | DIN 211 | Aetherite | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 20 | [Ember Crystal](card_details.md#cor-223228--ember-crystal) | COR 223 | Crystal | Ember |
 
 ### 052 · The Undying Hearth
@@ -1817,7 +1817,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Ember Bastion token |
 | Elements | Ember |
 
-18 creatures · 20 Tactics · 22 Crystals and Geodes
+18 creatures · 20 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1858,7 +1858,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Stone Bastion token |
 | Elements | Stone / Ember |
 
-22 creatures · 20 Tactics · 18 Crystals and Geodes
+22 creatures · 20 Tactics · 18 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1881,7 +1881,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 4 | [Grand Lantern of Calling](darkness-invasion.md#din-192211--grand-lantern-of-calling) | DIN 192 | Tactic | — |
 | 2 | [The Black Lantern Snare](darkness-invasion.md#din-204211--the-black-lantern-snare) | DIN 204 | Tactic | — |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 16 | [Stone Crystal](card_details.md#cor-226228--stone-crystal) | COR 226 | Crystal | Stone |
 
 ### 054 · The Ogre’s Kick
@@ -1892,7 +1892,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Stone Bastion token |
 | Elements | Stone / Ember |
 
-17 creatures · 17 Tactics · 26 Crystals and Geodes
+17 creatures · 17 Tactics · 26 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1913,7 +1913,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 3 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 3 | [Grand Lantern of Calling](darkness-invasion.md#din-192211--grand-lantern-of-calling) | DIN 192 | Tactic | — |
-| 4 | [Returning Geode](darkness-invasion.md#din-211211--returning-geode) | DIN 211 | Geode | Native |
+| 4 | [Returning Aetherite](darkness-invasion.md#din-211211--returning-aetherite) | DIN 211 | Aetherite | Native |
 | 22 | [Stone Crystal](card_details.md#cor-226228--stone-crystal) | COR 226 | Crystal | Stone |
 
 ### 055 · Rockslide!
@@ -1924,7 +1924,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Stone Bastion token |
 | Elements | Stone / Native |
 
-21 creatures · 15 Tactics · 24 Crystals and Geodes
+21 creatures · 15 Tactics · 24 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1941,7 +1941,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 2 | [Lantern of Calling](card_details.md#cor-201228--lantern-of-calling) | COR 201 | Tactic | — |
 | 22 | [Stone Crystal](card_details.md#cor-226228--stone-crystal) | COR 226 | Crystal | Stone |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 
 ### 056 · Full Strength of the Arch
 
@@ -1951,7 +1951,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Stone Bastion token |
 | Elements | Stone / Native |
 
-23 creatures · 14 Tactics · 23 Crystals and Geodes
+23 creatures · 14 Tactics · 23 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1969,7 +1969,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 3 | [The Lantern Master’s Way](darkness-invasion.md#din-194211--the-lantern-masters-way) | DIN 194 | Tactic | — |
 | 3 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 20 | [Stone Crystal](card_details.md#cor-226228--stone-crystal) | COR 226 | Crystal | Stone |
-| 3 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 3 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 
 ### 057 · The Anchorite’s Line
 
@@ -1979,7 +1979,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Void Stronghold token |
 | Elements | Void / Native |
 
-20 creatures · 18 Tactics · 22 Crystals and Geodes
+20 creatures · 18 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -1999,8 +1999,8 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 2 | [Returning Geode](darkness-invasion.md#din-211211--returning-geode) | DIN 211 | Geode | Native |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Returning Aetherite](darkness-invasion.md#din-211211--returning-aetherite) | DIN 211 | Aetherite | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 16 | [Void Crystal](card_details.md#cor-227228--void-crystal) | COR 227 | Crystal | Void |
 
 ### 058 · Straight to the Heart
@@ -2011,7 +2011,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Void Stronghold token |
 | Elements | Void / Tide |
 
-23 creatures · 14 Tactics · 23 Crystals and Geodes
+23 creatures · 14 Tactics · 23 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2040,7 +2040,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Void Stronghold token |
 | Elements | Void / Native |
 
-22 creatures · 16 Tactics · 22 Crystals and Geodes
+22 creatures · 16 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2057,7 +2057,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Rite of Coronation](card_details.md#cor-221228--rite-of-coronation) | COR 221 | Divine Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 3 | [Lantern of Calling](card_details.md#cor-201228--lantern-of-calling) | COR 201 | Tactic | — |
-| 4 | [Panacea Geode](darkness-invasion.md#din-209211--panacea-geode) | DIN 209 | Geode | Native |
+| 4 | [Panacea Aetherite](darkness-invasion.md#din-209211--panacea-aetherite) | DIN 209 | Aetherite | Native |
 | 18 | [Void Crystal](card_details.md#cor-227228--void-crystal) | COR 227 | Crystal | Void |
 
 ### 060 · Panic in the Reserve!
@@ -2068,7 +2068,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Void Stronghold token |
 | Elements | Void / Native |
 
-21 creatures · 17 Tactics · 22 Crystals and Geodes
+21 creatures · 17 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2088,7 +2088,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 3 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 3 | [Grand Lantern of Calling](darkness-invasion.md#din-192211--grand-lantern-of-calling) | DIN 192 | Tactic | — |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 20 | [Void Crystal](card_details.md#cor-227228--void-crystal) | COR 227 | Crystal | Void |
 
 ### 061 · The Giantling’s Guard
@@ -2099,7 +2099,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Native Altar token |
 | Elements | Native |
 
-14 creatures · 24 Tactics · 22 Crystals and Geodes
+14 creatures · 24 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2109,16 +2109,16 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 4 | [Hearthsleep Giantling • Lv. 35](darkness-invasion.md#din-165211--hearthsleep-giantling--lv-35) | DIN 165 | Base creature | Native |
 | 4 | [Sever the Facet](card_details.md#cor-197228--sever-the-facet) | COR 197 | Tactic | — |
 | 2 | [Relic Seeker’s Rod](card_details.md#cor-207228--relic-seekers-rod) | COR 207 | Tactic | — |
-| 3 | [Shatter the Geode](card_details.md#cor-198228--shatter-the-geode) | COR 198 | Tactic | — |
+| 3 | [Shatter the Aetherite](card_details.md#cor-198228--shatter-the-aetherite) | COR 198 | Tactic | — |
 | 2 | [Ruby Spur](card_details.md#cor-205228--ruby-spur) | COR 205 | Tactic | — |
 | 4 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Recall Ribbon](card_details.md#cor-202228--recall-ribbon) | COR 202 | Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 3 | [Mira’s Wayward Door](darkness-invasion.md#din-201211--miras-wayward-door) | DIN 201 | Tactic | — |
-| 4 | [Dewglass Geode](darkness-invasion.md#din-208211--dewglass-geode) | DIN 208 | Geode | Native |
-| 4 | [Panacea Geode](darkness-invasion.md#din-209211--panacea-geode) | DIN 209 | Geode | Native |
-| 4 | [Returning Geode](darkness-invasion.md#din-211211--returning-geode) | DIN 211 | Geode | Native |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 4 | [Dewglass Aetherite](darkness-invasion.md#din-208211--dewglass-aetherite) | DIN 208 | Aetherite | Native |
+| 4 | [Panacea Aetherite](darkness-invasion.md#din-209211--panacea-aetherite) | DIN 209 | Aetherite | Native |
+| 4 | [Returning Aetherite](darkness-invasion.md#din-211211--returning-aetherite) | DIN 211 | Aetherite | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 1 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
 | 1 | [Ember Crystal](card_details.md#cor-223228--ember-crystal) | COR 223 | Crystal | Ember |
 | 1 | [Tide Crystal](card_details.md#cor-224228--tide-crystal) | COR 224 | Crystal | Tide |
@@ -2134,7 +2134,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Native Altar token |
 | Elements | Native / Storm |
 
-20 creatures · 20 Tactics · 20 Crystals and Geodes
+20 creatures · 20 Tactics · 20 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2154,9 +2154,9 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Index of the Endless Library](card_details.md#cor-203228--index-of-the-endless-library) | COR 203 | Tactic | — |
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 4 | [Panacea Geode](darkness-invasion.md#din-209211--panacea-geode) | DIN 209 | Geode | Native |
-| 4 | [Returning Geode](darkness-invasion.md#din-211211--returning-geode) | DIN 211 | Geode | Native |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 4 | [Panacea Aetherite](darkness-invasion.md#din-209211--panacea-aetherite) | DIN 209 | Aetherite | Native |
+| 4 | [Returning Aetherite](darkness-invasion.md#din-211211--returning-aetherite) | DIN 211 | Aetherite | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 8 | [Storm Crystal](card_details.md#cor-225228--storm-crystal) | COR 225 | Crystal | Storm |
 
 ### 063 · Overnight Peal
@@ -2167,7 +2167,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Native Altar token |
 | Elements | Native / Stone |
 
-23 creatures · 16 Tactics · 21 Crystals and Geodes
+23 creatures · 16 Tactics · 21 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2187,10 +2187,10 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [The Lantern Master’s Way](darkness-invasion.md#din-194211--the-lantern-masters-way) | DIN 194 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 3 | [Midnight Scavenging](darkness-invasion.md#din-202211--midnight-scavenging) | DIN 202 | Tactic | — |
-| 4 | [Dewglass Geode](darkness-invasion.md#din-208211--dewglass-geode) | DIN 208 | Geode | Native |
-| 4 | [Panacea Geode](darkness-invasion.md#din-209211--panacea-geode) | DIN 209 | Geode | Native |
-| 4 | [Returning Geode](darkness-invasion.md#din-211211--returning-geode) | DIN 211 | Geode | Native |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 4 | [Dewglass Aetherite](darkness-invasion.md#din-208211--dewglass-aetherite) | DIN 208 | Aetherite | Native |
+| 4 | [Panacea Aetherite](darkness-invasion.md#din-209211--panacea-aetherite) | DIN 209 | Aetherite | Native |
+| 4 | [Returning Aetherite](darkness-invasion.md#din-211211--returning-aetherite) | DIN 211 | Aetherite | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 5 | [Stone Crystal](card_details.md#cor-226228--stone-crystal) | COR 226 | Crystal | Stone |
 
 ### 064 · King of the Last Peal
@@ -2201,7 +2201,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Native Altar token |
 | Elements | Native |
 
-21 creatures · 19 Tactics · 20 Crystals and Geodes
+21 creatures · 19 Tactics · 20 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2226,8 +2226,8 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 3 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 2 | [Grand Lantern of Calling](darkness-invasion.md#din-192211--grand-lantern-of-calling) | DIN 192 | Tactic | — |
-| 4 | [Returning Geode](darkness-invasion.md#din-211211--returning-geode) | DIN 211 | Geode | Native |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 4 | [Returning Aetherite](darkness-invasion.md#din-211211--returning-aetherite) | DIN 211 | Aetherite | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 2 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
 | 2 | [Ember Crystal](card_details.md#cor-223228--ember-crystal) | COR 223 | Crystal | Ember |
 | 2 | [Tide Crystal](card_details.md#cor-224228--tide-crystal) | COR 224 | Crystal | Tide |
@@ -2243,7 +2243,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Spoils of the Citadel (beat the Abbess and the Castellan) |
 | Elements | Storm / Ember |
 
-23 creatures · 13 Tactics · 24 Crystals and Geodes
+23 creatures · 13 Tactics · 24 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2260,7 +2260,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 3 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 2 | [Sevenfold Geode](darkness-invasion.md#din-210211--sevenfold-geode) | DIN 210 | Geode | Native |
+| 2 | [Sevenfold Aetherite](darkness-invasion.md#din-210211--sevenfold-aetherite) | DIN 210 | Aetherite | Native |
 | 12 | [Ember Crystal](card_details.md#cor-223228--ember-crystal) | COR 223 | Crystal | Ember |
 | 10 | [Storm Crystal](card_details.md#cor-225228--storm-crystal) | COR 225 | Crystal | Storm |
 
@@ -2272,7 +2272,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Spoils of the Citadel (beat the Abbess and the Castellan) |
 | Elements | Native / Tide |
 
-21 creatures · 20 Tactics · 19 Crystals and Geodes
+21 creatures · 20 Tactics · 19 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2293,7 +2293,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 17 | [Tide Crystal](card_details.md#cor-224228--tide-crystal) | COR 224 | Crystal | Tide |
 
 ### 067 · The Dark Stag!
@@ -2304,7 +2304,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Spoils of the Citadel (beat the Abbess and the Castellan) |
 | Elements | Grove / Native |
 
-21 creatures · 17 Tactics · 22 Crystals and Geodes
+21 creatures · 17 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2325,7 +2325,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 2 | [Grand Lantern of Calling](darkness-invasion.md#din-192211--grand-lantern-of-calling) | DIN 192 | Tactic | — |
 | 20 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 
 ### 068 · The Dark Wyrm of the Last Peal!
 
@@ -2335,7 +2335,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Spoils of the Citadel (beat the Abbess and the Castellan) |
 | Elements | Native |
 
-24 creatures · 16 Tactics · 20 Crystals and Geodes
+24 creatures · 16 Tactics · 20 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2356,8 +2356,8 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 3 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 2 | [The Lantern Master’s Way](darkness-invasion.md#din-194211--the-lantern-masters-way) | DIN 194 | Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 4 | [Returning Geode](darkness-invasion.md#din-211211--returning-geode) | DIN 211 | Geode | Native |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 4 | [Returning Aetherite](darkness-invasion.md#din-211211--returning-aetherite) | DIN 211 | Aetherite | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 2 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
 | 2 | [Ember Crystal](card_details.md#cor-223228--ember-crystal) | COR 223 | Crystal | Ember |
 | 2 | [Tide Crystal](card_details.md#cor-224228--tide-crystal) | COR 224 | Crystal | Tide |
@@ -2373,7 +2373,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Mysteries of the Grey Vault (beat the Grey King) |
 | Elements | Native / Void |
 
-18 creatures · 18 Tactics · 24 Crystals and Geodes
+18 creatures · 18 Tactics · 24 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2392,10 +2392,10 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Index of the Endless Library](card_details.md#cor-203228--index-of-the-endless-library) | COR 203 | Tactic | — |
 | 3 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 2 | [Dewglass Geode](darkness-invasion.md#din-208211--dewglass-geode) | DIN 208 | Geode | Native |
-| 2 | [Panacea Geode](darkness-invasion.md#din-209211--panacea-geode) | DIN 209 | Geode | Native |
-| 4 | [Returning Geode](darkness-invasion.md#din-211211--returning-geode) | DIN 211 | Geode | Native |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Dewglass Aetherite](darkness-invasion.md#din-208211--dewglass-aetherite) | DIN 208 | Aetherite | Native |
+| 2 | [Panacea Aetherite](darkness-invasion.md#din-209211--panacea-aetherite) | DIN 209 | Aetherite | Native |
+| 4 | [Returning Aetherite](darkness-invasion.md#din-211211--returning-aetherite) | DIN 211 | Aetherite | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 2 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
 | 2 | [Ember Crystal](card_details.md#cor-223228--ember-crystal) | COR 223 | Crystal | Ember |
 | 2 | [Tide Crystal](card_details.md#cor-224228--tide-crystal) | COR 224 | Crystal | Tide |
@@ -2411,7 +2411,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Mysteries of the Grey Vault (beat the Grey King) |
 | Elements | Void / Native |
 
-25 creatures · 18 Tactics · 17 Crystals and Geodes
+25 creatures · 18 Tactics · 17 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2430,7 +2430,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 3 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 3 | [The Lantern Master’s Way](darkness-invasion.md#din-194211--the-lantern-masters-way) | DIN 194 | Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 15 | [Void Crystal](card_details.md#cor-227228--void-crystal) | COR 227 | Crystal | Void |
 
 ### 071 · Ruthless Tacticians
@@ -2441,7 +2441,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Mysteries of the Grey Vault (beat the Grey King) |
 | Elements | Native / Void |
 
-8 creatures · 38 Tactics · 14 Crystals and Geodes
+8 creatures · 38 Tactics · 14 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2454,7 +2454,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 1 | [Hearthsleep Giantling](card_details.md#cor-178228--hearthsleep-giantling) | COR 178 | Base creature | Native |
 | 1 | [Ravenous Hearthsleep Giantling • Lv. 50](darkness-invasion.md#din-185211--ravenous-hearthsleep-giantling--lv-50) | DIN 185 | Base creature | Native |
 | 4 | [Sever the Facet](card_details.md#cor-197228--sever-the-facet) | COR 197 | Tactic | — |
-| 4 | [Shatter the Geode](card_details.md#cor-198228--shatter-the-geode) | COR 198 | Tactic | — |
+| 4 | [Shatter the Aetherite](card_details.md#cor-198228--shatter-the-aetherite) | COR 198 | Tactic | — |
 | 4 | [False Archivist’s Revenge](darkness-invasion.md#din-197211--false-archivists-revenge) | DIN 197 | Tactic | — |
 | 4 | [False Archivist](card_details.md#cor-188228--false-archivist) | COR 188 | Tactic | — |
 | 4 | [Hush!](darkness-invasion.md#din-198211--hush) | DIN 198 | Tactic | — |
@@ -2463,8 +2463,8 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 4 | [Black Lantern Ambush](darkness-invasion.md#din-203211--black-lantern-ambush) | DIN 203 | Tactic | — |
 | 2 | [The Black Lanterns Arrive!](darkness-invasion.md#din-207211--the-black-lanterns-arrive) | DIN 207 | Tactic | — |
 | 4 | [The Black Lantern Snare](darkness-invasion.md#din-204211--the-black-lantern-snare) | DIN 204 | Tactic | — |
-| 4 | [Returning Geode](darkness-invasion.md#din-211211--returning-geode) | DIN 211 | Geode | Native |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 4 | [Returning Aetherite](darkness-invasion.md#din-211211--returning-aetherite) | DIN 211 | Aetherite | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 6 | [Void Crystal](card_details.md#cor-227228--void-crystal) | COR 227 | Crystal | Void |
 
 ### 072 · Dreadful Stillness
@@ -2475,7 +2475,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Mysteries of the Grey Vault (beat the Grey King) |
 | Elements | Void / Storm |
 
-11 creatures · 37 Tactics · 12 Crystals and Geodes
+11 creatures · 37 Tactics · 12 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2506,7 +2506,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Rarities of the Crown Cup (win it after the war) |
 | Elements | Grove / Ember |
 
-23 creatures · 15 Tactics · 22 Crystals and Geodes
+23 creatures · 15 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2524,8 +2524,8 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 3 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 3 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 2 | [Sevenfold Geode](darkness-invasion.md#din-210211--sevenfold-geode) | DIN 210 | Geode | Native |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Sevenfold Aetherite](darkness-invasion.md#din-210211--sevenfold-aetherite) | DIN 210 | Aetherite | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 10 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
 | 8 | [Tide Crystal](card_details.md#cor-224228--tide-crystal) | COR 224 | Crystal | Tide |
 
@@ -2537,7 +2537,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Rarities of the Crown Cup (win it after the war) |
 | Elements | Tide / Native |
 
-22 creatures · 20 Tactics · 18 Crystals and Geodes
+22 creatures · 20 Tactics · 18 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2569,7 +2569,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Rarities of the Crown Cup (win it after the war) |
 | Elements | Stone / Native |
 
-20 creatures · 18 Tactics · 22 Crystals and Geodes
+20 creatures · 18 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2591,7 +2591,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 3 | [Ruby Spur](card_details.md#cor-205228--ruby-spur) | COR 205 | Tactic | — |
 | 3 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 4 | [Returning Geode](darkness-invasion.md#din-211211--returning-geode) | DIN 211 | Geode | Native |
+| 4 | [Returning Aetherite](darkness-invasion.md#din-211211--returning-aetherite) | DIN 211 | Aetherite | Native |
 | 18 | [Stone Crystal](card_details.md#cor-226228--stone-crystal) | COR 226 | Crystal | Stone |
 
 ### 076 · Gilded Thunder
@@ -2602,7 +2602,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Opens with | Rarities of the Crown Cup (win it after the war) |
 | Elements | Storm / Native |
 
-20 creatures · 16 Tactics · 24 Crystals and Geodes
+20 creatures · 16 Tactics · 24 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2621,7 +2621,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 4 | [Returning Geode](darkness-invasion.md#din-211211--returning-geode) | DIN 211 | Geode | Native |
+| 4 | [Returning Aetherite](darkness-invasion.md#din-211211--returning-aetherite) | DIN 211 | Aetherite | Native |
 | 20 | [Storm Crystal](card_details.md#cor-225228--storm-crystal) | COR 225 | Crystal | Storm |
 
 ### 077 · Corin’s Unpolished Deck
@@ -2632,7 +2632,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Corin |
 | Elements | Tide / Stone |
 
-23 creatures · 9 Tactics · 28 Crystals and Geodes
+23 creatures · 9 Tactics · 28 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2663,7 +2663,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Corin |
 | Elements | Grove / Native |
 
-22 creatures · 10 Tactics · 28 Crystals and Geodes
+22 creatures · 10 Tactics · 28 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2680,8 +2680,8 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Panacea Bell](card_details.md#cor-212228--panacea-bell) | COR 212 | Tactic | — |
 | 2 | [The Lantern Master’s Way](darkness-invasion.md#din-194211--the-lantern-masters-way) | DIN 194 | Tactic | — |
 | 3 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
-| 2 | [Returning Geode](darkness-invasion.md#din-211211--returning-geode) | DIN 211 | Geode | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
+| 2 | [Returning Aetherite](darkness-invasion.md#din-211211--returning-aetherite) | DIN 211 | Aetherite | Native |
 | 24 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
 
 ### 079 · Corin’s Power
@@ -2692,7 +2692,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Corin |
 | Elements | Native / Stone |
 
-19 creatures · 15 Tactics · 26 Crystals and Geodes
+19 creatures · 15 Tactics · 26 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2711,10 +2711,10 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 3 | [Ruby Spur](card_details.md#cor-205228--ruby-spur) | COR 205 | Tactic | — |
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 2 | [Dewglass Geode](darkness-invasion.md#din-208211--dewglass-geode) | DIN 208 | Geode | Native |
-| 2 | [Panacea Geode](darkness-invasion.md#din-209211--panacea-geode) | DIN 209 | Geode | Native |
-| 2 | [Returning Geode](darkness-invasion.md#din-211211--returning-geode) | DIN 211 | Geode | Native |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Dewglass Aetherite](darkness-invasion.md#din-208211--dewglass-aetherite) | DIN 208 | Aetherite | Native |
+| 2 | [Panacea Aetherite](darkness-invasion.md#din-209211--panacea-aetherite) | DIN 209 | Aetherite | Native |
+| 2 | [Returning Aetherite](darkness-invasion.md#din-211211--returning-aetherite) | DIN 211 | Aetherite | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 16 | [Stone Crystal](card_details.md#cor-226228--stone-crystal) | COR 226 | Crystal | Stone |
 
 ### 080 · Corin’s Splendour
@@ -2725,7 +2725,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Corin |
 | Elements | Void / Native |
 
-24 creatures · 9 Tactics · 27 Crystals and Geodes
+24 creatures · 9 Tactics · 27 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2743,8 +2743,8 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 1 | [Mira’s Wayward Door](darkness-invasion.md#din-201211--miras-wayward-door) | DIN 201 | Tactic | — |
-| 2 | [Panacea Geode](darkness-invasion.md#din-209211--panacea-geode) | DIN 209 | Geode | Native |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Panacea Aetherite](darkness-invasion.md#din-209211--panacea-aetherite) | DIN 209 | Aetherite | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 23 | [Void Crystal](card_details.md#cor-227228--void-crystal) | COR 227 | Crystal | Void |
 
 ### 081 · Corin’s Last Word
@@ -2755,7 +2755,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Corin |
 | Elements | Native |
 
-18 creatures · 18 Tactics · 24 Crystals and Geodes
+18 creatures · 18 Tactics · 24 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2772,10 +2772,10 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 2 | [The Black Lantern Snare](darkness-invasion.md#din-204211--the-black-lantern-snare) | DIN 204 | Tactic | — |
-| 4 | [Dewglass Geode](darkness-invasion.md#din-208211--dewglass-geode) | DIN 208 | Geode | Native |
-| 4 | [Panacea Geode](darkness-invasion.md#din-209211--panacea-geode) | DIN 209 | Geode | Native |
-| 4 | [Returning Geode](darkness-invasion.md#din-211211--returning-geode) | DIN 211 | Geode | Native |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 4 | [Dewglass Aetherite](darkness-invasion.md#din-208211--dewglass-aetherite) | DIN 208 | Aetherite | Native |
+| 4 | [Panacea Aetherite](darkness-invasion.md#din-209211--panacea-aetherite) | DIN 209 | Aetherite | Native |
+| 4 | [Returning Aetherite](darkness-invasion.md#din-211211--returning-aetherite) | DIN 211 | Aetherite | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 1 | [Ember Crystal](card_details.md#cor-223228--ember-crystal) | COR 223 | Crystal | Ember |
 | 1 | [Tide Crystal](card_details.md#cor-224228--tide-crystal) | COR 224 | Crystal | Tide |
 | 2 | [Storm Crystal](card_details.md#cor-225228--storm-crystal) | COR 225 | Crystal | Storm |
@@ -2790,7 +2790,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | The Grove Mask |
 | Elements | Tide / Storm |
 
-26 creatures · 8 Tactics · 26 Crystals and Geodes
+26 creatures · 8 Tactics · 26 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2822,7 +2822,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | The Raw Mask |
 | Elements | Stone / Grove |
 
-25 creatures · 7 Tactics · 28 Crystals and Geodes
+25 creatures · 7 Tactics · 28 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2847,7 +2847,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 12 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
 | 15 | [Stone Crystal](card_details.md#cor-226228--stone-crystal) | COR 226 | Crystal | Stone |
-| 1 | [Panacea Geode](darkness-invasion.md#din-209211--panacea-geode) | DIN 209 | Geode | Native |
+| 1 | [Panacea Aetherite](darkness-invasion.md#din-209211--panacea-aetherite) | DIN 209 | Aetherite | Native |
 
 ### 084 · The Storm Mask
 
@@ -2857,7 +2857,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | The Storm Mask |
 | Elements | Grove / Ember |
 
-24 creatures · 9 Tactics · 27 Crystals and Geodes
+24 creatures · 9 Tactics · 27 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2880,7 +2880,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 15 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
 | 10 | [Ember Crystal](card_details.md#cor-223228--ember-crystal) | COR 223 | Crystal | Ember |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 
 ### 085 · The Void Mask
 
@@ -2890,7 +2890,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | The Void Mask |
 | Elements | Tide / Void |
 
-23 creatures · 10 Tactics · 27 Crystals and Geodes
+23 creatures · 10 Tactics · 27 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2924,7 +2924,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Master of the Grove Court |
 | Elements | Grove |
 
-24 creatures · 14 Tactics · 22 Crystals and Geodes
+24 creatures · 14 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2942,7 +2942,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Rite of Coronation](card_details.md#cor-221228--rite-of-coronation) | COR 221 | Divine Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 2 | [Lantern of Calling](card_details.md#cor-201228--lantern-of-calling) | COR 201 | Tactic | — |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 20 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
 
 ### 087 · Black Alchemy
@@ -2953,7 +2953,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Master of the Alchemists’ Court |
 | Elements | Grove / Native |
 
-21 creatures · 14 Tactics · 25 Crystals and Geodes
+21 creatures · 14 Tactics · 25 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -2984,7 +2984,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Master of the Ember Court |
 | Elements | Ember / Native |
 
-21 creatures · 14 Tactics · 25 Crystals and Geodes
+21 creatures · 14 Tactics · 25 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3004,7 +3004,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 12 | [Ember Crystal](card_details.md#cor-223228--ember-crystal) | COR 223 | Crystal | Ember |
 | 6 | [Tide Crystal](card_details.md#cor-224228--tide-crystal) | COR 224 | Crystal | Tide |
 | 5 | [Stone Crystal](card_details.md#cor-226228--stone-crystal) | COR 226 | Crystal | Stone |
@@ -3017,7 +3017,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Master of the Tide Court |
 | Elements | Tide |
 
-18 creatures · 17 Tactics · 25 Crystals and Geodes
+18 creatures · 17 Tactics · 25 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3046,7 +3046,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Master of the Storm Court |
 | Elements | Storm / Native |
 
-24 creatures · 10 Tactics · 26 Crystals and Geodes
+24 creatures · 10 Tactics · 26 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3066,7 +3066,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Panacea Bell](card_details.md#cor-212228--panacea-bell) | COR 212 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 23 | [Storm Crystal](card_details.md#cor-225228--storm-crystal) | COR 225 | Crystal | Storm |
-| 3 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 3 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 
 ### 091 · Stormglass Shatter
 
@@ -3076,7 +3076,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Master of the Storm Court |
 | Elements | Storm / Native |
 
-22 creatures · 14 Tactics · 24 Crystals and Geodes
+22 creatures · 14 Tactics · 24 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3095,9 +3095,9 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 4 | [Aegis Brooch](card_details.md#cor-206228--aegis-brooch) | COR 206 | Tactic | — |
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 3 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 2 | [Dewglass Geode](darkness-invasion.md#din-208211--dewglass-geode) | DIN 208 | Geode | Native |
-| 2 | [Panacea Geode](darkness-invasion.md#din-209211--panacea-geode) | DIN 209 | Geode | Native |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Dewglass Aetherite](darkness-invasion.md#din-208211--dewglass-aetherite) | DIN 208 | Aetherite | Native |
+| 2 | [Panacea Aetherite](darkness-invasion.md#din-209211--panacea-aetherite) | DIN 209 | Aetherite | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 16 | [Storm Crystal](card_details.md#cor-225228--storm-crystal) | COR 225 | Crystal | Storm |
 
 ### 092 · Surrendered to the Reliquary
@@ -3108,7 +3108,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Master of the Void Court |
 | Elements | Void / Native |
 
-25 creatures · 9 Tactics · 26 Crystals and Geodes
+25 creatures · 9 Tactics · 26 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3129,7 +3129,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Panacea Bell](card_details.md#cor-212228--panacea-bell) | COR 212 | Tactic | — |
 | 2 | [Mira’s Wayward Door](darkness-invasion.md#din-201211--miras-wayward-door) | DIN 201 | Tactic | — |
 | 24 | [Void Crystal](card_details.md#cor-227228--void-crystal) | COR 227 | Crystal | Void |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 
 ### 093 · The Void Elect
 
@@ -3139,7 +3139,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | — |
 | Elements | Void / Native |
 
-23 creatures · 19 Tactics · 18 Crystals and Geodes
+23 creatures · 19 Tactics · 18 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3160,7 +3160,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 2 | [Mira’s Wayward Door](darkness-invasion.md#din-201211--miras-wayward-door) | DIN 201 | Tactic | — |
 | 2 | [Midnight Scavenging](darkness-invasion.md#din-202211--midnight-scavenging) | DIN 202 | Tactic | — |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 14 | [Void Crystal](card_details.md#cor-227228--void-crystal) | COR 227 | Crystal | Void |
 
 ### 094 · Patience of Stone
@@ -3171,7 +3171,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | — |
 | Elements | Stone |
 
-25 creatures · 9 Tactics · 26 Crystals and Geodes
+25 creatures · 9 Tactics · 26 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3197,7 +3197,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | — |
 | Elements | Stone / Native |
 
-20 creatures · 12 Tactics · 28 Crystals and Geodes
+20 creatures · 12 Tactics · 28 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3218,8 +3218,8 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Ruby Spur](card_details.md#cor-205228--ruby-spur) | COR 205 | Tactic | — |
 | 2 | [Recall Ribbon](card_details.md#cor-202228--recall-ribbon) | COR 202 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 2 | [Sevenfold Geode](darkness-invasion.md#din-210211--sevenfold-geode) | DIN 210 | Geode | Native |
-| 3 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Sevenfold Aetherite](darkness-invasion.md#din-210211--sevenfold-aetherite) | DIN 210 | Aetherite | Native |
+| 3 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 19 | [Stone Crystal](card_details.md#cor-226228--stone-crystal) | COR 226 | Crystal | Stone |
 | 4 | [Void Crystal](card_details.md#cor-227228--void-crystal) | COR 227 | Crystal | Void |
 
@@ -3231,7 +3231,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Duelist of the Grove Court |
 | Elements | Grove / Native |
 
-24 creatures · 12 Tactics · 24 Crystals and Geodes
+24 creatures · 12 Tactics · 24 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3262,7 +3262,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Duelist of the Grove Court |
 | Elements | Grove |
 
-21 creatures · 12 Tactics · 27 Crystals and Geodes
+21 creatures · 12 Tactics · 27 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3290,7 +3290,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Duelist of the Grove Court |
 | Elements | Grove |
 
-22 creatures · 12 Tactics · 26 Crystals and Geodes
+22 creatures · 12 Tactics · 26 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3307,11 +3307,11 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Sever the Facet](card_details.md#cor-197228--sever-the-facet) | COR 197 | Tactic | — |
 | 1 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
 | 2 | [Dewglass Phial](card_details.md#cor-210228--dewglass-phial) | COR 210 | Tactic | — |
-| 2 | [Shatter the Geode](card_details.md#cor-198228--shatter-the-geode) | COR 198 | Tactic | — |
+| 2 | [Shatter the Aetherite](card_details.md#cor-198228--shatter-the-aetherite) | COR 198 | Tactic | — |
 | 2 | [Aegis Brooch](card_details.md#cor-206228--aegis-brooch) | COR 206 | Tactic | — |
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 1 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 1 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 1 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 25 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
 
 ### 099 · Natural Philosophy
@@ -3322,7 +3322,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Duelist of the Alchemists’ Court |
 | Elements | Grove / Native |
 
-23 creatures · 12 Tactics · 25 Crystals and Geodes
+23 creatures · 12 Tactics · 25 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3340,7 +3340,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 3 | [Dewglass Phial](card_details.md#cor-210228--dewglass-phial) | COR 210 | Tactic | — |
 | 2 | [Panacea Bell](card_details.md#cor-212228--panacea-bell) | COR 212 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 1 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 1 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 24 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
 
 ### 100 · The Venom Fen
@@ -3351,7 +3351,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Duelist of the Alchemists’ Court |
 | Elements | Grove |
 
-24 creatures · 11 Tactics · 25 Crystals and Geodes
+24 creatures · 11 Tactics · 25 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3378,7 +3378,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Duelist of the Ember Court |
 | Elements | Ember / Native |
 
-24 creatures · 11 Tactics · 25 Crystals and Geodes
+24 creatures · 11 Tactics · 25 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3405,7 +3405,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | — |
 | Elements | Tide |
 
-24 creatures · 11 Tactics · 25 Crystals and Geodes
+24 creatures · 11 Tactics · 25 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3434,7 +3434,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | — |
 | Elements | Tide / Native |
 
-23 creatures · 9 Tactics · 28 Crystals and Geodes
+23 creatures · 9 Tactics · 28 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3450,9 +3450,9 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 1 | [Crystal Dowsing](card_details.md#cor-194228--crystal-dowsing) | COR 194 | Tactic | — |
 | 1 | [Prospector’s Compass](card_details.md#cor-196228--prospectors-compass) | COR 196 | Tactic | — |
 | 1 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
-| 1 | [Shatter the Geode](card_details.md#cor-198228--shatter-the-geode) | COR 198 | Tactic | — |
+| 1 | [Shatter the Aetherite](card_details.md#cor-198228--shatter-the-aetherite) | COR 198 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 18 | [Tide Crystal](card_details.md#cor-224228--tide-crystal) | COR 224 | Crystal | Tide |
 | 6 | [Void Crystal](card_details.md#cor-227228--void-crystal) | COR 227 | Crystal | Void |
 
@@ -3464,7 +3464,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Duelist of the Storm Court |
 | Elements | Storm / Tide |
 
-20 creatures · 11 Tactics · 29 Crystals and Geodes
+20 creatures · 11 Tactics · 29 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3495,7 +3495,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Duelist of the Storm Court |
 | Elements | Storm / Native |
 
-19 creatures · 15 Tactics · 26 Crystals and Geodes
+19 creatures · 15 Tactics · 26 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3523,7 +3523,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Duelist of the Void Court |
 | Elements | Void |
 
-20 creatures · 14 Tactics · 26 Crystals and Geodes
+20 creatures · 14 Tactics · 26 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3555,7 +3555,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Duelist of the Quarry Court |
 | Elements | Stone |
 
-23 creatures · 11 Tactics · 26 Crystals and Geodes
+23 creatures · 11 Tactics · 26 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3586,7 +3586,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Duelist of the Quarry Court |
 | Elements | Stone / Ember |
 
-24 creatures · 10 Tactics · 26 Crystals and Geodes
+24 creatures · 10 Tactics · 26 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3607,7 +3607,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 8 | [Ember Crystal](card_details.md#cor-223228--ember-crystal) | COR 223 | Crystal | Ember |
 | 16 | [Stone Crystal](card_details.md#cor-226228--stone-crystal) | COR 226 | Crystal | Stone |
 
@@ -3620,7 +3620,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Elements | Stone / Native |
 | Continues | Core Set deck 56, Oath of the Duelists |
 
-24 creatures · 11 Tactics · 25 Crystals and Geodes
+24 creatures · 11 Tactics · 25 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3649,7 +3649,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Duelist of the Guild of the Living Arch |
 | Elements | Native / Stone |
 
-21 creatures · 12 Tactics · 27 Crystals and Geodes
+21 creatures · 12 Tactics · 27 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3679,7 +3679,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Duelist of the Guild of the Living Arch |
 | Elements | Stone / Native |
 
-20 creatures · 15 Tactics · 25 Crystals and Geodes
+20 creatures · 15 Tactics · 25 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3710,7 +3710,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Keeper of the Ash Phoenix Crown |
 | Elements | Ember |
 
-20 creatures · 16 Tactics · 24 Crystals and Geodes
+20 creatures · 16 Tactics · 24 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3729,7 +3729,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Tollgate Witch](card_details.md#cor-219228--tollgate-witch) | COR 219 | Divine Tactic | — |
 | 2 | [Lantern of Calling](card_details.md#cor-201228--lantern-of-calling) | COR 201 | Tactic | — |
 | 3 | [Midnight Scavenging](darkness-invasion.md#din-202211--midnight-scavenging) | DIN 202 | Tactic | — |
-| 2 | [Panacea Geode](darkness-invasion.md#din-209211--panacea-geode) | DIN 209 | Geode | Native |
+| 2 | [Panacea Aetherite](darkness-invasion.md#din-209211--panacea-aetherite) | DIN 209 | Aetherite | Native |
 | 22 | [Ember Crystal](card_details.md#cor-223228--ember-crystal) | COR 223 | Crystal | Ember |
 
 ### 113 · The Legend in Amber
@@ -3740,7 +3740,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Keeper of the Anvilcloud Roc Crown |
 | Elements | Storm / Native |
 
-15 creatures · 22 Tactics · 23 Crystals and Geodes
+15 creatures · 22 Tactics · 23 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3762,7 +3762,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 1 | [Midnight Scavenging](darkness-invasion.md#din-202211--midnight-scavenging) | DIN 202 | Tactic | — |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 21 | [Storm Crystal](card_details.md#cor-225228--storm-crystal) | COR 225 | Crystal | Storm |
 
 ### 114 · Legend of the Deep
@@ -3773,7 +3773,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Keeper of the Hoarfrost Swan Crown |
 | Elements | Tide / Void |
 
-20 creatures · 15 Tactics · 25 Crystals and Geodes
+20 creatures · 15 Tactics · 25 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3789,12 +3789,12 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Sever the Facet](card_details.md#cor-197228--sever-the-facet) | COR 197 | Tactic | — |
 | 2 | [Crystal Dowsing](card_details.md#cor-194228--crystal-dowsing) | COR 194 | Tactic | — |
 | 2 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
-| 1 | [Shatter the Geode](card_details.md#cor-198228--shatter-the-geode) | COR 198 | Tactic | — |
+| 1 | [Shatter the Aetherite](card_details.md#cor-198228--shatter-the-aetherite) | COR 198 | Tactic | — |
 | 3 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Recall Ribbon](card_details.md#cor-202228--recall-ribbon) | COR 202 | Tactic | — |
 | 3 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 2 | [Panacea Geode](darkness-invasion.md#din-209211--panacea-geode) | DIN 209 | Geode | Native |
-| 3 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Panacea Aetherite](darkness-invasion.md#din-209211--panacea-aetherite) | DIN 209 | Aetherite | Native |
+| 3 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 20 | [Tide Crystal](card_details.md#cor-224228--tide-crystal) | COR 224 | Crystal | Tide |
 
 ### 115 · The Great Wyrm
@@ -3805,7 +3805,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Keeper of the Last Peal Crown |
 | Elements | Native / Ember |
 
-24 creatures · 12 Tactics · 24 Crystals and Geodes
+24 creatures · 12 Tactics · 24 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3825,8 +3825,8 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 2 | [Grand Lantern of Calling](darkness-invasion.md#din-192211--grand-lantern-of-calling) | DIN 192 | Tactic | — |
 | 2 | [Midnight Scavenging](darkness-invasion.md#din-202211--midnight-scavenging) | DIN 202 | Tactic | — |
-| 2 | [Panacea Geode](darkness-invasion.md#din-209211--panacea-geode) | DIN 209 | Geode | Native |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Panacea Aetherite](darkness-invasion.md#din-209211--panacea-aetherite) | DIN 209 | Aetherite | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 18 | [Ember Crystal](card_details.md#cor-223228--ember-crystal) | COR 223 | Crystal | Ember |
 
 ### 116 · Maddening Petals
@@ -3837,7 +3837,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Warden Thessaly Moss |
 | Elements | Grove / Tide |
 
-22 creatures · 15 Tactics · 23 Crystals and Geodes
+22 creatures · 15 Tactics · 23 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3856,8 +3856,8 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Rite of Coronation](card_details.md#cor-221228--rite-of-coronation) | COR 221 | Divine Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 2 | [Midnight Scavenging](darkness-invasion.md#din-202211--midnight-scavenging) | DIN 202 | Tactic | — |
-| 3 | [Sevenfold Geode](darkness-invasion.md#din-210211--sevenfold-geode) | DIN 210 | Geode | Native |
-| 3 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 3 | [Sevenfold Aetherite](darkness-invasion.md#din-210211--sevenfold-aetherite) | DIN 210 | Aetherite | Native |
+| 3 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 17 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
 
 ### 117 · First Spark
@@ -3868,7 +3868,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Captain Kestra Vell |
 | Elements | Storm / Native |
 
-20 creatures · 20 Tactics · 20 Crystals and Geodes
+20 creatures · 20 Tactics · 20 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3896,7 +3896,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Pyrewright Halden Ashcombe |
 | Elements | Ember |
 
-22 creatures · 16 Tactics · 22 Crystals and Geodes
+22 creatures · 16 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3923,7 +3923,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Tidemistress Anwen Sallow |
 | Elements | Tide |
 
-20 creatures · 18 Tactics · 22 Crystals and Geodes
+20 creatures · 18 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3939,7 +3939,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 3 | [Ruby Spur](card_details.md#cor-205228--ruby-spur) | COR 205 | Tactic | — |
 | 3 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 3 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 3 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 19 | [Tide Crystal](card_details.md#cor-224228--tide-crystal) | COR 224 | Crystal | Tide |
 
 ### 120 · Running Wild
@@ -3950,7 +3950,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Quarrymaster Brann Hale |
 | Elements | Stone / Native |
 
-20 creatures · 19 Tactics · 21 Crystals and Geodes
+20 creatures · 19 Tactics · 21 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3966,7 +3966,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Relic Seeker’s Rod](card_details.md#cor-207228--relic-seekers-rod) | COR 207 | Tactic | — |
 | 4 | [Aegis Brooch](card_details.md#cor-206228--aegis-brooch) | COR 206 | Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 3 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 3 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 18 | [Stone Crystal](card_details.md#cor-226228--stone-crystal) | COR 226 | Crystal | Stone |
 
 ### 121 · Taken by the Mist
@@ -3977,7 +3977,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Seer Mabyn Wick |
 | Elements | Void / Native |
 
-22 creatures · 20 Tactics · 18 Crystals and Geodes
+22 creatures · 20 Tactics · 18 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -3990,7 +3990,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 4 | [Sever the Facet](card_details.md#cor-197228--sever-the-facet) | COR 197 | Tactic | — |
 | 2 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
 | 2 | [Relic Seeker’s Rod](card_details.md#cor-207228--relic-seekers-rod) | COR 207 | Tactic | — |
-| 2 | [Shatter the Geode](card_details.md#cor-198228--shatter-the-geode) | COR 198 | Tactic | — |
+| 2 | [Shatter the Aetherite](card_details.md#cor-198228--shatter-the-aetherite) | COR 198 | Tactic | — |
 | 2 | [Index of the Endless Library](card_details.md#cor-203228--index-of-the-endless-library) | COR 203 | Tactic | — |
 | 2 | [Rite of Coronation](card_details.md#cor-221228--rite-of-coronation) | COR 221 | Divine Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
@@ -4005,7 +4005,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | The Grove Mask, unmasked |
 | Elements | Grove / Void |
 
-23 creatures · 12 Tactics · 25 Crystals and Geodes
+23 creatures · 12 Tactics · 25 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4035,7 +4035,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Grove Bastion duelist |
 | Elements | Grove / Ember |
 
-24 creatures · 12 Tactics · 24 Crystals and Geodes
+24 creatures · 12 Tactics · 24 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4064,7 +4064,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Storm Bastion duelist |
 | Elements | Storm / Stone |
 
-24 creatures · 11 Tactics · 25 Crystals and Geodes
+24 creatures · 11 Tactics · 25 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4084,7 +4084,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 2 | [Grand Lantern of Calling](darkness-invasion.md#din-192211--grand-lantern-of-calling) | DIN 192 | Tactic | — |
-| 2 | [Sevenfold Geode](darkness-invasion.md#din-210211--sevenfold-geode) | DIN 210 | Geode | Native |
+| 2 | [Sevenfold Aetherite](darkness-invasion.md#din-210211--sevenfold-aetherite) | DIN 210 | Aetherite | Native |
 | 15 | [Storm Crystal](card_details.md#cor-225228--storm-crystal) | COR 225 | Crystal | Storm |
 | 8 | [Stone Crystal](card_details.md#cor-226228--stone-crystal) | COR 226 | Crystal | Stone |
 
@@ -4096,7 +4096,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | The Storm Mask, unmasked |
 | Elements | Storm |
 
-22 creatures · 12 Tactics · 26 Crystals and Geodes
+22 creatures · 12 Tactics · 26 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4127,7 +4127,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Ember Bastion duelist |
 | Elements | Ember / Storm |
 
-21 creatures · 17 Tactics · 22 Crystals and Geodes
+21 creatures · 17 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4157,7 +4157,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Tide Bastion duelist |
 | Elements | Tide |
 
-21 creatures · 17 Tactics · 22 Crystals and Geodes
+21 creatures · 17 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4174,7 +4174,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 2 | [Lantern of Calling](card_details.md#cor-201228--lantern-of-calling) | COR 201 | Tactic | — |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 20 | [Tide Crystal](card_details.md#cor-224228--tide-crystal) | COR 224 | Crystal | Tide |
 
 ### 128 · Muster the Reserve
@@ -4185,7 +4185,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Tide Bastion duelist |
 | Elements | Tide / Storm |
 
-20 creatures · 17 Tactics · 23 Crystals and Geodes
+20 creatures · 17 Tactics · 23 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4213,7 +4213,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Void Stronghold duelist |
 | Elements | Void / Stone |
 
-22 creatures · 11 Tactics · 27 Crystals and Geodes
+22 creatures · 11 Tactics · 27 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4230,7 +4230,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 1 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 10 | [Stone Crystal](card_details.md#cor-226228--stone-crystal) | COR 226 | Crystal | Stone |
 | 15 | [Void Crystal](card_details.md#cor-227228--void-crystal) | COR 227 | Crystal | Void |
 
@@ -4242,7 +4242,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Void Stronghold duelist |
 | Elements | Void / Native |
 
-28 creatures · 0 Tactics · 32 Crystals and Geodes
+28 creatures · 0 Tactics · 32 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4255,9 +4255,9 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Dark Mirror Cat • Lv. 28](darkness-invasion.md#din-174211--dark-mirror-cat--lv-28) | DIN 174 | Ascended creature (Dark) | Native |
 | 4 | [Bellcoil Wyrmling • Lv. 12](darkness-invasion.md#din-178211--bellcoil-wyrmling--lv-12) | DIN 178 | Base creature | Native |
 | 3 | [Dark Chimescale Herald • Lv. 28](darkness-invasion.md#din-179211--dark-chimescale-herald--lv-28) | DIN 179 | Ascended creature (Dark) | Native |
-| 4 | [Dewglass Geode](darkness-invasion.md#din-208211--dewglass-geode) | DIN 208 | Geode | Native |
-| 4 | [Panacea Geode](darkness-invasion.md#din-209211--panacea-geode) | DIN 209 | Geode | Native |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 4 | [Dewglass Aetherite](darkness-invasion.md#din-208211--dewglass-aetherite) | DIN 208 | Aetherite | Native |
+| 4 | [Panacea Aetherite](darkness-invasion.md#din-209211--panacea-aetherite) | DIN 209 | Aetherite | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 20 | [Void Crystal](card_details.md#cor-227228--void-crystal) | COR 227 | Crystal | Void |
 
 ### 131 · The Villains’ Hand
@@ -4268,7 +4268,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Castellan Osric Thane |
 | Elements | Grove / Ember |
 
-20 creatures · 18 Tactics · 22 Crystals and Geodes
+20 creatures · 18 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4299,7 +4299,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Abbess Vesper Hollin |
 | Elements | Grove / Void |
 
-19 creatures · 19 Tactics · 22 Crystals and Geodes
+19 creatures · 19 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4316,7 +4316,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 4 | [Mira’s Wayward Door](darkness-invasion.md#din-201211--miras-wayward-door) | DIN 201 | Tactic | — |
-| 2 | [Panacea Geode](darkness-invasion.md#din-209211--panacea-geode) | DIN 209 | Geode | Native |
+| 2 | [Panacea Aetherite](darkness-invasion.md#din-209211--panacea-aetherite) | DIN 209 | Aetherite | Native |
 | 20 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
 
 ### 133 · Liturgy of the Void
@@ -4327,7 +4327,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Abbess Vesper Hollin |
 | Elements | Stone / Void |
 
-17 creatures · 21 Tactics · 22 Crystals and Geodes
+17 creatures · 21 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4355,7 +4355,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Abbess Vesper Hollin |
 | Elements | Tide |
 
-17 creatures · 25 Tactics · 18 Crystals and Geodes
+17 creatures · 25 Tactics · 18 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4366,7 +4366,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 3 | [Cistern Diviner](card_details.md#cor-020228--cistern-diviner) | COR 020 | Ascended creature | Tide |
 | 4 | [Sever the Facet](card_details.md#cor-197228--sever-the-facet) | COR 197 | Tactic | — |
 | 4 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
-| 3 | [Shatter the Geode](card_details.md#cor-198228--shatter-the-geode) | COR 198 | Tactic | — |
+| 3 | [Shatter the Aetherite](card_details.md#cor-198228--shatter-the-aetherite) | COR 198 | Tactic | — |
 | 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
@@ -4382,7 +4382,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | King Gildemar |
 | Elements | Ember / Native |
 
-20 creatures · 22 Tactics · 18 Crystals and Geodes
+20 creatures · 22 Tactics · 18 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4411,7 +4411,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | King Gildemar |
 | Elements | Tide / Native |
 
-18 creatures · 24 Tactics · 18 Crystals and Geodes
+18 creatures · 24 Tactics · 18 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4442,7 +4442,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | King Gildemar |
 | Elements | Grove / Native |
 
-20 creatures · 22 Tactics · 18 Crystals and Geodes
+20 creatures · 22 Tactics · 18 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4471,7 +4471,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | King Gildemar |
 | Elements | Native / Stone |
 
-21 creatures · 20 Tactics · 19 Crystals and Geodes
+21 creatures · 20 Tactics · 19 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4490,7 +4490,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [The Lantern Master’s Way](darkness-invasion.md#din-194211--the-lantern-masters-way) | DIN 194 | Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 4 | [Mira’s Wayward Door](darkness-invasion.md#din-201211--miras-wayward-door) | DIN 201 | Tactic | — |
-| 1 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 1 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 18 | [Stone Crystal](card_details.md#cor-226228--stone-crystal) | COR 226 | Crystal | Stone |
 
 ### 139 · Everyone’s Friend
@@ -4501,7 +4501,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | The Smiling Shade |
 | Elements | Native / Stone |
 
-18 creatures · 27 Tactics · 15 Crystals and Geodes
+18 creatures · 27 Tactics · 15 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4519,7 +4519,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 3 | [Recall Ribbon](card_details.md#cor-202228--recall-ribbon) | COR 202 | Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 3 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 3 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 5 | [Ember Crystal](card_details.md#cor-223228--ember-crystal) | COR 223 | Crystal | Ember |
 | 7 | [Stone Crystal](card_details.md#cor-226228--stone-crystal) | COR 226 | Crystal | Stone |
 
@@ -4531,7 +4531,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | The Conjurer |
 | Elements | Void / Grove |
 
-20 creatures · 22 Tactics · 18 Crystals and Geodes
+20 creatures · 22 Tactics · 18 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4552,7 +4552,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 2 | [Mira’s Wayward Door](darkness-invasion.md#din-201211--miras-wayward-door) | DIN 201 | Tactic | — |
 | 4 | [Midnight Scavenging](darkness-invasion.md#din-202211--midnight-scavenging) | DIN 202 | Tactic | — |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 16 | [Void Crystal](card_details.md#cor-227228--void-crystal) | COR 227 | Crystal | Void |
 
 ### 141 · Tactics in Chains
@@ -4563,7 +4563,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | The Jailer Shade |
 | Elements | Grove / Void |
 
-25 creatures · 15 Tactics · 20 Crystals and Geodes
+25 creatures · 15 Tactics · 20 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4580,7 +4580,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 4 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 4 | [Mira’s Wayward Door](darkness-invasion.md#din-201211--miras-wayward-door) | DIN 201 | Tactic | — |
-| 2 | [Panacea Geode](darkness-invasion.md#din-209211--panacea-geode) | DIN 209 | Geode | Native |
+| 2 | [Panacea Aetherite](darkness-invasion.md#din-209211--panacea-aetherite) | DIN 209 | Aetherite | Native |
 | 18 | [Void Crystal](card_details.md#cor-227228--void-crystal) | COR 227 | Crystal | Void |
 
 ### 142 · Blazing Pyre
@@ -4591,7 +4591,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | The Harlequin |
 | Elements | Ember |
 
-18 creatures · 20 Tactics · 22 Crystals and Geodes
+18 creatures · 20 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4609,7 +4609,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 3 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 20 | [Ember Crystal](card_details.md#cor-223228--ember-crystal) | COR 223 | Crystal | Ember |
 
 ### 143 · Venom Gale
@@ -4620,7 +4620,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | The Little Shade |
 | Elements | Ember / Grove |
 
-20 creatures · 15 Tactics · 25 Crystals and Geodes
+20 creatures · 15 Tactics · 25 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4637,7 +4637,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 3 | [Ruby Spur](card_details.md#cor-205228--ruby-spur) | COR 205 | Tactic | — |
 | 1 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 11 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
 | 10 | [Ember Crystal](card_details.md#cor-223228--ember-crystal) | COR 223 | Crystal | Ember |
 
@@ -4649,7 +4649,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | The Thunder Shade |
 | Elements | Native / Storm |
 
-12 creatures · 26 Tactics · 22 Crystals and Geodes
+12 creatures · 26 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4660,7 +4660,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 4 | [Sever the Facet](card_details.md#cor-197228--sever-the-facet) | COR 197 | Tactic | — |
 | 2 | [Crystal Dowsing](card_details.md#cor-194228--crystal-dowsing) | COR 194 | Tactic | — |
 | 3 | [Dewglass Phial](card_details.md#cor-210228--dewglass-phial) | COR 210 | Tactic | — |
-| 1 | [Shatter the Geode](card_details.md#cor-198228--shatter-the-geode) | COR 198 | Tactic | — |
+| 1 | [Shatter the Aetherite](card_details.md#cor-198228--shatter-the-aetherite) | COR 198 | Tactic | — |
 | 4 | [Aegis Brooch](card_details.md#cor-206228--aegis-brooch) | COR 206 | Tactic | — |
 | 2 | [Recall Ribbon](card_details.md#cor-202228--recall-ribbon) | COR 202 | Tactic | — |
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
@@ -4676,7 +4676,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | The Masked Shade |
 | Elements | Native / Tide |
 
-18 creatures · 17 Tactics · 25 Crystals and Geodes
+18 creatures · 17 Tactics · 25 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4696,8 +4696,8 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [The Lantern Master’s Way](darkness-invasion.md#din-194211--the-lantern-masters-way) | DIN 194 | Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 2 | [Mira’s Wayward Door](darkness-invasion.md#din-201211--miras-wayward-door) | DIN 201 | Tactic | — |
-| 4 | [Returning Geode](darkness-invasion.md#din-211211--returning-geode) | DIN 211 | Geode | Native |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 4 | [Returning Aetherite](darkness-invasion.md#din-211211--returning-aetherite) | DIN 211 | Aetherite | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 3 | [Tide Crystal](card_details.md#cor-224228--tide-crystal) | COR 224 | Crystal | Tide |
 | 14 | [Void Crystal](card_details.md#cor-227228--void-crystal) | COR 227 | Crystal | Void |
 
@@ -4709,7 +4709,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | The Grieving Shade |
 | Elements | Void / Native |
 
-21 creatures · 13 Tactics · 26 Crystals and Geodes
+21 creatures · 13 Tactics · 26 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4728,8 +4728,8 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 2 | [The Lantern Master’s Way](darkness-invasion.md#din-194211--the-lantern-masters-way) | DIN 194 | Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 4 | [Returning Geode](darkness-invasion.md#din-211211--returning-geode) | DIN 211 | Geode | Native |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 4 | [Returning Aetherite](darkness-invasion.md#din-211211--returning-aetherite) | DIN 211 | Aetherite | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 2 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
 | 16 | [Void Crystal](card_details.md#cor-227228--void-crystal) | COR 227 | Crystal | Void |
 
@@ -4741,7 +4741,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | The Drowned Shade |
 | Elements | Tide |
 
-16 creatures · 22 Tactics · 22 Crystals and Geodes
+16 creatures · 22 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4770,7 +4770,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Wren, Master Holloway’s assistant |
 | Elements | Stone / Grove |
 
-25 creatures · 9 Tactics · 26 Crystals and Geodes
+25 creatures · 9 Tactics · 26 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4793,7 +4793,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 
 **Practice opponent’s deck**
 
-26 creatures · 8 Tactics · 26 Crystals and Geodes
+26 creatures · 8 Tactics · 26 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4824,7 +4824,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Wren, Master Holloway’s assistant |
 | Elements | Grove / Void |
 
-24 creatures · 9 Tactics · 27 Crystals and Geodes
+24 creatures · 9 Tactics · 27 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4844,13 +4844,13 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Panacea Bell](card_details.md#cor-212228--panacea-bell) | COR 212 | Tactic | — |
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 1 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 1 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 16 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
 | 10 | [Void Crystal](card_details.md#cor-227228--void-crystal) | COR 227 | Crystal | Void |
 
 **Practice opponent’s deck**
 
-23 creatures · 9 Tactics · 28 Crystals and Geodes
+23 creatures · 9 Tactics · 28 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4879,7 +4879,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | Wren, Master Holloway’s assistant |
 | Elements | Void / Native |
 
-24 creatures · 9 Tactics · 27 Crystals and Geodes
+24 creatures · 9 Tactics · 27 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4898,13 +4898,13 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 1 | [Sanctuary of the Blue Lamp](card_details.md#cor-200228--sanctuary-of-the-blue-lamp) | COR 200 | Tactic | — |
 | 2 | [Rite of Coronation](card_details.md#cor-221228--rite-of-coronation) | COR 221 | Divine Tactic | — |
 | 1 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 3 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 3 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 6 | [Storm Crystal](card_details.md#cor-225228--storm-crystal) | COR 225 | Crystal | Storm |
 | 18 | [Void Crystal](card_details.md#cor-227228--void-crystal) | COR 227 | Crystal | Void |
 
 **Practice opponent’s deck**
 
-24 creatures · 9 Tactics · 27 Crystals and Geodes
+24 creatures · 9 Tactics · 27 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4922,7 +4922,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 3 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
 | 2 | [Dewglass Phial](card_details.md#cor-210228--dewglass-phial) | COR 210 | Tactic | — |
 | 2 | [Rite of Coronation](card_details.md#cor-221228--rite-of-coronation) | COR 221 | Divine Tactic | — |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 16 | [Tide Crystal](card_details.md#cor-224228--tide-crystal) | COR 224 | Crystal | Tide |
 | 9 | [Stone Crystal](card_details.md#cor-226228--stone-crystal) | COR 226 | Crystal | Stone |
 
@@ -4934,7 +4934,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | — |
 | Elements | Storm / Stone |
 
-20 creatures · 14 Tactics · 26 Crystals and Geodes
+20 creatures · 14 Tactics · 26 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4951,7 +4951,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Aegis Brooch](card_details.md#cor-206228--aegis-brooch) | COR 206 | Tactic | — |
 | 2 | [Panacea Bell](card_details.md#cor-212228--panacea-bell) | COR 212 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 2 | [Sevenfold Geode](darkness-invasion.md#din-210211--sevenfold-geode) | DIN 210 | Geode | Native |
+| 2 | [Sevenfold Aetherite](darkness-invasion.md#din-210211--sevenfold-aetherite) | DIN 210 | Aetherite | Native |
 | 12 | [Storm Crystal](card_details.md#cor-225228--storm-crystal) | COR 225 | Crystal | Storm |
 | 12 | [Stone Crystal](card_details.md#cor-226228--stone-crystal) | COR 226 | Crystal | Stone |
 
@@ -4963,7 +4963,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | — |
 | Elements | Grove / Tide |
 
-23 creatures · 11 Tactics · 26 Crystals and Geodes
+23 creatures · 11 Tactics · 26 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -4997,7 +4997,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Elements | Tide / Storm |
 | Continues | Core Set deck 28, Sable’s Teaching Circle |
 
-27 creatures · 7 Tactics · 26 Crystals and Geodes
+27 creatures · 7 Tactics · 26 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -5025,7 +5025,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Elements | Stone / Grove |
 | Continues | Core Set deck 27, The Lamplighter’s First Duel |
 
-28 creatures · 5 Tactics · 27 Crystals and Geodes
+28 creatures · 5 Tactics · 27 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -5054,7 +5054,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | — |
 | Elements | Void / Tide |
 
-23 creatures · 9 Tactics · 28 Crystals and Geodes
+23 creatures · 9 Tactics · 28 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -5073,7 +5073,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [False Archivist](card_details.md#cor-188228--false-archivist) | COR 188 | Tactic | — |
 | 2 | [Reed of Returning](card_details.md#cor-215228--reed-of-returning) | COR 215 | Tactic | — |
 | 2 | [Smother the Lanterns](darkness-invasion.md#din-200211--smother-the-lanterns) | DIN 200 | Tactic | — |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 10 | [Tide Crystal](card_details.md#cor-224228--tide-crystal) | COR 224 | Crystal | Tide |
 | 16 | [Void Crystal](card_details.md#cor-227228--void-crystal) | COR 227 | Crystal | Void |
 
@@ -5085,7 +5085,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | — |
 | Elements | Void / Tide |
 
-25 creatures · 10 Tactics · 25 Crystals and Geodes
+25 creatures · 10 Tactics · 25 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -5113,7 +5113,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | — |
 | Elements | Native / Storm |
 
-21 creatures · 15 Tactics · 24 Crystals and Geodes
+21 creatures · 15 Tactics · 24 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -5135,8 +5135,8 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [The Lantern Master’s Way](darkness-invasion.md#din-194211--the-lantern-masters-way) | DIN 194 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 18 | [Storm Crystal](card_details.md#cor-225228--storm-crystal) | COR 225 | Crystal | Storm |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
-| 2 | [Returning Geode](darkness-invasion.md#din-211211--returning-geode) | DIN 211 | Geode | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
+| 2 | [Returning Aetherite](darkness-invasion.md#din-211211--returning-aetherite) | DIN 211 | Aetherite | Native |
 
 ### 158 · Try Your Luck
 
@@ -5146,7 +5146,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | The Pawn |
 | Elements | Native / Ember |
 
-20 creatures · 15 Tactics · 25 Crystals and Geodes
+20 creatures · 15 Tactics · 25 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -5159,7 +5159,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 4 | [Crystal Dowsing](card_details.md#cor-194228--crystal-dowsing) | COR 194 | Tactic | — |
 | 4 | [Dewglass Phial](card_details.md#cor-210228--dewglass-phial) | COR 210 | Tactic | — |
 | 3 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 21 | [Ember Crystal](card_details.md#cor-223228--ember-crystal) | COR 223 | Crystal | Ember |
 
 ### 159 · Before the First Bell
@@ -5170,7 +5170,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | The Knight |
 | Elements | Ember / Native |
 
-18 creatures · 20 Tactics · 22 Crystals and Geodes
+18 creatures · 20 Tactics · 22 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -5190,7 +5190,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 4 | [Aegis Brooch](card_details.md#cor-206228--aegis-brooch) | COR 206 | Tactic | — |
 | 4 | [Sealed Amber Fossil](card_details.md#cor-193228--sealed-amber-fossil) | COR 193 | Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 18 | [Stone Crystal](card_details.md#cor-226228--stone-crystal) | COR 226 | Crystal | Stone |
 
 ### 160 · Sevenfold Weave
@@ -5201,7 +5201,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | The Bishop |
 | Elements | Grove / Native |
 
-21 creatures · 15 Tactics · 24 Crystals and Geodes
+21 creatures · 15 Tactics · 24 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -5219,7 +5219,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 4 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Recall Ribbon](card_details.md#cor-202228--recall-ribbon) | COR 202 | Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 3 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 3 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 21 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
 
 ### 161 · Raw Aether
@@ -5230,7 +5230,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | The Rook |
 | Elements | Native / Ember |
 
-21 creatures · 15 Tactics · 24 Crystals and Geodes
+21 creatures · 15 Tactics · 24 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -5253,10 +5253,10 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 4 | [Shard of the Pale Moon](darkness-invasion.md#din-190211--shard-of-the-pale-moon) | DIN 190 | Tactic | — |
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 3 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 4 | [Dewglass Geode](darkness-invasion.md#din-208211--dewglass-geode) | DIN 208 | Geode | Native |
-| 4 | [Panacea Geode](darkness-invasion.md#din-209211--panacea-geode) | DIN 209 | Geode | Native |
-| 4 | [Returning Geode](darkness-invasion.md#din-211211--returning-geode) | DIN 211 | Geode | Native |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 4 | [Dewglass Aetherite](darkness-invasion.md#din-208211--dewglass-aetherite) | DIN 208 | Aetherite | Native |
+| 4 | [Panacea Aetherite](darkness-invasion.md#din-209211--panacea-aetherite) | DIN 209 | Aetherite | Native |
+| 4 | [Returning Aetherite](darkness-invasion.md#din-211211--returning-aetherite) | DIN 211 | Aetherite | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 8 | [Tide Crystal](card_details.md#cor-224228--tide-crystal) | COR 224 | Crystal | Tide |
 
 ### 162 · Mighty Creatures
@@ -5267,7 +5267,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | The Queen |
 | Elements | Ember / Tide |
 
-20 creatures · 13 Tactics · 27 Crystals and Geodes
+20 creatures · 13 Tactics · 27 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -5280,7 +5280,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 1 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
 | 4 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
-| 4 | [Sevenfold Geode](darkness-invasion.md#din-210211--sevenfold-geode) | DIN 210 | Geode | Native |
+| 4 | [Sevenfold Aetherite](darkness-invasion.md#din-210211--sevenfold-aetherite) | DIN 210 | Aetherite | Native |
 | 7 | [Ember Crystal](card_details.md#cor-223228--ember-crystal) | COR 223 | Crystal | Ember |
 | 5 | [Tide Crystal](card_details.md#cor-224228--tide-crystal) | COR 224 | Crystal | Tide |
 | 3 | [Storm Crystal](card_details.md#cor-225228--storm-crystal) | COR 225 | Crystal | Storm |
@@ -5295,7 +5295,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | — |
 | Elements | Native / Tide |
 
-21 creatures · 11 Tactics · 28 Crystals and Geodes
+21 creatures · 11 Tactics · 28 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -5311,16 +5311,16 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Cradleback Guardian • Lv. 38](darkness-invasion.md#din-183211--cradleback-guardian--lv-38) | DIN 183 | Base creature | Native |
 | 2 | [Dashing Folded Vellum Imp • Lv. 15](darkness-invasion.md#din-184211--dashing-folded-vellum-imp--lv-15) | DIN 184 | Base creature | Native |
 | 2 | [Deep-Vein Dowsing](card_details.md#cor-195228--deep-vein-dowsing) | COR 195 | Tactic | — |
-| 1 | [Shatter the Geode](card_details.md#cor-198228--shatter-the-geode) | COR 198 | Tactic | — |
+| 1 | [Shatter the Aetherite](card_details.md#cor-198228--shatter-the-aetherite) | COR 198 | Tactic | — |
 | 1 | [False Archivist’s Revenge](darkness-invasion.md#din-197211--false-archivists-revenge) | DIN 197 | Tactic | — |
 | 2 | [Misprint in the Index](darkness-invasion.md#din-205211--misprint-in-the-index) | DIN 205 | Tactic | — |
 | 1 | [Recall Ribbon](card_details.md#cor-202228--recall-ribbon) | COR 202 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 1 | [Grand Lantern of Calling](darkness-invasion.md#din-192211--grand-lantern-of-calling) | DIN 192 | Tactic | — |
 | 1 | [Tollgate Witch](card_details.md#cor-219228--tollgate-witch) | COR 219 | Divine Tactic | — |
-| 2 | [Dewglass Geode](darkness-invasion.md#din-208211--dewglass-geode) | DIN 208 | Geode | Native |
-| 2 | [Panacea Geode](darkness-invasion.md#din-209211--panacea-geode) | DIN 209 | Geode | Native |
-| 2 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 2 | [Dewglass Aetherite](darkness-invasion.md#din-208211--dewglass-aetherite) | DIN 208 | Aetherite | Native |
+| 2 | [Panacea Aetherite](darkness-invasion.md#din-209211--panacea-aetherite) | DIN 209 | Aetherite | Native |
+| 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
 | 22 | [Tide Crystal](card_details.md#cor-224228--tide-crystal) | COR 224 | Crystal | Tide |
 
 ### 164 · Ill Omens
@@ -5331,7 +5331,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | Played by | — |
 | Elements | Native / Ember |
 
-20 creatures · 15 Tactics · 25 Crystals and Geodes
+20 creatures · 15 Tactics · 25 Crystals and Aetherites
 
 | Qty | Card | No. | Kind | Element |
 |---:|---|---|---|---|
@@ -5345,4 +5345,4 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 4 | [Dewglass Phial](card_details.md#cor-210228--dewglass-phial) | COR 210 | Tactic | — |
 | 3 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 21 | [Ember Crystal](card_details.md#cor-223228--ember-crystal) | COR 223 | Crystal | Ember |
-| 4 | [Twin Geode](card_details.md#cor-228228--twin-geode) | COR 228 | Geode | Native |
+| 4 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |

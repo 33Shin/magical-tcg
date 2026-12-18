@@ -67,7 +67,7 @@ pattern: they would become the first Relics, or stay as "one-turn charms".
 | Crystal Dowsing | **Crystal Dowsing** | Cantrip | A forked hazel twig dipping toward the ground, two crystals glowing under the soil. | Trade 1 card for up to 2 basic crystals from the Ashes. |
 | Deep-Vein Dowsing | **Deep-Vein Dowsing** | Cantrip | The same twig bent nearly double, four crystals far down a mine shaft. | Trade 2 cards for up to 4 basic crystals from the Ashes. |
 | Sever the Facet | **Sever the Bond** | Cantrip | A thread of light between a creature and a crystal, being cut by a thin blade. | Discard 1 crystal from an opposing creature. |
-| Shatter the Geode | **Shatter the Geode** | Cantrip | A geode cracked on a rock: one crystal breaking in the near hand, two flying apart in the distance. | Discard 1 of your crystals to discard up to 2 of an opponent's. |
+| Shatter the Aetherite | **Shatter the Aetherite** | Cantrip | An aetherite cracked on a rock: one crystal breaking in the near hand, two flying apart in the distance. | Discard 1 of your crystals to discard up to 2 of an opponent's. |
 | Exchange of Places | **Change of Guard** | Cantrip | Two silhouettes passing each other in a doorway, touching paws. | Switch your Vanguard with one of your Reserve. |
 | Summon the West Wind | **Call the West Wind** | Cantrip | A gust curling round a reluctant creature and carrying it forward, heels dug in. | Switch the opponent's Vanguard with one of their Reserve. |
 | Sanctuary of the Blue Lamp | **Sanctuary of Still Water** | Cantrip | A cloister pool at dusk; wounded creatures wading in, crystals left on the steps. | Heal all your wounded creatures completely; discard all their crystals. |
@@ -90,7 +90,7 @@ swirl, so the seven cannot be confused even in grey:
 | **Storm Crystal** | a forked shard like a frozen bolt | on a bare peak, sky behind |
 | **Void Crystal** | a hollow ring of crystal with a candle flame floating in it | on a windowsill at night |
 | **Stone Crystal** | a plain grey cobble split open, clear quartz inside | on a paved road |
-| **Twin Geode** (was Twin Neutral Crystal) | one split cobble, two quartz points | the same road, at a fork |
+| **Twin Aetherite** (was Twin Neutral Crystal) | one split cobble, two quartz points | the same road, at a fork |
 
 ## If Relics and Domains are added
 

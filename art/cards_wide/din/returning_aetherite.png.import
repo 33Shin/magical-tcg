@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cnlk32au5ig55"
-path="res://.godot/imported/returning_geode.png-5ec4fa8c4593a574e28d97e46ecfea51.ctex"
+path="res://.godot/imported/returning_aetherite.png-c9c86c6354b8149554528ffe1e6eb6a1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/cards_wide/din/returning_geode.png"
-dest_files=["res://.godot/imported/returning_geode.png-5ec4fa8c4593a574e28d97e46ecfea51.ctex"]
+source_file="res://art/cards_wide/din/returning_aetherite.png"
+dest_files=["res://.godot/imported/returning_aetherite.png-c9c86c6354b8149554528ffe1e6eb6a1.ctex"]
 
 [params]
 

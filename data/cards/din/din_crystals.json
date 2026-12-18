@@ -1,7 +1,7 @@
 [
  {
   "id": "din-208",
-  "name": "Dewglass Geode",
+  "name": "Dewglass Aetherite",
   "type": "energy",
   "elem": "native",
   "provides": [
@@ -9,24 +9,24 @@
   ],
   "bind_fx": "heal",
   "n": 10,
-  "text": "If you play this card from your hand, remove 1 damage counter from the creature you bind it to, if it has any. Dewglass Geode provides 1 Raw Aether. (Doesn't count as a basic Crystal.)",
-  "art": "din/dewglass_geode"
+  "text": "If you play this card from your hand, remove 1 damage counter from the creature you bind it to, if it has any. Dewglass Aetherite provides 1 Raw Aether. (Doesn't count as a basic Crystal.)",
+  "art": "din/dewglass_aetherite"
  },
  {
   "id": "din-209",
-  "name": "Panacea Geode",
+  "name": "Panacea Aetherite",
   "type": "energy",
   "elem": "native",
   "provides": [
    "any"
   ],
   "bind_fx": "cure",
-  "text": "If you play this card from your hand, the creature you bind it to is no longer Asleep, Confused, Paralyzed, or Poisoned. Panacea Geode provides 1 Raw Aether. (Doesn't count as a basic Crystal.)",
-  "art": "din/panacea_geode"
+  "text": "If you play this card from your hand, the creature you bind it to is no longer Asleep, Confused, Paralyzed, or Poisoned. Panacea Aetherite provides 1 Raw Aether. (Doesn't count as a basic Crystal.)",
+  "art": "din/panacea_aetherite"
  },
  {
   "id": "din-210",
-  "name": "Sevenfold Geode",
+  "name": "Sevenfold Aetherite",
   "type": "energy",
   "elem": "native",
   "provides": [
@@ -34,19 +34,19 @@
   ],
   "bind_fx": "hurt",
   "n": 10,
-  "text": "Bind Sevenfold Geode to 1 of your creatures. While in play, Sevenfold Geode counts as every element of basic Crystal but only provides 1 Aether at a time. (Doesn't count as a basic Crystal when not in play.) When you bind this card from your hand to 1 of your creatures, it does 10 damage to that creature. (Don't apply Weakness and Resistance.)",
-  "art": "din/sevenfold_geode"
+  "text": "Bind Sevenfold Aetherite to 1 of your creatures. While in play, Sevenfold Aetherite counts as every element of basic Crystal but only provides 1 Aether at a time. (Doesn't count as a basic Crystal when not in play.) When you bind this card from your hand to 1 of your creatures, it does 10 damage to that creature. (Don't apply Weakness and Resistance.)",
+  "art": "din/sevenfold_aetherite"
  },
  {
   "id": "din-211",
-  "name": "Returning Geode",
+  "name": "Returning Aetherite",
   "type": "energy",
   "elem": "native",
   "provides": [
    "any"
   ],
   "returns": "hand",
-  "text": "Returning Geode provides 1 Raw Aether. (Doesn't count as a basic Crystal.) If this card is put into your Ashes from play, return it to your hand.",
-  "art": "din/returning_geode"
+  "text": "Returning Aetherite provides 1 Raw Aether. (Doesn't count as a basic Crystal.) If this card is put into your Ashes from play, return it to your hand.",
+  "art": "din/returning_aetherite"
  }
 ]

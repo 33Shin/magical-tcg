@@ -16,9 +16,9 @@ the rules. Decided 2026-12-01. The code's own names (`unit`, `tactic`, `void`,
 | **Exalted** | Stage 2 | |
 | **Ascension** card | Evolution card | An Ascended or Exalted creature card. |
 | **Crystal** | Energy card, Lantern | The card. You bind it, discard it, search for it. |
-| **Aether** | Energy | What a bound crystal gives. Costs are paid in Aether. A crystal gives 1, a Twin Geode gives 2. |
+| **Aether** | Energy | What a bound crystal gives. Costs are paid in Aether. A crystal gives 1, a Twin Aetherite gives 2. |
 | **basic Crystal** | basic Energy | Ember Crystal, Tide Crystal … |
-| **Twin Geode** | Twin Neutral Crystal | |
+| **Twin Aetherite** | Twin Neutral Crystal | |
 | **Tactic** | tactic, support card | Every card that is not a creature or a crystal. Summon creatures, use tactics to strategize. |
 | **Cantrip** | normal tactic, Item | Any number a turn. A rules tier, not "a spell": people and objects can be Cantrips too. |
 | **Divine** | Divine Tactic, Supporter | One a turn. |
@@ -119,7 +119,7 @@ Show the number where there is one: "Braced 20", "Empowered +20", "Weakened −2
 | `storm` | **Storm** | Skyreach |
 | `void` | **Void** (was Veil on the crystal) | Noctis |
 | `neutral` | **Stone** | The Crownlands |
-| `native` | **Native**: a creature with no element and no magic (was mixed in with Stone). Most pay every attack with Raw Aether; one Stone cost makes a creature Stone. Not an Aether: no basic Crystal, no Weakness to it. Twin Geode, which gives Raw Aether, is a Native Crystal. Tactics have no element at all. | — |
+| `native` | **Native**: a creature with no element and no magic (was mixed in with Stone). Most pay every attack with Raw Aether; one Stone cost makes a creature Stone. Not an Aether: no basic Crystal, no Weakness to it. Twin Aetherite, which gives Raw Aether, is a Native Crystal. Tactics have no element at all. | — |
 | colourless cost | **Raw Aether** (was Prism Aether; before that colourless, "of any kind") | — |
 
 "Veil" stays only as lore (the King Behind the Veil), not as an element name.

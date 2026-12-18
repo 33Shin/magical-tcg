@@ -33,7 +33,7 @@ ART_DIR = ROOT / "art" / "cards"
 EFFECTS = ROOT / "scripts" / "effects"
 
 ELEM = {"ember", "tide", "grove", "storm", "void", "neutral"}
-# A creature may also be Native (no element: it pays Raw Aether), and so may Twin Geode, the
+# A creature may also be Native (no element: it pays Raw Aether), and so may Twin Aetherite, the
 # Crystal that gives Raw Aether. Native is not an Aether, so it is never a cost, a provided
 # Energy, a set or a Weakness.
 UNIT_ELEM = ELEM | {"native"}
@@ -127,7 +127,7 @@ def check_common(c, pool_names):
     if c["type"] == "tactic":
         if "elem" in c:
             err("schema", f"{f}: {c['name']}: a Tactic has no element; drop elem {c['elem']!r}")
-    # Twin Geode, the one Crystal that gives Raw Aether, is Native like the creatures
+    # Twin Aetherite, the one Crystal that gives Raw Aether, is Native like the creatures
     # that pay with it; a basic Crystal is of an element.
     elif c.get("elem") not in (UNIT_ELEM if c["type"] == "unit" or "provides" in c else ELEM):
         err("schema", f"{f}: {c['name']}: unknown element {c.get('elem')!r}")

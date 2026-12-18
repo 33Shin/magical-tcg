@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ct54quwog6mtl"
-path="res://.godot/imported/panacea_geode.png-60d42062e9cf4c007c73558136c870cb.ctex"
+uid="uid://285isqml6e7u"
+path="res://.godot/imported/sevenfold_aetherite.png-e2e241c667ec43c705c3cfb0d5b1176a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/cards/din/panacea_geode.png"
-dest_files=["res://.godot/imported/panacea_geode.png-60d42062e9cf4c007c73558136c870cb.ctex"]
+source_file="res://art/cards/din/sevenfold_aetherite.png"
+dest_files=["res://.godot/imported/sevenfold_aetherite.png-e2e241c667ec43c705c3cfb0d5b1176a.ctex"]
 
 [params]
 

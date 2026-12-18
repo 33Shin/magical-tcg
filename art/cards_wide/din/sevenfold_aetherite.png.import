@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://285isqml6e7u"
-path="res://.godot/imported/sevenfold_geode.png-04a88461c69aae7ab2d3e1c1b69455f4.ctex"
+uid="uid://dtbxfku5q7woe"
+path="res://.godot/imported/sevenfold_aetherite.png-59dd67ed0ecfc84546839893dcf7c2fb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/cards/din/sevenfold_geode.png"
-dest_files=["res://.godot/imported/sevenfold_geode.png-04a88461c69aae7ab2d3e1c1b69455f4.ctex"]
+source_file="res://art/cards_wide/din/sevenfold_aetherite.png"
+dest_files=["res://.godot/imported/sevenfold_aetherite.png-59dd67ed0ecfc84546839893dcf7c2fb.ctex"]
 
 [params]
 

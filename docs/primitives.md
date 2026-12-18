@@ -274,7 +274,7 @@ them and reports which primitives fired and any script errors.
 | `guard` | Until the end of the opponent's next turn, attacks do `n` less damage to one of your creatures (while it stays where it is). | lab only |
 | `gust` | Switch one of the opponent's Benched creatures with their Active. | Summon the West Wind |
 | `heal` | Heal `n` damage from one of your creatures. | Dewglass Phial |
-| `hurt` | Do `n` damage to one of your own creatures (no Weakness or Resistance). Mostly a Crystal's price for binding it: "bind_fx": "hurt" on an Energy card does it to the creature the card is bound to from the hand (see GameMoves.play_card). | Sevenfold Geode |
+| `hurt` | Do `n` damage to one of your own creatures (no Weakness or Resistance). Mostly a Crystal's price for binding it: "bind_fx": "hurt" on an Energy card does it to the creature the card is bound to from the hand (see GameMoves.play_card). | Sevenfold Aetherite |
 | `leap` | Put a Stage 2 card from your hand straight onto the Basic creature it grows from, skipping Stage 1. The Basic must not have come into play this turn. | Rite of Coronation |
 | `mutual_draw` | You may draw up to `n` cards, then the opponent may draw up to `n` cards (each chooses how many). With "end_turn": true the player's turn then ends at once, with no attack: nothing more can be played or used (GameRules checks the player's "turn_over", which GameStatus.expire_marks clears when the turn is over). | Misprint in the Index |
 | `open_sigils` | Both players play with their Prize cards (Sigils) face up for the rest of the game: they turn over on the table, can be looked at there, and stay face up in the Prize window. (A player's "sigils_open"; GameCombat and GameControls honour it.) | The Black Lanterns Arrive! |

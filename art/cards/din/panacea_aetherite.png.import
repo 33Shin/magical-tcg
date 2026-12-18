@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c36lruch551pa"
-path="res://.godot/imported/shatter_the_geode.png-12808207594a14b053247dbc4873c719.ctex"
+uid="uid://ct54quwog6mtl"
+path="res://.godot/imported/panacea_aetherite.png-3a58049b46cb2000761a109ac4e4ea5e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/cards/core/shatter_the_geode.png"
-dest_files=["res://.godot/imported/shatter_the_geode.png-12808207594a14b053247dbc4873c719.ctex"]
+source_file="res://art/cards/din/panacea_aetherite.png"
+dest_files=["res://.godot/imported/panacea_aetherite.png-3a58049b46cb2000761a109ac4e4ea5e.ctex"]
 
 [params]
 

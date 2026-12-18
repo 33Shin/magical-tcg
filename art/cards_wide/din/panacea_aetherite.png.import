@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b8wvtcagb5o5f"
-path="res://.godot/imported/dewglass_geode.png-1cf02aff7642f3b8cb6237a37a823d5c.ctex"
+uid="uid://bpu75hiurr7uu"
+path="res://.godot/imported/panacea_aetherite.png-ec227b7b7d251087f4a50c682c113ec4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/cards/din/dewglass_geode.png"
-dest_files=["res://.godot/imported/dewglass_geode.png-1cf02aff7642f3b8cb6237a37a823d5c.ctex"]
+source_file="res://art/cards_wide/din/panacea_aetherite.png"
+dest_files=["res://.godot/imported/panacea_aetherite.png-ec227b7b7d251087f4a50c682c113ec4.ctex"]
 
 [params]
 

@@ -265,7 +265,7 @@ def main():
                     todo.append(key)
                     card["fx"] = "none"
             card["text"] = c["text"]
-        elif kind == "geode":
+        elif kind == "aetherite":
             card["type"] = "energy"
             card["elem"] = "native"
             card["provides"] = ["wild"] if num == "210" else ["any"]

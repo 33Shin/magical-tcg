@@ -147,7 +147,7 @@
  },
  {
   "id": "cor-198",
-  "name": "Shatter the Geode",
+  "name": "Shatter the Aetherite",
   "type": "tactic",
   "kind": "normal",
   "fx": "strip",
@@ -156,7 +156,7 @@
    "energy": 1
   },
   "text": "Discard 1 crystal bound to 1 of your own creatures in order to choose 1 of your opponent's creatures and up to 2 crystals bound to it. Discard those crystals.",
-  "art": "core/shatter_the_geode"
+  "art": "core/shatter_the_aetherite"
  },
  {
   "id": "cor-199",

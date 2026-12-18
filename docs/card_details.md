@@ -4682,20 +4682,20 @@ Effect: `stasis`
 
 <img src="../art/cards/core/sever_the_facet.png" width="160" alt="Sever the Facet">
 
-### COR 198/228 · Shatter the Geode
+### COR 198/228 · Shatter the Aetherite
 
 **Tactic**
 
 | | |
 |---|---|
 | Extra cost | discard 1 crystal bound to 1 of your creatures |
-| Effect | `strip` id=cor-198, n=2, art=core/shatter_the_geode |
+| Effect | `strip` id=cor-198, n=2, art=core/shatter_the_aetherite |
 | Finishes | Common |
-| Picture | `art/cards/core/shatter_the_geode.png` |
+| Picture | `art/cards/core/shatter_the_aetherite.png` |
 
 > Discard 1 crystal bound to 1 of your own creatures in order to choose 1 of your opponent's creatures and up to 2 crystals bound to it. Discard those crystals.
 
-<img src="../art/cards/core/shatter_the_geode.png" width="160" alt="Shatter the Geode">
+<img src="../art/cards/core/shatter_the_aetherite.png" width="160" alt="Shatter the Aetherite">
 
 ### COR 199/228 · Exchange of Places
 
@@ -5111,7 +5111,7 @@ Effect: `stasis`
 
 <img src="../art/cards/core/void_crystal.png" width="160" alt="Void Crystal">
 
-### COR 228/228 · Twin Geode
+### COR 228/228 · Twin Aetherite
 
 **Energy** · Native Crystal
 
@@ -5119,11 +5119,11 @@ Effect: `stasis`
 |---|---|
 | Provides | 2 Raw |
 | Finishes | Common, Uncommon, Rare |
-| Picture | `art/cards/core/twin_geode.png` |
+| Picture | `art/cards/core/twin_aetherite.png` |
 
 > Provides 2 Raw Aether.
 
-<img src="../art/cards/core/twin_geode.png" width="160" alt="Twin Geode">
+<img src="../art/cards/core/twin_aetherite.png" width="160" alt="Twin Aetherite">
 
 ## Darkness Invasion — Ember creatures
 
@@ -9972,7 +9972,7 @@ Effect: `draw_topdeck`
 
 ## Darkness Invasion — Energy
 
-### DIN 208/211 · Dewglass Geode
+### DIN 208/211 · Dewglass Aetherite
 
 **Energy** · Native Crystal
 
@@ -9980,14 +9980,14 @@ Effect: `draw_topdeck`
 |---|---|
 | Provides | 1 Raw |
 | Finishes | Common, Uncommon, Rare |
-| Picture | `art/cards/din/dewglass_geode.png` |
+| Picture | `art/cards/din/dewglass_aetherite.png` |
 | Other data | bind_fx=heal, n=10 |
 
-> If you play this card from your hand, remove 1 damage counter from the creature you bind it to, if it has any. Dewglass Geode provides 1 Raw Aether. (Doesn't count as a basic Crystal.)
+> If you play this card from your hand, remove 1 damage counter from the creature you bind it to, if it has any. Dewglass Aetherite provides 1 Raw Aether. (Doesn't count as a basic Crystal.)
 
-<img src="../art/cards/din/dewglass_geode.png" width="160" alt="Dewglass Geode">
+<img src="../art/cards/din/dewglass_aetherite.png" width="160" alt="Dewglass Aetherite">
 
-### DIN 209/211 · Panacea Geode
+### DIN 209/211 · Panacea Aetherite
 
 **Energy** · Native Crystal
 
@@ -9995,14 +9995,14 @@ Effect: `draw_topdeck`
 |---|---|
 | Provides | 1 Raw |
 | Finishes | Common, Uncommon, Rare |
-| Picture | `art/cards/din/panacea_geode.png` |
+| Picture | `art/cards/din/panacea_aetherite.png` |
 | Other data | bind_fx=cure |
 
-> If you play this card from your hand, the creature you bind it to is no longer Asleep, Confused, Paralyzed, or Poisoned. Panacea Geode provides 1 Raw Aether. (Doesn't count as a basic Crystal.)
+> If you play this card from your hand, the creature you bind it to is no longer Asleep, Confused, Paralyzed, or Poisoned. Panacea Aetherite provides 1 Raw Aether. (Doesn't count as a basic Crystal.)
 
-<img src="../art/cards/din/panacea_geode.png" width="160" alt="Panacea Geode">
+<img src="../art/cards/din/panacea_aetherite.png" width="160" alt="Panacea Aetherite">
 
-### DIN 210/211 · Sevenfold Geode
+### DIN 210/211 · Sevenfold Aetherite
 
 **Energy** · Native Crystal
 
@@ -10010,14 +10010,14 @@ Effect: `draw_topdeck`
 |---|---|
 | Provides | 1 wild |
 | Finishes | Common, Uncommon, Rare |
-| Picture | `art/cards/din/sevenfold_geode.png` |
+| Picture | `art/cards/din/sevenfold_aetherite.png` |
 | Other data | bind_fx=hurt, n=10 |
 
-> Bind Sevenfold Geode to 1 of your creatures. While in play, Sevenfold Geode counts as every element of basic Crystal but only provides 1 Aether at a time. (Doesn't count as a basic Crystal when not in play.) When you bind this card from your hand to 1 of your creatures, it does 10 damage to that creature. (Don't apply Weakness and Resistance.)
+> Bind Sevenfold Aetherite to 1 of your creatures. While in play, Sevenfold Aetherite counts as every element of basic Crystal but only provides 1 Aether at a time. (Doesn't count as a basic Crystal when not in play.) When you bind this card from your hand to 1 of your creatures, it does 10 damage to that creature. (Don't apply Weakness and Resistance.)
 
-<img src="../art/cards/din/sevenfold_geode.png" width="160" alt="Sevenfold Geode">
+<img src="../art/cards/din/sevenfold_aetherite.png" width="160" alt="Sevenfold Aetherite">
 
-### DIN 211/211 · Returning Geode
+### DIN 211/211 · Returning Aetherite
 
 **Energy** · Native Crystal
 
@@ -10025,9 +10025,9 @@ Effect: `draw_topdeck`
 |---|---|
 | Provides | 1 Raw |
 | Finishes | Common, Uncommon, Rare |
-| Picture | `art/cards/din/returning_geode.png` |
+| Picture | `art/cards/din/returning_aetherite.png` |
 | Other data | returns=hand |
 
-> Returning Geode provides 1 Raw Aether. (Doesn't count as a basic Crystal.) If this card is put into your Ashes from play, return it to your hand.
+> Returning Aetherite provides 1 Raw Aether. (Doesn't count as a basic Crystal.) If this card is put into your Ashes from play, return it to your hand.
 
-<img src="../art/cards/din/returning_geode.png" width="160" alt="Returning Geode">
+<img src="../art/cards/din/returning_aetherite.png" width="160" alt="Returning Aetherite">
