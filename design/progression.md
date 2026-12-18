@@ -41,7 +41,7 @@ what loosens deck-building limits, so the early game is small and readable.
 |---|---|---|---|---|---|
 | **Novice** | start | 30 | 2 | Base creatures and Ascended; Cantrips | 3 |
 | **Initiate** | Stone Seal | 40 | 3 | + Exalted; + Divines | 4 |
-| **Adept** | 2 Seals | 50 | 4 | + Twin Geode | 4 |
+| **Adept** | 2 Seals | 50 | 4 | + Twin Aetherite | 4 |
 | **Warden** | 3 Seals | 60 | 4 | + one Prime you have beaten | 5 |
 | **Master** | 5 Seals | 60 | 4 | + any Primes you have beaten | 6 |
 | **Grandmaster** | finale | 60 | 4 | everything, including Opal Wishling | 6 |
@@ -128,7 +128,7 @@ take — which sets its likely Ascension.
 | Exalted | 200 |
 | Divine | 150 |
 | Basic Crystals | free, unlimited, from any town |
-| Twin Geode | 100 |
+| Twin Aetherite | 100 |
 | Sell-back to Brother Sable | a quarter of price |
 
 A realm should pay about 1,200 shards in total, enough for one Exalted line and a
@@ -147,7 +147,7 @@ Every line has one home, so the collection fills as a map of the journey.
 | **Pilgrim Road** (between realms) | Wandrush Pilgrim, Ossuary Page, Salvebearer, Cradleback Guardian, Gilded Aurochs, Ribbonjaw, Hearthsleep Giantling | Brother Sable, Reed of Returning, Recall Ribbon |
 | **Tollmere** (optional) | Clapper Imp, Bellcoil Wyrmling, Hushbell Dormouse, Bellstar Starling | Tollmere Cure-Bell, Starling Decoy |
 | **Stair Monastery** (post-game) | Sigilfist Initiate, Ribbonstep Initiate | The Mender's Bargain |
-| **Cinderhold** | all seven Ember lines | Cinder Spur, Rekindle, Shatter the Geode |
+| **Cinderhold** | all seven Ember lines | Cinder Spur, Rekindle, Shatter the Aetherite |
 | **Pearl Reach** | all Tide lines (Rimewhisker and the Swan at the Frost Chapel) | Shellguard Brooch, Sanctuary of Still Water |
 | **Thornwood** | all Grove lines | Rite of Unmaking |
 | **Skyreach** | all Storm lines | The Dice Witch, Wheel of Return, Deep-Vein Dowsing |

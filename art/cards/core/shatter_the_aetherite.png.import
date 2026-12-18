@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://tv50q0tkax23"
-path="res://.godot/imported/dewglass_geode.png-7d6b07b568fdf8c32f5d5ce175277853.ctex"
+uid="uid://c36lruch551pa"
+path="res://.godot/imported/shatter_the_aetherite.png-fe528c25ed086ce4cf9bae2d51cc84f4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/cards_wide/din/dewglass_geode.png"
-dest_files=["res://.godot/imported/dewglass_geode.png-7d6b07b568fdf8c32f5d5ce175277853.ctex"]
+source_file="res://art/cards/core/shatter_the_aetherite.png"
+dest_files=["res://.godot/imported/shatter_the_aetherite.png-fe528c25ed086ce4cf9bae2d51cc84f4.ctex"]
 
 [params]
 

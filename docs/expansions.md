@@ -212,7 +212,7 @@ Creatures by element: Ember 17, Tide 31, Grove 40, Storm 23, Void 21, Stone 20, 
 | COR 195/228 | Deep-Vein Dowsing | Tactic |  |  |  |  |
 | COR 196/228 | Prospector’s Compass | Tactic |  |  |  |  |
 | COR 197/228 | Sever the Facet | Tactic |  |  |  |  |
-| COR 198/228 | Shatter the Geode | Tactic |  |  |  |  |
+| COR 198/228 | Shatter the Aetherite | Tactic |  |  |  |  |
 | COR 199/228 | Exchange of Places | Tactic |  |  |  |  |
 | COR 200/228 | Sanctuary of the Blue Lamp | Tactic |  |  |  |  |
 | COR 201/228 | Lantern of Calling | Tactic |  |  |  |  |
@@ -242,7 +242,7 @@ Creatures by element: Ember 17, Tide 31, Grove 40, Storm 23, Void 21, Stone 20, 
 | COR 225/228 | Storm Crystal | Energy | Storm |  |  |  |
 | COR 226/228 | Stone Crystal | Energy | Stone |  |  |  |
 | COR 227/228 | Void Crystal | Energy | Void |  |  |  |
-| COR 228/228 | Twin Geode | Energy | Native |  |  |  |
+| COR 228/228 | Twin Aetherite | Energy | Native |  |  |  |
 
 ## Darkness Invasion (DIN)
 
@@ -443,23 +443,23 @@ Creatures by element: Ember 17, Tide 31, Grove 36, Storm 15, Void 25, Stone 24, 
 | DIN 189/211 | Unearth the Amber | Tactic |  |  |  |  |
 | DIN 190/211 | Shard of the Pale Moon | Tactic |  |  |  |  |
 | DIN 191/211 | Ascension from the Ashes | Tactic |  |  |  |  |
-| DIN 192/211 | Grand Lantern of Calling | Divine Tactic |  |  |  |  |
-| DIN 193/211 | Grand Rekindling Rite | Divine Tactic |  |  |  |  |
+| DIN 192/211 | Grand Lantern of Calling | Tactic |  |  |  |  |
+| DIN 193/211 | Grand Rekindling Rite | Tactic |  |  |  |  |
 | DIN 194/211 | The Lantern Master’s Way | Tactic |  |  |  |  |
 | DIN 195/211 | Silver Recall Ribbon | Tactic |  |  |  |  |
 | DIN 196/211 | Gauntlet at the Gate! | Divine Tactic |  |  |  |  |
-| DIN 197/211 | False Archivist’s Revenge | Divine Tactic |  |  |  |  |
+| DIN 197/211 | False Archivist’s Revenge | Tactic |  |  |  |  |
 | DIN 198/211 | Hush! | Tactic |  |  |  |  |
 | DIN 199/211 | The Sexton’s Spade | Tactic |  |  |  |  |
 | DIN 200/211 | Smother the Lanterns | Divine Tactic |  |  |  |  |
 | DIN 201/211 | Mira’s Wayward Door | Tactic |  |  |  |  |
 | DIN 202/211 | Midnight Scavenging | Tactic |  |  |  |  |
-| DIN 203/211 | Black Lantern Ambush | Divine Tactic |  |  |  |  |
+| DIN 203/211 | Black Lantern Ambush | Tactic |  |  |  |  |
 | DIN 204/211 | The Black Lantern Snare | Divine Tactic |  |  |  |  |
 | DIN 205/211 | Misprint in the Index | Divine Tactic |  |  |  |  |
 | DIN 206/211 | Mira’s Ledger | Tactic |  |  |  |  |
-| DIN 207/211 | The Black Lanterns Arrive! | Divine Tactic |  |  |  |  |
-| DIN 208/211 | Dewglass Geode | Energy | Native |  |  |  |
-| DIN 209/211 | Panacea Geode | Energy | Native |  |  |  |
-| DIN 210/211 | Sevenfold Geode | Energy | Native |  |  |  |
-| DIN 211/211 | Returning Geode | Energy | Native |  |  |  |
+| DIN 207/211 | The Black Lanterns Arrive! | Tactic |  |  |  |  |
+| DIN 208/211 | Dewglass Aetherite | Energy | Native |  |  |  |
+| DIN 209/211 | Panacea Aetherite | Energy | Native |  |  |  |
+| DIN 210/211 | Sevenfold Aetherite | Energy | Native |  |  |  |
+| DIN 211/211 | Returning Aetherite | Energy | Native |  |  |  |

@@ -111,7 +111,7 @@ A **Crystal** is the card. It is bound to a creature and stays there, and gives
 
 - **Basic Crystals** (Ember, Tide, Grove, Storm, Void, Stone) give 1 Aether of their
   element.
-- **Twin Geode** gives 2 Raw Aether.
+- **Twin Aetherite** gives 2 Raw Aether.
 
 In an attack cost, an element symbol needs Aether of that element; a **Prism** symbol
 can be paid with Aether of any kind. Effects that move or discard things name crystals
@@ -283,7 +283,7 @@ tests all of this: `Godot --path . --headless -s tools/deck_check.gd`.
 - 24 creatures — each element's guild: its people (a three-stage line), their
   familiar (a two-stage line), a lone Base creature and a Prime. `--set=guilds` also turns
   generated decks on.
-- 20 Crystals — basic Crystals of both elements and Twin Geodes (`data/decks.json`)
+- 20 Crystals — basic Crystals of both elements and Twin Aetherites (`data/decks.json`)
 - 2 Domains — one per element
 - 10 staple tactics, the same in every deck
 - extras drawn at random from the remaining Tactics, Relics and Stone Domains

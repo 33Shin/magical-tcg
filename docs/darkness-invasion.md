@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Expansion | **Darkness Invasion** (set code `DIN`) |
-| Cards | 211: 188 creatures (41 Dark), 19 Tactics, 4 Geodes |
+| Cards | 211: 188 creatures (41 Dark), 19 Tactics, 4 Aetherites |
 | By element | Ember 17, Tide 31, Grove 36, Storm 15, Void 25, Stone 24, Native 40 |
 | Rarity | Common 65, Uncommon 73, Rare 50, Promo 23 |
 | Follows | The Core Set ([card_details.md](card_details.md)) |
@@ -116,7 +116,7 @@ Each bastion's oath is a house rule for every duel inside it, ready to import as
 | **Tide Bastion** | Tidemistress Anwen Sallow | Slack moorings: every creature's Withdraw cost is 1 less. |
 | **Stone Bastion** | Quarrymaster Brann Hale | Bare stone: Resistance to Stone is ignored. |
 | **Void Stronghold** | Seer Mabyn Wick | What burns returns: crystals sent to the Ashes return to their owner's hand. |
-| **Native Altar** | The Raw Mask (Ivo) | The keeper's choice: he names three creatures, or a Geode, and your deck must hold four of one. |
+| **Native Altar** | The Raw Mask (Ivo) | The keeper's choice: he names three creatures, or an Aetherite, and your deck must hold four of one. |
 | **Grey Citadel** | Abbess Vesper Hollin | One liturgy at a time: Withdraw costs +1; *or* the Ashes can't be used; *or* Resistance is only −10. |
 | **Grey Citadel** | Castellan Osric Thane | Your deck must hold all Four Crowns. |
 | **Grey Citadel** | King Gildemar | Best two of three, one of four decks at random. |
@@ -6129,21 +6129,21 @@ Effect: `face_up`
 Aetherfall card art: painterly storybook fantasy illustration, warm lantern light, brass and stained glass, soft rim light, rich texture, detailed but readable at small size. Scene: a procession of black lanterns winding down a hill toward the Courts at dusk, banners of the Black Lantern Society. Setting: the Grey Citadel's throne hall of pewter and shuttered lanterns, the Sealed Bastion glimpsed through a far window. Dark violet-black light and pewter grey accents. Clear focal point, readable at small size.
 ```
 
-### Geodes
+### Aetherites
 
-#### DIN 208/211 · Dewglass Geode
+#### DIN 208/211 · Dewglass Aetherite
 
 | | |
 |---|---|
-| Card | Geode · provides Raw Aether |
+| Card | Aetherite · provides Raw Aether |
 | Rarity | Common |
 | Chapter | VI · Darkness Invasion |
-| ID | `din_208_dewglass_geode` |
-| Picture | `art/cards/darkness_invasion/dewglass_geode.png` |
+| ID | `din_208_dewglass_aetherite` |
+| Picture | `art/cards/darkness_invasion/dewglass_aetherite.png` |
 | Art reference | `art/cards/dewglass_phial.png` |
 | Counterpart | [COR 210/228 · Dewglass Phial](card_details.md#cor-210228--dewglass-phial) |
 
-> If you play this card from your hand, remove 1 damage counter from the creature you bind it to, if it has any. Dewglass Geode provides 1 Raw Aether. (Doesn't count as a basic Crystal.)
+> If you play this card from your hand, remove 1 damage counter from the creature you bind it to, if it has any. Dewglass Aetherite provides 1 Raw Aether. (Doesn't count as a basic Crystal.)
 
 Effect: `heal` n=10, on_attach=true
 
@@ -6152,22 +6152,22 @@ Effect: `heal` n=10, on_attach=true
 **Art prompt**
 
 ```text
-Aetherfall card art: painterly storybook fantasy illustration, warm lantern light, brass and stained glass, soft rim light, rich texture, detailed but readable at small size. Scene: a cracked geode full of glowing teal crystal, beads of dew rolling off it onto a bandaged paw. Setting: the occupied Courts: shuttered lanterns, grey wax seals pressed on every door, Dark patrols on the bridges. Clear focal point, readable at small size.
+Aetherfall card art: painterly storybook fantasy illustration, warm lantern light, brass and stained glass, soft rim light, rich texture, detailed but readable at small size. Scene: a cracked aetherite full of glowing teal crystal, beads of dew rolling off it onto a bandaged paw. Setting: the occupied Courts: shuttered lanterns, grey wax seals pressed on every door, Dark patrols on the bridges. Clear focal point, readable at small size.
 ```
 
-#### DIN 209/211 · Panacea Geode
+#### DIN 209/211 · Panacea Aetherite
 
 | | |
 |---|---|
-| Card | Geode · provides Raw Aether |
+| Card | Aetherite · provides Raw Aether |
 | Rarity | Common |
 | Chapter | VI · Darkness Invasion |
-| ID | `din_209_panacea_geode` |
-| Picture | `art/cards/darkness_invasion/panacea_geode.png` |
+| ID | `din_209_panacea_aetherite` |
+| Picture | `art/cards/darkness_invasion/panacea_aetherite.png` |
 | Art reference | `art/cards/panacea_bell.png` |
 | Counterpart | [COR 212/228 · Panacea Bell](card_details.md#cor-212228--panacea-bell) |
 
-> If you play this card from your hand, the creature you bind it to is no longer Asleep, Confused, Paralyzed, or Poisoned. Panacea Geode provides 1 Raw Aether. (Doesn't count as a basic Crystal.)
+> If you play this card from your hand, the creature you bind it to is no longer Asleep, Confused, Paralyzed, or Poisoned. Panacea Aetherite provides 1 Raw Aether. (Doesn't count as a basic Crystal.)
 
 Effect: `cure` on_attach=true
 
@@ -6176,22 +6176,22 @@ Effect: `cure` on_attach=true
 **Art prompt**
 
 ```text
-Aetherfall card art: painterly storybook fantasy illustration, warm lantern light, brass and stained glass, soft rim light, rich texture, detailed but readable at small size. Scene: a pale geode ringing like a bell, rings of white light washing the sickness out of the air. Setting: the occupied Courts: shuttered lanterns, grey wax seals pressed on every door, Dark patrols on the bridges. Clear focal point, readable at small size.
+Aetherfall card art: painterly storybook fantasy illustration, warm lantern light, brass and stained glass, soft rim light, rich texture, detailed but readable at small size. Scene: a pale aetherite ringing like a bell, rings of white light washing the sickness out of the air. Setting: the occupied Courts: shuttered lanterns, grey wax seals pressed on every door, Dark patrols on the bridges. Clear focal point, readable at small size.
 ```
 
-#### DIN 210/211 · Sevenfold Geode
+#### DIN 210/211 · Sevenfold Aetherite
 
 | | |
 |---|---|
-| Card | Geode · provides Raw Aether |
+| Card | Aetherite · provides Raw Aether |
 | Rarity | Rare |
 | Chapter | VI · Darkness Invasion |
-| ID | `din_210_sevenfold_geode` |
-| Picture | `art/cards/darkness_invasion/sevenfold_geode.png` |
-| Art reference | `art/cards/twin_geode.png` |
-| Counterpart | [COR 228/228 · Twin Geode](card_details.md#cor-228228--twin-geode) |
+| ID | `din_210_sevenfold_aetherite` |
+| Picture | `art/cards/darkness_invasion/sevenfold_aetherite.png` |
+| Art reference | `art/cards/twin_aetherite.png` |
+| Counterpart | [COR 228/228 · Twin Aetherite](card_details.md#cor-228228--twin-aetherite) |
 
-> Bind Sevenfold Geode to 1 of your creatures. While in play, Sevenfold Geode counts as every element of basic Crystal but only provides 1 Aether at a time. (Doesn't count as a basic Crystal when not in play.) When you bind this card from your hand to 1 of your creatures, it does 10 damage to that creature. (Don't apply Weakness and Resistance.)
+> Bind Sevenfold Aetherite to 1 of your creatures. While in play, Sevenfold Aetherite counts as every element of basic Crystal but only provides 1 Aether at a time. (Doesn't count as a basic Crystal when not in play.) When you bind this card from your hand to 1 of your creatures, it does 10 damage to that creature. (Don't apply Weakness and Resistance.)
 
 Effect: *new*: `any_elem`; `recoil` n=10, on_attach=true
 
@@ -6200,22 +6200,22 @@ Effect: *new*: `any_elem`; `recoil` n=10, on_attach=true
 **Art prompt**
 
 ```text
-Aetherfall card art: painterly storybook fantasy illustration, warm lantern light, brass and stained glass, soft rim light, rich texture, detailed but readable at small size. Scene: a geode split open to show seven facets of colour (red, sea green, moss, violet, indigo, basalt, honey) crackling against each other. Setting: the occupied Courts: shuttered lanterns, grey wax seals pressed on every door, Dark patrols on the bridges. Clear focal point, readable at small size.
+Aetherfall card art: painterly storybook fantasy illustration, warm lantern light, brass and stained glass, soft rim light, rich texture, detailed but readable at small size. Scene: an aetherite split open to show seven facets of colour (red, sea green, moss, violet, indigo, basalt, honey) crackling against each other. Setting: the occupied Courts: shuttered lanterns, grey wax seals pressed on every door, Dark patrols on the bridges. Clear focal point, readable at small size.
 ```
 
-#### DIN 211/211 · Returning Geode
+#### DIN 211/211 · Returning Aetherite
 
 | | |
 |---|---|
-| Card | Geode · provides Raw Aether |
+| Card | Aetherite · provides Raw Aether |
 | Rarity | Uncommon |
 | Chapter | VII · The Seven Bastions |
-| ID | `din_211_returning_geode` |
-| Picture | `art/cards/darkness_invasion/returning_geode.png` |
+| ID | `din_211_returning_aetherite` |
+| Picture | `art/cards/darkness_invasion/returning_aetherite.png` |
 | Art reference | `art/cards/wheel_of_return.png` |
 | Counterpart | [COR 217/228 · Wheel of Return](card_details.md#cor-217228--wheel-of-return) |
 
-> Returning Geode provides 1 Raw Aether. (Doesn't count as a basic Crystal.) If this card is put into your Ashes from play, return it to your hand.
+> Returning Aetherite provides 1 Raw Aether. (Doesn't count as a basic Crystal.) If this card is put into your Ashes from play, return it to your hand.
 
 Effect: *new*: `return_to_hand`
 
@@ -6224,12 +6224,12 @@ Effect: *new*: `return_to_hand`
 **Art prompt**
 
 ```text
-Aetherfall card art: painterly storybook fantasy illustration, warm lantern light, brass and stained glass, soft rim light, rich texture, detailed but readable at small size. Scene: a silver-banded geode on a looping chain swinging back into an open hand. Setting: the Reliquary Isle. Clear focal point, readable at small size.
+Aetherfall card art: painterly storybook fantasy illustration, warm lantern light, brass and stained glass, soft rim light, rich texture, detailed but readable at small size. Scene: a silver-banded aetherite on a looping chain swinging back into an open hand. Setting: the Reliquary Isle. Clear focal point, readable at small size.
 ```
 
 ## Importing into Aetherfall
 
-[darkness-invasion.cards.json](darkness-invasion.cards.json) holds one record per card with everything above plus the full rules: `id`, `set`, `number`, `name`, `kind` (creature / tactic / geode), `element`, `stage`, `hp`, `level`, `variant`, `ascends_from`, `weakness`, `resistance`, `withdraw`, `abilities`, `attacks` (cost as `{element: count}`), `text`, `effect`, `rarity`, `rarity_status`, `chapter`, `picture`, `art_prompt`, `art_negative`, `art_reference` and `counterparts` (Core Set numbers).
+[darkness-invasion.cards.json](darkness-invasion.cards.json) holds one record per card with everything above plus the full rules: `id`, `set`, `number`, `name`, `kind` (creature / tactic / aetherite), `element`, `stage`, `hp`, `level`, `variant`, `ascends_from`, `weakness`, `resistance`, `withdraw`, `abilities`, `attacks` (cost as `{element: count}`), `text`, `effect`, `rarity`, `rarity_status`, `chapter`, `picture`, `art_prompt`, `art_negative`, `art_reference` and `counterparts` (Core Set numbers).
 
 - **Element ids** follow `card_details.md`: Stone is `neutral`. Its notes don't give the other ids, so this file uses the lower-case element name (`ember`, `tide`, `grove`, `storm`, `void`, `native`) and `raw` for Raw Aether. Adjust them to `data/cards` if they differ.
 - **Effects** use the Core Set primitive names from `primitives.md` where the mechanic exists. `*new*` marks a mechanic the Core Set never needed; its rules text is the spec for a new primitive.

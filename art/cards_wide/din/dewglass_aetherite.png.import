@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dqsymjaiayg62"
-path="res://.godot/imported/twin_geode.png-f35a77c74b54078998f6835e53829b95.ctex"
+uid="uid://tv50q0tkax23"
+path="res://.godot/imported/dewglass_aetherite.png-3ea91714e9088756ac2bef2738283940.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/cards_wide/core/twin_geode.png"
-dest_files=["res://.godot/imported/twin_geode.png-f35a77c74b54078998f6835e53829b95.ctex"]
+source_file="res://art/cards_wide/din/dewglass_aetherite.png"
+dest_files=["res://.godot/imported/dewglass_aetherite.png-3ea91714e9088756ac2bef2738283940.ctex"]
 
 [params]
 

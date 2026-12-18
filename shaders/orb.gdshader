@@ -10,7 +10,7 @@ uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 instance uniform vec4 color : source_color = vec4(1.0, 0.5, 0.1, 1.0);
 instance uniform float appear = 0.0;
 instance uniform float swirl = 0.0;
-// A Crystal that counts as every element (Sevenfold Geode): its colour turns round the
+// A Crystal that counts as every element (Sevenfold Aetherite): its colour turns round the
 // orb through every hue and drifts slowly, inside and in the halo.
 instance uniform float rainbow = 0.0;
 
