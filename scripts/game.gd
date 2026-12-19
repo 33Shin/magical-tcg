@@ -48,6 +48,8 @@ extends Node3D
 ##                                               --ui=coins8: the coin toss window with that
 ##                                               many coins (coins9t: each with a tag),
 ##                                               --ui=find1: a deck search with one card to take,
+##                                               --ui=top7: Grand Lantern of Calling's window of the
+##                                               top 7 cards (top7none: none of them fits),
 ##                                               --ui=ko: a knockout, frames until the Sigil window,
 ##                                               which opens once the card is on the Ashes,
 ##                                               --ui=conds: the frame explaining Special Conditions

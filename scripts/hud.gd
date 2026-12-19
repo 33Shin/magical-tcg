@@ -2092,7 +2092,7 @@ func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1,
 		var nl := _mk_label(strip, 19, Color(1.0, 0.86, 0.5))
 		nl.text = alert
 		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		nl.custom_minimum_size.x = cols * 158.0 - 10.0
+		_wrap_at(nl, cols * 158.0 - 10.0)
 	if pick and order:
 		_arrange_window(vb, cols)
 		_place_browser(left)
@@ -2225,7 +2225,19 @@ func _fit_head() -> void:
 	t.clip_text = false
 	if font.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room - 4.0:
 		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_wrap_at(t, room)
 	t.custom_minimum_size.x = room
+
+
+## Give a wrapping label its width before the window it is in is measured. A wrapped
+## label reports the height of its text at the width it has now, and a new one has none:
+## every word counted as a line of its own, the window measured far too tall, and
+## _place_browser took that height from the cards (a search that found nothing showed
+## one row of them, not two; so did any window whose title needed a second line).
+func _wrap_at(l: Label, width: float) -> void:
+	l.custom_minimum_size.x = width
+	l.size = Vector2(width, 0.0)
+	l.update_minimum_size()
 
 
 ## The arranging window's two rows: the cards to arrange, and under them a numbered slot
