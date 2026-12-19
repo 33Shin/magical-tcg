@@ -1,0 +1,41 @@
+{
+ "id": "playboard_w11",
+ "name": "Playboard#W11",
+ "shade": "#ffffff",
+ "sky": "#0b0a12",
+ "sun": "#fff6ec",
+ "ambient": "#d8d4e0",
+ "light": {
+  "dir": [
+   -80,
+   201
+  ],
+  "shadow": 0.35
+ },
+ "shadow_dir": [
+  0.03,
+  0.06
+ ],
+ "board": {
+  "top": "floor",
+  "bottom": "floor",
+  "tile": 9.0,
+  "floor_gain": 0.5255,
+  "edge_dark": 0.0,
+  "macro": 0.06,
+  "macro_len": 7.0,
+  "table": {
+   "t": "table",
+   "w": 15.4346,
+   "z": [
+    -4.9712,
+    5.1812
+   ],
+   "gain": 0.7,
+   "edge_dark": 0.0,
+   "shadow": 0.6,
+   "blur": 0.26
+  },
+  "floor_tint": "#ebe6ff"
+ }
+}

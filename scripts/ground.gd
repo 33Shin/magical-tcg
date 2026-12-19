@@ -48,6 +48,15 @@ extends Node3D
 ##             on it), its see-through parts cut away; `mid` is where its centre line is in
 ##             the picture (0..1 from the top), set between the two Active creatures; the
 ##             floor darkens into its shadow (`shadow` how dark, `blur` how far it fades).
+##             `z` [far, near] lays it between those two lines instead of by `d` and `mid`
+##             (the new layout: [-4.95, 4.8825], your side cropped so both margins look the
+##             same on screen). `sheen` {a, color, len, glint}: a wet surface, soft patches
+##             of sky light drifting over it (`a` how bright, `len` their size in table
+##             units) with fine glints in them.
+##             A tiled floor (`tile`) reaches as far as a 4:3 screen that keeps the width
+##             sees, and as wide as 21:9: an endless ground. `macro` lets its brightness
+##             wander from place to place (0.12) in patches `macro_len` table units wide,
+##             so the tile is not seen repeating.
 ##   props     standing sprites [{t, x, z, h, sway, gain, curve, pulse, flip, glow}]: `h` is the
 ##             height in table units, `glow` a colour for a soft light around it (with
 ##             `glow_floor` lying on the floor around its foot instead of over it). Or
@@ -69,6 +78,19 @@ extends Node3D
 ##             the decks, and under whatever is higher or marks a card), `drift` lets
 ##             it wander slowly, that many table units, and `water` makes it the ripples
 ##             of light under water, bending that many table units (not with `over`)
+##             `flip` mirrors it; `shadow` gives it a soft shadow of its own shape (how dark;
+##             `shadow_off` how far it falls, in table units, 0.07; `shadow_blur` 0 sharp to
+##             4 soft, 2); `wave` lets it ripple like a frond in water, by that share of its
+##             size, held at `anchor` [x, y] in the picture (0..1; `wave_speed` 1);
+##             `frames` [columns, rows, count, fps] makes its picture a sheet of film frames
+##             played round and round; `pool` makes it water: {mask: a picture, white where
+##             the water is (none: all of it), wobble, wave_len, speed, flow [x, z],
+##             caustics, light, mesh, sparkle, reps [x, y], lip, lip_w, end_fade} (see
+##             shaders/ground_pool.gdshader)
+##             `layer` (0 to 15) orders overlapping decals for certain: a higher layer is
+##             drawn over a lower one, and its shadow falls on everything below its own
+##             layer (water 0, weed 1, creatures 2, rocks 3, a rim 5...). Without it they
+##             are sorted by distance, as before.
 ##   rays      shafts of light [{x, z, w, h, rot, a}]
 ##   fireflies {n, color, area: [x, z half-sizes]}
 ##   flyers    creatures circling [{t, x, z, r, s, speed}]
@@ -250,10 +272,24 @@ static func view_box(cam: Camera3D) -> Array:
 	return [-w, w, tl.z - 1.0, bl.z + 1.0]
 
 
+## `box` (see view_box) grown to what a 4:3 screen sees when it keeps the 16:9 view's
+## width: more ground above and below.
+static func _deep_box(cam: Camera3D, box: Array) -> Array:
+	var k := (16.0 / 9.0) / (4.0 / 3.0)
+	var tl := _on_table(cam, Vector2(-1, k), VIEW_ASPECT)
+	var bl := _on_table(cam, Vector2(-1, -k), VIEW_ASPECT)
+	var w := maxf(maxf(absf(tl.x), absf(bl.x)) + 1.0, float(box[1]))
+	return [-w, w, minf(tl.z - 1.0, float(box[2])), maxf(bl.z + 1.0, float(box[3]))]
+
+
 ## A battleground made of pieces: two floor halves, the table top, the divider and the
 ## centre piece.
 func _board(b: Dictionary, cam: Camera3D) -> void:
 	var box := view_box(cam)
+	if float(b.get("tile", 0.0)) > 0.0:
+		# A tiled floor has no edge: lay it as far as a 4:3 screen that keeps the width sees
+		# (more ground above and below than 16:9 shows).
+		box = _deep_box(cam, box)
 	var glow := _col(def.get("mid_color"), Color(1.0, 0.55, 0.25))
 	var tab := _table_rect(b.table, cam) if b.has("table") else Rect2()
 	_floor_half(b, String(b.get("top", "")), Rect2(box[0], box[2], box[1] - box[0], -box[2]), glow, tab)
@@ -285,6 +321,9 @@ func _table_rect(k: Dictionary, cam: Camera3D) -> Rect2:
 			lo = m
 		else:
 			hi = m
+	if k.has("z"):
+		var zz: Array = k.z
+		return Rect2(-float(k.w) * 0.5, float(zz[0]), float(k.w), float(zz[1]) - float(zz[0]))
 	var size := Vector2(float(k.w), float(k.d))
 	return Rect2(-size.x * 0.5, (lo + hi) * 0.5 - float(k.get("mid", 0.5)) * size.y, size.x, size.y)
 
@@ -314,6 +353,8 @@ func _floor_half(b: Dictionary, tname: String, r: Rect2, glow: Color, tab: Rect2
 	m.set_shader_parameter("gain", float(b.get("floor_gain", 1.0)))
 	m.set_shader_parameter("curve", float(b.get("floor_curve", 1.0)))
 	m.set_shader_parameter("edge_dark", float(b.get("edge_dark", 0.35)))
+	m.set_shader_parameter("macro", float(b.get("macro", 0.0)))
+	m.set_shader_parameter("macro_len", float(b.get("macro_len", 7.0)))
 	m.set_shader_parameter("mid_glow", float(def.get("mid_glow", 0.0)))
 	m.set_shader_parameter("mid_color", glow)
 	if tab.has_area():
@@ -346,6 +387,12 @@ func _table_top(k: Dictionary, r: Rect2) -> void:
 	m.set_shader_parameter("edge_dark", float(k.get("edge_dark", 0.15)))
 	m.set_shader_parameter("tint", _col(k.get("tint"), Color.WHITE))
 	m.set_shader_parameter("curve", float(k.get("curve", 1.0)))
+	if k.has("sheen"):
+		var sh: Dictionary = k.sheen
+		m.set_shader_parameter("sheen", float(sh.get("a", 0.05)))
+		m.set_shader_parameter("sheen_color", _col(sh.get("color"), Color(0.75, 0.86, 1.0)))
+		m.set_shader_parameter("sheen_len", float(sh.get("len", 3.2)))
+		m.set_shader_parameter("glint", float(sh.get("glint", 0.0)))
 	mi.material_override = m
 	add_child(mi)
 
@@ -608,7 +655,39 @@ func _decal(k: Dictionary) -> void:
 	var mul: bool = k.get("mul", false)
 	var over: bool = (k.get("add", false) or mul) and k.get("over", false)
 	var water: bool = k.get("add", false) and not over and k.has("water")
-	var mat := _sprite_mat(k, "res://shaders/ground_shade_over.gdshader" if mul else ("res://shaders/ground_light_over.gdshader" if over else "res://shaders/ground_water_light.gdshader" if water else "res://shaders/ground_light.gdshader") if k.get("add", false) else "res://shaders/ground_sprite.gdshader")
+	var film: bool = k.has("frames")
+	var pool: bool = k.has("pool")
+	var plain: bool = not (mul or film or pool or k.get("add", false))
+	var mat := _sprite_mat(k, "res://shaders/ground_shade_over.gdshader" if mul else "res://shaders/ground_anim.gdshader" if film else "res://shaders/ground_pool.gdshader" if pool else ("res://shaders/ground_light_over.gdshader" if over else "res://shaders/ground_water_light.gdshader" if water else "res://shaders/ground_light.gdshader") if k.get("add", false) else "res://shaders/ground_sprite.gdshader")
+	var flip: bool = k.get("flip", false)
+	if film:
+		# A sheet of film frames: the piece is as big as one frame.
+		var fr: Array = k.frames
+		size = Vector2(s, s * float(k.get("sz", 1.0)) * (tex.get_height() / float(fr[1])) / (tex.get_width() / float(fr[0])))
+		mat.set_shader_parameter("grid", Vector2(float(fr[0]), float(fr[1])))
+		mat.set_shader_parameter("count", float(fr[2]))
+		mat.set_shader_parameter("fps", float(fr[3]))
+		mat.set_shader_parameter("flip", flip)
+	if pool:
+		var w: Dictionary = k.pool
+		if w.has("mask"):
+			mat.set_shader_parameter("mask", _texture(String(w.mask)))
+			mat.set_shader_parameter("has_mask", true)
+		mat.set_shader_parameter("size", size)
+		if w.has("reps"):
+			mat.set_shader_parameter("reps", Vector2(float(w.reps[0]), float(w.reps[1])))
+		if w.has("flow"):
+			mat.set_shader_parameter("flow", Vector2(float(w.flow[0]), float(w.flow[1])))
+		if w.has("light"):
+			mat.set_shader_parameter("light_color", Color.html(String(w.light)))
+		for f: String in ["wobble", "wave_len", "speed", "caustics", "mesh", "sparkle", "lip", "lip_w", "end_fade"]:
+			if w.has(f):
+				mat.set_shader_parameter(f, float(w[f]))
+	if plain and k.has("wave"):
+		mat.set_shader_parameter("wave", float(k.wave))
+		mat.set_shader_parameter("wave_speed", float(k.get("wave_speed", 1.0)))
+		var an: Array = k.get("anchor", [0.5, 1.0])
+		mat.set_shader_parameter("anchor", Vector2(float(an[0]), float(an[1])))
 	if water:
 		mat.set_shader_parameter("warp", Vector2(float(k.water) / size.x, float(k.water) / size.y))
 		mat.set_shader_parameter("waves", size / float(k.get("water_len", 2.5)))
@@ -630,10 +709,36 @@ func _decal(k: Dictionary) -> void:
 		mat.set_shader_parameter("drift", Vector2(float(k.drift) / size.x, float(k.drift) / size.y))
 	var mi := _quad(size, mat)
 	mi.rotation = Vector3(-PI / 2, deg_to_rad(float(k.get("rot", 0.0))), 0)
+	if flip and not film:
+		mi.scale.x = -1.0
 	# `under`: between the floor and the table top (y 0.002), so the table covers it.
 	var under: bool = k.get("under", false)
 	var y := 0.0008 + 0.000004 * _n if under else 0.004 + 0.00004 * _n + float(k.get("lift", 0.0))
 	mi.position = Vector3(float(k.x), y, float(k.z))
+	# Things this flat sit at almost one depth, and the sorting by distance would put a far
+	# one under a near one. A layer settles it: all below the cards' own effects (0).
+	var layer := int(k.get("layer", -1))
+	if layer >= 0:
+		mat.render_priority = -40 + clampi(layer, 0, 15) * 2
+		mi.position.y = 0.004 + 0.0006 * layer + 0.000004 * _n + float(k.get("lift", 0.0))
+	if float(k.get("shadow", 0.0)) > 0.0:
+		# Its shadow: its own shape, blurred, a little the way the light falls.
+		var sm := ShaderMaterial.new()
+		sm.shader = load("res://shaders/decal_shadow.gdshader")
+		sm.set_shader_parameter("tex", tex)
+		sm.set_shader_parameter("strength", float(k.shadow))
+		sm.set_shader_parameter("blur", float(k.get("shadow_blur", 2.0)))
+		sm.set_shader_parameter("flip", flip and film)
+		if film:
+			sm.set_shader_parameter("grid", Vector2(float(k.frames[0]), float(k.frames[1])))
+		var sq := _quad(size, sm)
+		sq.rotation = mi.rotation
+		sq.scale = mi.scale
+		var dir: Array = def.get("shadow_dir", [0.08, 0.14])
+		var fall := Vector2(float(dir[0]), float(dir[1])).normalized() * float(k.get("shadow_off", 0.07))
+		sq.position = mi.position + Vector3(fall.x, -0.0002, fall.y)
+		if layer >= 0:
+			sm.render_priority = mat.render_priority - 1
 	if k.has("glow"):
 		var g := _quad(Vector2(s, s) * float(k.get("glow_size", 2.4)), _light_like("res://shaders/ground_light.gdshader", "soft", Color.html(k.glow), float(k.get("glow_gain", 0.5)), 0.25))
 		g.rotation.x = -PI / 2

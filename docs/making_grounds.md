@@ -333,6 +333,307 @@ Run one Godot at a time: two runs importing at once break each other. Temporary 
 (`GROUNDm`, `GROUNDc`) are deleted after each render. A copy left in `data/grounds/` would
 show up as a random battleground.
 
+## The new design (Native 01, the way to build a ground from now on)
+
+The layout is the one on the "Battleground redesign" page. Native 01 (`native01`, Nature 17's
+look rebuilt) is the first ground made this way; its tools are in
+`art/sheets/grounds/native01/tools/` and are written to be copied for the next ground.
+Native 01 itself was removed from the game on 2026-12-19, when the battlegrounds were cut
+down to the 58 kept ones: its built files (`art/grounds/native01/`, `data/grounds/native01.json`)
+are deleted, so the commands below that name `native01` are a pattern for the next ground, not
+something to run as they stand. Its sources and tools are still in `art/sheets/grounds/native01/`.
+
+**The layout, in table units.** These numbers are fixed; `cam.py` computes them.
+
+| What | Where |
+|---|---|
+| Table | x -7.9 to 7.9, z -4.95 (far rim) to 4.8825 (near rim): your side is cropped |
+| Open board, inside the rim | z -4.4 to 4.39 |
+| On a 1080-row screen | far rim row 19, centre line row 446, near rim row 981, 98 free rows below |
+| Rim | thin, about 0.44 deep, on the table's edge: no wide frame |
+| Divider | on z 0, at most 0.4 deep |
+| Centre piece | at most 1.10 by 0.85, between the two Vanguards |
+| 16:9 sees | x to 10.3 at the far rim, 7.9 at the near one |
+| 21:9 sees (keeps the height) | x to 13.9 |
+| 4:3 sees (keeps the width) | z -7.7 to 7.0 |
+
+The strip past each Reserve looks the same on screen for both players, and the free rows at
+the bottom hold the hand. **No card zones are painted.** Nothing but the table's own divider
+and centre piece lies on the table; scenery stays on the ground outside and may touch the rim.
+
+**Every piece is its own clean picture.** A whole object with a crisp edge, never a feathered
+or cut-off crop of a larger painting (the old `frame.png` pictures were). That is what lets a
+piece be moved, swapped, repainted or animated alone.
+
+| Piece | How it is made |
+|---|---|
+| Floor | one seamless tile from ChatGPT; `pieces.py floor` evens its light and closes the seam. The game lays it as far as any screen sees (`tile`), with `macro` so the repeat is not seen |
+| Table | a flat texture from ChatGPT ("no rim, no objects, even light"); `pieces.py table` crops it to the table's shape and cuts a rounded rectangle with an anti-aliased edge |
+| Rim | a kerb: straight RUNS of fitted stone blocks (a sheet of six upright runs, a sheet of three lying ones) and one sheet of the four corner pieces, each corner painted for its own place. `build.py` lays the runs between the corners at one depth (0.42). The table ends 0.13 inside the rim's outer line so the kerb overhangs its edge |
+| Divider (water) | a sheet of three painted strips of channel, each with its two stone lips; `build.py` cuts the inner end walls away and melts the three into one piece. A mask of its water lets only the water move |
+| Shore | whole painted islands of scenery, one picture each: boulders, pooled water, kelp, mussels, barnacles packed together, with one fairly straight side to lie against the kerb. Cut with `cut.py --solid`. Their water moves through a mask |
+| Creatures and small things | sprite sheets from ChatGPT, six or so objects each, strictly from above, no cast shadow; `cut.py` gives one PNG an object. Creatures are placed ON the shore pieces (`at(piece, u, v)` in `build.py`) |
+| Films | `animate.py`: MiniMax H3 in the local ComfyUI, 5 s, the picture as first and last frame so it loops |
+
+**The key colour.** Paint green things (seaweed, moss) on magenta and pink, orange or purple
+things on green. `cut.py` reads the key from the picture's border, takes alpha straight from
+how much key a pixel holds (the true half-covered edge), un-mixes it, and recolours what the
+key tinted. Where the painter mixed the key, shaded, into narrow gaps (between an anemone's
+tentacles) it stays behind as olive: `despill.py CUT.png 0.8` takes that out of a warm object.
+`cut.py` reports an object that touches the picture's border as CUT OFF: paint it again
+(first check the solid outline's box: faint noise in the key at the border raises it too).
+A whole painted island holds colours near the key (violet shadow on magenta): `--solid` keys
+only its outline and leaves the inside as painted.
+
+**Loose single objects on a plain floor look bad** (Native 01's first build: single dark rim
+stones, single rocks and weeds, flat sheets of water, rejected as "bad and weird compared to
+Nature 17"). A design is lush because its scenery is painted together, with its own contact
+shadows, wet edges and overlaps. Keep that by asking for each cluster of scenery as ONE island
+(still its own whole, crisp-edged picture that can be moved and animated), and keep single
+sprites for the things that live on top: creatures, a few shells. The same for the rim: a
+run of fitted blocks, never a row of unrelated stones.
+
+**Turning a piece.** A piece mirrored on its diagonal (`Image.TRANSPOSE`) keeps light that
+comes from the upper left, so an upright kerb run can lie down. A quarter turn or an
+upside-down flip lights it from the wrong side: corners need one painting each.
+
+**A sheet to match another sheet.** Attach the first sheet and say "exactly that same kerb,
+the same colour". Without it the lying runs came back pink (the magenta key bled into grey
+stone) and hair-thin.
+
+**Match the measured colours.** The slab and kerb were toned (`gain`, `tint`) until the same
+spots in the game's shot of the old ground and the new one measured within a few points.
+
+**Check every cut-out.** `sheet.py` lays cut-outs on grey to look them over; `edgecheck.py`
+enlarges three stretches of one outline four times on light and on dark, where a fringe, a
+halo or a blur shows.
+
+**ChatGPT wording that worked.** One style block repeated word for word in every prompt,
+with a render of the old ground attached as the style reference; "seen from exactly straight
+above, like a map"; a numbered list of cells for a sheet; "every object is complete, with a
+crisp clean outline, clear background all round it, never touching another object or the edge
+of the picture". A round pool still came back at a slant twice; adding "every stone shows only
+its top face, never a front face or a side wall" fixed the emblem and the small pool. A tall
+picture (887 px wide) was missed by the queue runner's size test until it measured the longer
+side.
+
+**Films (MiniMax H3).** `animate.py NAME "what moves"` sets the cut-out on flat green at 768
+square, renders 124 frames (5 s, the shortest the model was trained on) with that picture as
+first and last frame, the full model at 20 steps with no turbo LoRA (about 85 s a film), cuts
+every frame out of the green with the cutter's own matte and packs every third frame into a
+sheet of 7 columns (41 frames, played at 8 a second, each melting into the next). It writes
+`anim/NAME.json` with the grid and how much wider a frame is than the thing in it, which
+`build.py` reads to draw the film at the still picture's size. The prompt says what moves and
+that the thing stays in place, the camera is locked, the green stays flat and it ends as it
+began. The model files now sit in subfolders (`videos\MiniMax\...` for the UNet).
+
+**What the game does with them** (`scripts/ground.gd`, decals):
+
+- `layer` orders overlapping pieces for certain, and a piece's `shadow` (its own outline,
+  blurred, a little the way the light falls) lands on everything below its layer. Native 01:
+  0 the channel, 1 shore pieces and the emblem, 2 weed, 3 creatures and small things, 4 rocks,
+  5 what sits on a rock, 6 the kerb's runs, 7 its corners.
+- `pool` makes a piece water (`shaders/ground_pool.gdshader`): the bed wobbles as if seen
+  through ripples, a net of sunlight drifts over it, glints flash; with a `mask` only the water
+  inside a pool's rock lip moves; `lip` shades a channel cut into stone.
+- `frames` plays a film sheet (`shaders/ground_anim.gdshader`).
+- `wave` lets a frond ripple from where it is held (`anchor`).
+- The table's `sheen` drifts soft patches of sky light over a wet surface.
+- `scripts/game/table.gd` `fit_view` keeps the view's height on a wider screen and its width
+  on a narrower one. The window only changes shape when the project's stretch aspect is
+  `expand`; it is `keep` today, so the game still shows 16:9 between bars and the HUD has not
+  been laid out for other shapes.
+
+**Noise in a shader must hash whole numbers.** A hash built on `fract()` gave a different value
+for the same lattice point from two neighbouring cells, and a faint line drifted over the slab.
+`board_floor` and `ground_pool` hash with integer arithmetic.
+
+**Putting it together.** `build.py` holds the layout as a list of `put(...)` lines, copies each
+used piece at the size it is drawn (230 px a table unit at most), makes the pools' water masks
+and writes `data/grounds/<id>.json`. Change a number, run it, look.
+
+**Looking at it.** From the project folder (each run about 45 s, on the second screen):
+
+    NOPLAY=1 sh art/sheets/grounds/native01/tools/shot.sh native01 OUT 1920x1080
+    NOPLAY=1 sh art/sheets/grounds/native01/tools/shot.sh native01 OUT 2520x1080 --view-shape=21:9
+    NOPLAY=1 sh art/sheets/grounds/native01/tools/shot.sh native01 OUT 1440x1080 --view-shape=4:3
+
+Without `NOPLAY` it also takes a mid-game shot with cards. Each bare run saves two moments
+eight seconds apart: compare them to see that what should move does and nothing else.
+
+## Playmats and playboards (a mat painted over a layout template)
+
+Nine grounds made on 2026-12-19 from the "Playmat battleground concepts" page: `playmat_r1`,
+`_r2`, `_r4`, `_r6`, `_r8` (Playmat#R1 ...: zones with their names), `playboard_w11`
+(Playboard#W11: zones, no names), and without zones `playboard_w3`, `_w9` and `playmat_10`
+(they keep only the centre line and its circle). A tenth, `playboard_w10`, was built and
+removed the same day at the user's word. Each is two pictures ChatGPT
+painted, a mat seen from straight above and a tabletop texture, put together as a `board`:
+the tabletop tiled as the endless floor, the mat as the `table` piece. Work files and tools:
+`art/sheets/grounds/playmats/` (not committed).
+
+**The zones are sized to the cards; the card layout is untouched.** `tools/layout.py` holds
+them in table units:
+
+| Zone | Where (your side; the opponent's mirrors it with its own numbers) | The card in it |
+|---|---|---|
+| Vanguard | x -0.88..0.88, z 0.33..2.632 | 1.512 by 2.112 at z 1.5 |
+| Reserve, ONE zone | x -4.75..4.75, z 2.632..4.41 (shares its line with the Vanguard: the cards are 0.15 apart) | up to five, 1.134 by 1.584; fewer are centred, so single slots would be wrong |
+| Ashes, Deck | x -6.38..-5.08, z 0.59..2.07 and 2.07..3.61 (opponent: -2.15..-0.64 and -3.82..-2.15) | piles 0.907 by 1.267; a full deck stands 0.37 tall and its top is seen further from the camera, so the zone reaches that way |
+| Sigils | a grid of six cells sharing their lines: x 5.15, 5.95, 6.75; z 0.675 to 3.525 in steps of 0.95 (opponent -3.575 to -0.725) | 0.63 by 0.88, rows only 0.07 apart |
+| Centre | a line on z 0 to x 7.2, broken by a circle of radius 0.25 | |
+
+`layout.py test` writes the layout as a plain table picture: one game run on it showed every
+line round its card before any picture was generated.
+
+**How a mat is made.**
+
+1. `layout.py template` draws the layout at 96 px a table unit in a 1536 by 1024 picture:
+   the mat as a dark rounded rectangle on the key colour, white lines and words.
+2. `prompts.py` writes one prompt a mat (the template and the concept attached: "picture 1 is
+   a layout diagram, picture 2 a photograph of the real mat; paint the mat of picture 2 from
+   exactly straight above, every line, box, circle and word of the diagram at exactly the same
+   position and size ... do NOT copy the layout of picture 2") and one a tabletop (the concept
+   attached: "paint ONLY the table's own surface ... seamless tileable").
+3. `runner.js` (the DIN queue runner with a list of attachments per prompt) runs them in two
+   chatgpt.com tabs: 21 pictures in about nine minutes, no rate limit.
+4. `fit.py NAME` cuts the mat from the key, reads from the zone lines themselves where the
+   table's centre and scale are (the outline may be painted larger than asked), moves each
+   line the rest of the way with a smooth field, and writes `cut/NAME.png` and where it lies.
+5. `build.py` writes `art/grounds/<id>/table.png`, `floor.png` and the json.
+6. `pass.sh` = build, bare shots (`shots.sh bare`), `tune.py`: the colour match, below.
+
+**What ChatGPT did with the template.** Lines described as printed or inlaid came back
+within 3 painted pixels of the template (0.03 table units), words and all; after the fit the
+worst line is 0.03 off and most are under 0.01. The debossed leather mat ignored the grey and
+white diagram twice (smaller boxes, gaps between boxes that should touch, a Vanguard box the
+card would overflow). It followed a diagram drawn in its own colours (tan mat, dark brown
+lines) with "trace the diagram's lines one for one: every box is exactly as large as in the
+diagram, never smaller, and boxes that touch in the diagram touch on the mat". `fit.py`
+reports lines "found": 44 of 44 with small offsets is a pass; 30 of 44 was the bad leather.
+Two boxes drawn touching come back as two lines a few pixels apart: left as they are.
+
+**Colours, by measurement.** The concepts were painted through the duel camera, so a table
+spot is the same screen spot in the concept and in a bare shot. `tune.py` compares plain
+patches of the tabletop (a gain and a tint for the floor) and of the mat. A tint on the mat
+was wrong twice over: it turned white stitching lilac and silver corner caps to brass. So the
+mat's PICTURE is recoloured in `build.py` instead: for each channel a tone curve that carries
+the game's dark, middle and light shares of the plain mat, and its centre line, to the
+concept's. Three passes bring mat, spread and line within a few points of the concept
+(`tune.py --dry` prints them). Things that went wrong on the way: a straight line through
+two anchors (plain mat, centre line) crushed the printed sea to black and cyan; a curve that
+kept climbing steeply past the lightest measured value blew out the leather's highlights (the
+first shot had clipped at white); the centre line must be looked for in a tall strip (an
+inlaid line is several rows thick, and in a thin strip the line itself is the median); the
+light for one unit of picture must come from the mat's strongest channel (red in a teal sea
+is noise).
+
+**A board is thick: paint it as the camera sees it (`persp.py`, the way that works).** A mat
+is flat and a painting from straight above suits it. A playboard is a thing with a front
+edge, a rounded lip and corner caps that wrap round its corners, and those only look right
+painted in perspective, together, in one picture. W9 was redone this way on 2026-12-20 after
+the user called the hung band below "really bad ... wrong angle, bottom line blurry", then
+W3 and W11 the same day ("apply this for other 2 playboards"). `board.sh NAME [TAKE]` runs
+steps 3 to 5 in one go.
+
+1. `persp.py template NAME`: the board as the duel camera sees it, at 0.8 of the 1920 by
+   1080 screen in a 1536 by 1024 picture: its top as a dark four-sided shape, the front edge
+   as a lighter band under the near edge (31 screen rows tall, each end turning in 11, as
+   the concepts have it), the centre line and its circle, all on key green. A board with
+   zones (`ZONED`, W11) has every zone line drawn on the top in the same perspective, and
+   its prompt says to copy the diagram's lines exactly and not the concept's boxes.
+2. The prompt (diagram, concept and a close-up of the concept's edge attached): "paint the
+   board of picture 2 ... the same camera angle and perspective. Place it exactly as the
+   diagram shows: its top fills the dark shape exactly ... its front edge fills the lighter
+   band", no zones, no table, no shadow on the green. Two takes: both came back within a
+   few pixels of the diagram; they differed in how bright the lip was and how large the caps.
+3. `persp.py fit NAME [TAKE]`: where the painting put the board against the diagram (centre
+   line and far edge for the far half's rows, centre line and the foot of the front edge
+   for the near half's, the two sides at the centre line for the columns), then every texel
+   of the table picture takes the painting's pixel that the camera's ray through it shows.
+   The front edge comes to lie flat on the table in front of the board, and from the duel
+   camera the board looks exactly as painted, on any screen shape (the camera stands in one
+   place). A light unsharp mask (2.2 px, 0.7) makes up for the 0.8 scale.
+   Then every line on the top (the centre line's halves, a zoned board's 44 zone lines) is
+   measured against the fit and a smooth field moves each the rest of the way: W11's lines
+   were painted up to 6 px off and lie within 0.013 table units after it. The board's own
+   edges are held still in that field. Without that the lines nearest the front edge
+   dragged its foot out of the picture and it was cut off. Last, the foot of the front
+   edge is evened: found to a fraction of a row in every column, smoothed, and its alpha
+   drawn again, since the game cuts at half alpha and a wavering foot showed as ticks.
+4. `build.py` and `tune.py --mat` as for a mat (three passes); `persp.py check NAME` prints
+   the top near the edge, the front edge and the table under it against the concept.
+5. The caps have their own colour step where `tune.json` holds a `cap_gain` (W3, W11): the
+   tone curves are made from wood and inlay, and W11's rose-gold caps came out orange with
+   grey patches through them. `persp.py caps NAME` measures the near caps in the concept
+   and in a bare shot and moves the gain by their ratio (twice is enough); `build.py` then
+   lays the painting's own cap pixels in by that gain, in the corners only.
+   A `shadow` pair in `tune.json` ([strength, blur]) replaces the table's 0.45 and 0.22:
+   W11's concept has a darker shadow under its front edge (0.6, 0.26). The shadow is one
+   rectangle all round, so 0.8, which matched the foot, made a heavy ring at the sides.
+
+Take two paintings and choose by the corners beside the concept, not by the fit's numbers
+alone: W11's first take fitted, but its caps stopped at the lip where the concept's wrap
+down the front edge; W3's second take had the opposite fault.
+
+Why not real geometry: the camera stands almost over the near edge (camera z 5.7, edge z
+4.9), so an upright face 0.3 tall would be two pixels on the screen. The concepts show 27
+rows of it: they are paintings, and the board has to be one too.
+
+The table picture's edge is cut at half alpha by the game (`ALPHA_SCISSOR_THRESHOLD`), so a
+slanted edge such as a cap's side shows one-pixel steps: the same on every ground.
+
+**The hung band (`side.py`): rejected, no board uses it now** (its pictures are kept as
+`cut/old_NAME_side.*`, the top-down tops as `cut/old_NAME_topdown.*`). A mat
+is flat, a playboard is not: the
+concepts show the narrow side nearest the camera as a band under the board's near edge, and
+without it a board reads as a flat mat (the user, 2026-12-19). The duel camera stands almost
+over that edge (camera z 5.7, edge z 4.95), so a true upright face 0.3 tall would be two
+pixels on the screen. The band is therefore a picture of the face laid flat on the table in
+front of the board, `DEPTH` 0.26 table units deep: the 27 rows the concepts give it.
+
+1. `side.py template`: a 1440 by 64 bar on key green with a lighter block at each end, a
+   close-up of the concept's near edge, and one prompt a board (the bar, the concept and the
+   close-up attached: "paint the FRONT EDGE of the board ... seen from exactly straight in
+   front, flat ... it is the bar of picture 1").
+2. `side.py cut`: the bar cut from the key and made as long as the top's picture is wide:
+   the wood between the caps three times over (there, back, there: no seam). ChatGPT paints
+   the caps narrower than the template's blocks, so their ends are looked for in the picture.
+3. `build.py` hangs the band under the top's near edge (`with_front`): it starts where the
+   top ends, as a smooth line with fractions of a pixel (a band stepped a whole pixel here
+   and there showed steps along its straight lines), and the table's `z` grows by the band.
+4. `side.py tune` (three passes): the wood of the face against the concept's rows 862..880
+   in the same screen columns, as tone curves like the mat's. Past the lightest wood all
+   three channels keep ONE gain: a gain a channel turned the bright edge line and the caps
+   olive. Caps that wrap onto the face get a plain gain of their own.
+
+Look at the concept's corners before believing the painting: only W9's caps wrap round onto
+the face. On W3 and W11 the cap lies on the top alone and the face under it is wood from end
+to end, so the caps ChatGPT painted on those two bars are left off (`WRAP`), and W11's second
+copper strip along the foot of the face too (`NO_FOOT`): its concept has one along the top
+only. The first colour passes went wrong by looking for the face in the concept (the jump
+from face to table): on grey stone the shadow's edge is the bigger jump. Fixed rows, read off
+an enlarged corner, do not fail.
+
+Two more things `build.py` does for boards only: within 16 pixels of the outline no pixel
+stays greener than the mean of its red and blue (pewter caps had caught an olive rim from
+the key), and in the four corners light, nearly grey pixels keep their own hue through the
+mat's tone curves (`keep_metal`: curves made from brown wood and a bright inlay turn a mid
+grey a little green).
+
+**Other notes.** Half-covered edge pixels kept a hairline of the key's opposite colour round
+the mat: `fit.py` gives them the colour of the nearest solid pixel two pixels inside. The
+wave mat's centre line was painted 27 px above its middle: the mat is laid so the line is on
+z 0, so its far edge is at z -4.74 and its near one at 5.31. The mats are saved at 144 px a
+table unit (painted at 96): about 5 MB each.
+
+    python art/sheets/grounds/playmats/tools/layout.py template
+    python art/sheets/grounds/playmats/tools/prompts.py          (then the queue runner in chatgpt.com)
+    python art/sheets/grounds/playmats/tools/fit.py r1 r2 ...
+    sh art/sheets/grounds/playmats/tools/pass.sh                 (three times; from the project folder)
+    sh art/sheets/grounds/playmats/tools/shots.sh play r1 r2 ... (mid-game shots, five at a time)
+    python art/sheets/grounds/playmats/tools/side.py template|cut|tune   (a board's front face)
+
 ## Where things are
 
 | What | Where |
@@ -343,6 +644,8 @@ show up as a random battleground.
 | Sources and work files (not committed) | `art/sheets/grounds/<id>/` |
 | Concepts | `art/preview/concepts/grounds/` |
 | Magenta key | `tools/key_magenta.py` |
+| New-design tools (cut, pieces, animate, build) | `art/sheets/grounds/native01/tools/` |
+| Playmat tools (layout, prompts, fit, tune, build) | `art/sheets/grounds/playmats/tools/` |
 
 ## A surround that fills the screen (forest08)
 

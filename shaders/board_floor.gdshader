@@ -28,6 +28,16 @@ uniform float tab_shadow = 0.0;
 uniform float tab_blur = 0.5;
 // Which way it falls, and how far (table units): x, z.
 uniform vec2 tab_off = vec2(0.08, 0.14);
+// A wet surface: soft patches of sky light drift slowly over it, this bright (0: dry), and
+// fine glints come and go where they pass. `sheen_len` is the size of a patch in table units.
+uniform float sheen = 0.0;
+uniform vec3 sheen_color : source_color = vec3(0.75, 0.86, 1.0);
+uniform float sheen_len = 3.2;
+uniform float glint = 0.0;
+// A tiled floor: how much its brightness wanders from place to place (0: none), so the
+// eye does not find the tile repeating. `macro_len` is the size of a patch in table units.
+uniform float macro = 0.0;
+uniform float macro_len = 7.0;
 
 varying vec3 world;
 
@@ -41,14 +51,45 @@ vec3 bend(vec3 c, float k) {
 	return c * (pow(l, k) / l);
 }
 
+// (whole-number arithmetic: the same lattice point gives exactly the same value from
+// every cell that touches it; a hash built on fract() steps at the cell borders)
+float hash(vec2 p) {
+	uvec2 q = uvec2(ivec2(p)) * uvec2(1597334673u, 3812015801u);
+	uint n = (q.x ^ q.y) * 1597334673u;
+	return float(n >> 8u) * (1.0 / 16777215.0);
+}
+
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
 void fragment() {
 	vec2 uv = tile > 0.0 ? world.xz / tile : UV * uv_scale + uv_offset;
 	vec4 t = texture(tex, uv);
 	vec3 c = bend(t.rgb, curve) * tint * gain;
+	if (macro > 0.0) {
+		float v = noise(world.xz / macro_len + 3.7) * 0.65 + noise(world.xz / (macro_len * 0.37) + 9.1) * 0.35;
+		c *= 1.0 + (v - 0.5) * 2.0 * macro;
+	}
 	if (tab_shadow > 0.0) {
 		// The table's shadow, falling `tab_off` away (a little towards the viewer and to the right).
 		vec2 d = max(abs(world.xz - tab_rect.xy - tab_off) - tab_rect.zw, 0.0);
 		c *= 1.0 - tab_shadow * (1.0 - smoothstep(0.0, tab_blur, length(d)));
+	}
+	if (sheen > 0.0) {
+		// Two layers of soft patches sliding past each other; light shows where both are bright.
+		vec2 p = world.xz / sheen_len;
+		float a = noise(p + vec2(TIME * 0.035, TIME * 0.02));
+		float b = noise(p * 1.9 + vec2(-TIME * 0.05, TIME * 0.03) + 11.3);
+		float wet = smoothstep(0.42, 0.9, a * 0.65 + b * 0.35);
+		c += sheen_color * wet * sheen * (0.35 + 0.65 * dot(t.rgb, vec3(0.333)) * 3.0);
+		if (glint > 0.0) {
+			float g = noise(world.xz * 22.0 + vec2(TIME * 0.6, -TIME * 0.45)) * noise(world.xz * 31.0 - vec2(TIME * 0.5, TIME * 0.7) + 5.0);
+			c += vec3(1.0, 0.97, 0.9) * smoothstep(0.66, 0.86, g) * wet * glint;
+		}
 	}
 	// Darker towards the edges of the view, so the eye stays on the cards.
 	float r = length(world.xz * vec2(1.0 / 11.0, 1.0 / 7.5));

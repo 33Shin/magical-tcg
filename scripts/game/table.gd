@@ -63,6 +63,8 @@ func build_world() -> void:
 	g.cam.size = 2.0 * g.cam.near * tan(deg_to_rad(g.cam.fov) * 0.5)
 	g.cam.frustum_offset = Vector2(0.0, g.cam.size * VIEW_DOWN)
 	g.cam.current = true
+	fit_view()
+	g.get_viewport().size_changed.connect(fit_view)
 	g.cam_xf = g.cam.global_transform
 	g.cam_q = g.cam_xf.basis.get_rotation_quaternion()
 
@@ -200,6 +202,24 @@ func set_ground(id: String) -> void:
 		table.material_override = tm
 		g.add_child(table)
 		_table = table
+
+
+## Fit the camera to the screen's shape. 16:9 is the designed view; a wider screen keeps
+## its height and sees more to the sides, a narrower one (4:3) keeps its width and sees
+## more beyond the far rim and below the near one. Battlegrounds of the new design are
+## built to fill both. (The window only takes another shape when the content scale's
+## aspect is "expand"; while it is "keep" the view is always 16:9 and this changes nothing.)
+func fit_view() -> void:
+	if g.cam == null:
+		return
+	var vs := g.get_viewport().get_visible_rect().size
+	var tall := 2.0 * g.cam.near * tan(deg_to_rad(g.cam.fov) * 0.5)
+	if vs.y <= 0.0 or vs.x / vs.y >= 16.0 / 9.0 - 0.001:
+		g.cam.keep_aspect = Camera3D.KEEP_HEIGHT
+		g.cam.size = tall
+	else:
+		g.cam.keep_aspect = Camera3D.KEEP_WIDTH
+		g.cam.size = tall * 16.0 / 9.0
 
 
 func load_image_tex(base: String) -> Texture2D:
