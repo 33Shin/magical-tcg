@@ -38,6 +38,20 @@ const TEXT_BOX := Rect2(150, 232, 1277, 590)
 const HEAD_FILL := Vector2(0.8, 0.78)
 const GOLD := Color(0.96, 0.82, 0.47)
 const INK := Color(0.14, 0.11, 0.09)
+## The tip's font size: as large as fits the text box, between these two.
+const TIP_BIG := 90
+const TIP_LEAST := 40
+## The gold the tip's words must not be written over, as boxes in the note's own pixels
+## (measured from the picture): the sprays in its lower corners, each a stair of boxes,
+## and the border line down the left, which the text box starts on. The text box
+## reaches into the sprays, so a long last line could run over one: the words keep
+## TIP_CLEAR pixels away from all of it.
+const GOLD_AT := [
+	Rect2(100, 690, 90, 60), Rect2(100, 750, 130, 40), Rect2(100, 790, 210, 60),
+	Rect2(1365, 790, 210, 60), Rect2(1445, 750, 130, 40), Rect2(1490, 690, 90, 60),
+	Rect2(100, 197, 51, 643),
+]
+const TIP_CLEAR := 10.0
 ## How fast the shown progress may catch up with the real one, per second: a whole
 ## painting takes at least this long to fill.
 const CATCH_UP := 1.6
@@ -61,6 +75,8 @@ const TIPS := [
 ]
 
 static var _live: LoadingScreen = null
+## Tests only: the number of the tip every screen opened from now on shows (-1: one at random).
+static var tip_pick := -1
 
 var _root: Control
 var _stage: Control
@@ -193,7 +209,7 @@ func _build() -> void:
 	_picture(note, "loading/note", Vector2.ZERO)
 	note.add_child(_head(tr("Tip")))
 	var body := Label.new()
-	body.text = tr(TIPS.pick_random())
+	body.text = tr(TIPS[tip_pick] if tip_pick >= 0 else TIPS.pick_random())
 	body.position = TEXT_BOX.position
 	body.size = TEXT_BOX.size
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -203,10 +219,11 @@ func _build() -> void:
 	body.add_theme_font_override("font", f)
 	body.add_theme_constant_override("line_spacing", -6)
 	body.set_meta("ui_frame", TEXT_BOX)
-	_fit_label(body, 90, 48)
 	body.add_theme_color_override("font_color", INK)
 	note.add_child(body)
 	tip_label = body
+	# Only now: a label outside the tree has not wrapped its text, so it cannot be fitted.
+	_fit_label(body, TIP_BIG, TIP_LEAST)
 	_show(0.0)
 
 
@@ -242,24 +259,94 @@ func _head(text: String) -> Label:
 ## Show tip `text` (already translated), at the largest size that fits the note.
 func set_tip(text: String) -> void:
 	tip_label.text = text
-	_fit_label(tip_label, 90, 48)
+	_fit_label(tip_label, TIP_BIG, TIP_LEAST)
 
 
 ## The largest font size from `big` down to `least` at which label `l`'s text fits the
 ## text box. Measured by the label itself: its lines are taller than the font's own
 ## line height (a font it falls back on for a glyph can be taller), so a size the font
-## alone says fits could still grow the label past the note's edge.
+## alone says fits could still grow the label past the note's edge. The label has to be
+## in the tree: outside it a label counts one line whatever its text.
 func _fit_label(l: Label, big: int, least: int) -> void:
+	assert(l.is_inside_tree(), "a tip is fitted once its label is in the tree")
 	var sz := big
-	var gap: int = l.get_theme_constant("line_spacing")
 	while true:
 		l.add_theme_font_size_override("font_size", sz)
-		var n := l.get_line_count()
-		var h := n * l.get_line_height() + maxi(n - 1, 0) * gap
-		if sz <= least or h <= TEXT_BOX.size.y:
+		# A label that had grown to hold larger text goes back to the box before it is measured.
+		l.position = TEXT_BOX.position
+		l.size = TEXT_BOX.size
+		if sz <= least or (tip_height(l) <= TEXT_BOX.size.y and tip_clear(l)):
 			break
-		sz -= 4
+		sz -= 2
+	l.position = TEXT_BOX.position
 	l.size = TEXT_BOX.size
+
+
+## The height the lines of label `l` take, at its font size and width as they are now.
+static func tip_height(l: Label) -> float:
+	var n := l.get_line_count()
+	return n * l.get_line_height() + maxi(n - 1, 0) * l.get_theme_constant("line_spacing")
+
+
+## The box the ink of each word of label `l` takes, in the note's pixels (the label's
+## parent's): across, from the word's first letter to its last; up and down, its
+## letters' own ink, marks above and below included. A word is what stands between two
+## spaces on one line (in a script written without spaces, the whole line).
+static func tip_words(l: Label) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var font: Font = l.get_theme_font("font")
+	var sz: int = l.get_theme_font_size("font_size")
+	var text := l.text
+	var from := -1
+	var box := Rect2()
+	for i in text.length() + 1:
+		var blank := i == text.length() or text[i] == " " or text[i] == "\n"
+		var r := l.get_character_bounds(i) if not blank else Rect2()
+		if not blank and r.size.x <= 0.0:
+			continue
+		# A space, the end, or a letter on the next line: the word is complete.
+		if from >= 0 and (blank or r.position.y > box.position.y + box.size.y * 0.5):
+			var ink := UiKit.ink_rect(font, text.substr(from, i - from), sz)
+			# A label puts each line's baseline at its font's ascent below the line's top.
+			var base := box.position.y + font.get_ascent(sz)
+			out.append(Rect2(l.position + Vector2(box.position.x, base + ink.position.y), Vector2(box.size.x, ink.size.y)))
+			from = -1
+		if blank:
+			continue
+		if from < 0:
+			from = i
+			box = r
+		else:
+			box = box.merge(r)
+	return out
+
+
+## Whether every word of label `l` stays inside the text box and TIP_CLEAR away from the
+## gold on the note: the sprays in its corners and the border line.
+static func tip_clear(l: Label) -> bool:
+	for r: Rect2 in tip_words(l):
+		if not TEXT_BOX.grow(1.0).encloses(r):
+			return false
+		for k: Rect2 in GOLD_AT:
+			if k.grow(TIP_CLEAR).intersects(r):
+				return false
+	return true
+
+
+## How tip label `l` sits in the note, as it is now: its font size and lines, the height
+## its lines take (`height`), its own box (`label`: a label grows past the box it was
+## given if its words need more), how much of the text box's height the lines fill
+## (`fill`), whether its words keep clear of the note's gold (`clear`), and whether
+## it all stays inside the text box and clear (`fits`).
+static func measure(l: Label) -> Dictionary:
+	var h := tip_height(l)
+	var box := Rect2(l.position, l.size)
+	var clear := tip_clear(l)
+	return {
+		"font_size": l.get_theme_font_size("font_size"), "lines": l.get_line_count(),
+		"height": h, "label": box, "fill": h / TEXT_BOX.size.y, "clear": clear,
+		"fits": clear and h <= TEXT_BOX.size.y + 0.5 and TEXT_BOX.grow(0.5).encloses(box),
+	}
 
 
 ## A picture from art/ui at its own size, added to `parent` at `at`.
