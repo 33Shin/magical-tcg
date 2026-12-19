@@ -1187,6 +1187,34 @@ func _ui_shot() -> void:
 		_save_shot("%s/ui_find1.png" % g.shot_dir)
 		g.get_tree().quit()
 		return
+	if g.ui_demo == "top7" or g.ui_demo == "top7none":
+		# Grand Lantern of Calling: the top 7 cards of the deck in a window, one of them a
+		# creature that may be taken (top7) or none that fits (top7none). The window is
+		# the same size either way.
+		while g.setup or g.turn_p != 0:
+			await g.get_tree().process_frame
+		g.auto = false
+		while g.phase != "main":
+			await g.get_tree().process_frame
+		var deck: Array = g.P[0].deck
+		var units: Array = deck.filter(func(d: Dictionary) -> bool: return DB.matches(d, "unit"))
+		var rest: Array = deck.filter(func(d: Dictionary) -> bool: return not DB.matches(d, "unit"))
+		deck.clear()
+		deck.append_array(units)
+		deck.append_array(rest)
+		if g.ui_demo == "top7":
+			deck.append(units[0])
+			deck.remove_at(0)
+		var lantern := Card.new()
+		lantern.data = DB.card("din-192")
+		Effects.of("tactic", "search").run(g, 0, lantern, null)
+		await g.get_tree().create_timer(2.2, true, false, true).timeout
+		var win: Control = g.hud.browser
+		print("%s: window %s at %s, cards shown %d" % [g.ui_demo, win.size, win.position, g.hud.browser_items.size()])
+		_save_shot("%s/ui_%s.png" % [g.shot_dir, g.ui_demo])
+		lantern.free()
+		g.get_tree().quit()
+		return
 	if g.ui_demo == "arrange":
 		# Put the top 5 cards of your deck in order: they lift off the deck into the window,
 		# one is dragged into slot 3 with the mouse, the rest set, and on Confirm they drop
