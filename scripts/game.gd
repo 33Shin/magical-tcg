@@ -34,6 +34,8 @@ extends Node3D
 ##                             --test            scripted mouse input plays your seat
 ##                             --shots=<dir>     save periodic screenshots, then quit
 ##                             --shot-full       keep shots at the window size (not 630 tall)
+##                             --view-shape=W:H  take the shots on a screen of that shape (21:9,
+##                                               4:3), the view grown to fill it, 1080 tall
 ##                             --snap=<s>        with --shots: save what is on screen (a menu too)
 ##                                               as snap.png after s seconds, then quit
 ##                             --ui=attack|cards|sigils with --shots: at --shot-start open your Active's
@@ -268,6 +270,8 @@ var shot_screen := -1
 var shot_dt := 0.5
 ## Save shots at the window's own size (--shot-full), not shrunk to 630 tall.
 var shot_full := false
+## --view-shape: the screen shape to take shots on (width / height), 0 for the usual 16:9.
+var view_shape := 0.0
 var shot_end := 20.0
 var shot_start := 0.0
 ## --snap=<s> (with --shots): one picture of whatever is on screen, menus included, saved
@@ -388,6 +392,10 @@ func _ready() -> void:
 			shot_size = Vector2i(int(wh[0]), int(wh[1]))
 		elif a == "--shot-full":
 			shot_full = true
+		elif a.begins_with("--view-shape="):
+			var sh := a.get_slice("=", 1).split(":")
+			view_shape = float(sh[0]) / float(sh[1])
+			shot_size = Vector2i(int(round(1080.0 * view_shape / 2.0)) * 2, 1080)
 		elif a.begins_with("--shot-dt="):
 			shot_dt = float(a.substr(10))
 		elif a.begins_with("--shot-end="):
@@ -422,6 +430,9 @@ func _ready() -> void:
 		# Shots are saved 16:9 (or --shot-size's shape) to be compared with each other: take them
 		# in a window of their own, whatever the screen (a portrait one would stretch them) and the settings.
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		if view_shape > 0.0:
+			# Another screen shape: let the view grow to fill it, not sit between bars.
+			get_tree().root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 		DisplayServer.window_set_size(shot_size)
 		var scr := DisplayServer.window_get_current_screen() if shot_screen < 0 else shot_screen
 		scr = clampi(scr, 0, DisplayServer.get_screen_count() - 1)
