@@ -161,6 +161,9 @@ func play_card(p: int, c: Card, target: Card = null) -> void:
 			g.refresh()
 			return
 	pl.hand.erase(c)
+	# On its way the card is drawn over the hands wherever it crosses them.
+	var fly := g.choices.fly_layer()
+	fly.watch(c)
 	# A seal unwinds back into its card as it goes on its way. A bound Tactic dropped onto a
 	# creature that way goes straight to bind, as an Ascending creature goes straight onto
 	# the one beneath, without first being shown on the stack.
@@ -194,6 +197,7 @@ func play_card(p: int, c: Card, target: Card = null) -> void:
 			await attach_gear(p, c, target)
 		"field":
 			await play_field(p, c)
+	fly.unwatch(c)
 	g.busy -= hold
 	g.refresh()
 
