@@ -380,7 +380,7 @@
  "Continue": "เล่นต่อ",
  "Go Back": "ย้อนกลับ",
  "Back to the main menu.": "กลับไปที่เมนูหลัก",
- "Expansions": "ส่วนขยาย",
+ "Expansion: %s": "ส่วนขยาย: %s",
  "Darkness Invasion and every later set. Off: only Core Set cards in the deck editor, and no ready-made decks that use other cards. Your own decks are always there.": "Darkness Invasion และชุดถัดจากนั้นทั้งหมด ปิด: ตัวแก้ไขกองการ์ดจะมีแค่การ์ด Core Set และไม่มีกองการ์ดสำเร็จรูปที่ใช้การ์ดอื่น ส่วนกองการ์ดของคุณเองจะอยู่เสมอ",
  "Leave Aetherfall?": "ออกจากAetherfall หรือไม่",
  "Your decks and settings are kept.": "กองการ์ดและการตั้งค่าของคุณจะยังคงอยู่",

@@ -285,7 +285,8 @@ func _expansion_switch() -> void:
 	row.add_theme_constant_override("separation", 12)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.add_child(row)
-	var words := UiKit.label(row, tr("Expansions"), 19, INK29)
+	var words := UiKit.label(row, "", 19, INK29)
+	_exp_words = words
 	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var size := Vector2(94, 35)
@@ -295,7 +296,8 @@ func _expansion_switch() -> void:
 	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.custom_minimum_size = size
-	b.tooltip_text = tr("Darkness Invasion and every later set. Off: only Core Set cards in the deck editor, and no ready-made decks that use other cards. Your own decks are always there.")
+	_exp_toggle = b
+	_expansion_words()
 	var empty := StyleBoxEmpty.new()
 	for st: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		b.add_theme_stylebox_override(st, empty)
@@ -315,6 +317,19 @@ func _expansion_switch() -> void:
 		UiKit.tween(b, "modulate", Color(1.1, 1.08, 1.02), 0.12))
 	b.mouse_exited.connect(func() -> void: UiKit.tween(b, "modulate", Color.WHITE, 0.2))
 	row.add_child(b)
+
+
+## The switch's words, in the language of the moment: written again when it changes.
+## It names the expansion it switches (a set's name stays in English in every language).
+var _exp_words: Label
+var _exp_toggle: Button
+
+
+func _expansion_words() -> void:
+	_exp_words.text = tr("Expansion: %s") % "Darkness Invasion"
+	_exp_toggle.tooltip_text = tr("Darkness Invasion and every later set. Off: only Core Set cards in the deck editor, and no ready-made decks that use other cards. Your own decks are always there.")
+	# (The plate is as wide as its words.)
+	(_exp_words.get_parent().get_parent() as Control).reset_size.call_deferred()
 
 
 ## Give the scene the name and the pointer chosen for it.
@@ -480,6 +495,7 @@ func _dress() -> void:
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_TRANSLATION_CHANGED or not is_node_ready() or _menu == null:
 		return
+	_expansion_words()
 	var items: Array = SINGLE if _page == "single" else MAIN
 	for i in mini(items.size(), _opts.size()):
 		var b: Button = _opts[i].b

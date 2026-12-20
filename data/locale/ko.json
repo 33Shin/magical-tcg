@@ -380,7 +380,7 @@
  "Continue": "이어하기",
  "Go Back": "돌아가기",
  "Back to the main menu.": "메인 메뉴로 돌아갑니다.",
- "Expansions": "확장팩",
+ "Expansion: %s": "확장팩: %s",
  "Darkness Invasion and every later set. Off: only Core Set cards in the deck editor, and no ready-made decks that use other cards. Your own decks are always there.": "Darkness Invasion과 이후의 모든 세트. 끄면 덱 편집기에는 Core Set 카드만 나오고, 다른 카드를 쓰는 기성 덱도 나오지 않습니다. 직접 만든 덱은 항상 남아 있습니다.",
  "Leave Aetherfall?": "Aetherfall을 종료할까요?",
  "Your decks and settings are kept.": "덱과 설정은 저장됩니다.",

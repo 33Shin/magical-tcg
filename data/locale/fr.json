@@ -380,7 +380,7 @@
  "Continue": "Continuer",
  "Go Back": "Retour",
  "Back to the main menu.": "Retour au menu principal.",
- "Expansions": "Extensions",
+ "Expansion: %s": "Extension : %s",
  "Darkness Invasion and every later set. Off: only Core Set cards in the deck editor, and no ready-made decks that use other cards. Your own decks are always there.": "Darkness Invasion et toutes les extensions suivantes. Désactivé : seulement les cartes du Core Set dans l'éditeur de deck, et aucun deck tout prêt utilisant d'autres cartes. Vos propres decks sont toujours là.",
  "Leave Aetherfall?": "Quitter Aetherfall ?",
  "Your decks and settings are kept.": "Vos decks et options sont conservés.",

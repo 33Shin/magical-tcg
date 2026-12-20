@@ -380,7 +380,7 @@
  "Continue": "繼續",
  "Go Back": "返回",
  "Back to the main menu.": "返回主選單。",
- "Expansions": "擴充系列",
+ "Expansion: %s": "擴充系列：%s",
  "Darkness Invasion and every later set. Off: only Core Set cards in the deck editor, and no ready-made decks that use other cards. Your own decks are always there.": "Darkness Invasion及之後的所有系列。關閉時，牌組編輯器中只有Core Set的卡，也不提供使用其他卡的預組牌組。你自己的牌組會一直保留。",
  "Leave Aetherfall?": "要離開 Aetherfall 嗎？",
  "Your decks and settings are kept.": "你的牌組和設定都會保留。",
