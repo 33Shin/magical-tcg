@@ -634,6 +634,116 @@ table unit (painted at 96): about 5 MB each.
     sh art/sheets/grounds/playmats/tools/shots.sh play r1 r2 ... (mid-game shots, five at a time)
     python art/sheets/grounds/playmats/tools/side.py template|cut|tune   (a board's front face)
 
+### Ten more mats in the manner of Playmat#10 (2026-12-20)
+
+Ten bare mats were painted and built (m11 ... m20: centre line and circle only, each its
+own theme, each on its own tabletop); the user then kept four, "use 14, 15, 17, 19":
+`playmat_14`, `playmat_15`, `playmat_17`, `playmat_19` (Playmat#14 ...). The other six were
+removed from the game the same day; their paintings are still in `raw/`, and `build.py`
+`GROUNDS` lists only the four. Made without a concept round: the painting is the design.
+`tools/prompts2.py` holds the ten themes and both prompts. The table lists all ten as
+painted.
+
+| id | theme | tabletop |
+|---|---|---|
+| (m11, not kept) | Ember stone: cooled basalt, a few ember cracks at the corners | black slate |
+| (m12, not kept) | Mossy grove: moss carpet, ferns and mushrooms at the corners | light oak |
+| (m13, not kept) | Thunderhead: slate-blue storm clouds, a faint thread of lightning | weathered grey wood |
+| playmat_14 | Void spiral: indigo space, one dusky spiral of star dust | black marble |
+| playmat_15 | Canyon stone: broad terracotta sandstone bands | grey concrete |
+| (m16, not kept) | Frost lake: blue-grey ice, frost ferns at the corners | pale birch |
+| playmat_17 | Blossom dusk: indigo water, cherry petals, one branch | dark cherry wood |
+| (m18, not kept) | Koi pond: jade water, lily pads, two koi at the edges | bamboo |
+| playmat_19 | Old sea chart: parchment, coasts only at the edges, no lettering | dark oak |
+| (m20, not kept) | Cloud sea: dusty rose and lavender dusk clouds | whitewashed wood |
+
+**The mat prompt.** Two attachments: the mat's layout diagram (`layout.py template mNN`) and
+Playmat#10's own painting as an example of the product ("a new mat of the same series, with
+a completely different painting"). The tabletop is a text-only prompt.
+
+**A mat is the game's background: ask for quiet, in so many words.** The first prompts said
+only "calm enough to lay playing cards on" and came back loud: lava glowing all over the
+mat, leaves and ferns everywhere, saturated orange rock, a chart covered in coastlines. The
+user, while they were being painted: "make sure all new playmat is easy to the eyes as it is
+the background of the game, like #10". What worked, in the prompt and in each theme's own
+description:
+
+- one colour family, soft and slightly muted, mid-dark, low contrast;
+- large calm areas, above all the whole middle; accents and fine detail only near the edges
+  and corners (as the foam is on Playmat#10);
+- no strong glow, no pure white or black, no neon colour, no dense detail all over;
+- the theme itself described at rest (cooled rock with a few cracks, not flowing lava).
+
+Checked on the bare shots (mean colour strength and the spread of brightness over the mat):
+all ten are quieter than Playmat#10 on both. The loud first takes are in `raw/rejected/`.
+
+**Brightness without a concept to match: `tools/tune2.py`.** Playmat#10 was matched to its
+concept; what the game then shows of it, against the picture ChatGPT painted, is the target.
+A bare shot of Playmat#10 gives two ratios (linear light): mat on screen / mat painted
+(1.085) and floor on screen / tabletop picture (0.971). For each new mat the same two ratios
+are measured and its table `gain` and `floor` gain (both in `tune.json`, read by `build.py`)
+are scaled to reach them. Two passes (build, `shots.sh bare`, `tune2.py`) brought all ten
+within 3%. The gains end near 0.47 for the mat and 0.38 to 0.52 for the floor: the defaults
+(0.7 and 0.6) show a painting about half as bright again as painted.
+
+One by hand: the sea chart's parchment, shown at its painted brightness, was far brighter
+than every other mat (0.73 against 0.19 to 0.47, sRGB mean over the mat), so its gain is set
+to 0.33 in `tune.json` (with a note there). Run `tune2.py` on it again and that is undone.
+
+    python tools/prompts2.py            # up/prompts.json: matb_mNN (two attachments), tab_mNN
+    python tools/layout.py template m11 # ... m20
+    (runner.js in two chatgpt.com tabs; results to raw/pm_mat_mNN.png, raw/pm_tab_mNN.png)
+    python tools/fit.py m11 ... m20     # "2 of 2 lines found" on each
+    python tools/build.py m11 ... m20
+    sh tools/shots.sh bare m11 m12 m13 m14 m15   # five at a time
+    python tools/tune2.py m11 ... m20   # then build and shoot again; --dry only measures
+    sh tools/shots.sh play m11 ...
+
+### Round 3: artistic, few details (2026-12-20)
+
+After keeping four of round 2 the user asked: "generate more, again, artistic but not too
+many detail that would ruin a background concept". The four kept each had ONE artistic idea
+in a named style (an airbrushed spiral, painterly rock bands, a watercolour branch, an old
+chart); the six dropped were plain surfaces or had small things scattered on them. So every
+theme of this round is one motif in a named art style, made of a few large shapes:
+`tools/prompts3.py` (round 2's prompts, with "richly detailed" replaced by "a real piece of
+art in a confident, recognisable style, but a simple one: a few large shapes and broad areas
+of colour, with very little small detail"). All ten came back right on the first take.
+
+The user kept five, "add 21, 24, 22, 28, 29": `playmat_21`, `_22`, `_24`, `_28`, `_29`. The
+other five were removed from the game the same day (paintings still in `raw/`; `build.py`
+`GROUNDS` lists only the five). The table lists all ten as painted.
+
+| id | theme and style | tabletop |
+|---|---|---|
+| playmat_21 | Ink mountains: ink wash, misty ridges at the sides | dark walnut |
+| playmat_22 | Aurora: airbrushed teal ribbons on navy | dark blue-grey stone |
+| (m23, not kept) | Dune sea: flat minimalist dunes, ochre and rust | black-stained oak |
+| playmat_24 | Moon tide: woodblock print, indigo sea, moon in a corner | grey driftwood |
+| (m25, not kept) | Autumn maple: watercolour, green water, one maple branch | dark walnut |
+| (m26, not kept) | Star chart: gold constellation lines on navy, at the edges | black-stained oak |
+| (m27, not kept) | Marbled paper: large teal swirls | dark brown leather |
+| playmat_28 | Ink bamboo: ink stalks at the sides on sage paper | woven straw |
+| playmat_29 | Aether shards: low-poly crystal facets, teal and violet | dark grey stone |
+| (m30, not kept) | Kintsugi: charcoal with thin gold seams from the corners | pale ash |
+
+Brightness by `tune2.py` as in round 2, started from gain 0.47 / floor 0.44 (where round 2
+ended) so one pass was nearly enough. Set by hand afterwards, each with a note in
+`tune.json`:
+
+- pale paper mats shown at their painted brightness are far brighter than the rest: ink
+  mountains gain 0.305, ink bamboo gain 0.343;
+- a pale tabletop glares beside its mat: straw under the bamboo floor 0.27, ash under the
+  kintsugi floor 0.33;
+- the aurora's ribbons had the highest contrast of the round: gain 0.40;
+- **a tabletop must not be the mat's own colour.** The dune mat's terracotta tiles were, and
+  the mat vanished into them: it uses the black-stained oak painted for the star chart
+  (the tiles are in `raw/rejected/`). Ask for a tabletop that contrasts with the mat.
+
+"error" lines in a play log that are only Godot's leak notices at exit (RID allocations,
+resources still in use) come from the run being cut off mid-game, not from the ground:
+count `SCRIPT ERROR` instead.
+
 ## Where things are
 
 | What | Where |
