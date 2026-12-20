@@ -167,7 +167,9 @@ func _look(g: Game, p: int, c: Card) -> void:
 			got.snap(from_window[0], from_window[1], from_window[2])
 		g.journal.note(I18n.t("P%d takes %s from the top of the deck") % [p, got.data.name], got.data)
 		g.rules.mix(deck)
+		# The cards not taken drop back onto the deck while this one is shown.
 		await g.choices.reveal_to_hand(p, [got])
+		await g.choices.drops_done()
 	else:
 		g.journal.note(I18n.t("P%d takes nothing") % p)
 		g.rules.mix(deck)

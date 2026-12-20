@@ -1234,10 +1234,11 @@ func _ui_shot() -> void:
 		_save_shot("%s/ui_find1.png" % g.shot_dir)
 		g.get_tree().quit()
 		return
-	if g.ui_demo == "top7" or g.ui_demo == "top7none":
+	if g.ui_demo == "top7" or g.ui_demo == "top7none" or g.ui_demo == "top7take":
 		# Grand Lantern of Calling: the top 7 cards of the deck in a window, one of them a
 		# creature that may be taken (top7) or none that fits (top7none). The window is
-		# the same size either way.
+		# the same size either way. top7take takes that creature: frames of it being shown
+		# while the other six drop back onto the deck.
 		while g.setup or g.turn_p != 0:
 			await g.get_tree().process_frame
 		g.auto = false
@@ -1249,7 +1250,7 @@ func _ui_shot() -> void:
 		deck.clear()
 		deck.append_array(units)
 		deck.append_array(rest)
-		if g.ui_demo == "top7":
+		if g.ui_demo != "top7none":
 			deck.append(units[0])
 			deck.remove_at(0)
 		var lantern := Card.new()
@@ -1259,7 +1260,20 @@ func _ui_shot() -> void:
 		var win: Control = g.hud.browser
 		print("%s: window %s at %s, cards shown %d" % [g.ui_demo, win.size, win.position, g.hud.browser_items.size()])
 		_save_shot("%s/ui_%s.png" % [g.shot_dir, g.ui_demo])
-		lantern.free()
+		if g.ui_demo == "top7take":
+			var before: int = deck.size() + 7
+			g.hud.pick_sel = [0]
+			g.hud.confirm_pick()
+			var t0 := Time.get_ticks_msec()
+			for i in 12:
+				await RenderingServer.frame_post_draw
+				_save_shot("%s/ui_top7take_%02d.png" % [g.shot_dir, i])
+				print("top7take frame %02d at %.2f s: cards still dropping %s, hand %d, deck %d" % [i, (Time.get_ticks_msec() - t0) / 1000.0, g.choices._drops > 0, g.P[0].hand.size(), deck.size()])
+				await g.get_tree().create_timer(0.2, true, false, true).timeout
+			await g.get_tree().create_timer(2.5, true, false, true).timeout
+			print("top7take: deck %d (was %d), pile held back %d" % [deck.size(), before, g.table.deck_out[0]])
+			if deck.size() != before - 1 or g.table.deck_out[0] != 0 or g.choices._drops != 0:
+				push_error("TEST: the deck is not whole after taking a card from the top 7")
 		g.get_tree().quit()
 		return
 	if g.ui_demo == "arrange":
