@@ -158,7 +158,12 @@ func choose_cards(title: String, items: Array, need: int, least := -1, order := 
 	elif not lift.is_empty():
 		var rects := g.hud.pick_slots()
 		g.hud.hide_cards()
-		await _drop_deck(deck_q, lift, rects, picks, order)
+		if order or picks.is_empty():
+			await _drop_deck(deck_q, lift, rects, picks, order)
+		else:
+			# Cards looked at, one taken: the rest drop back while the caller shows the
+			# taken card (it waits for them with drops_done() before the deck moves again).
+			_drop_deck(deck_q, lift, rects, picks, false, true)
 	else:
 		g.hud.hide_cards()
 	g.phase = prev
@@ -192,6 +197,8 @@ var arrange_deck: Array = []
 ## The window places of the cards picked from the last arrange_deck choice: pick index ->
 ## [position, rotation, scale], as _pose_at gives them.
 var lifted_at: Dictionary = {}
+## How many drops back onto a deck (_drop_deck) are under way.
+var _drops := 0
 
 
 ## Stand-ins for `datas` (the top card first) lying on player `q`'s deck, face down,
@@ -219,9 +226,13 @@ func _lift_deck(q: int, datas: Array) -> Array:
 ## The arranged cards leave the window from their slots (`rects`, by item) and drop back
 ## onto player `q`'s deck one at a time: the last slot's first, slot 1's (the new top
 ## card) last, each turning face down on the way. Then the stand-ins go. With `arranged`
-## false the cards were only looked at: the ones not picked drop back as they were, while
-## the picked ones wait in their places (left in `lifted_at`) until the stand-ins go.
-func _drop_deck(q: int, cards: Array, rects: Array[Rect2], picks: Array, arranged := true) -> void:
+## false the cards were only looked at: the ones not picked drop back as they were, twice
+## as quickly one after another, while the picked ones wait in their places (left in
+## `lifted_at`) until the stand-ins go. With `aside` this is not waited for: the picked
+## stand-ins go at once (the real card takes their place and is shown meanwhile), and the
+## deck's pile stays as low as it is until the others have landed on it.
+func _drop_deck(q: int, cards: Array, rects: Array[Rect2], picks: Array, arranged := true, aside := false) -> void:
+	_drops += 1
 	_lend_run += 1
 	_land_all(cards)
 	lifted_at = {}
@@ -236,10 +247,13 @@ func _drop_deck(q: int, cards: Array, rects: Array[Rect2], picks: Array, arrange
 			pose = _pose_at(rects[i])
 			c.snap(pose[0], pose[1], pose[2])
 		# A picked card waits in its place while the rest drop back.
-		c.visible = true
+		c.visible = not (aside and not order.has(i))
 		if not order.has(i) and not pose.is_empty():
 			lifted_at[i] = pose
 	var base := g.rules.deck_top(q)
+	if aside:
+		g.table.deck_out[q] = order.size()
+	var gap := 0.13 if arranged else 0.065
 	var m := 0
 	for k in range(order.size() - 1, -1, -1):
 		var c: Card = cards[order[k]]
@@ -247,10 +261,20 @@ func _drop_deck(q: int, cards: Array, rects: Array[Rect2], picks: Array, arrange
 		c.move(to, Card.FLAT_DOWN, Game.PILE_S, 0.42, Vector3(0, 1.2, 0), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
 		Sfx.play("card_return", 1.0 + 0.04 * m)
 		m += 1
-		await g.wait(0.13)
+		await g.wait(gap)
 	await g.wait(0.36)
 	for c: Card in cards:
 		c.queue_free()
+	if aside:
+		g.table.deck_out[q] = 0
+		g.table.update_deck(q)
+	_drops -= 1
+
+
+## Wait until every card dropping back onto a deck has landed (see _drop_deck's `aside`).
+func drops_done() -> void:
+	while _drops > 0:
+		await g.get_tree().process_frame
 
 
 ## The hand cards lent to the open choice window, while it lasts; whether they are up

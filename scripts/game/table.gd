@@ -28,6 +28,9 @@ const VIEW_DOWN := 5.0 / 1080.0
 ## has overtaken drops its pictures.
 var _face_lang := 0
 var deck_nodes: Array = []
+## Cards of each player's deck that are on their way back onto it (GameChoices._drop_deck):
+## the pile is drawn that many cards lower until they have landed.
+var deck_out: Array[int] = [0, 0]
 var ground: Ground = null
 ## How far the Active spots and the Benches lie from the centre line, and the size an
 ## Active creature is drawn at. A battleground may set its own (`active_z`, `bench_z`,
@@ -551,7 +554,7 @@ func _far_deck_k() -> float:
 
 
 func update_deck(p: int) -> void:
-	var n: int = g.P[p].deck.size()
+	var n: int = maxi(g.P[p].deck.size() - deck_out[p], 0)
 	var h := deck_h(p, n)
 	var dn: Dictionary = deck_nodes[p]
 	dn.box.visible = n > 0

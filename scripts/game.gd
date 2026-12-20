@@ -51,7 +51,8 @@ extends Node3D
 ##                                               --ui=find1: a deck search with one card to take
 ##                                               (find1twice: taken by a sloppy double click),
 ##                                               --ui=top7: Grand Lantern of Calling's window of the
-##                                               top 7 cards (top7none: none of them fits),
+##                                               top 7 cards (top7none: none of them fits;
+##                                               top7take: one is taken, frames as the rest drop back),
 ##                                               --ui=ko: a knockout, frames until the Sigil window,
 ##                                               which opens once the card is on the Ashes,
 ##                                               --ui=conds: the frame explaining Special Conditions
