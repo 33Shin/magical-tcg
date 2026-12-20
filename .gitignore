@@ -42,3 +42,8 @@ art/fonts/src/
 
 # Stable Audio takes from tools/sfx_comfy.py; picked ones are copied into sfx/
 sfx_takes/
+
+# ElevenLabs takes: library sounds and generations (tools/sfx_el.py) and music (tools/music_el.py);
+# picked ones go into sfx/ and music/
+sfx_takes_el/
+music_takes/

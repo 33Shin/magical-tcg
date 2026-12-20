@@ -384,7 +384,11 @@ func strike(a: Card, d: Card, dmg: int, weak: bool) -> void:
 		g.fx.shockwave(tgt, Color.WHITE, 2.6, 0.5)
 		g.fx.light(tgt, col, 7.0, 0.6)
 	g.table.shake(0.3 + 0.2 * power)
-	Sfx.play("attack_hit_weak" if weak else "attack_hit")
+	# Each Aether type has its own hit, and its own harder one on a Weakness.
+	# Stone is the element whose id is "neutral"; anything without a type hits as a Native does.
+	var hit_cue := "attack_hit_weak_%s" if weak else "attack_hit_%s"
+	var typed_cue: String = hit_cue % ("stone" if a.data.elem == "neutral" else a.data.elem)
+	Sfx.play(typed_cue if Sfx.CUES.has(typed_cue) else hit_cue % "native")
 	g.status.deal(d, dmg, weak)
 	var shove := dir * (3.0 + 1.5 * power) + Vector3(0, 1.5, 0)
 	d.kick(shove)

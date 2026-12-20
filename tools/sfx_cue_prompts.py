@@ -97,7 +97,6 @@ P = {
     "orb_unform": ("Quick soft magical unfolding, a glowing orb opens back into a card, short falling whoosh, %s." % MAGIC, 1, 0.4),
     # Deck
     "card_draw": ("One thick playing card drawn quickly from the top of a deck, crisp paper slide with a soft airy swish, %s." % TABLE, 1, 0.45),
-    "card_draw_foe": ("One playing card drawn from a deck across the table, soft distant paper slide, %s." % TABLE, 1, 0.4),
     "shuffle_cut": ("A deck of thick playing cards cut in two halves, short papery split, %s." % TABLE, 1, 0.35),
     "shuffle_riffle": ("Single short riffle flick of a few playing cards falling together, tiny crisp papery flutter, %s." % TABLE, 1, 0.12),
     "shuffle_square": ("A deck of playing cards squared up on a wooden table, short firm papery tap, %s." % TABLE, 1, 0.3),
@@ -109,7 +108,6 @@ P = {
     "scry_done": ("A few playing cards set back on top of a deck in order, short papery taps with a soft magical chime, %s." % TABLE, 1, 0.6),
     "mill": ("A playing card burning to ash, quick crackling flare and a soft papery whoosh, short.", 1, 0.6),
     "hand_discard": ("A playing card tossed onto a discard pile, short soft papery slap, %s." % TABLE, 1, 0.35),
-    "hand_discard_foe": ("A playing card flicked away onto a pile across the table, short papery slap, %s." % TABLE, 1, 0.35),
     # Setup
     "coin_toss": ("A metal coin flipped high with a bright ringing ping as the thumb flicks it, short.", 1, 0.5),
     "coin_land": ("A heavy gold coin landing flat on a wooden table, short metallic clack, %s." % TABLE, 1, 0.3),
@@ -164,8 +162,6 @@ P = {
     # Combat
     "attack_declare": ("Short fierce magical war cry swell, a creature readies its attack, quick rising whoosh with a glint.", 1, 0.5),
     "attack_lunge": ("Fast short whoosh of a creature lunging to attack, a quick airy swish cutting through the air, clean and close.", 1, 0.3),
-    "attack_hit": ("Punchy fantasy combat hit, a creature's strike landing with a solid body thump and a sharp crack, short dry game impact.", 1, 0.4),
-    "attack_hit_weak": ("Huge critical fantasy hit, a heavy crushing impact with a bright magical burst and deep boom, super effective strike.", 2, 0.9),
     "attack_missed": ("Fast whoosh of an attack swinging through empty air, a clean miss, short.", 1, 0.35),
     "blinded": ("A confused swipe into darkness, muffled whoosh with a dull fizzle, attack fails, short.", 1, 0.45),
     "blocked": ("A strike blocked by a magical shield, solid ringing metallic clang with a bright shimmer, short.", 1, 0.5),
@@ -254,5 +250,5 @@ MULTI = {
     "deck_copy", "coin_toss", "coin_heads", "coin_tails", "knock_out", "mill", "status_burn",
     "status_poison", "status_paralyzed", "field_sparks", "paralysis_end", "mark_root", "mark_harden",
     "energy_discard", "deck_delete", "spell_hit", "key_bound", "title_logo", "card_hover_foil",
-    "creature_slam", "domain_land", "switch_active", "attack_hit_weak",
+    "creature_slam", "domain_land", "switch_active",
 }

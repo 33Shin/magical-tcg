@@ -46,7 +46,8 @@ func draw_card(p: int, present := true) -> void:
 	c.quaternion = Card.FLAT_DOWN
 	c.scale = Vector3.ONE * Game.PILE_S
 	g.table.update_deck(p)
-	Sfx.play("card_draw" if p == 0 else "card_draw_foe")
+	# The same sound whoever draws: what both players can see sounds the same for both.
+	Sfx.play("card_draw")
 	await into_hand(p, c, present, -1.0, Game.DRAW_SPEED)
 
 
@@ -687,7 +688,7 @@ func discard_from_hand(p: int, cards: Array) -> void:
 		for c: Card in cards:
 			g.journal.note(tr("P%d discards %s") % [p, c.data.name], c)
 			to_grave(c, 0.35)
-			g.get_tree().create_timer(0.3).timeout.connect(func() -> void: Sfx.play("hand_discard_foe"))
+			g.get_tree().create_timer(0.3).timeout.connect(func() -> void: Sfx.play("hand_discard"))
 			await g.wait(0.08)
 		await g.wait(0.45)
 		return
