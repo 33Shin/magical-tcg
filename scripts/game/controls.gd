@@ -204,7 +204,7 @@ func on_action(id: String) -> void:
 func unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		if e.pressed:
-			_press(e.double_click)
+			_press(e)
 		else:
 			_release()
 	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_RIGHT and e.pressed:
@@ -419,7 +419,8 @@ func _update_hover() -> void:
 		_screen_rect(raw) if raw != null else Rect2(), raw.foil_key() if raw != null else "", g.status.explain(raw) if live else [])
 
 
-func _press(twice := false) -> void:
+## A left press on the table. `e` is the press itself (none when a test presses).
+func _press(e: InputEventMouseButton = null) -> void:
 	if g.over or g.P.size() < 2:
 		return
 	if g.phase == "wound":
@@ -457,7 +458,7 @@ func _press(twice := false) -> void:
 			# A Sigil is turned over to be looked at: a click outside the window closes it.
 			if not g.combat.prize_rect.has_point(g.mouse_pos):
 				g.prize_confirmed.emit()
-		elif pz != null and twice and g.prize_need == 1:
+		elif pz != null and Clicks.twice(e, pz) and g.prize_need == 1:
 			# A double-click on the one Prize asked for takes it at once.
 			if not g.prize_sel.has(pz):
 				g.combat.toggle_prize(pz)
@@ -1188,12 +1189,18 @@ func _ui_shot() -> void:
 		_save_shot("%s/ui_%s.png" % [g.shot_dir, g.ui_demo])
 		g.get_tree().quit()
 		return
-	if g.ui_demo == "find1":
+	if g.ui_demo == "find1" or g.ui_demo == "find1twice":
 		# A search for a Base creature in a deck that holds a single one: the whole deck is
-		# still shown, that card lit, and the player takes it themselves.
-		while g.setup or g.turn_p != 0:
+		# still shown, that card lit, and the player takes it themselves. Opened once the
+		# turn's own draw is over (the turn is the player's to act in), so that the deck
+		# does not change under the window.
+		while g.setup or g.turn_p != 0 or g.busy > 0:
 			await g.get_tree().process_frame
 		g.auto = false
+		for i in 600:
+			if g.rules.can_act():
+				break
+			await g.get_tree().process_frame
 		var deck: Array = g.P[0].deck
 		var kept := false
 		for i in range(deck.size() - 1, -1, -1):
@@ -1203,6 +1210,27 @@ func _ui_shot() -> void:
 				kept = true
 		g.moves.search_deck(0, "basic")
 		await g.get_tree().create_timer(0.8, true, false, true).timeout
+		if g.ui_demo == "find1twice":
+			# A sloppy double click on that card: two presses 0.25 s and 18 pixels apart,
+			# which the system would not call a double click. It has to take the card.
+			var took := [false]
+			g.hud.cards_picked.connect(func(_p: Array) -> void: took[0] = true)
+			var tile: Control = (g.hud._pick_frames.values()[0] as Control).get_parent()
+			var at := g.get_viewport().get_final_transform() * tile.get_global_rect().get_center()
+			for k in 2:
+				for down: bool in [true, false]:
+					var e := InputEventMouseButton.new()
+					e.button_index = MOUSE_BUTTON_LEFT
+					e.pressed = down
+					e.position = at + Vector2(18.0 * k, 0.0)
+					e.global_position = e.position
+					Input.parse_input_event(e)
+					await g.get_tree().create_timer(0.05, true, false, true).timeout
+				await g.get_tree().create_timer(0.15, true, false, true).timeout
+			await g.get_tree().create_timer(0.4, true, false, true).timeout
+			print("TEST find1twice: ", "the double click took the card" if took[0] else "FAILED, the card was not taken")
+			if not took[0]:
+				push_error("TEST: a double click 18 pixels apart did not take the card")
 		_save_shot("%s/ui_find1.png" % g.shot_dir)
 		g.get_tree().quit()
 		return

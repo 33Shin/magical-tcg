@@ -2171,7 +2171,7 @@ func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1,
 			tb.pressed.connect(_toggle_pick.bind(i))
 			# A double-click on the one card asked for settles the choice.
 			tb.gui_input.connect(func(e: InputEvent) -> void:
-				if pick_need == 1 and e is InputEventMouseButton and e.pressed and e.double_click and e.button_index == MOUSE_BUTTON_LEFT:
+				if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and Clicks.twice(e, i) and pick_need == 1:
 					pick_sel = [i]
 					_show_pick()
 					tb.accept_event()
