@@ -96,7 +96,7 @@ var glow: MeshInstance3D
 var hp_label: Label3D
 ## Hides the HP printed on the face, so the live number can be drawn in its place.
 var hp_cover: MeshInstance3D
-## The damage counter: a red disc on the art with the damage taken so far. Damage never
+## The damage counter: a red burst on the art with the damage taken so far. Damage never
 ## changes the HP shown on the card; it piles up here instead.
 var dmg_disc: Node3D
 var dmg_label: Label3D
@@ -402,21 +402,42 @@ func _make_labels() -> void:
 
 
 ## Where the damage counter sits on the card, and where it sits while it is shown big
-## (moved in a little, so that the bigger disc stays inside the card's edges).
+## (moved in a little, so that the bigger counter stays inside the card's edges).
 const COUNTER_AT := Vector3(0.40, 0.50, CardMesh.T * 0.5 + 0.003)
 const COUNTER_BIG_AT := Vector3(0.33, 0.43, CardMesh.T * 0.5 + 0.003)
 const COUNTER_BIG := 1.55
-const RIM_DARK := Color(0.12, 0.02, 0.02)
+## The counter's picture (art/ui/damage_counter.png: a jagged impact burst in the middle
+## of a square, the room round it left for the glow) is drawn COUNTER_ART wide, and the
+## glow's own square (damage_counter_glow.png) COUNTER_GLOW times that. Both pictures and
+## these numbers come from tools/make_damage_counter.py.
+const COUNTER_ART := 0.434
+const COUNTER_GLOW := 1.7
+## The number on it: the letters' size for one or two digits, three, and more. From three
+## digits on the burst itself is COUNTER_WIDE times as large, so that a big number still
+## lies on its red middle and can be read.
+const COUNTER_FS: Array[int] = [62, 56, 44]
+const COUNTER_WIDE := 1.18
+static var _counter_tex: Texture2D
 var _counter_tw: Tween
+var _counter_big := false
 var _live_tw: Tween
 var _live := 0.0
 static var _halo_mat: ShaderMaterial
 static var _halo_mesh: QuadMesh
 
 
-## A damage counter: a red disc with a dark rim and a number (its Label3D is named
-## "label"), facing +z. On a card it is `dmg_disc`; Pass the Wound lifts copies of it
-## off the cards and onto the mouse.
+## The counter's picture, with smaller copies of itself for when it is drawn small.
+static func counter_tex() -> Texture2D:
+	if _counter_tex == null:
+		var img := (load("res://art/ui/damage_counter.png") as Texture2D).get_image()
+		img.generate_mipmaps()
+		_counter_tex = ImageTexture.create_from_image(img)
+	return _counter_tex
+
+
+## A damage counter: a red burst with a number (its Label3D is named "label"),
+## facing +z. On a card it is `dmg_disc`; Pass the Wound lifts copies of it off the
+## cards and onto the mouse.
 static func make_counter(text := "") -> Node3D:
 	var root := Node3D.new()
 	# The light round it while it can be picked up or is held (counter_live), hidden
@@ -424,8 +445,9 @@ static func make_counter(text := "") -> Node3D:
 	if _halo_mat == null:
 		_halo_mat = ShaderMaterial.new()
 		_halo_mat.shader = load("res://shaders/counter_glow.gdshader")
+		_halo_mat.set_shader_parameter("away", load("res://art/ui/damage_counter_glow.png"))
 		_halo_mesh = QuadMesh.new()
-		_halo_mesh.size = Vector2(0.8, 0.8)
+		_halo_mesh.size = Vector2.ONE * COUNTER_ART * COUNTER_GLOW
 	var halo := MeshInstance3D.new()
 	halo.name = "halo"
 	halo.mesh = _halo_mesh
@@ -434,27 +456,24 @@ static func make_counter(text := "") -> Node3D:
 	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	halo.visible = false
 	root.add_child(halo)
-	for ring: Array in [[0.150, RIM_DARK, 0.0, "rim"], [0.128, Color(0.86, 0.13, 0.12), 0.001, "face"]]:
-		var disc := MeshInstance3D.new()
-		var cyl := CylinderMesh.new()
-		cyl.top_radius = ring[0]
-		cyl.bottom_radius = ring[0]
-		cyl.height = 0.002
-		cyl.radial_segments = 40
-		var dm := StandardMaterial3D.new()
-		dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		dm.albedo_color = ring[1]
-		cyl.material = dm
-		disc.mesh = cyl
-		disc.rotation.x = PI * 0.5
-		disc.position.z = ring[2]
-		disc.name = ring[3]
-		disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		root.add_child(disc)
+	var face := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE * COUNTER_ART
+	var fm := StandardMaterial3D.new()
+	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	fm.albedo_texture = counter_tex()
+	fm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	fm.render_priority = 2
+	quad.material = fm
+	face.mesh = quad
+	face.position.z = 0.001
+	face.name = "face"
+	face.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(face)
 	var lb := Label3D.new()
 	lb.name = "label"
 	lb.font = CardFace.card_title_font()
-	lb.font_size = 62
 	lb.pixel_size = 0.0023
 	lb.outline_size = 16
 	lb.outline_modulate = Color(0.2, 0.0, 0.0, 0.95)
@@ -462,10 +481,32 @@ static func make_counter(text := "") -> Node3D:
 	lb.shaded = false
 	lb.render_priority = 4
 	lb.outline_render_priority = 3
+	root.add_child(lb)
+	set_counter_text(root, text)
+	return root
+
+
+## Write `text` (a number) on counter `node`. One or two digits are as large as the
+## burst's red middle takes; from three digits on the burst grows and the letters shrink
+## a little, so that the whole number still lies on the red.
+static func set_counter_text(node: Node3D, text: String) -> void:
+	var lb: Label3D = node.get_node("label")
+	var wide := text.length() >= 3
+	lb.font_size = COUNTER_FS[clampi(text.length() - 2, 0, COUNTER_FS.size() - 1)]
+	lb.outline_size = roundi(16.0 * lb.font_size / COUNTER_FS[0])
 	lb.position = Vector3(0, -CardFace.center_shift(lb.font, lb.font_size, "80") * lb.pixel_size, 0.004)
 	lb.text = text
-	root.add_child(lb)
-	return root
+	var k := Vector3.ONE * (COUNTER_WIDE if wide else 1.0)
+	(node.get_node("face") as Node3D).scale = k
+	(node.get_node("halo") as Node3D).scale = k
+
+
+## Where the counter sits now. Shown big with three digits or more (when the burst is
+## larger still), it moves in a little further, to stay on the card.
+func _counter_home() -> Vector3:
+	if not _counter_big:
+		return COUNTER_AT
+	return COUNTER_BIG_AT - (Vector3(0.045, 0.03, 0.0) if dmg_label.text.length() >= 3 else Vector3.ZERO)
 
 
 ## Show the damage counter big (true), to be picked up and dragged (Pass the Wound),
@@ -475,9 +516,10 @@ func big_counter(on: bool) -> void:
 		return
 	if _counter_tw != null and _counter_tw.is_valid():
 		_counter_tw.kill()
+	_counter_big = on
 	_counter_tw = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_counter_tw.tween_property(dmg_disc, "scale", Vector3.ONE * (COUNTER_BIG if on else 1.0), 0.22)
-	_counter_tw.tween_property(dmg_disc, "position", COUNTER_BIG_AT if on else COUNTER_AT, 0.22)
+	_counter_tw.tween_property(dmg_disc, "position", _counter_home(), 0.22)
 	if not on:
 		counter_live(false)
 
@@ -489,8 +531,6 @@ static func light_counter(node: Node3D, live: float, held := 0.0) -> void:
 	halo.visible = live > 0.0 or held > 0.0
 	halo.set_instance_shader_parameter("live", live)
 	halo.set_instance_shader_parameter("held", held)
-	# The golden glow takes the place of the dark rim.
-	(node.get_node("rim") as Node3D).visible = live <= 0.0 and held <= 0.0
 
 
 ## Draw counter `node` over everything, whatever is nearer the camera: the one held on
@@ -500,15 +540,12 @@ static func counter_on_top(node: Node3D) -> void:
 	var top := ShaderMaterial.new()
 	top.shader = Shader.new()
 	top.shader.code = (_halo_mat.shader as Shader).code.replace("depth_draw_never", "depth_draw_never, depth_test_disabled")
+	top.set_shader_parameter("away", _halo_mat.get_shader_parameter("away"))
 	top.render_priority = 10
 	halo.material_override = top
-	var pri := 11
-	for name: String in ["rim", "face"]:
-		var m: StandardMaterial3D = ((node.get_node(name) as MeshInstance3D).mesh as CylinderMesh).material
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.no_depth_test = true
-		m.render_priority = pri
-		pri += 1
+	var m: StandardMaterial3D = (node.get_node("face") as MeshInstance3D).mesh.surface_get_material(0)
+	m.no_depth_test = true
+	m.render_priority = 12
 	var lb: Label3D = node.get_node("label")
 	lb.no_depth_test = true
 	lb.outline_render_priority = 13
@@ -564,7 +601,9 @@ func refresh_stats() -> void:
 	hp_label.text = str(max_hp)
 	hp_label.modulate = Color(0.6, 1.0, 0.7) if max_hp > int(data.get("hp", max_hp)) else Color.WHITE
 	var dmg := max_hp - hp
-	dmg_label.text = str(dmg)
+	set_counter_text(dmg_disc, str(dmg))
+	if _counter_big and (_counter_tw == null or not _counter_tw.is_running()):
+		dmg_disc.position = _counter_home()
 	dmg_disc.visible = _labels_on and dmg > 0 and not hush
 
 

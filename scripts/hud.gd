@@ -104,7 +104,7 @@ var _banner_tw: Tween
 var _preview_tw: Tween
 var _preview_hp: Control
 var _preview_hp_cover: ColorRect
-var _preview_dmg: Label
+var _preview_dmg: Control
 var _preview_note: Label
 var root: Control
 ## The canvas layer of the Menu window: over the HUD (layer 1) and the online lobby's
@@ -798,19 +798,27 @@ func show_preview(tex: Texture2D, hp := -1, dmg := 0, note := "", avoid := Rect2
 		_preview_hp.queue_redraw()
 		_preview_hp_cover.visible = hp >= 0
 	if _preview_dmg == null:
-		_preview_dmg = _mk_label(preview, roundi(30 * PREVIEW_K), Color.WHITE)
-		_preview_dmg.position = Vector2(266, 84) * PREVIEW_K
-		_preview_dmg.size = Vector2(72, 72) * PREVIEW_K
-		_preview_dmg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_preview_dmg.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		var ds := StyleBoxFlat.new()
-		ds.bg_color = Color(0.86, 0.13, 0.12)
-		ds.border_color = Color(0.12, 0.02, 0.02)
-		ds.set_border_width_all(roundi(5 * PREVIEW_K))
-		ds.set_corner_radius_all(roundi(36 * PREVIEW_K))
-		_preview_dmg.add_theme_stylebox_override("normal", ds)
+		# The damage counter, drawn as on the card (Card.make_counter): the same burst in
+		# the same place with the same letters, larger from three digits on.
+		var per := preview.size.x / CardMesh.W
+		_preview_dmg = Control.new()
+		_preview_dmg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_preview_dmg.position = Vector2(CardMesh.W * 0.5 + Card.COUNTER_AT.x, CardMesh.H * 0.5 - Card.COUNTER_AT.y) * per
+		_preview_dmg.set_meta("text", "")
+		_preview_dmg.draw.connect(func() -> void:
+			var t: String = _preview_dmg.get_meta("text")
+			var side := Card.COUNTER_ART * per * (Card.COUNTER_WIDE if t.length() >= 3 else 1.0)
+			_preview_dmg.draw_texture_rect(Card.counter_tex(), Rect2(-side * 0.5, -side * 0.5, side, side), false)
+			var font := CardFace.card_title_font()
+			var fs := roundi(Card.COUNTER_FS[clampi(t.length() - 2, 0, Card.COUNTER_FS.size() - 1)] * 0.0023 * per)
+			var w := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			var at := Vector2(roundf(-w * 0.5), roundf(fs * CardFace.ink_h(font, "80") * 0.5))
+			_preview_dmg.draw_string_outline(font, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, roundi(fs * 16.0 / Card.COUNTER_FS[0]), Color(0.2, 0.0, 0.0, 0.95))
+			_preview_dmg.draw_string(font, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE))
+		preview.add_child(_preview_dmg)
 	if not leaving:
-		_preview_dmg.text = str(dmg)
+		_preview_dmg.set_meta("text", str(dmg))
+		_preview_dmg.queue_redraw()
 		_preview_dmg.visible = dmg > 0
 		# Its side is settled when another card comes under the mouse, not while this one
 		# drifts where it lies.
