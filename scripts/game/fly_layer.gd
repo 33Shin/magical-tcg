@@ -40,6 +40,12 @@ func _ready() -> void:
 	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rect.visible = false
 	add_child(_rect)
+	RenderingServer.frame_pre_draw.connect(_pre_draw)
+
+
+func _exit_tree() -> void:
+	if RenderingServer.frame_pre_draw.is_connected(_pre_draw):
+		RenderingServer.frame_pre_draw.disconnect(_pre_draw)
 
 
 ## Draw `c` over the HUD until drop().
@@ -76,6 +82,60 @@ func _mark(n: Node, on: bool) -> void:
 		v.layers = (v.layers | VIS) if on else (v.layers & ~VIS)
 	for ch in n.get_children():
 		_mark(ch, on)
+
+
+## Cards being played (watch()): each is drawn here whenever it is over a hand on
+## screen, so a played card is never hidden under a hand, and on the table the rest of
+## the time, so it still goes under its creature as it tucks in.
+var _watched: Array[Card] = []
+
+
+## Keep `c`, a card leaving the hand to be played, over the hands until unwatch().
+func watch(c: Card) -> void:
+	if not _watched.has(c):
+		_watched.append(c)
+	_check(c)
+
+
+func unwatch(c: Card) -> void:
+	_watched.erase(c)
+	drop(c)
+
+
+## Lift `c` while it overlaps a card in either hand, drop it once it is clear.
+func _check(c: Card) -> void:
+	var r := _screen_rect(c)
+	var over := false
+	for p in g.P.size():
+		for h: Card in g.P[p].hand:
+			if h != c and h.visible and r.intersects(_screen_rect(h)):
+				over = true
+				break
+		if over:
+			break
+	if over:
+		lift(c)
+	else:
+		drop(c)
+
+
+## Where card `c` is on screen: the box round its four corners.
+func _screen_rect(c: Card) -> Rect2:
+	var xf := c.global_transform
+	var r := Rect2(g.cam.unproject_position(xf.origin), Vector2.ZERO)
+	for k: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		r = r.expand(g.cam.unproject_position(xf * Vector3(k.x * CardMesh.W * 0.5, k.y * CardMesh.H * 0.5, 0.0)))
+	return r
+
+
+## Checked just before the frame is drawn, after the tweens have moved the cards this
+## frame (in _process it would lag a frame behind them).
+func _pre_draw() -> void:
+	if _watched.is_empty():
+		return
+	_watched = _watched.filter(func(c: Card) -> bool: return is_instance_valid(c))
+	for c: Card in _watched:
+		_check(c)
 
 
 func _process(_dt: float) -> void:
