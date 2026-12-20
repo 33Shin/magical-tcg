@@ -863,7 +863,10 @@ func _crowd_ascend() -> void:
 ## --ui=wound: Grandmaster of the Silent Choir joins your Reserve, your Vanguard and it
 ## take some damage, and Pass the Wound is used by hand: frames with the counters big,
 ## one lifted off the Vanguard and carried over the Grandmaster, dropped on it, and the
-## counters back to normal after a right-click.
+## counters back to normal after a right-click. --ui=wound110,100 gives them that much
+## damage instead (and the HP to stand it), to see large numbers on the counters; card
+## ids after that (--ui=wound30,20,cor-014) add those creatures with 30 damage each, to
+## see the counter on their pictures.
 func _wound_demo() -> void:
 	# On the player's own turn (the start can come before the game reaches it).
 	while g.setup or g.turn_p != 0 or g.busy > 0:
@@ -872,10 +875,26 @@ func _wound_demo() -> void:
 	g.auto = false
 	await g.moves.place_basic(0, gm)
 	var act: Card = g.P[0].active
-	act.hp -= 30
-	act.refresh_stats()
-	gm.hp -= 20
-	gm.refresh_stats()
+	var dmg := [30, 20]
+	var hurt: Array = [[act, 0], [gm, 1]]
+	var want := g.ui_demo.substr(5).split(",", false)
+	for i in want.size():
+		if i < 2:
+			dmg[i] = int(want[i])
+		else:
+			# More creatures for the Reserve, by card id, each with 30 damage.
+			var more: Card = g.rules.make_card(DB.card(want[i]), 0)
+			await g.moves.place_basic(0, more)
+			dmg.append(30)
+			hurt.append([more, dmg.size() - 1])
+	for h: Array in hurt:
+		var pair: Array = [h[0], dmg[h[1]]]
+		var c: Card = pair[0]
+		if pair[1] >= c.hp:
+			c.max_hp = pair[1] + 50
+			c.hp = c.max_hp
+		c.hp -= pair[1]
+		c.refresh_stats()
 	await g.get_tree().create_timer(0.8, true, false, true).timeout
 	g.combat.use_ability(gm)
 	await g.get_tree().create_timer(1.2, true, false, true).timeout
@@ -1351,7 +1370,7 @@ func _ui_shot() -> void:
 		await _crowd_demo()
 		g.get_tree().quit()
 		return
-	if g.ui_demo == "wound":
+	if g.ui_demo.begins_with("wound"):
 		await _wound_demo()
 		g.get_tree().quit()
 		return

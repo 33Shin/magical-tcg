@@ -43,7 +43,8 @@ extends Node3D
 ##                                               Sigil window (two Sigils gone, one chosen;
 ##                                               --ui=look: the opponent's, one turned over),
 ##                                               --ui=wound: Pass the Wound by hand, frames as a
-##                                               counter is lifted, carried and dropped;
+##                                               counter is lifted, carried and dropped
+##                                               (--ui=wound110,100: with that much damage);
 ##                                               --ui=log: the game log open,
 ##                                               --ui=coins8: the coin toss window with that
 ##                                               many coins (coins9t: each with a tag),
