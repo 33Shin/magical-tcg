@@ -140,6 +140,21 @@ var _arr_moved := false
 ## How long a card of the arranging window takes to glide to its new place.
 const ARR_GLIDE := 0.16
 var _pick_frames := {}
+## The hexagon under a picked card's number, and how wide it is drawn: charcoal with a cream
+## outline on a card the choice needs, silver with a black outline on one picked beyond that
+## (an "up to" choice: the cards past `pick_least` are optional). The card's frame takes the
+## same side: orange, or silver for an optional pick. The number is white on the charcoal
+## and dark on the silver. Pictures from tools/make_pick_badge.py. It lies wholly inside
+## the card, in the middle of its bottom edge just within the frame (PICK_INSET: from the
+## card's bottom edge to its square, which is taller than the hexagon), so nothing of it is
+## ever cut off by the window.
+const PICK_BADGE := 48.0
+const PICK_INSET := 4.0
+const PICK_FRAME := Color(1.0, 0.62, 0.12)
+const PICK_FRAME_OPT := Color(0.875, 0.89, 0.918)
+## The number's size on the hexagon, for one figure and for two.
+const PICK_FS: Array[int] = [23, 18]
+static var _pick_tex: Array[Texture2D] = [null, null]
 ## The card picker's cards, by item (in the arranging window, its card pictures).
 var _slots: Array[Control] = []
 ## True while the card picker shows cards of the player's hand: the hand's own cards fly
@@ -1301,6 +1316,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 const LOG_W := 430.0
 const LOG_CARD := Vector2(92, 129)
+## The card picture of the log under the mouse (none: null). While there is one the log
+## shows that card large, on the right of the screen, and the table leaves the preview alone.
+var log_over: Control
 
 
 func _build_log() -> void:
@@ -1341,6 +1359,9 @@ func toggle_log() -> void:
 	Sfx.play("journal_open" if log_panel.visible else "journal_close")
 	# The large card moves out from under the panel.
 	preview_x = LOG_W + 30.0 if log_panel.visible else 150.0
+	if not log_panel.visible and log_over != null:
+		log_over = null
+		show_preview(null)
 	# and the frame counter from its title.
 	Settings.fps_at(Vector2(log_panel.offset_right + 12.0 if log_panel.visible else HINT_X, 0))
 	if log_panel.visible:
@@ -1472,6 +1493,21 @@ func log_add(e: Dictionary) -> void:
 		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_foil_on(pic, pic.texture, String(c.get("foil", "")))
 		col.add_child(pic)
+		# A card (not a coin or a card's back) is read large while the mouse is on it. The
+		# wheel still scrolls the log: the picture passes on what it does not use.
+		if pic.texture != null and not String(c.name).begins_with("#"):
+			pic.mouse_filter = Control.MOUSE_FILTER_PASS
+			var tex := pic.texture
+			var foil := String(c.get("foil", ""))
+			pic.mouse_entered.connect(func() -> void:
+				log_over = pic
+				show_preview(tex, -1, 0, "", Rect2(), foil)
+				# Across the screen from the log, clear of it whatever the window's width.
+				_preview_right = true)
+			pic.mouse_exited.connect(func() -> void:
+				if log_over == pic:
+					log_over = null
+					show_preview(null))
 		if not c.energy.is_empty():
 			var flow := HFlowContainer.new()
 			flow.alignment = FlowContainer.ALIGNMENT_CENTER
@@ -1993,6 +2029,31 @@ func _toggle_pick(i: int) -> void:
 	_show_pick()
 
 
+## The hexagon of a picked card's number (`opt`: of an optional pick), with smaller copies
+## of itself for when it is drawn small.
+static func pick_badge_tex(opt: bool) -> Texture2D:
+	var k := 1 if opt else 0
+	if _pick_tex[k] == null:
+		var img := (load("res://art/ui/pick_badge_opt.png" if opt else "res://art/ui/pick_badge.png") as Texture2D).get_image()
+		img.generate_mipmaps()
+		_pick_tex[k] = ImageTexture.create_from_image(img)
+	return _pick_tex[k]
+
+
+## Dress a picked card's mark as one the choice needs, or as an optional one (`opt`): its
+## own hexagon and frame colour, so that the two are told apart at a glance.
+func _pick_look(frame: Panel, opt: bool) -> void:
+	(frame.get_node("badge") as TextureRect).texture = pick_badge_tex(opt)
+	var num: Label = frame.get_meta("num")
+	num.add_theme_color_override("font_color", Color(0.07, 0.07, 0.1) if opt else Color.WHITE)
+	num.add_theme_color_override("font_outline_color", Color(1.0, 1.0, 1.0, 0.85) if opt else Color(0.04, 0.03, 0.08, 0.95))
+	num.add_theme_constant_override("outline_size", 3 if opt else 5)
+	var fs := frame.get_theme_stylebox("panel") as StyleBoxFlat
+	var c := PICK_FRAME_OPT if opt else PICK_FRAME
+	fs.border_color = c
+	fs.bg_color = Color(c.r, c.g, c.b, 0.16)
+
+
 ## Mark the selected cards (numbered in the order selected when several are asked for).
 func _show_pick() -> void:
 	if not _arr_dst.is_empty():
@@ -2007,7 +2068,11 @@ func _show_pick() -> void:
 		var frame: Panel = _pick_frames[k]
 		var at := pick_sel.find(k)
 		frame.visible = at >= 0
-		(frame.get_child(0) as Label).text = str(at + 1) if at >= 0 and pick_need > 1 else ""
+		var num: Label = frame.get_meta("num")
+		num.text = str(at + 1) if at >= 0 and pick_need > 1 else ""
+		num.add_theme_font_size_override("font_size", PICK_FS[0 if at < 9 else 1])
+		(frame.get_node("badge") as Control).visible = at >= 0 and pick_need > 1
+		_pick_look(frame, at >= pick_least)
 		var tb := frame.get_parent() as TextureButton
 		var off := full and at < 0
 		tb.disabled = off
@@ -2153,9 +2218,9 @@ func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1,
 		if pick and on:
 			var frame := Panel.new()
 			var fs := StyleBoxFlat.new()
-			fs.bg_color = Color(1.0, 0.6, 0.1, 0.16)
+			fs.bg_color = Color(PICK_FRAME.r, PICK_FRAME.g, PICK_FRAME.b, 0.16)
 			fs.set_border_width_all(5)
-			fs.border_color = Color(1.0, 0.62, 0.12)
+			fs.border_color = PICK_FRAME
 			fs.set_corner_radius_all(9)
 			frame.add_theme_stylebox_override("panel", fs)
 			frame.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -2163,9 +2228,30 @@ func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1,
 			frame.visible = false
 			tb.add_child(frame)
 			var num := _mk_label(frame, 30, Color(1.0, 0.95, 0.8))
-			num.position = Vector2(10, 4)
 			num.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.0))
 			num.add_theme_constant_override("outline_size", 8)
+			# The number sits in the middle of a hexagon inside the card, at the middle of its
+			# bottom edge, wherever the card's size puts that.
+			var bd := TextureRect.new()
+			bd.texture = pick_badge_tex(false)
+			bd.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			bd.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			bd.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			bd.name = "badge"
+			frame.add_child(bd)
+			frame.move_child(bd, 0)
+			for c: Control in [bd, num]:
+				c.anchor_left = 0.5
+				c.anchor_right = 0.5
+				c.anchor_top = 1.0
+				c.anchor_bottom = 1.0
+				c.offset_left = -PICK_BADGE * 0.5
+				c.offset_right = PICK_BADGE * 0.5
+				c.offset_top = -PICK_INSET - PICK_BADGE
+				c.offset_bottom = -PICK_INSET
+			num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			frame.set_meta("num", num)
 			_pick_frames[i] = frame
 			tb.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			tb.pressed.connect(_toggle_pick.bind(i))

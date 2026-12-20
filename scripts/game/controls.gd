@@ -402,6 +402,9 @@ func _update_hover() -> void:
 	# While a card window is open it drives the preview itself.
 	if not free or g.phase == "prize":
 		return
+	# So does the open log, while the mouse is on one of its cards.
+	if g.hud.log_over != null:
+		return
 	# A damage counter held on the mouse: nothing pops up to cover the table.
 	if _held != null:
 		g.hud.show_preview(null)
@@ -1189,6 +1192,29 @@ func _ui_shot() -> void:
 		_save_shot("%s/ui_%s.png" % [g.shot_dir, g.ui_demo])
 		g.get_tree().quit()
 		return
+	if g.ui_demo == "pick3" or g.ui_demo == "pick3opt":
+		# A choice of three of eight cards with three picked, in an order that is not the
+		# cards' own, and the window as it is before any pick.
+		while g.setup or g.turn_p != 0 or g.busy > 0:
+			await g.get_tree().process_frame
+		g.auto = false
+		for i in 600:
+			if g.rules.can_act():
+				break
+			await g.get_tree().process_frame
+		var some: Array = g.P[0].deck.slice(-8)
+		# pick3opt: only one is needed, so the second and third picks are optional ones.
+		var opt: bool = g.ui_demo == "pick3opt"
+		g.choices.choose_cards(tr("Your deck  ·  choose %s") % ("1 to 3" if opt else "3"), some.map(func(d: Dictionary) -> Dictionary: return g.table.tile(d)), 3, 1 if opt else -1)
+		await g.get_tree().create_timer(0.9, true, false, true).timeout
+		for k: int in [5, 1, 3]:
+			g.hud._toggle_pick(k)
+			await g.get_tree().create_timer(0.15, true, false, true).timeout
+		await g.get_tree().create_timer(0.4, true, false, true).timeout
+		await RenderingServer.frame_post_draw
+		_save_shot("%s/ui_pick3.png" % g.shot_dir)
+		g.get_tree().quit()
+		return
 	if g.ui_demo == "find1" or g.ui_demo == "find1twice":
 		# A search for a Base creature in a deck that holds a single one: the whole deck is
 		# still shown, that card lit, and the player takes it themselves. Opened once the
@@ -1464,6 +1490,39 @@ func _ui_shot() -> void:
 		_save_shot("%s/ui_look_closed.png" % g.shot_dir)
 	elif g.ui_demo == "log":
 		g.hud.toggle_log()
+	elif g.ui_demo == "loghover":
+		# The mouse moved onto a card of the open log (a real mouse move, so that the
+		# picture has to catch it): that card is shown large on the right of the screen.
+		g.hud.toggle_log()
+		for f in 6:
+			await g.get_tree().process_frame
+		var pic: Control = null
+		for n: Node in g.hud._log_rows.find_children("*", "TextureRect", true, false):
+			var t := n as Control
+			if t.mouse_filter == Control.MOUSE_FILTER_PASS and t.get_global_rect().end.y < g.get_viewport().get_visible_rect().size.y - 20.0 and t.get_global_rect().position.y > 60.0:
+				pic = t
+		if pic != null:
+			var ev := InputEventMouseMotion.new()
+			ev.position = pic.get_global_rect().get_center() * g.get_viewport().get_screen_transform().get_scale()
+			ev.global_position = ev.position
+			g.get_viewport().push_input(ev)
+			g.mouse_pos = pic.get_global_rect().get_center()
+		await g.get_tree().create_timer(0.5, true, false, true).timeout
+		print("loghover: a card picture %s, under the mouse %s, preview on the right %s" % [pic != null, g.hud.log_over != null, g.hud._preview_right])
+		await RenderingServer.frame_post_draw
+		_save_shot("%s/ui_loghover.png" % g.shot_dir)
+		# and moved off it, onto the table: the large card goes away.
+		var off := InputEventMouseMotion.new()
+		off.position = g.get_viewport().get_visible_rect().size * Vector2(0.55, 0.3) * g.get_viewport().get_screen_transform().get_scale()
+		off.global_position = off.position
+		g.get_viewport().push_input(off)
+		g.mouse_pos = g.get_viewport().get_visible_rect().size * Vector2(0.55, 0.3)
+		await g.get_tree().create_timer(0.5, true, false, true).timeout
+		print("loghover: moved off: under the mouse %s, preview showing %s" % [g.hud.log_over != null, g.hud._preview_show.modulate.a > 0.01])
+		await RenderingServer.frame_post_draw
+		_save_shot("%s/ui_loghover_off.png" % g.shot_dir)
+		g.get_tree().quit()
+		return
 	elif g.ui_demo == "piles":
 		# The mouse over each deck and each Ashes pile in turn: the tip says how many
 		# cards it holds. A frame of each.
