@@ -1,0 +1,40 @@
+{
+ "id": "playmat_29",
+ "name": "Playmat#29",
+ "shade": "#ffffff",
+ "sky": "#0b0a12",
+ "sun": "#fff6ec",
+ "ambient": "#d8d4e0",
+ "light": {
+  "dir": [
+   -80,
+   201
+  ],
+  "shadow": 0.35
+ },
+ "shadow_dir": [
+  0.03,
+  0.06
+ ],
+ "board": {
+  "top": "floor",
+  "bottom": "floor",
+  "tile": 9.0,
+  "floor_gain": 0.4436,
+  "edge_dark": 0.0,
+  "macro": 0.06,
+  "macro_len": 7.0,
+  "table": {
+   "t": "table",
+   "w": 15.2834,
+   "z": [
+    -4.9969,
+    4.9783
+   ],
+   "gain": 0.4697,
+   "edge_dark": 0.0,
+   "shadow": 0.45,
+   "blur": 0.22
+  }
+ }
+}
