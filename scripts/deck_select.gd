@@ -496,7 +496,7 @@ func _tile(d: Dictionary) -> Button:
 	b.pressed.connect(func() -> void: _select(deck if _swipe.dragging else picked))
 	# A double click opens the deck: to change it if it is yours, to look through it if not.
 	b.gui_input.connect(func(e: InputEvent) -> void:
-		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed and e.double_click and not _swipe.dragging:
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed and Clicks.twice(e, picked.id) and not _swipe.dragging:
 			_select(picked)
 			Sfx.play("deck_open")
 			chosen.emit("edit", picked.id, foe_id))

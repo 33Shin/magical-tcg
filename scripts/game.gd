@@ -48,7 +48,8 @@ extends Node3D
 ##                                               --ui=log: the game log open,
 ##                                               --ui=coins8: the coin toss window with that
 ##                                               many coins (coins9t: each with a tag),
-##                                               --ui=find1: a deck search with one card to take,
+##                                               --ui=find1: a deck search with one card to take
+##                                               (find1twice: taken by a sloppy double click),
 ##                                               --ui=top7: Grand Lantern of Calling's window of the
 ##                                               top 7 cards (top7none: none of them fits),
 ##                                               --ui=ko: a knockout, frames until the Sigil window,
