@@ -45,9 +45,13 @@ extends Node3D
 ##                                               --ui=wound: Pass the Wound by hand, frames as a
 ##                                               counter is lifted, carried and dropped
 ##                                               (--ui=wound110,100: with that much damage);
-##                                               --ui=log: the game log open,
+##                                               --ui=log: the game log open (loghover: the mouse
+##                                               on one of its cards, shown large on the right),
 ##                                               --ui=coins8: the coin toss window with that
 ##                                               many coins (coins9t: each with a tag),
+##                                               --ui=pick3: a choice of three of eight cards, three
+##                                               picked, their numbers showing (pick3opt: one
+##                                               needed, so the other two picks are optional),
 ##                                               --ui=find1: a deck search with one card to take
 ##                                               (find1twice: taken by a sloppy double click),
 ##                                               --ui=top7: Grand Lantern of Calling's window of the
