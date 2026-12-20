@@ -532,6 +532,7 @@ func _ready() -> void:
 				title.faces = _title_faces()
 				title.back = back_tex
 				add_child(title)
+				Music.play("title")
 				screen = await title.chosen
 				if screen == "tutorial":
 					await cover()
@@ -552,6 +553,7 @@ func _ready() -> void:
 				lobby.show_avatars = show_avatars
 				show_avatars = false
 				add_child(lobby)
+				Music.play("menu")
 				Sfx.play("screen_open")
 				var went: Array = await lobby.chosen
 				lobby.queue_free()
@@ -577,6 +579,7 @@ func _ready() -> void:
 				ed.faces = faces
 				ed.start_id = want[0]
 				add_child(ed)
+				Music.play("menu")
 				want[0] = await ed.done
 				ed.queue_free()
 				continue
@@ -587,6 +590,7 @@ func _ready() -> void:
 			sel.ground_id = ground_sel
 			sel.for_online = decks_from == "online"
 			add_child(sel)
+			Music.play("menu")
 			Sfx.play("screen_open")
 			if test_mode:
 				sel.demo(visit)
@@ -653,6 +657,7 @@ func _ready() -> void:
 		await LoadingScreen.close()
 	if test_mode:
 		tester.run()
+	Music.play("battle")
 	_run()
 
 
@@ -886,6 +891,7 @@ func end_game(winner: int, why: String, title := "") -> void:
 	hud.set_hint(why)
 	hud.banner(title, Color(1.0, 0.85, 0.4) if winner == 0 else Color(1.0, 0.4, 0.35), 3.2)
 	Sfx.play("game_win" if winner == 0 else "game_lose")
+	Music.play("victory" if winner == 0 else "defeat", 0.5)
 	refresh()
 	turn_done.emit()
 	wound_done.emit()
@@ -1269,6 +1275,10 @@ func take_turn(p: int) -> void:
 	_show_turn_fx()
 	table.layout_field(p, 0.4)
 	refresh()
+	# The duel's music, until either player is two Sigils from the end: then the tense set.
+	# Offline only: an online duel keeps the battle music to its end.
+	var left := mini(P[0].prizes.size(), P[1].prizes.size())
+	Music.play("tense" if not online and left <= 2 and left < prize_count() else "battle", 2.0)
 	Sfx.play("turn_start_you" if p == 0 else "turn_start_foe")
 	await wait(0.95)
 	# An effect (the `skip_draw` attack step) may have taken this turn's draw away.

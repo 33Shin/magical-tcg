@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://41jxvo4hj6rg"
-path="res://.godot/imported/card_draw_foe.wav-680309b1f52e45318d4e1c97c64cd8e3.sample"
+uid="uid://dgsxldrfkudnc"
+path="res://.godot/imported/mark_hush.wav-5fda2ff8a97ee6c9e969484bc196123d.sample"
 
 [deps]
 
-source_file="res://sfx/card_draw_foe.wav"
-dest_files=["res://.godot/imported/card_draw_foe.wav-680309b1f52e45318d4e1c97c64cd8e3.sample"]
+source_file="res://sfx/mark_hush.wav"
+dest_files=["res://.godot/imported/mark_hush.wav-5fda2ff8a97ee6c9e969484bc196123d.sample"]
 
 [params]
 

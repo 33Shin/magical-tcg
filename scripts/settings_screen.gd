@@ -365,7 +365,7 @@ func _page_audio() -> void:
 	_row(tr("Sound"), tr("Turns every sound on or off."), _toggle("audio/sound"))
 	_row(tr("Master volume"), tr("How loud everything is."), _slide("audio/master", 0, 100, 5, "%", true))
 	_row(tr("Sound effects"), tr("Cards, attacks and the table."), _slide("audio/sfx", 0, 100, 5, "%", true))
-	_row(tr("Music"), tr("The game has no music yet: this is kept for when it does."), _slide("audio/music", 0, 100, 5, "%"))
+	_row(tr("Music"), tr("The title, the menus and every duel."), _slide("audio/music", 0, 100, 5, "%"))
 	_row(tr("Mute in the background"), tr("Silent while another window is in front."), _toggle("audio/mute_unfocused"))
 
 

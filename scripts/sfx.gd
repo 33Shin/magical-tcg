@@ -104,8 +104,7 @@ const CUES := {
 	"orb_unform": ["cast", -13.0, 1.3, "Hand", "The orb turns back into the card"],
 
 	# Deck
-	"card_draw": ["draw", -6.0, 1.0, "Deck", "You draw a card"],
-	"card_draw_foe": ["draw", -12.0, 1.15, "Deck", "The opponent draws a card"],
+	"card_draw": ["draw", -6.0, 1.0, "Deck", "A card is drawn (either player)"],
 	"shuffle_cut": ["draw", -7.0, 0.9, "Deck", "The deck is cut in two to shuffle"],
 	"shuffle_riffle": ["tap", -15.0, 1.5, "Deck", "Cards cascade as the deck is shuffled"],
 	"shuffle_square": ["land", -9.0, 1.4, "Deck", "The shuffled deck is squared up"],
@@ -116,8 +115,7 @@ const CUES := {
 	"return_to_deck": ["draw", -10.0, 0.75, "Deck", "A card flies back onto the deck"],
 	"scry_done": ["draw", -6.0, 0.8, "Deck", "The top cards are put back in a new order"],
 	"mill": ["draw", -8.0, 0.8, "Deck", "The top card of the deck burns to the Ashes"],
-	"hand_discard": ["tap", -8.0, 0.9, "Deck", "A card from your hand goes to the Ashes"],
-	"hand_discard_foe": ["tap", -8.0, 0.9, "Deck", "An opponent's card goes from their hand to the Ashes"],
+	"hand_discard": ["tap", -8.0, 0.9, "Deck", "A card goes from a hand to the Ashes (either player)"],
 
 	# Setup
 	"coin_toss": ["tap", -5.0, 1.6, "Setup", "Coins are thrown"],
@@ -176,8 +174,23 @@ const CUES := {
 	# Combat
 	"attack_declare": ["swing", -12.0, 1.3, "Combat", "The attack's name rises over the attacker"],
 	"attack_lunge": ["swing", -6.0, 1.0, "Combat", "The attacker lunges"],
-	"attack_hit": ["hit", -1.0, 1.0, "Combat", "The attack lands"],
-	"attack_hit_weak": ["blast", -1.0, 1.0, "Combat", "The attack lands on a Weakness"],
+	# An attack's hit sounds of the attacker's Aether type, harder on a Weakness: attack_hit_<type>
+	# and attack_hit_weak_<type>. Stone is the element whose id is "neutral"; a Native creature
+	# has no Aether and hits with its body.
+	"attack_hit_ember": ["hit", -1.0, 1.0, "Combat", "An Ember attack lands"],
+	"attack_hit_weak_ember": ["blast", -1.0, 1.0, "Combat", "An Ember attack lands on a Weakness"],
+	"attack_hit_tide": ["hit", -1.0, 1.0, "Combat", "A Tide attack lands"],
+	"attack_hit_weak_tide": ["blast", -1.0, 1.0, "Combat", "A Tide attack lands on a Weakness"],
+	"attack_hit_grove": ["hit", -1.0, 1.0, "Combat", "A Grove attack lands"],
+	"attack_hit_weak_grove": ["blast", -1.0, 1.0, "Combat", "A Grove attack lands on a Weakness"],
+	"attack_hit_storm": ["hit", -1.0, 1.0, "Combat", "A Storm attack lands"],
+	"attack_hit_weak_storm": ["blast", -1.0, 1.0, "Combat", "A Storm attack lands on a Weakness"],
+	"attack_hit_void": ["hit", -1.0, 1.0, "Combat", "A Void attack lands"],
+	"attack_hit_weak_void": ["blast", -1.0, 1.0, "Combat", "A Void attack lands on a Weakness"],
+	"attack_hit_stone": ["hit", -1.0, 1.0, "Combat", "A Stone attack lands"],
+	"attack_hit_weak_stone": ["blast", -1.0, 1.0, "Combat", "A Stone attack lands on a Weakness"],
+	"attack_hit_native": ["hit", -1.0, 1.0, "Combat", "A Native creature's attack lands (physical, no Aether)"],
+	"attack_hit_weak_native": ["blast", -1.0, 1.0, "Combat", "A Native creature's attack lands on a Weakness"],
 	"attack_missed": ["swing", -8.0, 1.4, "Combat", "Missed"],
 	"blinded": ["swing", -8.0, 0.7, "Combat", "Blinded: the attack fails"],
 	"blocked": ["tap", -4.0, 0.6, "Combat", "Blocked: no damage gets through"],
