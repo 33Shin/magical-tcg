@@ -226,14 +226,7 @@ func fit_view() -> void:
 
 
 func load_image_tex(base: String) -> Texture2D:
-	for ext in [".png", ".jpg", ".webp"]:
-		var gp := DB.disk_path(base + ext)
-		if FileAccess.file_exists(gp):
-			var img := Image.load_from_file(gp)
-			if img != null:
-				img.generate_mipmaps()
-				return ImageTexture.create_from_image(img)
-	return null
+	return DB.art_texture_any(base)
 
 
 func _back_viewport() -> SubViewport:
@@ -274,6 +267,10 @@ static var _kept_back: Texture2D = null
 ## How long, in microseconds, each frame may spend setting faces up to be drawn: a face
 ## takes about 10 ms, and the loading screen should keep moving while they are drawn.
 const BAKE_BUDGET := 25000
+## How many cards ahead of the face being set up have their pictures being read already,
+## on the resource loader's own threads: reading one takes about as long as setting a
+## face up, and done in the frame's own time it would halve the faces drawn each frame.
+const READ_AHEAD := 16
 
 
 ## Draw every card's face (or take the ones drawn before, in this language), calling
@@ -320,16 +317,37 @@ func _draw_faces(report: Callable, still: Callable) -> bool:
 	var frame := 0
 	# Faces set up but not yet read: [card id, viewport, the frame it was set up in].
 	var drawing: Array = []
+	# Pictures being read ahead: the file -> how many faces not yet set up may show it.
+	# Every read that was asked for has to be taken from the loader once (_take), also the
+	# ones no face used in the end, or the loader keeps the picture for good.
+	var ahead := 0
+	var reading := {}
+	# Reads no face waits for any more, taken once they have ended.
+	var spare: Array = []
 	while done < n:
 		var t0 := Time.get_ticks_usec()
 		while next < n and (Time.get_ticks_usec() - t0 < BAKE_BUDGET or drawing.is_empty()):
+			while ahead < mini(next + READ_AHEAD, n):
+				for p: String in CardFace.art_files(DB.CARDS[ahead]):
+					if reading.has(p):
+						reading[p] += 1
+					elif ResourceLoader.load_threaded_request(p) == OK:
+						reading[p] = 1
+				ahead += 1
 			var d: Dictionary = DB.CARDS[next]
 			next += 1
 			var vp := CardFace.build(d)
 			g.add_child(vp)
 			drawing.append([d.id, vp, frame])
+			for p: String in CardFace.art_files(d):
+				if reading.has(p):
+					reading[p] -= 1
+					if reading[p] <= 0:
+						reading.erase(p)
+						spare.append(p)
 		await RenderingServer.frame_post_draw
 		frame += 1
+		spare = _take(spare, false)
 		var ok: bool = not still.is_valid() or still.call()
 		# A face is read once it has been drawn twice (its text laid out, then drawn).
 		while not drawing.is_empty() and (not ok or frame - int(drawing[0][2]) >= 2):
@@ -340,10 +358,24 @@ func _draw_faces(report: Callable, still: Callable) -> bool:
 				done += 1
 			(w[1] as Node).queue_free()
 		if not ok:
+			_take(spare + reading.keys(), true)
 			return false
 		if report.is_valid():
 			report.call(float(done) / n)
+	_take(spare + reading.keys(), true)
 	return true
+
+
+## Take from the resource loader the pictures in `paths` whose reading ahead has ended
+## (with `wait`, all of them: waiting for the rest), and return the ones still being read.
+func _take(paths: Array, wait: bool) -> Array:
+	var left: Array = []
+	for p: String in paths:
+		if wait or ResourceLoader.load_threaded_get_status(p) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			ResourceLoader.load_threaded_get(p)
+		else:
+			left.append(p)
+	return left
 
 
 ## Draw every face again in the language now in use, into the same `faces` (the deck

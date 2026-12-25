@@ -1,7 +1,7 @@
 @echo off
 rem Build a standalone Windows copy of Aetherfall into build\ :
-rem   Aetherfall.exe + Aetherfall.pck   the game (scripts, data, shaders, sounds)
-rem   art\                              the pictures, read as plain files at run time
+rem   Aetherfall.exe   the program
+rem   Aetherfall.pck   everything it plays: scripts, data, shaders, pictures, sounds
 rem The first build downloads Godot's export templates (about 1 GB, once).
 setlocal
 set "VER=4.7.2"
@@ -35,10 +35,6 @@ echo Exporting...
 "%GODOT%" --path "%ROOT%." --headless --export-release "Windows Desktop" "%OUT%\Aetherfall.exe"
 if not exist "%OUT%\Aetherfall.exe" goto :fail
 if not exist "%OUT%\Aetherfall.pck" goto :fail
-
-echo Copying art...
-robocopy "%ROOT%art" "%OUT%\art" /e /xd sheets preview /xf *.import *.txt /njh /njs /ndl /nfl >nul
-if errorlevel 8 goto :fail
 
 echo.
 echo Built "%OUT%\Aetherfall.exe"

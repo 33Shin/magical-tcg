@@ -37,6 +37,9 @@ art/preview/
 # Standalone build made by build.bat
 build/
 
+# Android build made by build_android.bat
+build_android/
+
 # Full-size source fonts for tools/i18n_font.py (downloaded on first run)
 art/fonts/src/
 

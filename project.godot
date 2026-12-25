@@ -15,10 +15,22 @@ window/size/no_focus=true
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
 
+[importer_defaults]
+
+texture={
+"detect_3d/compress_to": 0,
+"mipmaps/generate": true
+}
+
+[internationalization]
+
+locale/include_text_server_data=true
+
 [rendering]
 
 anti_aliasing/quality/msaa_3d=2
 textures/default_filters/anisotropic_filtering_level=4
+textures/vram_compression/import_etc2_astc=true
 
 [input_devices]
 

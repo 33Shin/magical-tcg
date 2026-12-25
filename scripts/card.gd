@@ -197,7 +197,7 @@ const BACK_DEFAULT := "golden_star"
 ## Every card back there is a picture for: the first one, then the rest by name.
 static func back_ids() -> Array:
 	var out: Array = []
-	for f: String in DirAccess.get_files_at(DB.disk_path(BACK_DIR)):
+	for f: String in ResourceLoader.list_directory(BACK_DIR):
 		if f.get_extension() in ["png", "jpg", "webp"] and f.get_basename() != BACK_DEFAULT:
 			out.append(f.get_basename())
 	out.sort()
@@ -211,14 +211,7 @@ static func back_title(id: String) -> String:
 
 
 static func load_back(id: String) -> Texture2D:
-	for ext in [".png", ".jpg", ".webp"]:
-		var gp := DB.disk_path("%s/%s%s" % [BACK_DIR, id, ext])
-		if FileAccess.file_exists(gp):
-			var img := Image.load_from_file(gp)
-			if img != null:
-				img.generate_mipmaps()
-				return ImageTexture.create_from_image(img)
-	return null
+	return DB.art_texture_any("%s/%s" % [BACK_DIR, id])
 
 
 ## Put another back on every card: they all share one material.
@@ -426,12 +419,10 @@ static var _halo_mat: ShaderMaterial
 static var _halo_mesh: QuadMesh
 
 
-## The counter's picture, with smaller copies of itself for when it is drawn small.
+## The counter's picture (with its mipmaps, for when it is drawn small).
 static func counter_tex() -> Texture2D:
 	if _counter_tex == null:
-		var img := (load("res://art/ui/damage_counter.png") as Texture2D).get_image()
-		img.generate_mipmaps()
-		_counter_tex = ImageTexture.create_from_image(img)
+		_counter_tex = DB.art_texture("res://art/ui/damage_counter.png")
 	return _counter_tex
 
 

@@ -220,20 +220,35 @@ static func placeholder_art(col: Color) -> Texture2D:
 const WIDE_FROM := 1.1
 
 
+## The file card `d`'s picture is in: the square one in art/cards, or with `wide` the
+## 16:10 one in art/cards_wide. "" when it has none.
+static func art_file(d: Dictionary, wide := false) -> String:
+	var base := DB.art_path(d, wide)
+	if base != "":
+		for ext: String in DB.ART_EXTS:
+			if ResourceLoader.exists(base + ext):
+				return base + ext
+	return ""
+
+
 ## `wide` asks for the 16:10 version first; the square picture stands in where none exists.
 static func load_art(d: Dictionary, wide := false) -> Texture2D:
 	for w: bool in ([true, false] if wide else [false]):
-		var base := DB.art_path(d, w)
-		if base == "":
-			return null
-		for ext in [".png", ".jpg", ".webp"]:
-			var gp := DB.disk_path(base + ext)
-			if FileAccess.file_exists(gp):
-				var img := Image.load_from_file(gp)
-				if img != null:
-					img.generate_mipmaps()
-					return ImageTexture.create_from_image(img)
+		var t := DB.art_texture(art_file(d, w))
+		if t != null:
+			return t
 	return null
+
+
+## Every picture build() may put on card `d`'s face: its wide and its square one (which
+## of the two it takes is only known once its text is laid out) and, on an Ascension,
+## the square one of the creature it ascends from. For reading them ahead of time.
+static func art_files(d: Dictionary) -> Array:
+	var out: Array = []
+	for p: String in [art_file(d, true), art_file(d, false), art_file(DB.card(String(d.get("evolves", ""))))]:
+		if p != "" and not out.has(p):
+			out.append(p)
+	return out
 
 
 static func text_font() -> Font:
@@ -355,12 +370,10 @@ static var _divine: Texture2D
 ## broken, so it is resampled once here and then drawn pixel for pixel.
 static func divine_emblem() -> Texture2D:
 	if _divine == null:
-		var gp := DB.disk_path("res://art/emblem/divine.png")
-		if FileAccess.file_exists(gp):
-			var img := Image.load_from_file(gp)
-			if img != null:
-				img.resize(DIVINE_W, roundi(float(DIVINE_W) * img.get_height() / img.get_width()), Image.INTERPOLATE_LANCZOS)
-				_divine = ImageTexture.create_from_image(img)
+		var img := DB.art_image("res://art/emblem/divine.png")
+		if img != null:
+			img.resize(DIVINE_W, roundi(float(DIVINE_W) * img.get_height() / img.get_width()), Image.INTERPOLATE_LANCZOS)
+			_divine = ImageTexture.create_from_image(img)
 	return _divine
 
 
@@ -395,13 +408,7 @@ static var layouts := {}
 ## where there is none.
 static func frame_texture(elem: String) -> Texture2D:
 	if not _frames.has(elem):
-		var tex: Texture2D = null
-		var gp := DB.disk_path("res://art/frame/%s.png" % elem)
-		if FileAccess.file_exists(gp):
-			var img := Image.load_from_file(gp)
-			if img != null:
-				tex = ImageTexture.create_from_image(img)
-		_frames[elem] = tex
+		_frames[elem] = DB.art_texture("res://art/frame/%s.png" % elem)
 	return _frames[elem]
 
 ## The plate behind a card's name and type line, and the lettering on it. Every card has
@@ -858,12 +865,10 @@ static func energy_icon(elem: String, px: int) -> Texture2D:
 	var key := "%s %d" % [e, px]
 	if not _icons.has(key):
 		var tex: Texture2D = null
-		var gp := DB.disk_path("res://art/emblem/energy_%s.png" % e)
-		if FileAccess.file_exists(gp):
-			var img := Image.load_from_file(gp)
-			if img != null:
-				img.resize(px, px, Image.INTERPOLATE_LANCZOS)
-				tex = ImageTexture.create_from_image(img)
+		var img := DB.art_image("res://art/emblem/energy_%s.png" % e)
+		if img != null:
+			img.resize(px, px, Image.INTERPOLATE_LANCZOS)
+			tex = ImageTexture.create_from_image(img)
 		_icons[key] = tex
 	return _icons[key]
 

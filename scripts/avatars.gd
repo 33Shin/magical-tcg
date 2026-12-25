@@ -8,7 +8,7 @@ extends RefCounted
 ##               called on screen (English in every language, like a card's name), and
 ##               `n` is its number on the concept gallery (the list is not in that order:
 ##               it was shuffled, to mix the gallery's groups)
-## Every avatar has two square pictures, read as plain files like the rest of the art:
+## Every avatar has two square pictures:
 ##     art/avatars/<id>.jpg         512 x 512, for a portrait shown large
 ##     art/avatars/small/<id>.jpg   192 x 192, for a grid of many, or a corner of the table
 ## tools/make_avatars.py writes the pictures and the list.
@@ -48,7 +48,7 @@ static func _load() -> void:
 		if _by_id.has(id):
 			push_error("%s: the id %s is used twice" % [LIST, id])
 			continue
-		if not FileAccess.file_exists(_path(id, false)) or not FileAccess.file_exists(_path(id, true)):
+		if not ResourceLoader.exists(_path(id, false)) or not ResourceLoader.exists(_path(id, true)):
 			push_error("%s: no picture for %s in %s" % [LIST, id, DIR])
 			continue
 		var row := {"id": id, "name": String(a.get("name", id.capitalize())), "n": int(a.get("n", 0))}
@@ -62,7 +62,7 @@ static func _load() -> void:
 
 
 static func _path(id: String, small: bool) -> String:
-	return DB.disk_path("%s/%s%s.jpg" % [DIR, "small/" if small else "", id])
+	return "%s/%s%s.jpg" % [DIR, "small/" if small else "", id]
 
 
 ## Every avatar's id, in the order they are shown.
@@ -112,12 +112,7 @@ static func texture(id: String, small := false) -> Texture2D:
 		return null
 	var key := id + (" small" if small else "")
 	if not _tex.has(key):
-		var t: Texture2D = null
-		var img := Image.load_from_file(_path(id, small))
-		if img != null:
-			img.generate_mipmaps()
-			t = ImageTexture.create_from_image(img)
-		_tex[key] = t
+		_tex[key] = DB.art_texture(_path(id, small))
 	return _tex[key]
 
 

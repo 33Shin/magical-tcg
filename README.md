@@ -94,11 +94,17 @@ their router.
 
 Double-click **`build.bat`** to make a standalone Windows copy in `build\`:
 
-- `Aetherfall.exe` and `Aetherfall.pck`: the game;
-- `art\`: the pictures, which the game reads as plain files.
+- `Aetherfall.exe`: the program;
+- `Aetherfall.pck`: everything it plays, the pictures included (about 1.4 GB).
 
 The first build downloads Godot's export templates (about 1 GB, once). To pass the game
 on, copy the whole `build` folder.
+
+Double-click **`build_android.bat`** to make an Android copy, `build_android\Aetherfall.apk`
+(about 1.4 GB). It needs the Android SDK and a JDK, which Android
+Studio brings. `build_android.bat install` also puts the game on a phone plugged in over
+USB and starts it. The APK is signed with the PC's debug key: fine for your own devices,
+not for a store.
 
 ## Next milestones
 

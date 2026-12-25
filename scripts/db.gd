@@ -158,13 +158,38 @@ const DECK_FILE := "res://data/decks.json"
 const EXPANSION_FILE := "res://data/expansions.json"
 const LAB_DIR := "res://data/lab"
 
-## Where a res:// picture sits on disk. Art is read as plain files rather than imported
-## resources; a built game keeps the art folder beside the executable (see build.bat),
-## where globalize_path() cannot find it.
-static func disk_path(res_path: String) -> String:
-	if OS.has_feature("template"):
-		return OS.get_executable_path().get_base_dir().path_join(res_path.trim_prefix("res://"))
-	return ProjectSettings.globalize_path(res_path)
+## The kinds of picture file art comes in, in the order they are looked for.
+const ART_EXTS := [".png", ".jpg", ".webp"]
+
+
+## The picture at `path` ("res://art/ui/gear.png"), or null when there is none. Art is
+## imported by Godot like any other resource (lossless, with mipmaps: see
+## [importer_defaults] in project.godot), so a picture that was added or changed is only
+## seen once the project has been imported again; run.bat does that by itself.
+static func art_texture(path: String) -> Texture2D:
+	return load(path) as Texture2D if path != "" and ResourceLoader.exists(path) else null
+
+
+## The picture `base` names without its extension (.png, .jpg or .webp), or null.
+static func art_texture_any(base: String) -> Texture2D:
+	for ext: String in ART_EXTS:
+		var t := art_texture(base + ext)
+		if t != null:
+			return t
+	return null
+
+
+## A picture's pixels, to resample or to read: a copy of its own, without mipmaps. Null
+## when there is no such picture.
+static func art_image(path: String) -> Image:
+	var t := art_texture(path)
+	var img := t.get_image() if t != null else null
+	if img == null:
+		return null
+	if img.is_compressed():
+		img.decompress()
+	img.clear_mipmaps()
+	return img
 
 
 ## The releases, oldest first, as data/expansions.json has them. _load_cards() fills it
