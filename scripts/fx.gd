@@ -4,6 +4,9 @@ extends Node3D
 ## numbers, projectiles and the targeting arrow.
 
 var cam: Camera3D
+## Sparks fade out where they meet the table or a card (see _add_mat): on a computer's
+## renderer only.
+var _soft_edges := RenderingServer.get_current_rendering_method() == "forward_plus"
 var _soft: GradientTexture2D
 var _fade: GradientTexture1D
 var _part_mat: StandardMaterial3D
@@ -68,8 +71,12 @@ func _add_mat(particles: bool) -> StandardMaterial3D:
 	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 	m.disable_receive_shadows = true
 	# Sprites face the camera, so one that dips into the table or a card would be cut
-	# off in a hard line there. Soften that edge.
-	m.proximity_fade_enabled = true
+	# off in a hard line there. Soften that edge. Not on a phone: the fade reads the
+	# depth of what is drawn already, and while sparks doing so are in the air and a
+	# played card is drawn over the hands (FlyLayer), a phone's graphics chip leaves the
+	# battleground's props out of small squares of the picture for a few frames (seen on
+	# an Adreno 740, with 4× anti-aliasing).
+	m.proximity_fade_enabled = _soft_edges
 	m.proximity_fade_distance = 0.05
 	return m
 
