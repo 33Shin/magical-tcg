@@ -17,6 +17,12 @@ var _fx_next := 1.0
 var _sigil_over := false
 ## Pass the Wound: the damage counter held on the mouse, the creature it was taken
 ## from, and where it is drawn (it eases after the mouse) and how big.
+## A finger's press that, held long, may still become a right click (Touch): it came
+## to the table, and did nothing that cannot be taken back (a card lifted from the hand
+## goes back, an action window it opened closes).
+var _hold_ok := false
+## The creature whose action window this press opened.
+var _press_menu: Card = null
 var _held: Node3D = null
 var _held_from: Card = null
 var _held_pos := Vector3.ZERO
@@ -209,9 +215,13 @@ func unhandled_input(e: InputEvent) -> void:
 		_update_hover()
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		if e.pressed:
+			_hold_ok = true
+			_press_menu = null
 			_press(e)
 		else:
-			_release()
+			_hold_ok = false
+			# A press taken back (a finger held long: Touch) plays nothing.
+			_release(e.canceled)
 	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_RIGHT and e.pressed:
 		if g.phase == "wound":
 			g.wound_done.emit()
@@ -433,8 +443,10 @@ func _press(e: InputEventMouseButton = null) -> void:
 		return
 	if g.phase == "wound":
 		_wound_take()
+		_hold_ok = _held == null
 		return
 	if g.phase == "choose":
+		_hold_ok = false
 		# With the choice window put away the table can be looked into: a click opens
 		# a discard pile or a creature, the next click closes it again.
 		if g.hud.tucked:
@@ -448,19 +460,23 @@ func _press(e: InputEventMouseButton = null) -> void:
 					g.choices.view_pile(pile.owner_id)
 		return
 	if g.hud.browser != null:
+		_hold_ok = false
 		g.hud.hide_cards()
 		return
 	var had := g.sel
 	close_menu()
 	if g.phase == "target":
 		if g.hover != null and g.target_opts.has(g.hover):
+			_hold_ok = false
 			Sfx.play("target_pick")
 			g.target_chosen.emit(g.hover)
 	elif g.phase == "promote":
 		if g.hover != null and g.P[0].bench.has(g.hover):
+			_hold_ok = false
 			Sfx.play("bench_pick")
 			g.target_chosen.emit(g.hover)
 	elif g.phase == "prize":
+		_hold_ok = false
 		var pz := _prize_at_mouse()
 		if g.combat.prize_shown != null:
 			# A Sigil is turned over to be looked at: a click outside the window closes it.
@@ -493,11 +509,14 @@ func _press(e: InputEventMouseButton = null) -> void:
 		if g.rules.creatures(0).has(g.hover):
 			if g.rules.can_act() and not g.setup and g.hover != had:
 				open_menu(g.hover)
+				_press_menu = g.hover
 		else:
+			_hold_ok = false
 			g.choices.view_creature(g.hover)
 	else:
 		var x := _extra_at_mouse()
 		if x != null and x.zone == "grave":
+			_hold_ok = false
 			g.choices.view_pile(x.owner_id)
 
 
@@ -551,9 +570,19 @@ func _over_table() -> bool:
 	return g.mouse_pos.y < g.get_viewport().get_visible_rect().size.y * 0.8
 
 
-func _release() -> void:
+## Whether the finger held on the table may become a right click now (Touch).
+func touch_hold() -> bool:
+	return _hold_ok and g.P.size() == 2
+
+
+## The left button let go. With `back` the press is taken back instead: what is held
+## goes back where it came from, and the action window the press opened closes.
+func _release(back := false) -> void:
+	if back and _press_menu != null and g.sel == _press_menu:
+		close_menu()
+	_press_menu = null
 	if _held != null:
-		wound_drop()
+		wound_drop(back)
 		return
 	if g.drag == null:
 		return
@@ -565,9 +594,10 @@ func _release() -> void:
 	if g.drop_t != null:
 		g.drop_t.set_hot(false)
 		g.drop_t = null
-	if not (_over_table() and g.rules.playable(c)):
+	var play := not back and _over_table() and g.rules.playable(c)
+	if not play:
 		c.set_orb(false)
-	if _over_table() and g.rules.playable(c):
+	if play:
 		# Dropping straight onto a creature picks it as the target.
 		g.moves.play_card(0, c, g.rules.creature_of(_field_at_mouse()))
 	else:
