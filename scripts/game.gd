@@ -34,6 +34,8 @@ extends Node3D
 ##                             --test            scripted mouse input plays your seat
 ##                             --shots=<dir>     save periodic screenshots, then quit
 ##                             --shot-full       keep shots at the window size (not 630 tall)
+##                             --big-preview     the hover preview and the card on the stack as
+##                                               large as on a phone (Hud.preview_large)
 ##                             --view-shape=W:H  take the shots on a screen of that shape (21:9,
 ##                                               4:3), the view grown to fill it, 1080 tall
 ##                             --snap=<s>        with --shots: save what is on screen (a menu too)

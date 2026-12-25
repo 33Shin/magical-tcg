@@ -70,13 +70,33 @@ var _tip_lbl: Label
 ## `_preview_show`, turned in towards the middle like the card on the stack.
 var preview: TextureRect
 ## How much larger than 350 x 490 the hover preview is drawn. The card being played on
-## the stack is drawn the same size (GameTable.stack_slot).
-const PREVIEW_K := 1.0
-## Room round the card in its picture: the note hangs below it, a little wider.
+## the stack is drawn the same size (GameTable.stack_slot). 1 on a computer; on a phone
+## or a handheld, whose screen is small in the hand, as large as fits (_preview_fit).
+var preview_k := 1.0
+## How far the preview lies from the screen's left edge, and the card on the stack from
+## its right one. On a small screen they move out to the edges as they grow, the preview
+## over the players' corner panels.
+var preview_gap := PREVIEW_GAP
+const PREVIEW_GAP := 150.0
+const PREVIEW_GAP_LEAST := 16.0
+## On a small screen: half the width left clear in the middle of the table (the two
+## Vanguards and what is bound to them), the room left above the cards, and the room
+## left below them for the main button.
+const PREVIEW_MID := 130.0
+const PREVIEW_TOP := 16.0
+const PREVIEW_BOTTOM := 140.0
+## The preview's height with the note that hangs under it, at size 1.
+const PREVIEW_NOTED := 554.0
+## The Menu and Log buttons in the top right corner: a card on the right that comes
+## nearer the edge than PREVIEW_GAP_BUTTONS lies under them, PREVIEW_TOP_BUTTONS down
+## (its near corners, leaning out, reach some way above its box).
+const PREVIEW_GAP_BUTTONS := 70.0
+const PREVIEW_TOP_BUTTONS := 130.0
+## How far below its box the near corner of the card on the right reaches, leaning.
+const PREVIEW_LEAN := 20.0
+## Room round the card in its picture, at size 1: the note hangs below it, a little wider.
 const PREVIEW_PAD := Vector2(48, 8)
 const PREVIEW_PAD_BOTTOM := 80.0
-## The preview's left edge on screen; it moves out from under the open log.
-var preview_x := 150.0
 ## Where the preview's corners go on screen (top-left, top-right, bottom-right,
 ## bottom-left), given its flat box (preview_box) and whether it has moved to the right
 ## of the screen; unset, it is drawn flat in the box.
@@ -304,7 +324,7 @@ func _ready() -> void:
 	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	preview.position = PREVIEW_PAD
-	preview.size = Vector2(350, 490) * PREVIEW_K
+	preview.size = Vector2(350, 490)
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_preview_vp.add_child(preview)
 	_preview_show = ColorRect.new()
@@ -783,9 +803,9 @@ func coin_toss(results: Array, heads_tex: Texture2D, tails_tex: Texture2D, info 
 ## card's version (Foils.key()) when it is a foil copy: the preview shows its finish.
 func show_preview(tex: Texture2D, hp := -1, dmg := 0, note := "", avoid := Rect2(), foil := "", conds: Array = []) -> void:
 	if _preview_note == null:
-		_preview_note = _mk_label(preview, roundi(21 * PREVIEW_K), Color(1.0, 0.9, 0.6))
-		_preview_note.position = Vector2(-40, 494) * PREVIEW_K
-		_preview_note.size = Vector2(430, 60) * PREVIEW_K
+		_preview_note = _mk_label(preview, roundi(21 * preview_k), Color(1.0, 0.9, 0.6))
+		_preview_note.position = Vector2(-40, 494) * preview_k
+		_preview_note.size = Vector2(430, 60) * preview_k
 		_preview_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_preview_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# Going away: what lies over the card (the live HP, damage, the note) stays as it
@@ -1038,25 +1058,88 @@ func _process(dt: float) -> void:
 			(preview.material as ShaderMaterial).set_shader_parameter("look", Vector2(sin(_foil_t * 0.8) * 0.25, 0.08 + sin(_foil_t * 0.57) * 0.22))
 
 
-## Where the preview would lie flat on screen: on the left, halfway down.
-func preview_box() -> Rect2:
-	var sz := Vector2(350, 490) * PREVIEW_K
-	return Rect2(preview_x, root.size.y * 0.5 - 250 * PREVIEW_K, sz.x, sz.y)
+## Whether the preview and the card on the stack are drawn as large as fits: on a phone
+## or a handheld (`--big-preview` shows it on a computer).
+static func preview_large() -> bool:
+	return OS.has_feature("mobile") or OS.get_cmdline_user_args().has("--big-preview")
+
+
+## Settle the preview's size and its distance from the screen's edge for the screen as
+## it is now. On a small screen it is as large as fits between the top of the screen and
+## the main button (the card on the stack, its twin, stands over that button), its note
+## under it too, and as leaves the middle of the table in view beside it; it may cover
+## the players' corner panels. What is drawn over the card (HP, damage, the note) is made again at that size
+## the next time it is shown.
+func _preview_fit() -> void:
+	var k := 1.0
+	var gap := PREVIEW_GAP
+	var vs := root.size
+	if preview_large() and vs.x > 0.0 and vs.y > 0.0:
+		k = minf((vs.x * 0.5 - PREVIEW_MID - PREVIEW_GAP_LEAST) / 350.0, (vs.y - PREVIEW_BOTTOM - PREVIEW_LEAN - PREVIEW_TOP) / 490.0)
+		# With its note under it (PREVIEW_NOTED tall in all) it must fit as well.
+		k = minf(k, (vs.y - PREVIEW_BOTTOM - PREVIEW_TOP) / PREVIEW_NOTED)
+		# So wide that on the right it comes under the corner buttons: either short enough
+		# to lie below them, or narrow enough to lie beside them, whichever is larger.
+		if vs.x * 0.5 - PREVIEW_MID - 350.0 * k < PREVIEW_GAP_BUTTONS:
+			var below := (vs.y - PREVIEW_BOTTOM - PREVIEW_LEAN - PREVIEW_TOP_BUTTONS) / 490.0
+			var beside := (vs.x * 0.5 - PREVIEW_MID - PREVIEW_GAP_BUTTONS) / 350.0
+			k = minf(k, maxf(below, beside))
+		k = maxf(snappedf(k - 0.005, 0.01), 1.0)
+		gap = clampf(vs.x * 0.5 - PREVIEW_MID - 350.0 * k, PREVIEW_GAP_LEAST, PREVIEW_GAP)
+	preview_gap = gap
+	if is_equal_approx(k, preview_k):
+		return
+	preview_k = k
+	preview.position = PREVIEW_PAD * k
+	preview.size = Vector2(350, 490) * k
+	for c: Control in [_preview_note, _preview_hp, _preview_hp_cover, _preview_dmg]:
+		if c != null:
+			c.queue_free()
+	_preview_note = null
+	_preview_hp = null
+	_preview_hp_cover = null
+	_preview_dmg = null
+
+
+## Where the preview would lie flat on screen: on the left, halfway down. It moves out
+## from under the open log. With `stack`, how high its twin on the right lies instead
+## (the card on the stack, and the preview when it is shown there). They are level but
+## on a small screen, where the preview goes as high as its note needs to stay above the
+## main button's row, and its twin stays below the corner buttons.
+func preview_box(stack := false) -> Rect2:
+	_preview_fit()
+	var sz := Vector2(350, 490) * preview_k
+	var top := root.size.y * 0.5 - 250 * preview_k
+	if preview_k > 1.0:
+		var low := root.size.y - PREVIEW_BOTTOM - PREVIEW_LEAN - sz.y
+		var high := PREVIEW_TOP
+		if stack:
+			if preview_gap < PREVIEW_GAP_BUTTONS:
+				high = PREVIEW_TOP_BUTTONS
+		else:
+			low = root.size.y - PREVIEW_BOTTOM - PREVIEW_NOTED * preview_k
+		top = clampf(top, high, maxf(high, low))
+	return Rect2(LOG_W + 30.0 if log_panel != null and log_panel.visible else preview_gap, top, sz.x, sz.y)
 
 
 ## Size the preview's picture to the screen's real pixels, and lay it over its corners.
 func _place_preview() -> void:
-	var base := preview.size + Vector2(PREVIEW_PAD.x * 2.0, PREVIEW_PAD.y + PREVIEW_PAD_BOTTOM)
+	var box := preview_box()
+	var pad := PREVIEW_PAD * preview_k
+	var base := preview.size + Vector2(pad.x * 2.0, pad.y + PREVIEW_PAD_BOTTOM * preview_k)
 	var k := float(get_window().size.y) / maxf(root.size.y, 1.0)
 	var want := Vector2i((base * k).ceil())
-	if _preview_vp.size != want:
+	if _preview_vp.size != want or _preview_vp.size_2d_override != Vector2i(base):
 		_preview_vp.size = want
 		_preview_vp.size_2d_override = Vector2i(base)
 		_preview_vp.size_2d_override_stretch = true
-	var box := preview_box()
 	if _preview_right:
-		# As far in from the right edge as the card on the stack.
-		box.position.x = root.size.x - 150.0 - box.size.x
+		# As far in from the right edge as the card on the stack, and as high: higher (over
+		# the corner buttons, for as long as it shows) only when it is large and has a note
+		# under it, which would lie on the main button.
+		var twin := preview_box(true)
+		box.position.x = root.size.x - preview_gap - box.size.x
+		box.position.y = minf(twin.position.y, box.position.y) if _preview_note != null and _preview_note.text != "" else twin.position.y
 	var quad := _preview_corners(box)
 	# Drawn tilted, its near corners reach out past the box: on the left they must stay
 	# clear of the players' corner panels (or the open log).
@@ -1064,13 +1147,14 @@ func _place_preview() -> void:
 		var least := quad[0].x
 		for q: Vector2 in quad:
 			least = minf(least, q.x)
-		var edge := (log_panel.offset_right if log_panel.visible else MARGIN_PANELS) + 8.0
+		# (A large preview on a small screen lies over the corner panels.)
+		var edge := (log_panel.offset_right if log_panel.visible else 0.0 if preview_k > 1.0 else MARGIN_PANELS) + 8.0
 		if least < edge:
 			box.position.x += edge - least
 			quad = _preview_corners(box)
 	if _cond_box != null and _cond_box.visible:
 		_place_conds(quad)
-	var card := Rect2(PREVIEW_PAD, preview.size)
+	var card := Rect2(pad, preview.size)
 	var h := _homography(quad, PackedVector2Array([card.position, card.position + Vector2(card.size.x, 0), card.end, card.position + Vector2(0, card.size.y)]))
 	var m := _preview_show.material as ShaderMaterial
 	m.set_shader_parameter("h0", h[0])
@@ -1357,8 +1441,7 @@ func _build_log() -> void:
 func toggle_log() -> void:
 	log_panel.visible = not log_panel.visible
 	Sfx.play("journal_open" if log_panel.visible else "journal_close")
-	# The large card moves out from under the panel.
-	preview_x = LOG_W + 30.0 if log_panel.visible else 150.0
+	# (The large card moves out from under the panel: preview_box.)
 	if not log_panel.visible and log_over != null:
 		log_over = null
 		show_preview(null)
@@ -2125,7 +2208,8 @@ func show_cards(title: String, items: Array, pick: bool, need := 1, least := -1,
 	browser_pick = pick
 	_slots = []
 	var vs := get_viewport().get_visible_rect().size
-	var left := 540.0
+	# To the right of the preview's place (540 at the preview's usual size).
+	var left := preview_box().end.x + 40.0
 	var width := vs.x - left - 40.0
 	var cols := maxi(int((width - 40.0) / 158.0), 1)
 	var rows := maxi(ceili(float(items.size()) / cols), 1)

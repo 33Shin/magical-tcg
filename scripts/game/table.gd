@@ -652,8 +652,8 @@ func stack_slot() -> Array:
 	# the screen's height, and more than that on a screen narrower than 16:9.
 	var u := 2.0 * D * tan(deg_to_rad(g.cam.fov * 0.5)) * view_tall() / vis.y
 	var s := tall * u / CardMesh.H
-	var cx := vis.x - 150.0 - tall * CardMesh.W / CardMesh.H * 0.5
-	var cy := box.get_center().y
+	var cx := vis.x - g.hud.preview_gap - tall * CardMesh.W / CardMesh.H * 0.5
+	var cy: float = g.hud.preview_box(true).get_center().y
 	var at := Vector3((cx - vis.x * 0.5) * u, (vis.y * 0.5 - cy) * u, -D)
 	return [g.cam_xf * at, g.cam_q * Quaternion(Vector3.UP, -0.2), s]
 
@@ -674,10 +674,11 @@ func preview_quad(box: Rect2, right := false) -> PackedVector2Array:
 	# right its corners are the preview's own.
 	for k: Vector2 in [Vector2(w, h), Vector2(-w, h), Vector2(-w, -h), Vector2(w, -h)]:
 		if right:
-			out.append(g.cam.unproject_position(xf * Vector3(-k.x, k.y, 0.0)))
+			out.append(g.cam.unproject_position(xf * Vector3(-k.x, k.y, 0.0)) + Vector2(0.0, box.position.y - g.hud.preview_box(true).position.y))
 		else:
 			var sp := g.cam.unproject_position(xf * Vector3(k.x, k.y, 0.0))
-			out.append(Vector2(vis.x - sp.x + box.position.x - 150.0, sp.y))
+			# (As high as its own box is, which on a small screen is not the stack's height.)
+			out.append(Vector2(vis.x - sp.x + box.position.x - g.hud.preview_gap, sp.y + box.position.y - g.hud.preview_box(true).position.y))
 	return out
 
 

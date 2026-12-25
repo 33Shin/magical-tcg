@@ -116,6 +116,10 @@ The picture is 16:9, with black bars on a screen of another shape. Settings → 
 instead: a 4:3 screen sees more of the floor beyond the table, a wide phone more to the
 sides, and the menus keep their middle.
 
+There too, the card shown large (the one under a held finger, and the one being played)
+is as large as the screen allows: it may lie over the players' corner panels, and leaves
+the middle of the table, the main button and the corner buttons in view.
+
 ## Next milestones
 
 1. **Attack visual effects.** Every attack gets an effect of its own kind on the table.
