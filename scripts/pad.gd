@@ -25,6 +25,12 @@ extends Node
 ## border (art/ui/pad_cursor/arrow.png, drawn by tools/make_pad_cursor.py), twice the
 ## system's size on the 1600 × 900 stage and scaled with the window, over everything. The mouse moving brings back the system's own.
 ##
+## A phone or a handheld has no pointer to move and none to show (the system can neither
+## be told where its pointer is nor given the gold arrow): there the pointer is the
+## game's own. Pad keeps where it is, draws the arrow itself, and marks the pointer's
+## events (DEVICE) to tell them from a finger's or a mouse's, which take the pointer
+## over as the mouse does on a computer.
+##
 ## The scene (Game) is asked through these, when it has them:
 ##   pad_points() -> Array       points worth jumping to that are not Controls (on the table)
 ##   pad_cycle() -> Array        the points prev and next step through, in order ([] = the buttons)
@@ -59,6 +65,8 @@ const ARROW_TIP := Vector2(17, 17)
 const ARROW_UNIT := 10.4
 const ARROW_SCALE := 2.0
 ## The cursor shapes the game shows, each the gold arrow while the controller is used.
+## The device the pointer's events are given where the pointer is the game's own.
+const DEVICE := 90
 const SHAPES := [Input.CURSOR_ARROW, Input.CURSOR_POINTING_HAND, Input.CURSOR_IBEAM, Input.CURSOR_DRAG, Input.CURSOR_CAN_DROP]
 ## Buttons read on each controller (an unknown one may number them past the 21 named).
 const BUTTONS := 40
@@ -118,6 +126,11 @@ var _focus_still := 0.0
 var _focus_age := 0.0
 ## The gold arrow is shown in place of the system's cursors.
 var _gold := false
+## The pointer is the game's own: the system's cannot be moved or made the gold arrow.
+var _soft := false
+## Where a finger or the mouse last pointed, when the pointer is the game's own (INF:
+## nowhere since the controller last moved it).
+var _seen := Vector2.INF
 ## The arrow made for the screen, and the size it was made at.
 var _arrow: ImageTexture = null
 var _arrow_px := 0
@@ -128,6 +141,10 @@ func _ready() -> void:
 	name = "Pad"
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	process_priority = -10
+	_soft = not DisplayServer.has_feature(DisplayServer.FEATURE_MOUSE_WARP) \
+			or not DisplayServer.has_feature(DisplayServer.FEATURE_CUSTOM_CURSOR_SHAPE)
+	if _soft:
+		_show_ring()
 	# The engine's own ui_* actions answer the controller too (the D-pad moves through
 	# an open list): this node does all a controller does, so they keep only the keys.
 	for a: StringName in InputMap.get_actions():
@@ -141,6 +158,9 @@ func _ready() -> void:
 func _input(e: InputEvent) -> void:
 	if (e is InputEventJoypadButton or e is InputEventJoypadMotion) and _on():
 		get_viewport().set_input_as_handled()
+	elif _soft and e is InputEventMouse and e.device != DEVICE \
+			and get_viewport().get_visible_rect().has_point(e.position):
+		_seen = e.position
 
 
 func _on() -> bool:
@@ -157,6 +177,8 @@ func _process(delta: float) -> void:
 		_held = {}
 		if not _on():
 			_set_gold(false)
+			if _ring != null:
+				_ring_look()
 		return
 	var now := _read_buttons()
 	var down: Array = []
@@ -252,6 +274,16 @@ func _follow_mouse() -> void:
 			_show_ring()
 		_used = true
 		return
+	if _soft:
+		# The system has no pointer to ask: a finger or a mouse says where it points.
+		if _pos.x < 0.0:
+			_pos = get_viewport().get_visible_rect().get_center()
+		if _seen.is_finite():
+			_used = false
+			_pos = _seen
+			_seen = Vector2.INF
+			_glide_t = 1.0
+		return
 	var os := get_viewport().get_mouse_position()
 	if _pos.x < 0.0 or os.distance_to(_os_last) > 1.5:
 		_used = _used and _pos.x < 0.0
@@ -275,10 +307,10 @@ func _move_to(p: Vector2) -> void:
 	e.screen_relative = e.relative
 	e.button_mask = _mask
 	_pos = p
-	if sim.is_empty():
+	if sim.is_empty() and not _soft:
 		get_viewport().warp_mouse(p)
 		_os_last = get_viewport().get_mouse_position()
-	Input.parse_input_event(e)
+	_send(e)
 
 
 ## A window just opened (pad_focus): once its spot holds still, the pointer goes there,
@@ -355,12 +387,19 @@ func _poke() -> void:
 	e.position = _win(_pos)
 	e.global_position = e.position
 	e.button_mask = _mask
-	Input.parse_input_event(e)
+	_send(e)
 
 
 ## Stage pixels to the window's, which input events are given in.
 func _win(p: Vector2) -> Vector2:
 	return get_viewport().get_final_transform() * p
+
+
+## Give the game one of the pointer's events.
+func _send(e: InputEventMouse) -> void:
+	if _soft:
+		e.device = DEVICE
+	Input.parse_input_event(e)
 
 
 func _button(idx: MouseButton, on: bool, twice := false) -> void:
@@ -373,7 +412,7 @@ func _button(idx: MouseButton, on: bool, twice := false) -> void:
 	var bit := 1 << (idx - 1)
 	_mask = (_mask | bit) if on else (_mask & ~bit)
 	e.button_mask = _mask
-	Input.parse_input_event(e)
+	_send(e)
 
 
 func _click(idx: MouseButton) -> void:
@@ -470,6 +509,9 @@ func _set_gold(on: bool) -> void:
 	if on == _gold and (not on or px == _arrow_px):
 		return
 	_gold = on
+	if _soft:
+		# Drawn by Pad itself (_ring_look).
+		return
 	var tex := _arrow_tex() if on else null
 	for shape: int in SHAPES:
 		if tex == null:
@@ -498,8 +540,11 @@ func _arrow_tex() -> ImageTexture:
 	return _arrow
 
 
-## In a test run: the arrow drawn where the pointer is, as the system's would show it.
+## In a test run, and where the pointer is the game's own: the arrow drawn where the
+## pointer is, as the system's would show it.
 func _show_ring() -> void:
+	if _ring != null:
+		return
 	var layer := CanvasLayer.new()
 	layer.layer = 128
 	add_child(layer)
@@ -606,6 +651,11 @@ func _click_down(popup: Window) -> void:
 	_press_at = _pos
 	_moved = 0.0
 	_edit = get_viewport().gui_get_hovered_control() as LineEdit
+	# The controller types on the game's keyboard (PadKeyboard): the system's own, which
+	# a text box brings up on a phone, stays down until that one closes.
+	if _edit != null and _edit.virtual_keyboard_enabled and DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
+		_edit.virtual_keyboard_enabled = false
+		_edit.set_meta("pad_no_vk", true)
 	_button(MOUSE_BUTTON_LEFT, true, twice)
 
 
@@ -627,6 +677,8 @@ func _click_up() -> void:
 	_edit = null
 	if e != null and e.editable and e.is_visible_in_tree() and _keyboard == null:
 		_open_keyboard.call_deferred(e)
+	else:
+		_system_keyboard_back(e)
 
 
 ## Back while holding a card picked up with a tap: it goes back where it came from.
@@ -637,13 +689,22 @@ func _put_back() -> void:
 	_button(MOUSE_BUTTON_LEFT, false)
 
 
+## The text box brings up the system's keyboard again (see _click_down).
+func _system_keyboard_back(e: LineEdit) -> void:
+	if e != null and is_instance_valid(e) and e.has_meta("pad_no_vk"):
+		e.remove_meta("pad_no_vk")
+		e.virtual_keyboard_enabled = true
+
+
 func _open_keyboard(e: LineEdit) -> void:
 	if not is_instance_valid(e) or _keyboard != null:
+		_system_keyboard_back(e)
 		return
 	_keyboard = PadKeyboard.new()
 	_keyboard.edit = e
 	_keyboard.closed.connect(func() -> void:
 		_keyboard = null
+		_system_keyboard_back(e)
 		if is_instance_valid(e) and e.is_visible_in_tree():
 			_glide(_rect(e).get_center(), 0.12))
 	get_tree().root.add_child(_keyboard)
