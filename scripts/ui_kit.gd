@@ -4,7 +4,7 @@ extends RefCounted
 ## moves: glass panels, buttons and boxes drawn by shaders/ui_box.gdshader, the drifting
 ## background, the large card that follows the mouse, and the small animations (things
 ## that pop, rise, fade and shake). Only the background and the icons are pictures: they
-## are in art/ui and are read as plain files, like all art. The icons are white shapes
+## are in art/ui. The icons are white shapes
 ## (tools/make_ui.py draws them) and take whatever colour they are given.
 
 const DIR := "res://art/ui"
@@ -37,12 +37,10 @@ static func item_icon(name: String) -> Texture2D:
 		var key := "coin " + name
 		if not _tex.has(key):
 			var t: Texture2D = null
-			var gp := DB.disk_path("res://art/coin/%s.png" % name.substr(5))
-			if FileAccess.file_exists(gp):
-				var img := Image.load_from_file(gp)
-				if img != null:
-					img.resize(52, maxi(roundi(52.0 * img.get_height() / img.get_width()), 1), Image.INTERPOLATE_LANCZOS)
-					t = ImageTexture.create_from_image(img)
+			var img := DB.art_image("res://art/coin/%s.png" % name.substr(5))
+			if img != null:
+				img.resize(52, maxi(roundi(52.0 * img.get_height() / img.get_width()), 1), Image.INTERPOLATE_LANCZOS)
+				t = ImageTexture.create_from_image(img)
 			_tex[key] = t
 		return _tex[key]
 	return tex("icon_" + name)
@@ -54,14 +52,15 @@ static func tex(name: String, width := 0) -> Texture2D:
 	var key := "%s %d" % [name, width]
 	if not _tex.has(key):
 		var t: Texture2D = null
-		var gp := DB.disk_path("%s/%s.png" % [DIR, name])
-		if not FileAccess.file_exists(gp):
-			gp = DB.disk_path("%s/%s.jpg" % [DIR, name])
-		if FileAccess.file_exists(gp):
-			var img := Image.load_from_file(gp)
+		var path := "%s/%s.png" % [DIR, name]
+		if not ResourceLoader.exists(path):
+			path = "%s/%s.jpg" % [DIR, name]
+		if width <= 0:
+			t = DB.art_texture(path)
+		else:
+			var img := DB.art_image(path)
 			if img != null:
-				if width > 0:
-					img.resize(width, maxi(roundi(float(width) * img.get_height() / img.get_width()), 1), Image.INTERPOLATE_LANCZOS)
+				img.resize(width, maxi(roundi(float(width) * img.get_height() / img.get_width()), 1), Image.INTERPOLATE_LANCZOS)
 				img.generate_mipmaps()
 				t = ImageTexture.create_from_image(img)
 		_tex[key] = t

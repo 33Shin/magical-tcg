@@ -1967,9 +1967,8 @@ func _chip(ch: Dictionary) -> Control:
 	pc.add_child(hb)
 	if ch.get("coin", false):
 		if _coin_icon == null:
-			var gp := DB.disk_path("res://art/coin/heads.png")
-			if FileAccess.file_exists(gp):
-				var img := Image.load_from_file(gp)
+			var img := DB.art_image("res://art/coin/heads.png")
+			if img != null:
 				img.resize(40, 40, Image.INTERPOLATE_LANCZOS)
 				_coin_icon = ImageTexture.create_from_image(img)
 		if _coin_icon != null:
@@ -2029,14 +2028,12 @@ func _toggle_pick(i: int) -> void:
 	_show_pick()
 
 
-## The hexagon of a picked card's number (`opt`: of an optional pick), with smaller copies
-## of itself for when it is drawn small.
+## The hexagon of a picked card's number (`opt`: of an optional pick), with its mipmaps
+## for when it is drawn small.
 static func pick_badge_tex(opt: bool) -> Texture2D:
 	var k := 1 if opt else 0
 	if _pick_tex[k] == null:
-		var img := (load("res://art/ui/pick_badge_opt.png" if opt else "res://art/ui/pick_badge.png") as Texture2D).get_image()
-		img.generate_mipmaps()
-		_pick_tex[k] = ImageTexture.create_from_image(img)
+		_pick_tex[k] = DB.art_texture("res://art/ui/pick_badge_opt.png" if opt else "res://art/ui/pick_badge.png")
 	return _pick_tex[k]
 
 

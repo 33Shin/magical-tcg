@@ -140,7 +140,7 @@ static func load_def(id: String) -> Dictionary:
 func _texture(tname: String) -> Texture2D:
 	var path := "%s/%s/%s.png" % [ART, def.id, tname]
 	# A soft round light, for glows and shadows, when the battleground has none of its own.
-	if tname == "soft" and not FileAccess.file_exists(DB.disk_path(path)):
+	if tname == "soft" and not ResourceLoader.exists(path):
 		path = "soft"
 		if not _tex.has(path):
 			var gt := GradientTexture2D.new()
@@ -157,18 +157,12 @@ func _texture(tname: String) -> Texture2D:
 			_tex[path] = gt
 		return _tex[path]
 	if not _tex.has(path):
-		var img := Image.load_from_file(DB.disk_path(path))
-		if img == null:
+		# Invisible pixels still carry a colour (a cut-out's key, often green), which the
+		# filtering and mipmaps would blend into the visible edge as an outline. The import
+		# gives them the colour of the picture beside them first (its "fix alpha border").
+		_tex[path] = DB.art_texture(path)
+		if _tex[path] == null:
 			push_error("Battleground %s: no picture %s" % [def.id, path])
-			_tex[path] = null
-		else:
-			# Invisible pixels still carry a colour (a cut-out's key, often green), and the
-			# filtering and mipmaps blend it into the visible edge as an outline. Give them
-			# the colour of the picture beside them first.
-			if img.detect_alpha() != Image.ALPHA_NONE:
-				img.fix_alpha_edges()
-			img.generate_mipmaps()
-			_tex[path] = ImageTexture.create_from_image(img)
 	return _tex[path]
 
 

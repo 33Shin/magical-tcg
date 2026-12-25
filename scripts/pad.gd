@@ -489,10 +489,9 @@ func _arrow_size() -> int:
 func _arrow_tex() -> ImageTexture:
 	var px := _arrow_size()
 	if _arrow == null or px != _arrow_px:
-		var src := load(ARROW) as Texture2D
-		if src == null:
+		var img := DB.art_image(ARROW)
+		if img == null:
 			return null
-		var img := src.get_image()
 		img.resize(px, px, Image.INTERPOLATE_LANCZOS)
 		_arrow = ImageTexture.create_from_image(img)
 		_arrow_px = px

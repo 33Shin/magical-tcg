@@ -12,7 +12,8 @@ card uses mechanics that already exist; those are listed in
 3. Save its picture as `art/cards/<expansion>/<file>.png` (and its 16:10 twin in
    `art/cards_wide/<expansion>/`), and name it in the card's `art`.
 4. Put it in a deck.
-5. Run the game and look at it.
+5. Run the game with `run.bat` and look at it. (Godot has to import a new or changed
+   picture before the game can show it; `run.bat` does that by itself.)
 
 ## 1. Write the card
 
