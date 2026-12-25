@@ -687,7 +687,7 @@ func preview_quad(box: Rect2, right := false) -> PackedVector2Array:
 	# right its corners are the preview's own.
 	for k: Vector2 in [Vector2(w, h), Vector2(-w, h), Vector2(-w, -h), Vector2(w, -h)]:
 		if right:
-			out.append(g.cam.unproject_position(xf * Vector3(-k.x, k.y, 0.0)) + Vector2(0.0, box.position.y - g.hud.preview_box().position.y))
+			out.append(g.cam.unproject_position(xf * Vector3(-k.x, k.y, 0.0)))
 		else:
 			var sp := g.cam.unproject_position(xf * Vector3(k.x, k.y, 0.0))
 			# (Moved to wherever its own box is.)

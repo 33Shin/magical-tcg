@@ -144,9 +144,14 @@ func _process(_dt: float) -> void:
 		_follow()
 
 
-## The camera and the picture match the game's: same view, same pixels.
+## The camera and the picture match the game's: same view, same pixels. The game's
+## picture is not always the whole window: on a screen of another shape it keeps its own
+## (black bars beside it), and a picture of the window's shape laid over it would show
+## each lifted card stretched, beside the card itself.
 func _follow() -> void:
-	var want := g.get_window().size
+	var vis := g.get_viewport().get_visible_rect().size
+	var win := Vector2(g.get_window().size)
+	var want := Vector2i((vis * minf(win.x / maxf(vis.x, 1.0), win.y / maxf(vis.y, 1.0))).round())
 	if _vp.size != want:
 		_vp.size = want
 	var src := g.cam
