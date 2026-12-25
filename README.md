@@ -106,7 +106,8 @@ Studio brings. `build_android.bat install` also puts the game on a phone plugged
 USB and starts it. The APK is signed with the PC's debug key: fine for your own devices,
 not for a store.
 
-On a phone or a handheld the game is played with a finger, or with the device's
+On a phone or a handheld the game is played with a finger (held still on the table for
+a moment, it is a right click: a close look at the card under it), or with the device's
 controller, which moves a gold arrow the game draws itself. If one of them misbehaves on
 a device, the game can print all it is told by them (see `scripts/input_debug.gd`).
 

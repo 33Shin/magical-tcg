@@ -1481,3 +1481,9 @@ func pad_main() -> bool:
 
 func pad_focus() -> Array:
 	return padplay.focus()
+
+
+# ── what a finger asks (see Touch) ───────────────────────────────────────────
+
+func touch_hold() -> bool:
+	return controls.touch_hold()

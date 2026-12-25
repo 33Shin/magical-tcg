@@ -69,7 +69,7 @@ func _input(e: InputEvent) -> void:
 	elif e is InputEventScreenTouch:
 		say("touch %d %s at %s" % [e.index, "down" if e.pressed else "up", str(e.position.round())])
 	elif e is InputEventMouseButton:
-		say("mouse%d button %d %s at %s%s" % [e.device, e.button_index, "down" if e.pressed else "up", str(e.position.round()), _under()])
+		say("mouse%d button %d %s%s at %s%s" % [e.device, e.button_index, "down" if e.pressed else "up", " (taken back)" if e.canceled else "", str(e.position.round()), _under()])
 	elif e is InputEventMouseMotion or e is InputEventScreenDrag:
 		var now := Time.get_ticks_msec()
 		if now - _motion_ms > 250:
