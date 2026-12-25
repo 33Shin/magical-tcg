@@ -1102,22 +1102,17 @@ func _preview_fit() -> void:
 
 
 ## Where the preview would lie flat on screen: on the left, halfway down. It moves out
-## from under the open log. With `stack`, how high its twin on the right lies instead
-## (the card on the stack, and the preview when it is shown there). They are level but
-## on a small screen, where the preview goes as high as its note needs to stay above the
-## main button's row, and its twin stays below the corner buttons.
-func preview_box(stack := false) -> Rect2:
+## from under the open log. Its twin on the right (the card on the stack, and the preview
+## when it is shown there) lies as high. On a small screen that is where the twin stays
+## above the main button and below the corner buttons; the note under the preview on the
+## left may then lie over the top of the hand.
+func preview_box() -> Rect2:
 	_preview_fit()
 	var sz := Vector2(350, 490) * preview_k
 	var top := root.size.y * 0.5 - 250 * preview_k
 	if preview_k > 1.0:
 		var low := root.size.y - PREVIEW_BOTTOM - PREVIEW_LEAN - sz.y
-		var high := PREVIEW_TOP
-		if stack:
-			if preview_gap < PREVIEW_GAP_BUTTONS:
-				high = PREVIEW_TOP_BUTTONS
-		else:
-			low = root.size.y - PREVIEW_BOTTOM - PREVIEW_NOTED * preview_k
+		var high := PREVIEW_TOP_BUTTONS if preview_gap < PREVIEW_GAP_BUTTONS else PREVIEW_TOP
 		top = clampf(top, high, maxf(high, low))
 	return Rect2(LOG_W + 30.0 if log_panel != null and log_panel.visible else preview_gap, top, sz.x, sz.y)
 
@@ -1137,9 +1132,9 @@ func _place_preview() -> void:
 		# As far in from the right edge as the card on the stack, and as high: higher (over
 		# the corner buttons, for as long as it shows) only when it is large and has a note
 		# under it, which would lie on the main button.
-		var twin := preview_box(true)
 		box.position.x = root.size.x - preview_gap - box.size.x
-		box.position.y = minf(twin.position.y, box.position.y) if _preview_note != null and _preview_note.text != "" else twin.position.y
+		if preview_k > 1.0 and _preview_note != null and _preview_note.text != "":
+			box.position.y = minf(box.position.y, maxf(PREVIEW_TOP, root.size.y - PREVIEW_BOTTOM - PREVIEW_NOTED * preview_k))
 	var quad := _preview_corners(box)
 	# Drawn tilted, its near corners reach out past the box: on the left they must stay
 	# clear of the players' corner panels (or the open log).

@@ -24,6 +24,9 @@ const STACK_TOP := 0.04
 ## How far below where the camera aims the picture sits, as a share of the screen's
 ## height: 5 px on a 1080 px screen.
 const VIEW_DOWN := 5.0 / 1080.0
+## On a small screen, the least room between the card on the stack and the screen's
+## right edge (it sways a little where it floats).
+const STACK_EDGE := 22.0
 ## Counts the times the faces are redrawn for a new language: a redraw that a later one
 ## has overtaken drops its pictures.
 var _face_lang := 0
@@ -653,9 +656,19 @@ func stack_slot() -> Array:
 	var u := 2.0 * D * tan(deg_to_rad(g.cam.fov * 0.5)) * view_tall() / vis.y
 	var s := tall * u / CardMesh.H
 	var cx := vis.x - g.hud.preview_gap - tall * CardMesh.W / CardMesh.H * 0.5
-	var cy: float = g.hud.preview_box(true).get_center().y
+	var cy: float = g.hud.preview_box().get_center().y
 	var at := Vector3((cx - vis.x * 0.5) * u, (vis.y * 0.5 - cy) * u, -D)
-	return [g.cam_xf * at, g.cam_q * Quaternion(Vector3.UP, -0.2), s]
+	var turn := g.cam_q * Quaternion(Vector3.UP, -0.2)
+	# Turned, its near edge reaches out past its place. Where that place is at the edge
+	# of a small screen, the card comes back in until its edge shows whole (the preview
+	# on the left does the same: Hud._place_preview).
+	if g.hud.preview_k > 1.0:
+		var far := 0.0
+		for k: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			var corner: Vector3 = g.cam_xf * at + turn * Vector3(k.x * CardMesh.W, k.y * CardMesh.H, 0.0) * 0.5 * s
+			far = maxf(far, g.cam.unproject_position(corner).x)
+		at.x -= maxf(far - (vis.x - STACK_EDGE), 0.0) * u
+	return [g.cam_xf * at, turn, s]
 
 
 ## The hover preview's corners on screen (top-left, top-right, bottom-right, bottom-left):
@@ -674,11 +687,11 @@ func preview_quad(box: Rect2, right := false) -> PackedVector2Array:
 	# right its corners are the preview's own.
 	for k: Vector2 in [Vector2(w, h), Vector2(-w, h), Vector2(-w, -h), Vector2(w, -h)]:
 		if right:
-			out.append(g.cam.unproject_position(xf * Vector3(-k.x, k.y, 0.0)) + Vector2(0.0, box.position.y - g.hud.preview_box(true).position.y))
+			out.append(g.cam.unproject_position(xf * Vector3(-k.x, k.y, 0.0)) + Vector2(0.0, box.position.y - g.hud.preview_box().position.y))
 		else:
 			var sp := g.cam.unproject_position(xf * Vector3(k.x, k.y, 0.0))
-			# (As high as its own box is, which on a small screen is not the stack's height.)
-			out.append(Vector2(vis.x - sp.x + box.position.x - g.hud.preview_gap, sp.y + box.position.y - g.hud.preview_box(true).position.y))
+			# (Moved to wherever its own box is.)
+			out.append(Vector2(vis.x - sp.x + box.position.x - g.hud.preview_gap, sp.y + box.position.y - g.hud.preview_box().position.y))
 	return out
 
 
