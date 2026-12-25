@@ -332,6 +332,8 @@
  "The most pictures drawn each second. A lower limit keeps the computer cooler and quieter.": "Le maximum d'images affichées par seconde. Une limite plus basse garde l'ordinateur plus frais et silencieux.",
  "Show frame rate": "Afficher les IPS",
  "A small counter in the corner of the screen.": "Un petit compteur dans le coin de l'écran.",
+ "Fill the screen": "Remplir l'écran",
+ "Off, the picture keeps its 16:9 shape, with black bars on a screen of another shape. On, it fills the whole screen.": "Désactivé, l'image garde son format 16:9, avec des bandes noires sur un écran d'une autre forme. Activé, elle occupe tout l'écran.",
  "Anti-aliasing": "Anticrénelage",
  "Smooths the edges of the cards and the table. Higher is smoother and asks more of the computer.": "Adoucit les bords des cartes et de la table. Plus c'est élevé, plus c'est lisse et exigeant pour l'ordinateur.",
  "Render scale": "Échelle de rendu",

@@ -111,6 +111,15 @@ a moment, it is a right click: a close look at the card under it), or with the d
 controller, which moves a gold arrow the game draws itself. If one of them misbehaves on
 a device, the game can print all it is told by them (see `scripts/input_debug.gd`).
 
+The picture is 16:9, with black bars on a screen of another shape. Settings → Display →
+**Fill the screen** (offered on a phone or a handheld) gives it the screen's own shape
+instead: a 4:3 screen sees more of the floor beyond the table, a wide phone more to the
+sides, and the menus keep their middle.
+
+There too, the card shown large (the one under a held finger, and the one being played)
+is as large as the screen allows: it may lie over the players' corner panels, and leaves
+the middle of the table, the main button and the corner buttons in view.
+
 ## Next milestones
 
 1. **Attack visual effects.** Every attack gets an effect of its own kind on the table.

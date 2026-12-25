@@ -189,6 +189,11 @@ static var pic := "title/scene_11"
 
 var _root: Control
 var _stage: Control
+## What must be seen whole on a screen of any shape (the name, the menu, the crystal): it
+## lies on the stage, made smaller there by as much as the stage outgrows the screen (see
+## _fit). `_fronts` are the stage-sized layers that take that size.
+var _front: Control
+var _fronts: Array[Control] = []
 var _menu: Control
 var _head: Label
 var _hint: Label
@@ -349,12 +354,18 @@ func _find(list: Array, id: String, otherwise: int) -> int:
 	return otherwise
 
 
-## Scale the scene to cover the window, centred, whatever the window's shape.
+## Scale the scene to cover the window, centred, whatever the window's shape. On a
+## screen that is not 16:9 the painting then runs off two of its sides; the name and the
+## menu are made smaller in its middle so that they still fit.
 func _fit() -> void:
 	var vs := get_viewport().get_visible_rect().size
 	var s := maxf(vs.x / SIZE.x, vs.y / SIZE.y)
 	_stage.scale = Vector2(s, s)
 	_stage.position = (vs - SIZE * s) / 2.0
+	var whole := minf(vs.x / SIZE.x, vs.y / SIZE.y) / s
+	for c: Control in _fronts:
+		c.pivot_offset = SIZE / 2.0
+		c.scale = Vector2(whole, whole)
 
 
 ## Put the scene together and play it in: the painting fades up from the dark with what
@@ -364,6 +375,7 @@ func _dress() -> void:
 	for c: Node in _stage.get_children():
 		_stage.remove_child(c)
 		c.queue_free()
+	_fronts.clear()
 	_opts.clear()
 	_hot = -1
 	var sc: Dictionary = SCENES[_scene]
@@ -396,6 +408,7 @@ func _dress() -> void:
 		var crystal := TitleCrystal.new()
 		crystal.size = SIZE
 		_stage.add_child(crystal)
+		_fronts.append(crystal)
 	var dark := ColorRect.new()
 	dark.color = sc.get("curtain", Color(0.02, 0.03, 0.08))
 	dark.size = SIZE
@@ -405,6 +418,11 @@ func _dress() -> void:
 	var up := dark.create_tween()
 	up.tween_property(dark, "modulate:a", 0.0, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	up.tween_callback(dark.queue_free)
+	_front = Control.new()
+	_front.size = SIZE
+	_front.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stage.add_child(_front)
+	_fronts.append(_front)
 	var box: Rect2 = sc.logo
 	var logo_id: String = LOGOS[_logo][0]
 	var logo := TextureRect.new()
@@ -418,12 +436,12 @@ func _dress() -> void:
 	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	logo.scale = Vector2.ONE * 2.6
 	logo.modulate.a = 0.0
-	_stage.add_child(logo)
+	_front.add_child(logo)
 	var land := logo.create_tween().set_parallel()
 	land.tween_property(logo, "scale", Vector2.ONE, 0.6).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT).set_delay(0.4)
 	land.tween_property(logo, "modulate:a", 1.0, 0.3).set_delay(0.4)
 	land.tween_callback(func() -> void: Sfx.play("title_logo")).set_delay(0.4)
-	_head = UiKit.label(_stage, "", 28, CREAM)
+	_head = UiKit.label(_front, "", 28, CREAM)
 	if id == "07":
 		var stone: Color = sc.ink
 		_head.add_theme_color_override("font_color", stone)
@@ -432,7 +450,7 @@ func _dress() -> void:
 	_head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_menu = Control.new()
 	_menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_stage.add_child(_menu)
+	_front.add_child(_menu)
 	_ptr = null
 	_ptr_at = -1
 	if sc.get("ptr", false):
@@ -441,7 +459,7 @@ func _dress() -> void:
 		_ptr_w = ptr_tex.get_width() * minf(letters * PTR_TALL / ptr_tex.get_height(), letters * PTR_LONG / ptr_tex.get_width())
 		_ptr = Node2D.new()
 		_ptr.modulate.a = 0.0
-		_stage.add_child(_ptr)
+		_front.add_child(_ptr)
 		var lit := CanvasItemMaterial.new()
 		lit.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 		# Sparks shed from the pointer's tail, a glow at its point, then the pointer itself.
@@ -479,7 +497,7 @@ func _dress() -> void:
 		_ptr.add_child(_ptr_main)
 	var hint_at: Vector2 = sc.hint
 	var ink: Color = sc.ink
-	_hint = UiKit.label(_stage, "", 20, sc.get("words", ink if id == "20" else CREAM), false)
+	_hint = UiKit.label(_front, "", 20, sc.get("words", ink if id == "20" else CREAM), false)
 	_outline(_hint, id != "20" and not sc.has("words"))
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.position = Vector2(hint_at.x - 450.0, hint_at.y)
@@ -487,6 +505,7 @@ func _dress() -> void:
 	if id == "20":
 		# This scene's words are on the card's own text box: the line sits under the row.
 		_hint.position.y = 842
+	_fit()
 	_show(_page, 1.0)
 
 

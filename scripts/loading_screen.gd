@@ -80,6 +80,9 @@ static var tip_pick := -1
 
 var _root: Control
 var _stage: Control
+## The card and the tip note: they lie on the stage, made smaller there by as much as the
+## stage outgrows the screen, so that a screen that is not 16:9 shows them whole (see _fit).
+var _front: Control
 var _art_mat: ShaderMaterial
 ## The card's picture and the tip's text (tools/loading_shot.gd sets them for its pictures).
 var art_rect: TextureRect
@@ -175,17 +178,28 @@ func _exit_tree() -> void:
 		_live = null
 
 
-## Scale the design to cover the window, centred, whatever the window's shape.
+## Scale the design to cover the window, centred, whatever the window's shape. On a
+## screen that is not 16:9 the desk then runs off two of its sides; the card and the note
+## are made smaller in its middle so that they still fit.
 func _fit() -> void:
 	var vs := get_viewport().get_visible_rect().size
 	var s := maxf(vs.x / SIZE.x, vs.y / SIZE.y)
 	_stage.scale = Vector2(s, s)
 	_stage.position = (vs - SIZE * s) / 2.0
+	if _front != null:
+		var whole := minf(vs.x / SIZE.x, vs.y / SIZE.y) / s
+		_front.pivot_offset = SIZE / 2.0
+		_front.scale = Vector2(whole, whole)
 
 
 func _build() -> void:
 	var desk := _picture(_stage, "loading/desk", Vector2.ZERO)
 	desk.size = SIZE
+	_front = Control.new()
+	_front.size = SIZE
+	_front.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stage.add_child(_front)
+	_fit()
 	_shadow("loading/card_shadow", CARD_AT)
 	_shadow("loading/note_shadow", NOTE_AT)
 	# The card: a creature's own picture, half painted, under the frame.
@@ -373,7 +387,7 @@ func _piece(name: String, at: Array) -> Control:
 	c.scale = Vector2(s, s)
 	c.position = (at[0] as Vector2) - sz / 2.0
 	c.rotation_degrees = at[2]
-	_stage.add_child(c)
+	_front.add_child(c)
 	return c
 
 

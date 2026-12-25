@@ -559,8 +559,7 @@ var _turn_side := -1
 var _turn_quads: Array[MeshInstance3D] = []
 var _turn_mats: Array[ShaderMaterial] = []
 var _turn_tw: Array = [null, null]
-var _turn_motes: GPUParticles3D
-var _turn_motes_mat: ParticleProcessMaterial
+var _turn_motes: CPUParticles3D
 ## The chevrons either side of the middle of the table that point at that player. They
 ## sit beside the centre, clear of the Active creatures, on a pivot that is turned to
 ## point them at the other player.
@@ -607,33 +606,31 @@ func _turn_build() -> void:
 		k.scale = Vector3(TURN_MARK, 1.0, TURN_MARK)
 		k.position = Vector3(sx * TURN_MARK_X, 0, TURN_MARK_Z)
 		_turn_mark.add_child(k)
-	# Motes of light rising slowly off that half of the table.
+	# Motes of light rising slowly off that half of the table. Moved by the game itself,
+	# not on the graphics chip (GPUParticles3D): they stay in the world's own space, and
+	# there a phone's chip (an Adreno 740) drew one that was not in the air yet, white and
+	# a whole unit large, at the world's middle: half a white disc on the centre line,
+	# the table hiding the other half, for as long as the turn lasted.
 	var g := Gradient.new()
 	g.set_color(0, Color(1, 1, 1, 0))
 	g.set_color(1, Color(1, 1, 1, 0))
 	g.add_point(0.25, Color(1, 1, 1, 1))
-	var ramp := GradientTexture1D.new()
-	ramp.gradient = g
-	var pm := ParticleProcessMaterial.new()
-	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	pm.emission_box_extents = Vector3(TURN_W * 0.44, 0.02, 2.0)
-	pm.direction = Vector3(0, 1, 0)
-	pm.spread = 25.0
-	pm.initial_velocity_min = 0.12
-	pm.initial_velocity_max = 0.45
-	pm.gravity = Vector3.ZERO
-	pm.scale_min = 0.03
-	pm.scale_max = 0.08
-	pm.color_ramp = ramp
-	_turn_motes_mat = pm
-	_turn_motes = GPUParticles3D.new()
-	_turn_motes.process_material = pm
-	_turn_motes.draw_pass_1 = _quad
+	_turn_motes = CPUParticles3D.new()
+	_turn_motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_turn_motes.emission_box_extents = Vector3(TURN_W * 0.44, 0.02, 2.0)
+	_turn_motes.direction = Vector3(0, 1, 0)
+	_turn_motes.spread = 25.0
+	_turn_motes.initial_velocity_min = 0.12
+	_turn_motes.initial_velocity_max = 0.45
+	_turn_motes.gravity = Vector3.ZERO
+	_turn_motes.scale_amount_min = 0.03
+	_turn_motes.scale_amount_max = 0.08
+	_turn_motes.color_ramp = g
+	_turn_motes.mesh = _quad
 	_turn_motes.amount = 16
 	_turn_motes.lifetime = 3.6
 	# Motes already in the air stay where they are when the turn changes sides.
 	_turn_motes.local_coords = false
-	_turn_motes.visibility_aabb = AABB(Vector3(-10, -2, -12), Vector3(20, 8, 24))
 	_turn_motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_turn_motes.emitting = false
 	add_child(_turn_motes)
@@ -693,8 +690,8 @@ func turn_side(p: int, col := Color.WHITE, depth := 4.9) -> void:
 	tw.tween_method(func(v: float) -> void: m.set_shader_parameter("sweep", v), -0.1, 1.4, 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(q.hide)
 	_turn_tw[p] = tw
-	_turn_motes_mat.emission_box_extents = Vector3(TURN_W * 0.44, 0.02, depth * 0.42)
-	_turn_motes_mat.color = Color(col.r, col.g, col.b, 0.7)
+	_turn_motes.emission_box_extents = Vector3(TURN_W * 0.44, 0.02, depth * 0.42)
+	_turn_motes.color = Color(col.r, col.g, col.b, 0.7)
 	_turn_motes.position = Vector3(0, 0.15, sgn * depth * 0.5)
 	# Sparks thrown from the centre line across the half, in step with the wave.
 	var s := GPUParticles3D.new()

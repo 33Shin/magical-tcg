@@ -332,6 +332,8 @@
  "The most pictures drawn each second. A lower limit keeps the computer cooler and quieter.": "1秒間に描画する最大フレーム数です。低くするとコンピューターの発熱と騒音を抑えられます。",
  "Show frame rate": "フレームレートを表示",
  "A small counter in the corner of the screen.": "画面の隅に小さなカウンターを表示します。",
+ "Fill the screen": "画面いっぱいに表示",
+ "Off, the picture keeps its 16:9 shape, with black bars on a screen of another shape. On, it fills the whole screen.": "オフでは16:9のまま表示し、形の違う画面では黒い帯が出ます。オンでは画面全体に表示します。",
  "Anti-aliasing": "アンチエイリアス",
  "Smooths the edges of the cards and the table. Higher is smoother and asks more of the computer.": "カードや盤面のふちを滑らかにします。高いほど滑らかになりますが、コンピューターの負荷が増えます。",
  "Render scale": "レンダリング解像度",
