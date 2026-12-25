@@ -182,6 +182,9 @@ static func start() -> void:
 	_runtime = Runtime.new()
 	tree.root.add_child.call_deferred(_runtime)
 	tree.root.add_child.call_deferred(Pad.new())
+	tree.root.add_child.call_deferred(Touch.new())
+	if InputDebug.wanted():
+		tree.root.add_child.call_deferred(InputDebug.new())
 	_buses()
 	I18n.start()
 	# The window is left as it opened unless the player has chosen otherwise; a run

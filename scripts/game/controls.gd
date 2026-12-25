@@ -202,6 +202,11 @@ func on_action(id: String) -> void:
 
 
 func unhandled_input(e: InputEvent) -> void:
+	# What is under the pointer is looked up each frame, and a press can come from
+	# somewhere the pointer has not been (a finger lands without moving there first): it
+	# acts on what is under it now.
+	if e is InputEventMouseButton and e.pressed:
+		_update_hover()
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		if e.pressed:
 			_press(e)
