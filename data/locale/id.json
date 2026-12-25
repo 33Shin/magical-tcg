@@ -332,6 +332,8 @@
  "The most pictures drawn each second. A lower limit keeps the computer cooler and quieter.": "Jumlah gambar maksimal per detik. Batas yang lebih rendah membuat komputer lebih dingin dan senyap.",
  "Show frame rate": "Tampilkan FPS",
  "A small counter in the corner of the screen.": "Penghitung kecil di sudut layar.",
+ "Fill the screen": "Penuhi layar",
+ "Off, the picture keeps its 16:9 shape, with black bars on a screen of another shape. On, it fills the whole screen.": "Mati: gambar tetap berbentuk 16:9, dengan bilah hitam di layar berbentuk lain. Hidup: gambar memenuhi seluruh layar.",
  "Anti-aliasing": "Anti-aliasing",
  "Smooths the edges of the cards and the table. Higher is smoother and asks more of the computer.": "Menghaluskan tepi kartu dan meja. Makin tinggi makin halus, tetapi makin berat bagi komputer.",
  "Render scale": "Skala render",

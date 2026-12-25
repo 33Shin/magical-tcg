@@ -106,6 +106,36 @@ func _stage() -> Control:
 	return st
 
 
+## The room past the book picture's edges, seen on a screen that is not 16:9: the picture
+## again beyond each edge, turned over there so that the two meet without a seam, sinking
+## into `dark` within FADE of the edge.
+func _beyond(st: Control, dark: Color) -> void:
+	const FADE := 100.0
+	for side: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+		var more := _pic(st, "book", side * STAGE, STAGE)
+		more.flip_v = side.y != 0.0
+		more.flip_h = side.x != 0.0
+		var ramp := Gradient.new()
+		var reach := FADE / absf(side.dot(STAGE))
+		ramp.offsets = PackedFloat32Array([0.0, reach * 0.5, reach, 1.0])
+		ramp.colors = PackedColorArray([Color(dark, 0.0), Color(dark, 0.7), dark, dark])
+		var shade := GradientTexture2D.new()
+		shade.gradient = ramp
+		shade.width = 256
+		shade.height = 256
+		# From the edge shared with the picture, outwards.
+		shade.fill_from = Vector2(0.5, 0.5) - side * 0.5
+		shade.fill_to = Vector2(0.5, 0.5) + side * 0.5
+		var veil := TextureRect.new()
+		veil.texture = shade
+		veil.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		veil.stretch_mode = TextureRect.STRETCH_SCALE
+		veil.position = side * STAGE
+		veil.size = STAGE
+		veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		st.add_child(veil)
+
+
 ## A picture placed at `at`, `size` big, stretched to fill it.
 func _pic(parent: Control, pic_name: String, at: Vector2, size: Vector2) -> TextureRect:
 	return UiKit.picture(parent, ART + pic_name, at, size)
@@ -174,6 +204,7 @@ func _build_book() -> void:
 	var st := _stage()
 	# book.jpg is 16:9, as the stage is: the pages are where the picture has them.
 	_pic(st, "book", Vector2.ZERO, STAGE)
+	_beyond(st, dark.color)
 	_back_button(st, Vector2(34, 22))
 	var left := Control.new()
 	left.position = Vector2(160, 124)
@@ -328,6 +359,8 @@ func _page_display() -> void:
 	# page is laid out again, in the new language, on the same group.
 	lang_pick.item_selected.connect(func(_i: int) -> void: _build.call_deferred())
 	_row(tr("Language"), tr("The language of menus, buttons, messages and card text. Card names stay in English."), lang_pick)
+	if Settings.fill_offered():
+		_row(tr("Fill the screen"), tr("Off, the picture keeps its 16:9 shape, with black bars on a screen of another shape. On, it fills the whole screen."), _toggle("display/fill_screen"))
 	var windowed := int(Settings.get_v("display/mode")) == 0
 	_row(tr("Window mode"), tr("Borderless fullscreen switches to other programs quickly; exclusive fullscreen takes the whole screen for the game."),
 		_choice("display/mode", [[tr("Windowed"), 0], [tr("Borderless fullscreen"), 1], [tr("Exclusive fullscreen"), 2]], true))

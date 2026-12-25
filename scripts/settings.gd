@@ -18,6 +18,9 @@ const DEFAULTS := {
 	# Frames per second at most; 0 = no limit.
 	"display/max_fps": 0,
 	"display/show_fps": false,
+	# Whether the picture takes the screen's own shape, where that is on offer (see
+	# fill_offered). Off, it keeps 16:9 and leaves black bars beside or above it.
+	"display/fill_screen": false,
 	# 0 off, 1 = 2x, 2 = 4x, 3 = 8x.
 	"graphics/msaa": 2,
 	# How much of the window's resolution the table is drawn at, in percent.
@@ -167,7 +170,7 @@ static func restore_defaults() -> void:
 		_file().set_value(at[0], at[1], default_of(key))
 	_cf.set_value("display", "fullscreen", false)
 	_cf.save(FILE)
-	for key: String in ["display/mode", "display/vsync", "display/max_fps", "display/show_fps", "graphics/msaa", "graphics/render_scale", "display/cards_lit", "audio/master", "game/speed", "cards/back", "ui/language"]:
+	for key: String in ["display/mode", "display/fill_screen", "display/vsync", "display/max_fps", "display/show_fps", "graphics/msaa", "graphics/render_scale", "display/cards_lit", "audio/master", "game/speed", "cards/back", "ui/language"]:
 		apply(key)
 
 
@@ -193,7 +196,7 @@ static func start() -> void:
 		pass
 	elif int(get_v("display/mode")) != 0 or _file().has_section_key("display", "resolution"):
 		apply("display/mode")
-	for key: String in ["display/vsync", "display/max_fps", "display/show_fps", "graphics/msaa", "graphics/render_scale", "audio/master"]:
+	for key: String in ["display/fill_screen", "display/vsync", "display/max_fps", "display/show_fps", "graphics/msaa", "graphics/render_scale", "audio/master"]:
 		apply(key)
 
 
@@ -218,6 +221,9 @@ static func apply(key: String) -> void:
 		"display/vsync":
 			var modes := [DisplayServer.VSYNC_DISABLED, DisplayServer.VSYNC_ENABLED, DisplayServer.VSYNC_ADAPTIVE]
 			DisplayServer.window_set_vsync_mode(modes[clampi(int(get_v(key)), 0, 2)])
+		"display/fill_screen":
+			if fill_offered():
+				tree.root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND if bool(get_v(key)) else Window.CONTENT_SCALE_ASPECT_KEEP
 		"display/max_fps":
 			Engine.max_fps = int(get_v(key))
 		"display/show_fps":
@@ -281,6 +287,14 @@ static func _apply_window() -> void:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 			DisplayServer.window_set_current_screen(screen)
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if mode == 1 else DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
+
+
+## Whether "Fill the screen" is on offer: on a phone or a handheld, whose screen has the
+## shape it has (4:3 on some, far wider than 16:9 on others). On a computer the window is
+## 16:9 by its resolution. Every screen of the game lays itself out by the shape it is
+## given: the table shows more floor (Table.fit_view), menus keep their middle.
+static func fill_offered() -> bool:
+	return OS.has_feature("mobile")
 
 
 static func fullscreen() -> bool:

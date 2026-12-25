@@ -332,6 +332,8 @@
  "The most pictures drawn each second. A lower limit keeps the computer cooler and quieter.": "每秒绘制的最大帧数。上限越低，电脑越凉爽安静。",
  "Show frame rate": "显示帧率",
  "A small counter in the corner of the screen.": "屏幕角落的小计数器。",
+ "Fill the screen": "填满屏幕",
+ "Off, the picture keeps its 16:9 shape, with black bars on a screen of another shape. On, it fills the whole screen.": "关闭时，画面保持16:9，在其他比例的屏幕上会有黑边；开启时，画面填满整个屏幕。",
  "Anti-aliasing": "抗锯齿",
  "Smooths the edges of the cards and the table. Higher is smoother and asks more of the computer.": "使卡牌和牌桌的边缘更平滑。越高越平滑，对电脑的要求也越高。",
  "Render scale": "渲染比例",

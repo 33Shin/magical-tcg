@@ -332,6 +332,8 @@
  "The most pictures drawn each second. A lower limit keeps the computer cooler and quieter.": "El máximo de imágenes dibujadas por segundo. Un límite menor mantiene el equipo más fresco y silencioso.",
  "Show frame rate": "Mostrar FPS",
  "A small counter in the corner of the screen.": "Un pequeño contador en la esquina de la pantalla.",
+ "Fill the screen": "Llenar la pantalla",
+ "Off, the picture keeps its 16:9 shape, with black bars on a screen of another shape. On, it fills the whole screen.": "No: la imagen mantiene su formato 16:9, con barras negras en pantallas de otra forma. Sí: ocupa toda la pantalla.",
  "Anti-aliasing": "Antialiasing",
  "Smooths the edges of the cards and the table. Higher is smoother and asks more of the computer.": "Suaviza los bordes de las cartas y de la mesa. Cuanto más alto, más suave y más exigente para el equipo.",
  "Render scale": "Escala de renderizado",

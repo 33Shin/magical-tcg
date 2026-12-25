@@ -332,6 +332,8 @@
  "The most pictures drawn each second. A lower limit keeps the computer cooler and quieter.": "每秒最多繪製的影格數。上限越低，電腦越涼爽安靜。",
  "Show frame rate": "顯示影格率",
  "A small counter in the corner of the screen.": "在螢幕角落顯示一個小計數器。",
+ "Fill the screen": "填滿螢幕",
+ "Off, the picture keeps its 16:9 shape, with black bars on a screen of another shape. On, it fills the whole screen.": "關閉時，畫面維持16:9，在其他比例的螢幕上會有黑邊；開啟時，畫面填滿整個螢幕。",
  "Anti-aliasing": "反鋸齒",
  "Smooths the edges of the cards and the table. Higher is smoother and asks more of the computer.": "讓卡片與牌桌的邊緣更平滑。設定越高越平滑，但電腦的負擔也越大。",
  "Render scale": "渲染比例",

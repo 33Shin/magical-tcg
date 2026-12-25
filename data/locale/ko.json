@@ -332,6 +332,8 @@
  "The most pictures drawn each second. A lower limit keeps the computer cooler and quieter.": "1초에 그리는 최대 프레임 수입니다. 낮게 설정하면 컴퓨터의 발열과 소음이 줄어듭니다.",
  "Show frame rate": "프레임 속도 표시",
  "A small counter in the corner of the screen.": "화면 구석에 작은 카운터를 표시합니다.",
+ "Fill the screen": "화면 채우기",
+ "Off, the picture keeps its 16:9 shape, with black bars on a screen of another shape. On, it fills the whole screen.": "끄면 16:9 비율을 유지하며, 비율이 다른 화면에서는 검은 띠가 생깁니다. 켜면 화면 전체를 채웁니다.",
  "Anti-aliasing": "안티에일리어싱",
  "Smooths the edges of the cards and the table. Higher is smoother and asks more of the computer.": "카드와 보드의 가장자리를 매끄럽게 합니다. 높을수록 매끄럽지만 컴퓨터 부담이 커집니다.",
  "Render scale": "렌더링 배율",

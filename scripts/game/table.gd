@@ -212,17 +212,28 @@ func set_ground(id: String) -> void:
 ## more beyond the far rim and below the near one. Battlegrounds of the new design are
 ## built to fill both. (The window only takes another shape when the content scale's
 ## aspect is "expand"; while it is "keep" the view is always 16:9 and this changes nothing.)
+## The camera always keeps its height, made taller for a narrow screen: with "keep width"
+## the engine draws the view right but works out where the pointer is on the table
+## (project_ray_normal, unproject_position) as if the view were 4/3 as large.
 func fit_view() -> void:
 	if g.cam == null:
 		return
+	g.cam.keep_aspect = Camera3D.KEEP_HEIGHT
+	g.cam.size = 2.0 * g.cam.near * tan(deg_to_rad(g.cam.fov) * 0.5) * view_tall()
+	# The hands lie along the screen's edges: back to them when its shape changes in a duel.
+	if g.P.size() == 2:
+		for p in 2:
+			layout_hand(p, 0.0)
+
+
+## How many times taller than the designed 16:9 view the screen shows the table: 1 on a
+## 16:9 or wider screen, 4/3 on a 4:3 one (see fit_view). What sits at the screen's top
+## and bottom edges (the hands) is placed by it.
+func view_tall() -> float:
 	var vs := g.get_viewport().get_visible_rect().size
-	var tall := 2.0 * g.cam.near * tan(deg_to_rad(g.cam.fov) * 0.5)
-	if vs.y <= 0.0 or vs.x / vs.y >= 16.0 / 9.0 - 0.001:
-		g.cam.keep_aspect = Camera3D.KEEP_HEIGHT
-		g.cam.size = tall
-	else:
-		g.cam.keep_aspect = Camera3D.KEEP_WIDTH
-		g.cam.size = tall * 16.0 / 9.0
+	if vs.x <= 0.0 or vs.y <= 0.0:
+		return 1.0
+	return maxf(1.0, 16.0 / 9.0 * vs.y / vs.x)
 
 
 func load_image_tex(base: String) -> Texture2D:
@@ -638,8 +649,8 @@ func stack_slot() -> Array:
 	# The card's height inside the preview box (drawn keeping its shape).
 	var tall := minf(box.size.y, box.size.x * float(CardFace.SZ.y) / float(CardFace.SZ.x))
 	# Screen pixels to table units at the stack's depth: the camera's 40 degrees span
-	# the screen's height at every window shape.
-	var u := 2.0 * D * tan(deg_to_rad(g.cam.fov * 0.5)) / vis.y
+	# the screen's height, and more than that on a screen narrower than 16:9.
+	var u := 2.0 * D * tan(deg_to_rad(g.cam.fov * 0.5)) * view_tall() / vis.y
 	var s := tall * u / CardMesh.H
 	var cx := vis.x - 150.0 - tall * CardMesh.W / CardMesh.H * 0.5
 	var cy := box.get_center().y
@@ -671,7 +682,7 @@ func preview_quad(box: Rect2, right := false) -> PackedVector2Array:
 
 
 func hand_slot(p: int, i: int, n: int, hov := -1) -> Array:
-	var hh := HAND_D * tan(deg_to_rad(g.cam.fov * 0.5))
+	var hh := HAND_D * tan(deg_to_rad(g.cam.fov * 0.5)) * view_tall()
 	var k := float(i) - float(n - 1) * 0.5
 	var radius := 16.0
 	if p == 0:
