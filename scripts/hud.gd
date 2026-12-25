@@ -1129,12 +1129,8 @@ func _place_preview() -> void:
 		_preview_vp.size_2d_override = Vector2i(base)
 		_preview_vp.size_2d_override_stretch = true
 	if _preview_right:
-		# As far in from the right edge as the card on the stack, and as high: higher (over
-		# the corner buttons, for as long as it shows) only when it is large and has a note
-		# under it, which would lie on the main button.
+		# As far in from the right edge as the card on the stack, and as high.
 		box.position.x = root.size.x - preview_gap - box.size.x
-		if preview_k > 1.0 and _preview_note != null and _preview_note.text != "":
-			box.position.y = minf(box.position.y, maxf(PREVIEW_TOP, root.size.y - PREVIEW_BOTTOM - PREVIEW_NOTED * preview_k))
 	var quad := _preview_corners(box)
 	# Drawn tilted, its near corners reach out past the box: on the left they must stay
 	# clear of the players' corner panels (or the open log).
@@ -1149,6 +1145,16 @@ func _place_preview() -> void:
 			quad = _preview_corners(box)
 	if _cond_box != null and _cond_box.visible:
 		_place_conds(quad)
+	if _preview_note != null:
+		# The note under it is as wide as the card and a little more. Large on the right of
+		# a small screen it would reach over the main button: there it ends short of the
+		# button, on two lines if it must.
+		var wide := 430.0 * preview_k
+		if _preview_right and preview_k > 1.0 and btn.visible and maxf(quad[2].y, quad[3].y) + 64.0 * preview_k > btn.global_position.y:
+			var t := (btn.global_position.x - 24.0 - quad[3].x) / maxf(quad[2].x - quad[3].x, 1.0)
+			wide = clampf(t * preview.size.x + 40.0 * preview_k, 200.0 * preview_k, wide)
+		if not is_equal_approx(_preview_note.size.x, wide):
+			_preview_note.size = Vector2(wide, 60.0 * preview_k)
 	var card := Rect2(pad, preview.size)
 	var h := _homography(quad, PackedVector2Array([card.position, card.position + Vector2(card.size.x, 0), card.end, card.position + Vector2(0, card.size.y)]))
 	var m := _preview_show.material as ShaderMaterial
