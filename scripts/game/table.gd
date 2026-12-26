@@ -702,7 +702,7 @@ func hand_slot(p: int, i: int, n: int, hov := -1) -> Array:
 	if p == 0:
 		var sp := hand_step(0.54, n)
 		var a := k * sp / radius
-		var lp := Vector3(sin(a) * radius, -hh + 0.14 + (cos(a) - 1.0) * radius, -HAND_D + (n - 1 - i) * HAND_GAP)
+		var lp := Vector3(sin(a) * radius, -hh + 0.14 + (cos(a) - 1.0) * radius, -HAND_D)
 		var roll := -a
 		var s := Game.HAND_S
 		if hov >= 0:
@@ -714,13 +714,24 @@ func hand_slot(p: int, i: int, n: int, hov := -1) -> Array:
 			else:
 				# Neighbours step aside just enough to show the hovered card whole.
 				lp.x += signf(i - hov) * 0.24 / float(absi(i - hov))
-		return [g.cam_xf * lp, g.cam_q * Quaternion(Vector3.BACK, roll), s]
+		var near := _nearer(lp, (n - 1 - i) * HAND_GAP)
+		return [g.cam_xf * (lp * near), g.cam_q * Quaternion(Vector3.BACK, roll), s * near]
 	var sp2 := hand_step(0.36, n)
 	var a2 := k * sp2 / radius
-	var lp2 := Vector3(sin(a2) * radius, hh + 0.2 + (1.0 - cos(a2)) * radius, -HAND_D + i * 0.014)
+	var lp2 := Vector3(sin(a2) * radius, hh + 0.2 + (1.0 - cos(a2)) * radius, -HAND_D)
+	var near2 := _nearer(lp2, i * 0.014)
+	lp2 *= near2
 	if g.rules.hand_open(p):
-		return [g.cam_xf * lp2, g.cam_q * Quaternion(Vector3.BACK, a2), 0.42]
-	return [g.cam_xf * lp2, g.cam_q * Quaternion(Vector3.BACK, PI + a2) * Quaternion(Vector3.UP, PI), 0.42]
+		return [g.cam_xf * lp2, g.cam_q * Quaternion(Vector3.BACK, a2), 0.42 * near2]
+	return [g.cam_xf * lp2, g.cam_q * Quaternion(Vector3.BACK, PI + a2) * Quaternion(Vector3.UP, PI), 0.42 * near2]
+
+
+## What to scale a hand card's place `lp` (seen from the camera) and its size by to bring
+## it `by` nearer to the camera and have it look the same on screen. Cards lie over each
+## other by their depth; without this a big hand's near end grows and sinks, and the fan
+## is lopsided.
+static func _nearer(lp: Vector3, by: float) -> float:
+	return (lp.z + by) / lp.z
 
 
 ## How far apart the cards of a hand of `n` lie, `step` apart at most: up to HAND_WIDE

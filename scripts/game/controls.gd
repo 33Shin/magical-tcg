@@ -1095,12 +1095,12 @@ func _ui_shot() -> void:
 		g.get_tree().quit()
 		return
 	if g.ui_demo == "hand":
-		# Hands of 8, 10 and 13 cards: past 8 they keep their width and close up. Each
+		# Hands of 8, 10, 13 and 40 cards: past 8 they keep their width and close up. Each
 		# with a card under the mouse, and the opponent's hand as big.
 		while g.setup or g.turn_p != 0 or g.busy > 0:
 			await g.get_tree().process_frame
 		g.auto = false
-		for want: int in [8, 10, 13]:
+		for want: int in [8, 10, 13, 40]:
 			for p: int in [0, 1]:
 				while g.P[p].hand.size() < want and not g.P[p].deck.is_empty():
 					g.moves.draw_card(p, false)
