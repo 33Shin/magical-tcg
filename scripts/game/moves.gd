@@ -101,7 +101,8 @@ func slam(c: Card, big: bool) -> void:
 	# Wind-up: the card rears back towards the viewer at the top of its rise, then
 	# flattens out as it accelerates into the table.
 	var wind := q * Quaternion(Vector3.RIGHT, 0.42 if big else 0.22)
-	c.move(pos + Vector3(0, 3.4 if big else 1.5, 0.5), wind, s * (1.7 if big else 1.25), rise, Vector3(0, 0.8, 0), Tween.TRANS_CUBIC, Tween.EASE_OUT)
+	var up := s * (1.7 if big else 1.25)
+	c.move(_in_view(pos + Vector3(0, 3.4 if big else 1.5, 0.5), wind, up), wind, up, rise, Vector3(0, 0.8, 0), Tween.TRANS_CUBIC, Tween.EASE_OUT)
 	await g.wait(rise + (0.28 if big else 0.03))
 	c.move(pos, q, s, 0.11, Vector3.ZERO, Tween.TRANS_QUART if big else Tween.TRANS_QUAD, Tween.EASE_IN)
 	await g.wait(0.11)
@@ -123,6 +124,28 @@ func slam(c: Card, big: bool) -> void:
 	else:
 		g.table.shake(0.3)
 	await g.wait(0.28 if big else 0.12)
+
+
+## `pos`, moved across the view just far enough that a card there, turned `q` and `s`
+## large, is whole on the screen: over the far side of the table a big card held high
+## would be cut off by the top of it.
+func _in_view(pos: Vector3, q: Quaternion, s: float) -> Vector3:
+	const EDGE := 30.0
+	var mid := g.cam.unproject_position(pos)
+	var r := Rect2(mid, Vector2.ZERO)
+	for k: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		r = r.expand(g.cam.unproject_position(pos + q * Vector3(k.x * CardMesh.W * 0.5, k.y * CardMesh.H * 0.5, 0.0) * s))
+	var view := g.get_viewport().get_visible_rect().grow(-EDGE)
+	var by := Vector2.ZERO
+	for i in 2:
+		if r.position[i] < view.position[i]:
+			by[i] = view.position[i] - r.position[i]
+		elif r.end[i] > view.end[i]:
+			by[i] = view.end[i] - r.end[i]
+	if by == Vector2.ZERO:
+		return pos
+	var depth := -(g.cam.global_transform.affine_inverse() * pos).z
+	return pos + g.cam.project_position(mid + by, depth) - g.cam.project_position(mid, depth)
 
 
 ## Play a card from hand. Cards that go onto a creature (Energy, evolutions, aimed
@@ -273,9 +296,9 @@ func evolve(p: int, c: Card, t: Card) -> void:
 	g.fx.burst(t.position + Vector3(0, 0.15, 0), col.lerp(Color.WHITE, 0.4), 34, 2.6, false, 0.9, 0.18, Vector3(0, 4.5, 0))
 	g.fx.light(t.position, col, 5.0, 0.7)
 	g.table.layout_field(p, 0.3, c)
-	# The player's own creatures lie behind their hand: the card rearing up from one
-	# (most of all from the Reserve) is drawn over the hand, not hidden behind it.
-	var over := p == 0 and not c.hidden
+	# Creatures lie behind their player's hand: the card rearing up from one (most of all
+	# from the Reserve) is drawn over the hand, not hidden behind it.
+	var over := not c.hidden
 	if over:
 		g.choices.fly_layer().lift(c)
 	await slam(c, big)

@@ -396,10 +396,16 @@ func playable_by(p: int, c: Card) -> bool:
 				return false
 			if not ask("can_play_tactic", {"p": p, "c": c, "ok": true}).ok:
 				return false
-			if d.kind == "divine" and d.fx != "token_summon" and pl.divine_played:
+			if d.kind == "divine" and d.fx != "token_summon" and not divine_left(p):
 				return false
 			return can_pay_cost(p, c) and Effects.of("tactic", d.fx).can_play(g, p, c)
 	return false
+
+
+## Whether player `p` may still play a Divine Tactic this turn: one a turn, and none on
+## their own first turn, whoever goes first.
+func divine_left(p: int) -> bool:
+	return g.P[p].turns > 1 and not g.P[p].divine_played
 
 
 func can_act() -> bool:

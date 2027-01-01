@@ -21,7 +21,7 @@ the rules. Decided 2026-12-01. The code's own names (`unit`, `tactic`, `void`,
 | **Twin Aetherite** | Twin Neutral Crystal | |
 | **Tactic** | tactic, support card | Every card that is not a creature or a crystal. Summon creatures, use tactics to strategize. |
 | **Cantrip** | normal tactic, Item | Any number a turn. A rules tier, not "a spell": people and objects can be Cantrips too. |
-| **Divine** | Divine Tactic, Supporter | One a turn. |
+| **Divine** | Divine Tactic, Supporter | One a turn; none on a Duelist's own first turn. |
 | **Relic** | Gear | Worn by a creature. (*Sealed Amber Relic* becomes *Sealed Amber Fossil*.) |
 | **Domain** | Field, Terraform | Reshapes the Battleground for both sides. |
 

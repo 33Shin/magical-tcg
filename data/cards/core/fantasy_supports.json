@@ -263,7 +263,7 @@
   "id": "cor-208",
   "name": "Summon the West Wind",
   "type": "tactic",
-  "kind": "normal",
+  "kind": "divine",
   "fx": "gust",
   "text": "Choose 1 of your opponent's Reserve creatures and switch it with their Vanguard.",
   "art": "core/summon_the_west_wind"

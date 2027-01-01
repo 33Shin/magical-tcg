@@ -20,8 +20,8 @@ engine primitive and its numbers ([primitives.md](primitives.md)).
 - [Core Set — Void creatures](#core-set--void-creatures) (21)
 - [Core Set — Stone creatures](#core-set--stone-creatures) (20)
 - [Core Set — Native creatures](#core-set--native-creatures) (35)
-- [Core Set — Tactics](#core-set--tactics) (30)
-- [Core Set — Divine Tactics](#core-set--divine-tactics) (4)
+- [Core Set — Tactics](#core-set--tactics) (29)
+- [Core Set — Divine Tactics](#core-set--divine-tactics) (5)
 - [Core Set — Energy](#core-set--energy) (7)
 - [Darkness Invasion — Ember creatures](#darkness-invasion--ember-creatures) (17)
 - [Darkness Invasion — Tide creatures](#darkness-invasion--tide-creatures) (31)
@@ -4825,20 +4825,6 @@ Effect: `stasis`
 
 <img src="../art/cards/core/relic_seekers_rod.png" width="160" alt="Relic Seeker’s Rod">
 
-### COR 208/228 · Summon the West Wind
-
-**Tactic**
-
-| | |
-|---|---|
-| Effect | `gust` id=cor-208, art=core/summon_the_west_wind |
-| Finishes | Common |
-| Picture | `art/cards/core/summon_the_west_wind.png` |
-
-> Choose 1 of your opponent's Reserve creatures and switch it with their Vanguard.
-
-<img src="../art/cards/core/summon_the_west_wind.png" width="160" alt="Summon the West Wind">
-
 ### COR 209/228 · Rite of Unmaking
 
 **Tactic**
@@ -4968,6 +4954,20 @@ Effect: `stasis`
 <img src="../art/cards/core/wheel_of_return.png" width="160" alt="Wheel of Return">
 
 ## Core Set — Divine Tactics
+
+### COR 208/228 · Summon the West Wind
+
+**Divine Tactic**
+
+| | |
+|---|---|
+| Effect | `gust` id=cor-208, art=core/summon_the_west_wind |
+| Finishes | Common, Rare, Sigil |
+| Picture | `art/cards/core/summon_the_west_wind.png` |
+
+> Choose 1 of your opponent's Reserve creatures and switch it with their Vanguard.
+
+<img src="../art/cards/core/summon_the_west_wind.png" width="160" alt="Summon the West Wind">
 
 ### COR 218/228 · High Archivist Oriel
 

@@ -122,7 +122,8 @@ can be paid with Aether of any kind. Effects that move or discard things name cr
 One-shot cards that go to the Ashes after use.
 
 - **Cantrips** — play as many as you like in a turn.
-- **Divine** — stronger; only one per turn.
+- **Divine** — stronger; only one per turn, and none on a Duelist's own first turn
+  (whoever goes first).
 
 Typical effects: draw cards, search the deck, heal, cure Afflictions, switch creatures,
 deal damage, take cards back from the Ashes, discard the opponent's crystals.

@@ -222,7 +222,7 @@ Creatures by element: Ember 17, Tide 31, Grove 40, Storm 23, Void 21, Stone 20, 
 | COR 205/228 | Ruby Spur | Tactic |  |  |  |  |
 | COR 206/228 | Aegis Brooch | Tactic |  |  |  |  |
 | COR 207/228 | Relic Seeker’s Rod | Tactic |  |  |  |  |
-| COR 208/228 | Summon the West Wind | Tactic |  |  |  |  |
+| COR 208/228 | Summon the West Wind | Divine Tactic |  |  |  |  |
 | COR 209/228 | Rite of Unmaking | Tactic |  |  |  |  |
 | COR 210/228 | Dewglass Phial | Tactic |  |  |  |  |
 | COR 211/228 | Moonwell Elixir | Tactic |  |  |  |  |

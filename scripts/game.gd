@@ -70,6 +70,8 @@ extends Node3D
 ##                                               --ui=crowd: Reserve creatures crowded with
 ##                                               Crystals and bound Tactics, an Ascension over
 ##                                               the hand, a two-card choice (frames of each),
+##                                               --ui=exalt: the opponent ascends into an Exalted
+##                                               creature (frames as the card slams down),
 ##                                               save it full size as ui_<name>.png and quit
 ##                             --faces=<dir>     save every card face as a PNG
 ##                             --card-check=<f>  play every card whose id starts with f (or the
@@ -867,7 +869,7 @@ func refresh() -> void:
 		var bits: Array = [tr("Your turn")]
 		if not P[0].energy_played:
 			bits.append(tr("Crystal"))
-		if not P[0].divine_played:
+		if rules.divine_left(0):
 			bits.append(tr("Divine"))
 		if not P[0].retreated:
 			bits.append(tr("Withdraw"))

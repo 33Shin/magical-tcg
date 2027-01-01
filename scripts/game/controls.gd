@@ -899,6 +899,45 @@ func _crowd_ascend() -> void:
 		return
 
 
+## --ui=exalt: the opponent ascends a creature into an Exalted one, on the Vanguard and
+## then in the Reserve: frames as the card rears up and slams down, and how far its
+## highest corner stays from the top of the screen.
+func _exalt_demo() -> void:
+	g.auto = false
+	while g.setup or g.busy > 0:
+		await g.get_tree().process_frame
+	var pl: Dictionary = g.P[1]
+	var top: Dictionary = {}
+	for d: Dictionary in DB.CARDS:
+		if d.type == "unit" and int(d.get("stage", 0)) == 2 and not DB.card(d.evolves).is_empty():
+			top = d
+			break
+	for k in 2:
+		var u := g.rules.make_card(DB.card(top.evolves), 1)
+		if k == 0:
+			if pl.active != null:
+				(pl.active as Card).queue_free()
+			pl.active = u
+			u.zone = "active"
+		else:
+			pl.bench.append(u)
+			u.zone = "bench"
+		u.fresh = false
+		var c := g.rules.make_card(top, 1)
+		c.zone = "hand"
+		pl.hand.append(c)
+		pl.turns = 3
+		g.table.layout_field(1, 0.0)
+		g.table.layout_hand(1, 0.0)
+		await g.get_tree().create_timer(0.8, true, false, true).timeout
+		g.moves.play_card(1, c, u)
+		for i in 16:
+			await g.get_tree().create_timer(0.05, true, false, true).timeout
+			print("exalt %d frame %02d: top edge at %d" % [k, i, roundi(g.choices.fly_layer()._screen_rect(c).position.y)])
+			_save_shot("%s/ui_exalt%d_%02d.png" % [g.shot_dir, k, i])
+		await g.get_tree().create_timer(1.5, true, false, true).timeout
+
+
 ## --ui=wound: Grandmaster of the Silent Choir joins your Reserve, your Vanguard and it
 ## take some damage, and Pass the Wound is used by hand: frames with the counters big,
 ## one lifted off the Vanguard and carried over the Grandmaster, dropped on it, and the
@@ -1467,6 +1506,10 @@ func _ui_shot() -> void:
 		for i in 6:
 			await g.get_tree().create_timer(0.08 if i < 4 else 0.6, true, false, true).timeout
 			_save_shot("%s/ui_seal_%02d.png" % [g.shot_dir, i])
+		g.get_tree().quit()
+		return
+	if g.ui_demo == "exalt":
+		await _exalt_demo()
 		g.get_tree().quit()
 		return
 	if g.ui_demo == "crowd":

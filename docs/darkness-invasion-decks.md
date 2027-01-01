@@ -222,7 +222,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 1 | [Silverglass Kitten • Lv. 17](darkness-invasion.md#din-149211--silverglass-kitten--lv-17) | DIN 149 | Base creature | Native |
 | 1 | [Crystal Dowsing](card_details.md#cor-194228--crystal-dowsing) | COR 194 | Tactic | — |
 | 2 | [Dewglass Phial](card_details.md#cor-210228--dewglass-phial) | COR 210 | Tactic | — |
-| 1 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 1 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 1 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 14 | [Ember Crystal](card_details.md#cor-223228--ember-crystal) | COR 223 | Crystal | Ember |
@@ -252,7 +252,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Needle Rook • Lv. 9](darkness-invasion.md#din-150211--needle-rook--lv-9) | DIN 150 | Base creature | Native |
 | 3 | [Prism Kit](card_details.md#cor-170228--prism-kit) | COR 170 | Base creature | Native |
 | 2 | [Dewglass Phial](card_details.md#cor-210228--dewglass-phial) | COR 210 | Tactic | — |
-| 1 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 1 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 1 | [Panacea Bell](card_details.md#cor-212228--panacea-bell) | COR 212 | Tactic | — |
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 3 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
@@ -344,7 +344,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 3 | [Rampart Calf](card_details.md#cor-141228--rampart-calf) | COR 141 | Base creature | Stone |
 | 2 | [Prospector’s Compass](card_details.md#cor-196228--prospectors-compass) | COR 196 | Tactic | — |
 | 1 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
-| 1 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 1 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 1 | [The Gilded Bestiary](card_details.md#cor-204228--the-gilded-bestiary) | COR 204 | Tactic | — |
 | 12 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
@@ -693,7 +693,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 3 | [Crystal Dowsing](card_details.md#cor-194228--crystal-dowsing) | COR 194 | Tactic | — |
 | 2 | [Prospector’s Compass](card_details.md#cor-196228--prospectors-compass) | COR 196 | Tactic | — |
 | 1 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
-| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 2 | [Panacea Bell](card_details.md#cor-212228--panacea-bell) | COR 212 | Tactic | — |
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
@@ -751,7 +751,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 3 | [Crystal Dowsing](card_details.md#cor-194228--crystal-dowsing) | COR 194 | Tactic | — |
 | 2 | [Dewglass Phial](card_details.md#cor-210228--dewglass-phial) | COR 210 | Tactic | — |
 | 1 | [Rekindling Rite](card_details.md#cor-213228--rekindling-rite) | COR 213 | Tactic | — |
-| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 1 | [Panacea Bell](card_details.md#cor-212228--panacea-bell) | COR 212 | Tactic | — |
 | 1 | [False Archivist](card_details.md#cor-188228--false-archivist) | COR 188 | Tactic | — |
 | 1 | [Tollgate Witch](card_details.md#cor-219228--tollgate-witch) | COR 219 | Divine Tactic | — |
@@ -1204,7 +1204,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 1 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
 | 2 | [Relic Seeker’s Rod](card_details.md#cor-207228--relic-seekers-rod) | COR 207 | Tactic | — |
 | 4 | [Aegis Brooch](card_details.md#cor-206228--aegis-brooch) | COR 206 | Tactic | — |
-| 1 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 1 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 4 | [Bellstar Effigy](card_details.md#cor-192228--bellstar-effigy) | COR 192 | Tactic | — |
 | 2 | [Ruby Spur](card_details.md#cor-205228--ruby-spur) | COR 205 | Tactic | — |
 | 2 | [Recall Ribbon](card_details.md#cor-202228--recall-ribbon) | COR 202 | Tactic | — |
@@ -2150,7 +2150,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 3 | [Dewglass Phial](card_details.md#cor-210228--dewglass-phial) | COR 210 | Tactic | — |
 | 2 | [Shard of the Pale Moon](darkness-invasion.md#din-190211--shard-of-the-pale-moon) | DIN 190 | Tactic | — |
 | 2 | [Aegis Brooch](card_details.md#cor-206228--aegis-brooch) | COR 206 | Tactic | — |
-| 3 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 3 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 2 | [Index of the Endless Library](card_details.md#cor-203228--index-of-the-endless-library) | COR 203 | Tactic | — |
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
@@ -2388,7 +2388,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Prospector’s Compass](card_details.md#cor-196228--prospectors-compass) | COR 196 | Tactic | — |
 | 1 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
 | 2 | [Shard of the Pale Moon](darkness-invasion.md#din-190211--shard-of-the-pale-moon) | DIN 190 | Tactic | — |
-| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 2 | [Index of the Endless Library](card_details.md#cor-203228--index-of-the-endless-library) | COR 203 | Tactic | — |
 | 3 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
@@ -2587,7 +2587,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Crystal Dowsing](card_details.md#cor-194228--crystal-dowsing) | COR 194 | Tactic | — |
 | 2 | [Prospector’s Compass](card_details.md#cor-196228--prospectors-compass) | COR 196 | Tactic | — |
 | 1 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
-| 3 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 3 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 3 | [Ruby Spur](card_details.md#cor-205228--ruby-spur) | COR 205 | Tactic | — |
 | 3 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
@@ -2650,7 +2650,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Prospector’s Compass](card_details.md#cor-196228--prospectors-compass) | COR 196 | Tactic | — |
 | 1 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
 | 2 | [Deep-Vein Dowsing](card_details.md#cor-195228--deep-vein-dowsing) | COR 195 | Tactic | — |
-| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 15 | [Tide Crystal](card_details.md#cor-224228--tide-crystal) | COR 224 | Crystal | Tide |
 | 13 | [Stone Crystal](card_details.md#cor-226228--stone-crystal) | COR 226 | Crystal | Stone |
@@ -2676,7 +2676,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 3 | [Silverglass Kitten • Lv. 10](darkness-invasion.md#din-173211--silverglass-kitten--lv-10) | DIN 173 | Base creature | Native |
 | 2 | [Dark Mirror Cat • Lv. 28](darkness-invasion.md#din-174211--dark-mirror-cat--lv-28) | DIN 174 | Ascended creature (Dark) | Native |
 | 1 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
-| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 2 | [Panacea Bell](card_details.md#cor-212228--panacea-bell) | COR 212 | Tactic | — |
 | 2 | [The Lantern Master’s Way](darkness-invasion.md#din-194211--the-lantern-masters-way) | DIN 194 | Tactic | — |
 | 3 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
@@ -2739,7 +2739,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 3 | [Dark Chimescale Herald • Lv. 28](darkness-invasion.md#din-179211--dark-chimescale-herald--lv-28) | DIN 179 | Ascended creature (Dark) | Native |
 | 2 | [Dark Wyrm of the Last Peal • Lv. 33](darkness-invasion.md#din-180211--dark-wyrm-of-the-last-peal--lv-33) | DIN 180 | Exalted creature (Dark) | Native |
 | 2 | [Crystal Dowsing](card_details.md#cor-194228--crystal-dowsing) | COR 194 | Tactic | — |
-| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 1 | [Mira’s Wayward Door](darkness-invasion.md#din-201211--miras-wayward-door) | DIN 201 | Tactic | — |
@@ -2766,7 +2766,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 3 | [Spire Impaler](card_details.md#cor-152228--spire-impaler) | COR 152 | Ascended creature | Native |
 | 2 | [Wandrush Pilgrim](card_details.md#cor-162228--wandrush-pilgrim) | COR 162 | Base creature | Native |
 | 2 | [Shard of the Pale Moon](darkness-invasion.md#din-190211--shard-of-the-pale-moon) | DIN 190 | Tactic | — |
-| 4 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 4 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 2 | [False Archivist’s Revenge](darkness-invasion.md#din-197211--false-archivists-revenge) | DIN 197 | Tactic | — |
 | 2 | [Brother Sable](card_details.md#cor-190228--brother-sable) | COR 190 | Tactic | — |
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
@@ -2875,7 +2875,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 1 | [Crown of Ash Phoenix Prime • Lv. 40](darkness-invasion.md#din-017211--crown-of-ash-phoenix-prime--lv-40) | DIN 017 | Base creature | Ember |
 | 2 | [Crystal Dowsing](card_details.md#cor-194228--crystal-dowsing) | COR 194 | Tactic | — |
 | 2 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
-| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 1 | [The Lantern Master’s Way](darkness-invasion.md#din-194211--the-lantern-masters-way) | DIN 194 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 15 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
@@ -2908,7 +2908,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Opal Wishling • Lv. 23](card_details.md#cor-124228--opal-wishling--lv-23) | COR 124 | Base creature | Void |
 | 2 | [Sever the Facet](card_details.md#cor-197228--sever-the-facet) | COR 197 | Tactic | — |
 | 1 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
-| 1 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 1 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 2 | [Panacea Bell](card_details.md#cor-212228--panacea-bell) | COR 212 | Tactic | — |
 | 1 | [False Archivist](card_details.md#cor-188228--false-archivist) | COR 188 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
@@ -3062,7 +3062,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Spire Impaler • Lv. 24](darkness-invasion.md#din-161211--spire-impaler--lv-24) | DIN 161 | Ascended creature | Native |
 | 1 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
 | 3 | [Dewglass Phial](card_details.md#cor-210228--dewglass-phial) | COR 210 | Tactic | — |
-| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 2 | [Panacea Bell](card_details.md#cor-212228--panacea-bell) | COR 212 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 23 | [Storm Crystal](card_details.md#cor-225228--storm-crystal) | COR 225 | Crystal | Storm |
@@ -3213,7 +3213,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Cradleback Guardian • Lv. 36](darkness-invasion.md#din-176211--cradleback-guardian--lv-36) | DIN 176 | Base creature | Native |
 | 2 | [Crystal Dowsing](card_details.md#cor-194228--crystal-dowsing) | COR 194 | Tactic | — |
 | 1 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
-| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 1 | [Panacea Bell](card_details.md#cor-212228--panacea-bell) | COR 212 | Tactic | — |
 | 2 | [Ruby Spur](card_details.md#cor-205228--ruby-spur) | COR 205 | Tactic | — |
 | 2 | [Recall Ribbon](card_details.md#cor-202228--recall-ribbon) | COR 202 | Tactic | — |
@@ -3249,7 +3249,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Sever the Facet](card_details.md#cor-197228--sever-the-facet) | COR 197 | Tactic | — |
 | 1 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
 | 3 | [Dewglass Phial](card_details.md#cor-210228--dewglass-phial) | COR 210 | Tactic | — |
-| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 2 | [Panacea Bell](card_details.md#cor-212228--panacea-bell) | COR 212 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 24 | [Grove Crystal](card_details.md#cor-222228--grove-crystal) | COR 222 | Crystal | Grove |
@@ -3604,7 +3604,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Rampart Calf](card_details.md#cor-141228--rampart-calf) | COR 141 | Base creature | Stone |
 | 2 | [Dewglass Phial](card_details.md#cor-210228--dewglass-phial) | COR 210 | Tactic | — |
 | 2 | [Aegis Brooch](card_details.md#cor-206228--aegis-brooch) | COR 206 | Tactic | — |
-| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 2 | [Twin Aetherite](card_details.md#cor-228228--twin-aetherite) | COR 228 | Aetherite | Native |
@@ -3696,7 +3696,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 1 | [Prospector’s Compass](card_details.md#cor-196228--prospectors-compass) | COR 196 | Tactic | — |
 | 1 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
 | 2 | [Dewglass Phial](card_details.md#cor-210228--dewglass-phial) | COR 210 | Tactic | — |
-| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 1 | [Recall Ribbon](card_details.md#cor-202228--recall-ribbon) | COR 202 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
@@ -3934,7 +3934,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 3 | [Ferryback Familiar](card_details.md#cor-040228--ferryback-familiar) | COR 040 | Base creature | Tide |
 | 3 | [Hoarfrost Swan Prime • Lv. 34](darkness-invasion.md#din-045211--hoarfrost-swan-prime--lv-34) | DIN 045 | Base creature | Tide |
 | 2 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
-| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 4 | [Brother Sable](card_details.md#cor-190228--brother-sable) | COR 190 | Tactic | — |
 | 3 | [Ruby Spur](card_details.md#cor-205228--ruby-spur) | COR 205 | Tactic | — |
 | 3 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
@@ -4081,7 +4081,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 1 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
 | 2 | [Dewglass Phial](card_details.md#cor-210228--dewglass-phial) | COR 210 | Tactic | — |
 | 2 | [Aegis Brooch](card_details.md#cor-206228--aegis-brooch) | COR 206 | Tactic | — |
-| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 2 | [Grand Lantern of Calling](darkness-invasion.md#din-192211--grand-lantern-of-calling) | DIN 192 | Tactic | — |
 | 2 | [Sevenfold Aetherite](darkness-invasion.md#din-210211--sevenfold-aetherite) | DIN 210 | Aetherite | Native |
@@ -4199,7 +4199,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Crystal Dowsing](card_details.md#cor-194228--crystal-dowsing) | COR 194 | Tactic | — |
 | 2 | [Prospector’s Compass](card_details.md#cor-196228--prospectors-compass) | COR 196 | Tactic | — |
 | 1 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
-| 4 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 4 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 4 | [Reed of Returning](card_details.md#cor-215228--reed-of-returning) | COR 215 | Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
@@ -4311,7 +4311,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 1 | [Glasswall Apprentice • Lv. 20](darkness-invasion.md#din-113211--glasswall-apprentice--lv-20) | DIN 113 | Base creature | Void |
 | 3 | [Sever the Facet](card_details.md#cor-197228--sever-the-facet) | COR 197 | Tactic | — |
 | 2 | [Aegis Brooch](card_details.md#cor-206228--aegis-brooch) | COR 206 | Tactic | — |
-| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
@@ -4340,7 +4340,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Prospector’s Compass](card_details.md#cor-196228--prospectors-compass) | COR 196 | Tactic | — |
 | 2 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
 | 3 | [Dewglass Phial](card_details.md#cor-210228--dewglass-phial) | COR 210 | Tactic | — |
-| 4 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 4 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 2 | [Ruby Spur](card_details.md#cor-205228--ruby-spur) | COR 205 | Tactic | — |
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
@@ -4367,7 +4367,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 4 | [Sever the Facet](card_details.md#cor-197228--sever-the-facet) | COR 197 | Tactic | — |
 | 4 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
 | 3 | [Shatter the Aetherite](card_details.md#cor-198228--shatter-the-aetherite) | COR 198 | Tactic | — |
-| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 4 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
@@ -4424,7 +4424,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Bellstar Sprite • Lv. 15](darkness-invasion.md#din-151211--bellstar-sprite--lv-15) | DIN 151 | Base creature | Native |
 | 2 | [Dark Carillon Oracle • Lv. 33](darkness-invasion.md#din-172211--dark-carillon-oracle--lv-33) | DIN 172 | Ascended creature (Dark) | Native |
 | 3 | [Moonwell Elixir](card_details.md#cor-211228--moonwell-elixir) | COR 211 | Tactic | — |
-| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 2 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 2 | [Ruby Spur](card_details.md#cor-205228--ruby-spur) | COR 205 | Tactic | — |
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
@@ -4454,7 +4454,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Cradleback Guardian](card_details.md#cor-167228--cradleback-guardian) | COR 167 | Base creature | Native |
 | 3 | [Bellcoil Wyrmling](card_details.md#cor-179228--bellcoil-wyrmling) | COR 179 | Base creature | Native |
 | 2 | [Dark Chimescale Herald • Lv. 28](darkness-invasion.md#din-179211--dark-chimescale-herald--lv-28) | DIN 179 | Ascended creature (Dark) | Native |
-| 3 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 3 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 3 | [Ruby Spur](card_details.md#cor-205228--ruby-spur) | COR 205 | Tactic | — |
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 3 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
@@ -4484,7 +4484,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 3 | [Salvebearer Sprite](card_details.md#cor-166228--salvebearer-sprite) | COR 166 | Base creature | Native |
 | 4 | [Cradleback Guardian](card_details.md#cor-167228--cradleback-guardian) | COR 167 | Base creature | Native |
 | 3 | [Aegis Brooch](card_details.md#cor-206228--aegis-brooch) | COR 206 | Tactic | — |
-| 3 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 3 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
 | 2 | [Familiar Broker](card_details.md#cor-220228--familiar-broker) | COR 220 | Divine Tactic | — |
 | 2 | [The Lantern Master’s Way](darkness-invasion.md#din-194211--the-lantern-masters-way) | DIN 194 | Tactic | — |
@@ -4513,7 +4513,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Crystal Dowsing](card_details.md#cor-194228--crystal-dowsing) | COR 194 | Tactic | — |
 | 3 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
 | 2 | [Relic Seeker’s Rod](card_details.md#cor-207228--relic-seekers-rod) | COR 207 | Tactic | — |
-| 4 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 4 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 3 | [Index of the Endless Library](card_details.md#cor-203228--index-of-the-endless-library) | COR 203 | Tactic | — |
 | 4 | [Ruby Spur](card_details.md#cor-205228--ruby-spur) | COR 205 | Tactic | — |
 | 2 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
@@ -4632,7 +4632,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Cradleback Guardian](card_details.md#cor-167228--cradleback-guardian) | COR 167 | Base creature | Native |
 | 2 | [Sever the Facet](card_details.md#cor-197228--sever-the-facet) | COR 197 | Tactic | — |
 | 2 | [Dewglass Phial](card_details.md#cor-210228--dewglass-phial) | COR 210 | Tactic | — |
-| 3 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 3 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 2 | [Panacea Bell](card_details.md#cor-212228--panacea-bell) | COR 212 | Tactic | — |
 | 3 | [Ruby Spur](card_details.md#cor-205228--ruby-spur) | COR 205 | Tactic | — |
 | 1 | [Exchange of Places](card_details.md#cor-199228--exchange-of-places) | COR 199 | Tactic | — |
@@ -4811,7 +4811,7 @@ Master Holloway’s **Archive Press** in the Lantern Archive can build **76 deck
 | 2 | [Prospector’s Compass](card_details.md#cor-196228--prospectors-compass) | COR 196 | Tactic | — |
 | 1 | [High Archivist Oriel](card_details.md#cor-218228--high-archivist-oriel) | COR 218 | Divine Tactic | — |
 | 2 | [Dewglass Phial](card_details.md#cor-210228--dewglass-phial) | COR 210 | Tactic | — |
-| 1 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Tactic | — |
+| 1 | [Summon the West Wind](card_details.md#cor-208228--summon-the-west-wind) | COR 208 | Divine Tactic | — |
 | 2 | [Mira the Copyist](card_details.md#cor-189228--mira-the-copyist) | COR 189 | Tactic | — |
 | 14 | [Ember Crystal](card_details.md#cor-223228--ember-crystal) | COR 223 | Crystal | Ember |
 | 12 | [Tide Crystal](card_details.md#cor-224228--tide-crystal) | COR 224 | Crystal | Tide |

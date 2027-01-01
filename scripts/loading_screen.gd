@@ -63,6 +63,7 @@ const TIPS := [
 	"You may bind one Crystal each turn. It stays with that creature and gives it Aether.", #i18n
 	"Attacking ends your turn, so play your Tactics and bind your Crystal first.", #i18n
 	"Play as many Cantrips as you like, but only one Divine each turn.", #i18n
+	"No Duelist can play a Divine on their own first turn.", #i18n
 	"Each creature you defeat breaks a Sigil. Break your last one to win.", #i18n
 	"A creature takes double damage from the element it is weak to.", #i18n
 	"A creature cannot ascend on the turn it was summoned.", #i18n
