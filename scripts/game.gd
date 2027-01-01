@@ -67,6 +67,9 @@ extends Node3D
 ##                                               hand first (masq0: a hand with no creature),
 ##                                               --ui=piles: the mouse over each deck and Ashes
 ##                                               pile in turn, a frame of each),
+##                                               --ui=aim: a target picked with a finger (the
+##                                               arrow while it is down, picked where it lifts)
+##                                               and with a mouse, each step checked,
 ##                                               --ui=crowd: Reserve creatures crowded with
 ##                                               Crystals and bound Tactics, an Ascension over
 ##                                               the hand, a two-card choice (frames of each),
@@ -249,6 +252,9 @@ var target_src: Card = null
 var target_opts: Array = []
 var trauma := 0.0
 var mouse_pos := Vector2(-1000, -1000)
+## The pointer is a finger (the mouse the engine makes of a touch), not a mouse or the
+## controller's pointer: it is nowhere until it lands (see Touch).
+var finger := false
 ## Whether the opponent's hand is lying face up at the moment.
 var _hand_open := false
 var test_mode := false
@@ -1418,6 +1424,7 @@ func everyone() -> Array:
 func _input(e: InputEvent) -> void:
 	if e is InputEventMouse:
 		mouse_pos = e.position
+		finger = e.device == InputEvent.DEVICE_ID_EMULATION
 
 
 func _process(dt: float) -> void:

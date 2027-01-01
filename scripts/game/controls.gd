@@ -23,6 +23,12 @@ var _sigil_over := false
 var _hold_ok := false
 ## The creature whose action window this press opened.
 var _press_menu: Card = null
+## A finger aiming at a target (GameChoices.pick_target). A mouse is always somewhere, so
+## its arrow follows it and its press picks. A finger is nowhere until it lands: the
+## arrow is drawn only while the finger is down on the table, pointing at it from the
+## moment it lands, and the target is picked where it lifts. Lifted anywhere else, the
+## arrow goes and the target is still to be picked.
+var _aim := false
 var _held: Node3D = null
 var _held_from: Card = null
 var _held_pos := Vector3.ZERO
@@ -466,7 +472,11 @@ func _press(e: InputEventMouseButton = null) -> void:
 	var had := g.sel
 	close_menu()
 	if g.phase == "target":
-		if g.hover != null and g.target_opts.has(g.hover):
+		if g.finger:
+			# A finger aims first: the target is picked where it lifts (_release). Held
+			# still it is a right click yet, which cancels.
+			_aim = true
+		elif g.hover != null and g.target_opts.has(g.hover):
 			_hold_ok = false
 			Sfx.play("target_pick")
 			g.target_chosen.emit(g.hover)
@@ -581,6 +591,15 @@ func _release(back := false) -> void:
 	if back and _press_menu != null and g.sel == _press_menu:
 		close_menu()
 	_press_menu = null
+	if _aim:
+		# The aiming finger lifts: on a target it picks it, anywhere else the arrow goes.
+		_aim = false
+		if not back and g.phase == "target":
+			_update_hover()
+			if g.hover != null and g.target_opts.has(g.hover):
+				Sfx.play("target_pick")
+				g.target_chosen.emit(g.hover)
+		return
 	if _held != null:
 		wound_drop(back)
 		return
@@ -749,7 +768,12 @@ func process(dt: float) -> void:
 		_wound_step(dt)
 
 	# targeting arrow
-	if g.phase == "target" and g.target_src != null:
+	if g.phase != "target":
+		_aim = false
+	if g.phase == "target" and g.target_src != null and g.finger and not _aim:
+		# A finger not down on the table points nowhere: no arrow.
+		g.fx.arrow_hide()
+	elif g.phase == "target" and g.target_src != null:
 		var to := _mouse_on_plane(0.3)
 		var col := Color(1.0, 0.4, 0.2)
 		if g.target_src.data.type != "tactic" or not Effects.of("tactic", g.target_src.data.fx).hostile() or Game.OWN_AIMS.has(g.rules.tactic_aim(g.target_src)):
@@ -1003,6 +1027,99 @@ func _wound_demo() -> void:
 	await save.call("5_done")
 
 
+## --ui=aim: a target picked with a finger, checked step by step (an error for each that
+## fails) with a frame of each: no arrow before the finger lands, the arrow to the finger
+## as it lands and as it moves, gone again when it lifts off any target (the target still
+## to be picked), the target picked where it lifts, and picked by a tap (its arrow shown).
+## Then a mouse: its arrow shows at once, and its press picks.
+func _aim_demo() -> void:
+	while g.setup or g.turn_p != 0 or g.busy > 0:
+		await g.get_tree().process_frame
+	g.auto = false
+	await g.get_tree().create_timer(2.5, true, false, true).timeout
+	var src: Card = g.P[0].active
+	var foe: Card = g.P[1].active
+	var on: Vector2 = g.cam.unproject_position(foe.position)
+	var off: Vector2 = g.cam.unproject_position(Vector3(0, 0, 0)) + Vector2(420, 0)
+	var got := [null, false]
+	var ask := func() -> void:
+		got[1] = false
+		got[0] = await g.choices.pick_target(src, [foe], false)
+		got[1] = true
+	var n := [0]
+	var step := func(what: String, ok: bool) -> void:
+		print("AIM %d %s: %s" % [n[0], what, "ok" if ok else "FAILED"])
+		if not ok:
+			push_error("AIM: " + what)
+		_save_shot("%s/ui_aim_%d.png" % [g.shot_dir, n[0]])
+		n[0] += 1
+	var tick := func() -> void:
+		for i in 4:
+			await g.get_tree().process_frame
+	ask.call()
+	_aim_event(Touch.AWAY, 0, true)
+	await tick.call()
+	step.call("no arrow before the finger lands", not g.fx.arrow_shown() and g.phase == "target")
+	_aim_event(off, 1, true)
+	await tick.call()
+	step.call("the arrow as the finger lands", g.fx.arrow_shown())
+	_aim_event(off.lerp(on, 0.5), 0, true)
+	await tick.call()
+	step.call("the arrow as the finger moves", g.fx.arrow_shown())
+	_aim_event(off.lerp(on, 0.5), -1, true)
+	_aim_event(Touch.AWAY, 0, true)
+	await tick.call()
+	step.call("lifted off any target: no arrow, still to be picked", not g.fx.arrow_shown() and g.phase == "target" and not got[1])
+	_aim_event(off, 1, true)
+	await tick.call()
+	_aim_event(on, 0, true)
+	await tick.call()
+	step.call("the arrow on the target", g.fx.arrow_shown() and g.hover == foe)
+	_aim_event(on, -1, true)
+	_aim_event(Touch.AWAY, 0, true)
+	await tick.call()
+	step.call("lifted on the target: picked", got[1] and got[0] == foe and g.phase != "target")
+	await g.get_tree().create_timer(0.6, true, false, true).timeout
+	ask.call()
+	await tick.call()
+	_aim_event(on, 1, true)
+	await tick.call()
+	var shown: bool = g.fx.arrow_shown()
+	_aim_event(on, -1, true)
+	_aim_event(Touch.AWAY, 0, true)
+	await tick.call()
+	step.call("a tap on the target: the arrow, then picked", got[1] and got[0] == foe and shown)
+	await g.get_tree().create_timer(0.6, true, false, true).timeout
+	ask.call()
+	_aim_event(off, 0, false)
+	await tick.call()
+	step.call("a mouse: the arrow at once", g.fx.arrow_shown())
+	_aim_event(on, 0, false)
+	await tick.call()
+	_aim_event(on, 1, false)
+	await tick.call()
+	step.call("a mouse: its press picks", got[1] and got[0] == foe)
+	_aim_event(on, -1, false)
+	await tick.call()
+
+
+## A pointer event at `pos` for --ui=aim: a press (`btn` 1), a release (-1) or a move (0),
+## from a finger (as the engine makes the mouse of a touch) or from a mouse.
+func _aim_event(pos: Vector2, btn: int, finger: bool) -> void:
+	var e: InputEventMouse
+	if btn == 0:
+		e = InputEventMouseMotion.new()
+	else:
+		var b := InputEventMouseButton.new()
+		b.button_index = MOUSE_BUTTON_LEFT
+		b.pressed = btn > 0
+		e = b
+	e.device = InputEvent.DEVICE_ID_EMULATION if finger else 0
+	e.position = pos
+	e.global_position = pos
+	Input.parse_input_event(e)
+
+
 ## --ui: open a real window over the game in progress and save it full size (for UI design).
 ## Save the screen to `path`, after checking its text fits (--ui-audit: the window is up now).
 func _save_shot(path: String) -> void:
@@ -1185,6 +1302,10 @@ func _ui_shot() -> void:
 			g.mouse_pos = at + (spots[i] as Vector2)
 			await g.get_tree().create_timer(0.3, true, false, true).timeout
 			_save_shot("%s/ui_arrow_%d.png" % [g.shot_dir, i])
+		g.get_tree().quit()
+		return
+	if g.ui_demo == "aim":
+		await _aim_demo()
 		g.get_tree().quit()
 		return
 	if g.ui_demo == "menu":
